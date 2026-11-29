@@ -27,7 +27,7 @@ models/*.gguf
 !tests/fixtures/**/*.parquet
 
 # Evidence raw artifacts (commit curated evidence under docs/evidence/)
-evidence/
+/evidence/
 
 # Lab / VM images
 *.iso
