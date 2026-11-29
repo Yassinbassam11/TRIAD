@@ -1,0 +1,175 @@
+# DECISIONS.md — Technical Decision Log
+
+> Every significant decision is recorded here. Nothing is "Approved" until the team approves it (contract §5 — consensus first, then 3-of-5 vote).
+> Statuses: **Proposed** → **Approved** / **Changed** / **Rejected** → (later) **Superseded by D-xxx**.
+> Rule: never silently replace an approved decision. Add a new decision that supersedes it and explain why.
+
+## Summary
+
+| ID | Decision | Status | Owner | Affects |
+|---|---|---|---|---|
+| D-001 | Project name is TRIAD everywhere (documents, repo, code) | Approved | Yassin | All docs |
+| D-002 | Python 3.12 + FastAPI + Pydantic v2 for all backends | Proposed | Yassin | All |
+| D-003 | Docker Compose profiles; VirtualBox/VMware host-only networks instead of EVE-NG by default | Proposed | Hamza | INFRA |
+| D-004 | One PostgreSQL 16 (+pgvector) instance with per-service schemas | Proposed | Hamza | All |
+| D-005 | Local LLM by default; hosted LLM only for public or synthetic text | Proposed | Ganna | All AI |
+| D-006 | Models selected by benchmark (AI-01), not assumed | Proposed | Ganna | All AI |
+| D-007 | Fluent Bit as the single telemetry agent; no Wazuh/Zeek by default | Proposed | Hamza | BLUE |
+| D-008 | Multi-vendor plan: OPNsense + FortiGate-VM trial + Cisco ASAv (CML-Free); recorded-log fallback | Proposed | Hamza | BLUE |
+| D-009 | REST + transactional outbox between courses; Redis Streams only inside Blue | Proposed | Yassin | INTEGRATION |
+| D-010 | Keep handout field names/paths exactly; tolerant reader; accept bare payloads | Proposed | Yassin | INTEGRATION |
+| D-011 | Own planner loop instead of LangGraph | Proposed | Yassin | RED |
+| D-012 | Evidence Court as a module inside Red, not a separate service | Proposed | Yassin | RED |
+| D-013 | Own small RAG pipeline instead of LlamaIndex | Proposed | Ahmed | GRC |
+| D-014 | Streamlit console instead of Next.js | Proposed | Ganna | UI |
+| D-015 | No copyrighted standard text in the repo (IDs, titles, team summaries only) | Proposed | Ahmed | GRC |
+| D-016 | Sigma-style YAML rule subset + own rule engine | Proposed | Omar | BLUE |
+| D-017 | Monorepo with per-course folders, CODEOWNERS and CI | Proposed | Hamza | All |
+| D-018 | SARIF chains as `codeFlows/threadFlows`; CVSS v3.1 vectors (v4.0 optional) | Proposed | Yassin | RED |
+| D-019 | Task data in YAML; TASKS/PROGRESS/member files generated | Proposed | Yassin | PM |
+| D-020 | 8-week relative roadmap with milestones M1–M6 | Proposed | Yassin | PM |
+| D-021 | Lab host placement (filled after INF-03) | Open | Hamza | INFRA |
+
+---
+
+## D-001 — Project name
+
+- **Date / author:** 2026-11-29 — Yassin (team leader)
+- **Decision:** The project is called **TRIAD** in all submissions, the repository (`triad`), code identifiers (`triad_common`, header `X-TRIAD-Key`) and documentation. This matches the proposal and team contract.
+- **Status:** Approved.
+
+## D-002 — Python 3.12 + FastAPI + Pydantic v2
+
+- **Context:** Three services, ML, security libraries, team skills.
+- **Options:** Python everywhere; Go for Red; Node for GRC.
+- **Choice:** Python everywhere. FastAPI generates OpenAPI docs (needed in all three READMEs). Pydantic models double as contract validators.
+- **Trade-off:** Python is slower, but throughput is tiny in a lab.
+- **Status:** Proposed.
+
+## D-003 — Compose profiles and plain host-only virtualization
+
+- **Context:** Proposal used EVE-NG. EVE-NG Community needs nested virtualization and extra RAM. Our network topology is simple (4 segments, 1–3 firewalls).
+- **Choice:** Docker Compose for services/targets; VirtualBox or VMware host-only networks for VMs. EVE-NG stays **optional** if a shared server is available.
+- **Trade-off:** Less "network lab" look; much lower setup risk.
+- **Status:** Proposed.
+
+## D-004 — One PostgreSQL instance
+
+- **Choice:** PostgreSQL 16 with pgvector; schemas `red`, `blue`, `grc`, `common`. Each service uses its own DB user limited to its schema.
+- **Why:** Fewer moving parts; JSONB handles event documents; pgvector removes the need for a separate vector DB.
+- **Status:** Proposed.
+
+## D-005 — LLM provider rule
+
+- **Rule:** Lab telemetry, target responses and synthetic enterprise data go to the **local** LLM. A hosted LLM API may be used only for **public** regulation text and clearly synthetic data, and only if the instructor agrees (PM-02).
+- **Why:** Handout forbids sending real/personal data to external AI; hosted models may also refuse offensive prompts.
+- **Status:** Proposed.
+
+## D-006 — Benchmark-based model choice
+
+- **Choice:** AI-01 compares 3–4 open-weight models on Red/Blue/GRC task sets (JSON validity, accuracy, latency, memory). Results recorded in `docs/evidence/llm_benchmark.md`.
+- **Status:** Proposed. **Outcome:** to be filled after AI-01.
+
+## D-007 — Fluent Bit as the only agent
+
+- **Context:** Wazuh (manager + indexer + dashboard) needs several GB RAM and would make Blue look like a wrapper.
+- **Choice:** Fluent Bit (Windows `winevtlog`, Linux `tail`, `syslog` input) → our ingest API → our normalizer.
+- **Why:** Lightweight, one config language, and normalization stays our own engineering (411 core 30%).
+- **Status:** Proposed.
+
+## D-008 — Multi-vendor network devices
+
+- **Context:** The 411 core rubric names Fortinet and Cisco.
+- **Choice:** OPNsense + Suricata (primary). FortiGate-VM with the permanent evaluation licence (limits: 1 vCPU, 2 GB RAM, 3 interfaces/policies/routes, low encryption). Cisco ASAv inside Cisco Modeling Labs Free (5-node limit) if Host A has RAM.
+- **Fallback:** If a device cannot run, the parser is tested on real-format sample lines and the adapter is labelled "simulated" in reports. Ask the instructor if this is acceptable (PM-02).
+- **Status:** Proposed. **Outcome:** to be filled after INF-07.
+
+## D-009 — Transport between courses
+
+- **Context:** Handout defines REST endpoints. Proposal also listed Redis Streams/RabbitMQ.
+- **Choice:** Cross-course: REST on the handout endpoints, with a transactional outbox + retry in the producer and idempotent validation in the consumer (`triad_common`). Inside Blue: Redis Streams.
+- **Why:** No broker to operate across hosts; the mandated interface stays the real interface.
+- **Status:** Proposed.
+
+## D-010 — Interface compatibility with peer pipelines
+
+- **Context:** Demos run "alongside peer Blue Team and GRC pipelines" — possibly other teams.
+- **Choice:** Use handout field names and endpoint paths exactly. Our extras (`chain`, `explanation`, `provenance`, envelope) are optional. Consumers accept a bare handout payload or an envelope, and ignore unknown fields.
+- **Status:** Proposed.
+
+## D-011 — Own planner loop (not LangGraph)
+
+- **Options:** LangGraph (state graph framework) vs. own loop.
+- **Choice:** Own loop: build context → LLM returns ranked actions as JSON → deterministic scoring and budgets → execute → oracle → update state.
+- **Why:** Small, deterministic control flow; easy to explain line by line in the oral defense; no framework version churn.
+- **Revisit if:** the loop grows beyond ~600 lines or needs checkpoint/resume.
+- **Status:** Proposed (changes the proposal).
+
+## D-012 — Evidence Court as a module
+
+- **Choice:** `services/red/verify/` module with Oracle interface, Verdict records and an export gate.
+- **Why:** Same guarantees, one fewer service to deploy and defend.
+- **Status:** Proposed (changes the proposal).
+
+## D-013 — Own RAG pipeline (not LlamaIndex)
+
+- **Choice:** PyMuPDF/python-docx → clause splitter → LLM obligation extraction with quote check → sentence-transformers embeddings → pgvector → cross-encoder re-rank → LLM judge.
+- **Why:** Each step is a small tested function; quote verification is easy to add.
+- **Status:** Proposed (changes the proposal).
+
+## D-014 — Streamlit console
+
+- **Options:** Next.js (proposal), React SPA, Streamlit.
+- **Choice:** Streamlit multipage app; each backend owner writes their page in Python.
+- **Trade-off:** Less custom look. React stays a stretch option if time remains.
+- **Status:** Proposed (changes the proposal).
+
+## D-015 — Licence-safe standards
+
+- **Rule:** ISO/IEC 27001, ISO/IEC 42001 and PCI DSS full texts are **not** committed. Store control ID, title, a team-written summary, source and licence note. Public texts (GDPR, NIST, Egypt PDPL) may be stored with source URLs. Licensed PDFs a member owns stay in a git-ignored local folder.
+- **Status:** Proposed.
+
+## D-016 — Sigma-style rules
+
+- **Choice:** Rules in a documented subset of Sigma YAML (selection, condition, timeframe, count), executed by our engine over normalized events.
+- **Why:** Vendor-agnostic standard format; strong argument for 411 Q-B; rules double as explanations.
+- **Status:** Proposed.
+
+## D-017 — Monorepo
+
+- **Choice:** One repository with `services/red`, `services/blue`, `services/grc`; CODEOWNERS; per-course README and Compose profile. If the instructor requires separate repos, publish three read-only mirrors with `git subtree split`.
+- **Status:** Proposed (ask instructor — PM-02).
+
+## D-018 — SARIF chains and CVSS version
+
+- **Choice:** A chained finding is one SARIF `result` whose `codeFlows[0].threadFlows[0].locations[]` are the ordered steps, each with evidence in `properties`. CVSS v3.1 vectors by default (widest tool support); v4.0 vectors allowed by the schema.
+- **Status:** Proposed.
+
+## D-019 — Generated PM files
+
+- **Choice:** `pm/tasks/*.yaml` is the data; `TASKS.md`, `PROGRESS.md`, member files, `backlog.csv` and the requirements matrix are generated. Manual text outside AUTO blocks is preserved. CI checks they are up to date.
+- **Why:** The brief asks for consistency between the registry, dashboard and member files. Generation makes inconsistency impossible.
+- **Status:** Proposed.
+
+## D-020 — Relative-week roadmap
+
+- **Choice:** W1–W8 with milestones M1–M6. Replace with dates once deadlines are known.
+- **Status:** Proposed.
+
+## D-021 — Lab host placement
+
+- **Status:** Open. Filled by Hamza after INF-03.
+
+---
+
+## Template for new decisions
+
+```markdown
+## D-0xx — Title
+- **Date / author:**
+- **Context:** what problem, which requirement
+- **Options considered:** A / B / C with pros and cons
+- **Choice:**
+- **Consequences:** who/what is affected, tasks to update
+- **Status:** Proposed
+```
