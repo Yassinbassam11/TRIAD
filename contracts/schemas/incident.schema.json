@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://triad.local/contracts/incident.schema.json",
+  "title": "Incident record (Blue -> GRC)",
+  "version": "0.1.0-draft",
+  "description": "Required fields are the handout list. mttc_sec/mttr_sec are null until containment/recovery.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "incident_id",
+    "exercise_run_id",
+    "target_asset",
+    "mitre_technique_id",
+    "mttd_sec",
+    "mttc_sec",
+    "mttr_sec",
+    "containment_action",
+    "residual_status"
+  ],
+  "properties": {
+    "incident_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exercise_run_id": {
+      "type": "string",
+      "pattern": "^EXR-[0-9]{8}-[A-Z0-9]{3,8}$",
+      "description": "Exercise run ID, e.g. EXR-20261215-001 (see CONVENTIONS.md)"
+    },
+    "target_asset": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mitre_technique_id": {
+      "type": "string",
+      "pattern": "^(T[0-9]{4}(\\.[0-9]{3})?|AML\\.T[0-9]{4}(\\.[0-9]{3})?)$",
+      "description": "MITRE ATT&CK (T1558.003) or ATLAS (AML.T0051) technique ID"
+    },
+    "mttd_sec": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "mttc_sec": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "mttr_sec": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "containment_action": {
+      "type": "string",
+      "enum": [
+        "none",
+        "block_ip",
+        "isolate_host",
+        "disable_account",
+        "kill_process",
+        "virtual_patch",
+        "rate_limit",
+        "other"
+      ]
+    },
+    "residual_status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "contained",
+        "monitoring",
+        "remediated",
+        "failed_containment",
+        "false_positive",
+        "accepted"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "triaged",
+        "contained",
+        "recovered",
+        "closed"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ]
+    },
+    "first_attack_event_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+    },
+    "detected_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+    },
+    "contained_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+    },
+    "recovered_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+    },
+    "related_finding_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "explanation": {
+      "type": "object",
+      "required": [
+        "summary",
+        "evidence_event_ids"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 10
+        },
+        "evidence_event_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "rule_id": {
+          "type": "string"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "value",
+              "contribution"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {},
+              "contribution": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "indicators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "model_confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "ai_generated",
+            "deterministic",
+            "verified",
+            "human_approved"
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "rule_id"
+          ]
+        },
+        {
+          "required": [
+            "features"
+          ]
+        },
+        {
+          "required": [
+            "indicators"
+          ]
+        }
+      ],
+      "description": "Evidence-backed explanation. A confidence score alone is not accepted (411 §3)."
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "required"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected",
+            "pending"
+          ]
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    "narrative": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "ai_generated",
+            "deterministic",
+            "verified",
+            "human_approved"
+          ]
+        }
+      }
+    },
+    "virtual_patch_validation": {
+      "type": "object",
+      "properties": {
+        "finding_id": {
+          "type": "string"
+        },
+        "poc_blocked": {
+          "type": "boolean"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

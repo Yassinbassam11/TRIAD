@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://triad.local/contracts/asset_profile_response.schema.json",
+  "title": "GET /api/v1/assets/profile response",
+  "version": "0.1.0-draft",
+  "type": "object",
+  "required": [
+    "profiles"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "profile_version": {
+      "type": "integer"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "$ref": "asset_profile.schema.json"
+      }
+    }
+  }
+}

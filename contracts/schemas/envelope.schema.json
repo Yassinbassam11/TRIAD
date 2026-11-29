@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://triad.local/contracts/envelope.schema.json",
+  "title": "TRIAD event envelope",
+  "version": "0.1.0-draft",
+  "description": "Wraps every cross-system event. Consumers also accept bare handout payloads and wrap them server-side (D-010).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "source_system",
+    "event_time",
+    "provenance",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv4 set by the producer. Idempotency key."
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "asset_profile.published",
+        "finding.verified",
+        "finding.updated",
+        "incident.opened",
+        "incident.updated",
+        "containment.executed",
+        "approval.recorded",
+        "risk.updated",
+        "aar.generated"
+      ]
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.]+)?$"
+    },
+    "exercise_run_id": {
+      "type": "string",
+      "pattern": "^EXR-[0-9]{8}-[A-Z0-9]{3,8}$",
+      "description": "Exercise run ID, e.g. EXR-20261215-001 (see CONVENTIONS.md)"
+    },
+    "source_system": {
+      "type": "string",
+      "enum": [
+        "red",
+        "blue",
+        "grc",
+        "mock",
+        "external"
+      ]
+    },
+    "event_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+    },
+    "received_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Set by the consumer on arrival. Producers leave it empty."
+    },
+    "provenance": {
+      "type": "string",
+      "enum": [
+        "ai_generated",
+        "deterministic",
+        "verified",
+        "human_approved"
+      ]
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "correlation": {
+      "type": "object",
+      "properties": {
+        "finding_id": {
+          "type": "string"
+        },
+        "incident_id": {
+          "type": "string"
+        },
+        "parent_event_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "payload": {
+      "type": "object",
+      "description": "Validated against the schema for event_type (see validate_contracts.py mapping)."
+    }
+  }
+}

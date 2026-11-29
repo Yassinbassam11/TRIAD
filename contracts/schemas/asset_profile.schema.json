@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://triad.local/contracts/asset_profile.schema.json",
+  "title": "Asset profile (GRC -> Red, Blue)",
+  "version": "0.1.0-draft",
+  "description": "Required fields are exactly the handout list. Other fields are optional TRIAD extensions.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "asset_id",
+    "ip_or_url",
+    "criticality_tier",
+    "mtd_minutes",
+    "rpo_minutes",
+    "applicable_standards"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Recommended format AST-<NAME>, e.g. AST-SHOP-WEB"
+    },
+    "ip_or_url": {
+      "type": "string",
+      "minLength": 1
+    },
+    "criticality_tier": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4,
+      "description": "1 = most critical, 4 = least"
+    },
+    "mtd_minutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rpo_minutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "applicable_standards": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "e.g. ISO27001, ISO42001, PCI-DSS, GDPR, NIST-SP-800-53, EG-PDPL"
+    },
+    "name": {
+      "type": "string"
+    },
+    "asset_type": {
+      "type": "string",
+      "enum": [
+        "web_app",
+        "api",
+        "llm_app",
+        "domain_controller",
+        "workstation",
+        "server",
+        "firewall",
+        "ids",
+        "database",
+        "platform_service",
+        "other"
+      ]
+    },
+    "business_service": {
+      "type": "string"
+    },
+    "owner_role": {
+      "type": "string"
+    },
+    "rto_minutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "wrt_minutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "backup_interval_minutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "protected": {
+      "type": "boolean",
+      "description": "Never-block asset (policy gate denies containment)"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "data_categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "profile_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+    }
+  }
+}
