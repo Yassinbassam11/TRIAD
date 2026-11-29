@@ -1,0 +1,42 @@
+name: Bug
+description: Something does not work as expected
+title: 'bug: <short description>'
+labels:
+- type:bug
+body:
+- type: textarea
+  id: what
+  attributes:
+    label: What happened?
+    description: Include error output.
+  validations:
+    required: true
+- type: textarea
+  id: expected
+  attributes:
+    label: What did you expect?
+  validations:
+    required: true
+- type: textarea
+  id: repro
+  attributes:
+    label: Steps to reproduce
+    value: "1. \n2. \n3. "
+  validations:
+    required: true
+- type: dropdown
+  id: area
+  attributes:
+    label: Area
+    options:
+    - Red 418
+    - Blue 411
+    - GRC 419
+    - Integration
+    - Infra/Lab
+    - Console
+    - Docs
+- type: input
+  id: commit
+  attributes:
+    label: Commit / branch

@@ -1,0 +1,45 @@
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Data and models (commit small samples only)
+data/datasets/
+data/private/
+data/standards/licensed/
+models/*.bin
+models/*.gguf
+*.parquet
+!tests/fixtures/**/*.parquet
+
+# Evidence raw artifacts (commit curated evidence under docs/evidence/)
+evidence/
+
+# Lab / VM images
+*.iso
+*.ova
+*.qcow2
+*.vmdk
+*.vdi
+lab/vms/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

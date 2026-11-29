@@ -1,0 +1,55 @@
+name: Task
+description: A planned unit of work (also add it to pm/tasks/*.yaml)
+title: '<TASK-ID>: <short title>'
+labels:
+- type:task
+body:
+- type: input
+  id: task_id
+  attributes:
+    label: Task ID
+    description: Unique ID, e.g. BLU-10. Must exist in pm/tasks/*.yaml.
+    placeholder: BLU-10
+  validations:
+    required: true
+- type: textarea
+  id: objective
+  attributes:
+    label: Objective
+    description: What outcome do we need and why?
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: Steps
+    description: Checklist of concrete steps
+    value: "- [ ] \n- [ ] \n- [ ] "
+- type: textarea
+  id: acceptance
+  attributes:
+    label: Acceptance criteria
+    description: How will a reviewer verify it is done?
+    value: '- [ ] '
+  validations:
+    required: true
+- type: input
+  id: deps
+  attributes:
+    label: Depends on
+    placeholder: INT-01, BLU-02
+- type: input
+  id: req
+  attributes:
+    label: Requirement IDs
+    placeholder: 411-R1, BONUS-3C
+- type: dropdown
+  id: priority
+  attributes:
+    label: Priority
+    options:
+    - P0
+    - P1
+    - P2
+  validations:
+    required: true

@@ -1,0 +1,28 @@
+name: Decision
+description: A technical or scope decision the team must make (recorded in docs/DECISIONS.md)
+title: 'decision: <question>'
+labels:
+- type:decision
+body:
+- type: textarea
+  id: context
+  attributes:
+    label: Context
+    description: Which requirement or problem?
+  validations:
+    required: true
+- type: textarea
+  id: options
+  attributes:
+    label: Options with pros and cons
+    value: "A) \nB) \nC) "
+  validations:
+    required: true
+- type: textarea
+  id: recommendation
+  attributes:
+    label: Recommendation
+- type: textarea
+  id: impact
+  attributes:
+    label: Affected tasks / members

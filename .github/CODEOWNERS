@@ -1,0 +1,15 @@
+# Replace the remaining @..._GH placeholders after INF-01 (see pm/github_users.yaml).
+# Every PR needs one approval; CODEOWNERS adds the right reviewer automatically.
+
+/contracts/            @Yassinbassam11 @AHMED_GH @OMAR_GH
+/libs/triad_common/ @HAMZA_GH @Yassinbassam11
+/services/red/         @Yassinbassam11 @OMAR_GH
+/services/blue/        @OMAR_GH @HAMZA_GH
+/services/grc/         @AHMED_GH @HAMZA_GH
+/services/console/     @GANNA_GH
+/lab/                  @HAMZA_GH @OMAR_GH
+/tests/                @GANNA_GH
+/scripts/pm/           @Yassinbassam11
+/pm/                   @Yassinbassam11
+/docs/                 @Yassinbassam11
+/.github/              @HAMZA_GH @Yassinbassam11
