@@ -1,0 +1,484 @@
+# CNC 419 - GRC tasks. Lead: Ahmed. Optimizer: Hamza. Mapping evaluation: Ganna (60_ai_qa.yaml).
+
+- id: GRC-01
+  title: HorusMart synthetic enterprise - assets, identities, dependencies, tiers, BIA values
+  owner: Ahmed
+  support: [Hamza, Yassin]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M1
+  week: W1
+  module: GRC
+  effort_h: 6
+  deps: [PM-01]
+  req: [419-I1, BONUS-3A, 419-G3]
+  objective: Create one synthetic enterprise whose assets are the REAL lab machines and targets.
+  what: >-
+    Write data/horusmart/assets.yaml - each lab component (Juice Shop, crAPI, chatbot, DC, Windows
+    client, Ubuntu server, OPNsense, FortiGate, GRC itself) as an asset with asset_id, name, ip_or_url,
+    owner role, business service, criticality_tier, mtd/rto/wrt/rpo minutes, applicable_standards,
+    dependencies, protected (never-block) flag, data categories, and synthetic financial impact values.
+    Include one asset that violates RTO + WRT <= MTD and one that violates RPO (for G-3).
+  why: >-
+    The bonus requires Red and Blue to use the same asset identities from GRC. Proposal weakness -
+    HorusMart was abstract; tying it to the actual lab makes integration real.
+  steps:
+    - Get the IP plan from Hamza (docs/lab/LAB_SETUP.md).
+    - Draft 10-15 assets, 3 business services (online shop, customer support chatbot, internal IT).
+    - Assign tiers with a short justification each.
+    - Add synthetic financial figures (hourly downtime cost, data-breach cost) - clearly marked synthetic.
+    - Get review from Yassin (Red view) and Hamza (Blue view).
+  tools: [YAML]
+  learn:
+    - "NIST SP 800-34 Rev.1 (BIA): https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+  deliverable: data/horusmart/assets.yaml reviewed by Red and Blue.
+  acceptance:
+    - Every lab target and VM has an asset entry with a matching IP/URL.
+    - Two deliberate BIA violations exist and are documented.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-02
+  title: GRC service skeleton - asset profile API and findings/incidents ingest endpoints
+  owner: Ahmed
+  support: [Yassin]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M2
+  week: W1-W2
+  module: GRC
+  effort_h: 6
+  deps: [GRC-01, INT-01, INF-04]
+  req: [419-I1, 419-I2, 419-I3, 418-I1, 411-I1]
+  objective: Publish asset profiles and accept Red/Blue events on the exact endpoints in the handout.
+  what: >-
+    FastAPI service with GET /api/v1/assets/profile (optional ?asset_id=), POST /api/v1/findings,
+    POST /api/v1/incidents, GET /api/v1/trace/{run_id} (stub). Seed the asset table from assets.yaml.
+    Use triad_common validation once available (start with Pydantic models from INT-01).
+  why: These three endpoints are the minimum integration contract for all three courses.
+  steps:
+    - Create services/grc with FastAPI app, settings from .env, Postgres schema grc.
+    - Implement seed command - python -m grc.seed data/horusmart/assets.yaml.
+    - Implement the three endpoints with Pydantic validation.
+    - Write API tests with contract examples.
+    - Check the OpenAPI page at /docs.
+  tools: [FastAPI, SQLAlchemy, PostgreSQL]
+  learn:
+    - "FastAPI tutorial: https://fastapi.tiangolo.com/tutorial/"
+    - "SQLAlchemy 2.0 tutorial: https://docs.sqlalchemy.org/en/20/tutorial/"
+  deliverable: Running grc-api with three endpoints and tests.
+  acceptance:
+    - GET /api/v1/assets/profile returns all assets in contract format.
+    - Valid example finding/incident is stored; invalid example returns 422.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-03
+  title: Regulation ingestion - parse, split clauses, extract atomic obligations
+  owner: Ahmed
+  support: [Ganna]
+  priority: P0
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M3
+  week: W2-W3
+  module: GRC
+  effort_h: 10
+  deps: [GRC-02, AI-01]
+  req: [419-P1, 419-C1, 419-V1]
+  objective: Upload any regulation (PDF/DOCX/HTML) and get structured, clause-referenced obligations.
+  what: >-
+    Parse documents (PyMuPDF for PDF, python-docx for DOCX), detect clause structure (Article/Section
+    numbering), then ask the LLM to extract atomic obligations as JSON - obligation_id, clause_ref,
+    actor, action, object, data_category, condition, time_limit, location, verbatim_quote. A
+    deterministic check confirms that verbatim_quote really appears in the source text.
+  why: Pillar I and the graded engineering challenge (upload an unseen regulation).
+  steps:
+    - Implement parsers and a clause splitter with regex + heading heuristics; keep page numbers.
+    - Write the extraction prompt with a JSON schema; validate output with Pydantic.
+    - Quote check - normalize whitespace and require exact substring match; reject otherwise.
+    - Store documents, clauses and obligations in Postgres.
+    - Test on GDPR (public), Egypt PDPL (public translation), and NIST SP 800-53 excerpt.
+  tools: [PyMuPDF, python-docx, Ollama or hosted LLM (public text only), Pydantic]
+  learn:
+    - "PyMuPDF: https://pymupdf.readthedocs.io/"
+    - "GDPR official text: https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+  deliverable: Upload endpoint + obligations table + quote-check tests.
+  acceptance:
+    - Uploading GDPR produces obligations with correct article references (spot-check 20).
+    - Any obligation whose quote is not in the source is rejected.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-04
+  title: Standards knowledge base and retrieval (pgvector + re-ranker), licence-safe
+  owner: Ganna
+  support: [Ahmed]
+  priority: P0
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M3
+  week: W3
+  module: GRC
+  effort_h: 6
+  deps: [GRC-03]
+  req: [419-P1, 419-C1]
+  objective: Pre-load the required frameworks and retrieve candidate controls for each obligation.
+  what: >-
+    Load ISO/IEC 27001 Annex A, ISO/IEC 42001 Annex A, PCI DSS v4.0.1, NIST CSF 2.0 / SP 800-53, GDPR and
+    Egypt PDPL as control records. For copyrighted standards (ISO, PCI) store only control IDs, titles and
+    team-written summaries - never the full text (decision D-015). Embed with a sentence-transformers model,
+    store in pgvector, retrieve top-k and re-rank with a cross-encoder.
+  why: Pillar I requires pre-loaded standards. Licensing must be respected in a public or graded repo.
+  steps:
+    - Create data/standards/<framework>.yaml with id, title, summary, source_url, licence_note.
+    - Use NIST OLIR/CPRT crosswalks where available as seed relationships.
+    - Embed and index; implement retrieve(obligation, k=20) + re-rank to top 5.
+    - Measure retrieval recall@5 on the gold set (QA-04); Ahmed reviews the result.
+  tools: [pgvector, sentence-transformers, cross-encoder]
+  learn:
+    - "pgvector: https://github.com/pgvector/pgvector"
+    - "Sentence-Transformers (embeddings and cross-encoders): https://sbert.net/"
+    - "NIST CSF 2.0: https://www.nist.gov/cyberframework"
+    - "NIST OLIR: https://csrc.nist.gov/projects/olir"
+  deliverable: Standards loader, vector index, retrieval API.
+  acceptance:
+    - No copyrighted full standard text in the repository.
+    - Retrieval recall@5 reported against the gold set.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-05
+  title: Cross-framework mapping engine - relationship types, rationale with quotes, many-to-many
+  owner: Ahmed
+  support: [Ganna, Omar]
+  priority: P0
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M3
+  week: W3-W4
+  module: GRC
+  effort_h: 11
+  deps: [GRC-04]
+  req: [419-C1, 419-C2, 419-C3, 419-C4, 419-V1]
+  objective: Map obligations to controls with an explained, evidence-based relationship, not text similarity.
+  what: >-
+    For each obligation and each retrieved control, an LLM judge assigns a relationship -
+    equivalent, subset, superset, partial overlap (intersects), framework-specific (no match) - modelled on
+    NIST OLIR, and must quote supporting text from BOTH sides plus a rationale. Deterministic checks -
+    quotes exist; similarity score alone cannot produce "equivalent"; low confidence goes to the review
+    queue. Mappings are many-to-many through organizational controls (control_catalog table).
+  why: Section 3 of 419 is a dedicated, independently graded engine (core 30%).
+  steps:
+    - Design tables - obligation, framework_control, org_control, mapping(rel_type, rationale, quotes, confidence, status, provenance).
+    - Write the judge prompt with the OLIR relationship definitions and 3 worked examples.
+    - Implement checks and the human review queue (status proposed -> approved/rejected by reviewer).
+    - Generate the explainable mapping report (Markdown/HTML) per uploaded document - mappings, gaps, conflicts.
+    - Add an ablation flag retrieval-only vs. retrieval+judge (for QA-04).
+  tools: [Ollama/hosted LLM, Pydantic, Jinja2]
+  learn:
+    - "NIST OLIR relationship types (IR 8278A Rev. 1): https://csrc.nist.gov/pubs/ir/8278/a/r1/final"
+  deliverable: Mapping engine, review queue and mapping report.
+  acceptance:
+    - Every mapping has rationale and two verified quotes.
+    - Report lists equivalent, partial and framework-specific requirements and gaps.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-06
+  title: Gap and conflicting-obligation detection (e.g., GDPR erasure vs. PDPL/sector retention)
+  owner: Ahmed
+  support: [Ganna]
+  priority: P0
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M3
+  week: W4
+  module: GRC
+  effort_h: 7
+  deps: [GRC-05]
+  req: [419-C5, 419-C6, 419-V2, BONUS-3B]
+  objective: Flag genuine conflicts explicitly to a human instead of hiding them in a score.
+  what: >-
+    Compare structured attributes of obligations (action type - retain/delete/transfer/notify, data
+    category, time limit, location/residency, actor). Rules flag candidate conflicts (e.g., "retain >= N
+    years" vs. "erase without undue delay" on the same data category; data residency vs. cross-border
+    transfer). The LLM explains each candidate; a reviewer confirms. Gaps = obligations with no mapped org control
+    or only partial coverage.
+  why: Stretch challenge in 419 and part of the bonus scenario ("including any framework conflict").
+  steps:
+    - Define conflict rules in data/conflict_rules.yaml.
+    - Build a seeded conflict test set (G-2) with at least 3 real conflict pairs and 3 non-conflicts.
+    - Show conflicts in the review queue with both quotes side by side.
+    - Measure conflict-detection recall on the seeded set (with Ganna).
+  tools: [Python, LLM]
+  learn:
+    - "GDPR Art. 17 (erasure) and Art. 44-49 (transfers): https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+  deliverable: Conflict detector + seeded test set + review UI entries.
+  acceptance:
+    - All seeded conflicts are flagged and none is auto-resolved.
+    - Each flag shows both obligations with quotes.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-07
+  title: Pluggable risk engine - ISO 27005 / NIST SP 800-30 (default) and OCTAVE Allegro plug-in; STRIDE and SPOF
+  owner: Ahmed
+  support: [Yassin]
+  priority: P0
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M3
+  week: W3-W4
+  module: GRC
+  effort_h: 10
+  deps: [GRC-02]
+  req: [419-P2, 419-V3]
+  objective: Let an analyst choose the risk method and compute inherent and residual risk transparently.
+  what: >-
+    RiskMethod interface - score(threat, asset, vulns, controls) -> likelihood, impact, risk, explanation.
+    Plug-ins - NIST SP 800-30 semi-quantitative 5x5 (default), ISO 27005 consequence/likelihood with
+    configurable scales, OCTAVE Allegro impact-area weighting. STRIDE classification per asset/threat.
+    SPOF detection - nodes whose removal disconnects a business service in the dependency graph (networkx).
+  why: Pillar II (core 30% includes "pluggable ISRM risk modeling").
+  steps:
+    - Implement the interface and the 800-30 plug-in with lookup tables from the standard.
+    - Implement ISO 27005 and OCTAVE Allegro plug-ins (document simplifications honestly).
+    - Build the risk register (risk_id, asset, threat, STRIDE, inherent L/I/R, controls, residual L/I/R, owner, treatment).
+    - Implement SPOF detection with networkx articulation points on the dependency graph.
+    - Unit-test each method with a hand-worked example.
+  tools: [Python, networkx]
+  learn:
+    - "NIST SP 800-30 Rev.1: https://csrc.nist.gov/pubs/sp/800/30/r1/final"
+    - "OCTAVE Allegro - SEI technical report CMU/SEI-2007-TR-012 (search the report number on https://insights.sei.cmu.edu)"
+    - "networkx articulation points: https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.components.articulation_points.html"
+  deliverable: Risk engine with three methods, register, SPOF report.
+  acceptance:
+    - Switching method changes scores and the explanation states which method was used.
+    - Hand-worked examples match computed values.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-08
+  title: Live risk updates from Red findings and Blue incidents (inherent up, residual only with evidence)
+  owner: Ahmed
+  support: [Yassin, Omar]
+  priority: P0
+  status: Not Started
+  phase: "3 - Integration & evaluation"
+  milestone: M4
+  week: W4-W5
+  module: GRC
+  effort_h: 7
+  deps: [GRC-07, INT-03, INT-06]
+  req: [419-P2, 419-I2, 419-I3, BONUS-3B, BONUS-7]
+  objective: The risk register reacts to real events and shows why each score changed.
+  what: >-
+    On a verified finding - raise likelihood using CVSS exploitability, chain length and asset exposure;
+    flag compliance drift for mapped controls. On an incident - contained lowers current exposure but NOT
+    residual risk; remediated + passing retest lowers residual risk. Every change writes a risk_update
+    record with the triggering event ID and a trace link. Duplicate events do not double-count.
+  why: >-
+    The 419 interoperability line (20%) and the core of the integrated demo. "Risk only decreases with
+    evidence" is a strong governance argument.
+  steps:
+    - Write the update rules as a documented table in services/grc/README.md.
+    - Implement handlers for finding.verified and incident.updated.
+    - Write tests - duplicate finding, incident before finding (pending correlation), containment without remediation.
+    - Show a risk timeline per asset (API + UI).
+  tools: [Python, FastAPI]
+  learn:
+    - "CVSS v3.1 specification: https://www.first.org/cvss/v3-1/specification-document"
+  deliverable: Update handlers, rule table, tests, risk timeline API.
+  acceptance:
+    - Replaying the same finding twice changes risk once.
+    - Containment alone does not reduce residual risk (test).
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-09
+  title: BIA validator, resumption-site recommender and SLA clause auditor
+  owner: Ahmed
+  support: [Hamza]
+  priority: P0
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M3
+  week: W4
+  module: GRC
+  effort_h: 7
+  deps: [GRC-01]
+  req: [419-P4, 419-A1, 419-V4]
+  objective: Validate recovery requirements correctly and recommend recovery strategies within budget.
+  what: >-
+    For each asset check RTO + WRT <= MTD and, separately, backup_interval <= RPO. Report each
+    violation separately with values. Recommend a site type (cold/warm/hot/mirrored/shared) from RTO
+    and budget using a documented table. LLM-assisted SLA audit flags vague terms ("reasonable efforts",
+    no numeric uptime, no penalty) in synthetic vendor SLAs, with quoted clauses.
+  why: 419 Pillar IV and the AI/automation rubric line "corrected BIA math validation".
+  steps:
+    - Implement validation functions with unit tests (including the two seeded violations).
+    - Write the site recommendation table (RTO bands x cost) with sources (NIST SP 800-34).
+    - Write 3 synthetic SLAs (one good, two vague) in data/horusmart/slas/.
+    - Implement SLA audit with quote verification.
+  tools: [Python, LLM]
+  learn:
+    - "NIST SP 800-34 Rev.1: https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+  deliverable: BIA report, site recommendations, SLA audit report.
+  acceptance:
+    - Both seeded violations are reported separately (G-3).
+    - Vague SLA clauses are flagged with quotes.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-10
+  title: Human-in-the-loop sign-off, automated AARs and breach-notification timelines
+  owner: Ahmed
+  support: [Omar]
+  priority: P0
+  status: Not Started
+  phase: "3 - Integration & evaluation"
+  milestone: M4
+  week: W5
+  module: GRC
+  effort_h: 8
+  deps: [GRC-08, INT-06]
+  req: [419-P3, 419-P4, 419-A2, 419-A3, BONUS-6]
+  objective: AI recommends, a named human decides - and every incident produces a structured after-action review.
+  what: >-
+    Risk acceptance and policy exceptions require a CISO/Risk Owner sign-off record (who, when,
+    justification) written to the hash-chained audit log; the API refuses to apply them without it.
+    From Blue incident timelines generate an AAR draft (timeline, MTTD/MTTC/MTTR, what worked,
+    what failed, policy updates) labelled ai_generated until approved. Generate a breach-notification
+    timeline (GDPR 72 h from awareness; PDPL deadline configurable) and a CSIRT escalation matrix.
+  why: 419 rubric AI line explicitly lists automated AARs and HITL CISO sign-off.
+  steps:
+    - Implement roles (analyst, risk_owner, ciso) with simple API keys or login.
+    - Implement sign-off endpoint and enforcement + audit log entry.
+    - Implement AAR generator (template + LLM narrative + metric table).
+    - Implement notification timeline calculator with configurable rules (data/notification_rules.yaml).
+    - Test - acceptance without sign-off is refused.
+  tools: [FastAPI, Jinja2, LLM]
+  learn:
+    - "GDPR Art. 33 (72-hour notification): https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+  deliverable: Sign-off flow, AAR drafts, notification timelines.
+  acceptance:
+    - Risk acceptance without CISO sign-off returns 403 (test).
+    - An AAR is generated automatically after an incident is closed.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-11
+  title: Budget-constrained risk-treatment optimizer (CP-SAT) for Mitigate/Transfer/Avoid/Accept
+  owner: Hamza
+  support: [Ahmed]
+  priority: P0
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M3
+  week: W4-W5
+  module: GRC
+  effort_h: 7
+  deps: [GRC-07]
+  req: [419-P3, 419-A1, 419-V5]
+  objective: Recommend the highest risk-reduction set of safeguards within a strict budget, with explanation.
+  what: >-
+    0/1 optimization with OR-Tools CP-SAT - variables per (risk, treatment option); constraints -
+    total cost <= budget, at most one treatment per risk, safeguard dependencies, shared safeguards
+    counted once; objective - maximize total risk reduction (or ROI). Transfer = insurance premium
+    option; Avoid = remove asset/service option with business cost; Accept = zero cost, needs sign-off
+    (GRC-10). Validate against brute force on small instances.
+  why: 419 Pillar III and AI/automation rubric line. Hamza has prior OR-Tools experience.
+  steps:
+    - Define safeguard catalog data/horusmart/safeguards.yaml (synthetic costs and effects).
+    - Build the CP-SAT model; return chosen set + explanation (marginal value per safeguard).
+    - Write brute-force checker for up to 12 options; compare results in tests.
+    - Budget sweep for the report (QA-04 helps with plots).
+    - Expose POST /api/v1/optimize.
+  tools: [OR-Tools CP-SAT, Python]
+  learn:
+    - "OR-Tools CP-SAT: https://developers.google.com/optimization/cp/cp_solver"
+  deliverable: Optimizer API + brute-force validation tests + budget sweep data.
+  acceptance:
+    - Optimizer equals brute force on all small test instances.
+    - Result explains why each safeguard was selected or skipped.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-12
+  title: Policy hierarchy generation (policy -> standard -> procedure) with approval states
+  owner: Ahmed
+  support: []
+  priority: P1
+  status: Not Started
+  phase: "3 - Integration & evaluation"
+  milestone: M4
+  week: W5-W6
+  module: GRC
+  effort_h: 5
+  deps: [GRC-05]
+  req: [419-P1]
+  objective: Generate different tiers of security documentation linked to mapped requirements.
+  what: >-
+    For a selected control area (e.g., access control), generate an executive policy statement, a
+    standard (measurable requirements), and an operational procedure (steps), each linked to source
+    requirements and labelled draft -> approved after human review.
+  why: Pillar I design question on policy hierarchy. Answers it with a working feature.
+  steps:
+    - Define templates per tier with required sections.
+    - Generate drafts with LLM; attach requirement links.
+    - Add approval state transitions and store in the traceability graph.
+  tools: [LLM, Jinja2]
+  learn: []
+  deliverable: Three linked documents for one control area.
+  acceptance:
+    - Each document lists its source requirements and approval state.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: GRC-13
+  title: AI model governance register (ISO/IEC 42001, GDPR/PDPL) for TRIAD's own AI components
+  owner: Ahmed
+  support: [Omar, Ganna]
+  priority: P1
+  status: Not Started
+  phase: "3 - Integration & evaluation"
+  milestone: M4
+  week: W5-W6
+  module: GRC
+  effort_h: 4
+  deps: [AI-04]
+  req: [419-P1, BONUS-5]
+  objective: Govern the Red and Blue AI models - purpose, data, autonomy limits, risks, controls.
+  what: >-
+    An AI inventory (model, version, owner, purpose, data used, personal data yes/no, autonomy
+    level, allowed actions, human oversight, evaluation results, known failure modes) for every AI
+    component in TRIAD, plus a model risk assessment using the GRC risk engine.
+  why: Pillar I explicitly asks how GRC governs Red/Blue AI (ISO 42001, data minimization, privilege boundaries).
+  steps:
+    - Collect model cards from Omar (AI-04) and Ganna (AI-03).
+    - Store in ai_inventory table; show in UI.
+    - Run risk assessment for 3 AI components.
+  tools: [GRC service]
+  learn:
+    - "ISO/IEC 42001 overview: https://www.iso.org/standard/81230.html"
+  deliverable: AI inventory with risk assessments.
+  acceptance:
+    - Every AI component in ARCHITECTURE.md appears in the inventory with an autonomy boundary.
+  issue: ""
+  pr: ""
+  evidence: ""
