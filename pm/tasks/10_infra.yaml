@@ -1,0 +1,393 @@
+# Infrastructure and lab tasks. Main owner: Hamza (Blue Co-Lead & Infrastructure).
+
+- id: INF-01
+  title: Create GitHub repo, branch protection, labels, milestones and board
+  owner: Hamza
+  support: [Yassin]
+  priority: P0
+  status: In Progress
+  phase: "1 - Foundations"
+  milestone: M1
+  week: W1
+  module: INFRA
+  effort_h: 4
+  deps: [PM-01]
+  req: [418-R5, 411-R5, 419-R5, BONUS-2]
+  objective: Give the team one protected repository with a working task board on day 2.
+  what: >-
+    Create the private repo, push this package, protect main, create labels and milestones,
+    create the GitHub Project board and import the backlog. Follow docs/GITHUB_SETUP.md exactly.
+  why: >-
+    The contract requires a protected main, Conventional Commits and a Projects board.
+    The board is how the leader tracks work.
+  steps:
+    - "[x] Create a private repo named triad under the leader's account or a team organization."
+    - "[x] Push the package contents to main (first and only direct push)."
+    - Run scripts/github/setup_labels.sh and scripts/github/setup_milestones.sh.
+    - Create the Project board with the columns in docs/GITHUB_SETUP.md.
+    - Run python scripts/pm/create_github_issues.py --dry-run, check output, then run without --dry-run.
+    - Enable branch protection on main (1 approval, required status checks, no force push).
+    - Add the issue numbers to pm/tasks/*.yaml (the script prints them) and regenerate.
+  tools: [GitHub, gh CLI, Python 3.11+]
+  learn:
+    - "gh CLI manual: https://cli.github.com/manual/"
+    - "Branch protection: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository"
+  deliverable: Repo URL, protected main, labels, milestones, board with all issues.
+  acceptance:
+    - A direct push to main is rejected.
+    - Every task in TASKS.md has a GitHub issue number.
+    - All five members have write access.
+  issue: ""
+  pr: ""
+  evidence: "Repo https://github.com/Yassinbassam11/TRIAD created by Yassin (private); planning package uploaded to main on 2026-11-29/30. Labels, milestones, board, issues and branch protection still to do."
+
+- id: INF-02
+  title: CI pipeline (lint, tests, contract validation, secret scan, PM check)
+  owner: Hamza
+  support: [Ganna]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M1
+  week: W1
+  module: INFRA
+  effort_h: 5
+  deps: [INF-01]
+  req: [418-R5, 411-R5, 419-R5, BONUS-3C, GEN-02]
+  objective: Every pull request is checked automatically before review.
+  what: >-
+    Enable .github/workflows/ci.yml (provided). Make it pass on main. Add service jobs
+    as services appear. Make CI a required check in branch protection.
+  why: >-
+    Broken contracts or leaked secrets are the most expensive mistakes in an integrated project.
+    CI catches them on every PR.
+  steps:
+    - Read .github/workflows/ci.yml and docs/GITHUB_SETUP.md section "CI".
+    - Push a test branch and open a PR to see all jobs run.
+    - "Fix failures. Expected jobs: lint (ruff), contracts (schema + examples), pm-check, secrets (gitleaks), tests (pytest)."
+    - Add CI as a required status check on main.
+    - Document how to run the same checks locally (make check) in CONTRIBUTING.md.
+  tools: [GitHub Actions, ruff, pytest, jsonschema, gitleaks]
+  learn:
+    - "GitHub Actions quickstart: https://docs.github.com/en/actions/writing-workflows/quickstart"
+    - "Ruff: https://docs.astral.sh/ruff/"
+    - "gitleaks: https://github.com/gitleaks/gitleaks"
+  deliverable: Green CI on main; CI required for merge.
+  acceptance:
+    - A PR that breaks a contract example fails CI.
+    - A PR containing a fake AWS key string fails the secrets job.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INF-03
+  title: Hardware inventory and lab placement plan
+  owner: Hamza
+  support: [Yassin, Omar, Ganna, Ahmed]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M1
+  week: W1
+  module: INFRA
+  effort_h: 3
+  deps: []
+  req: [411-R1, 418-R4, BONUS-6]
+  objective: Decide which machine runs which part of the lab before anyone installs anything.
+  what: >-
+    Collect each member's RAM, CPU cores, GPU (VRAM), free disk and OS. Ask the instructor
+    or department whether a shared lab server exists. Fill docs/lab/LAB_SETUP.md placement table.
+  why: >-
+    The full lab needs roughly 28-32 GB RAM (see ARCHITECTURE.md). One laptop cannot run it.
+    This is the top project risk (R-01).
+  steps:
+    - Post the hardware form (in docs/lab/LAB_SETUP.md) in the team chat.
+    - Ask about a university lab server or spare desktop with 32 GB+ RAM.
+    - "Assign roles: Host A = Blue VMs, Host B = LLM (GPU) + Red targets, Host C = GRC + DB + console."
+    - Decide how hosts connect during the integrated demo (isolated switch or offline hotspot; no internet).
+    - Record the decision as D-021 in DECISIONS.md.
+  tools: [Spreadsheet or Markdown table]
+  learn: []
+  deliverable: Completed placement table and decision D-021.
+  acceptance:
+    - Every component in ARCHITECTURE.md has a host.
+    - Total RAM per host is within its capacity with 20% spare.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INF-04
+  title: Docker Compose skeleton with profiles, isolated networks, Postgres and Redis
+  owner: Hamza
+  support: [Yassin]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M2
+  week: W1-W2
+  module: INFRA
+  effort_h: 8
+  deps: [INF-01, INF-03]
+  req: [418-R5, 411-R5, 419-R5, 418-R4]
+  objective: One command starts any subsystem alone or all three together.
+  what: >-
+    Turn the provided docker-compose.yml skeleton into a working file. Profiles - red, blue,
+    grc, targets, all. Networks - lab_targets (internal, no internet), platform (services), and
+    no published ports on 0.0.0.0. Postgres 16 with pgvector, Redis 7, health checks.
+  why: >-
+    Each course must be reproducible with Docker. Profiles keep each course independently
+    demonstrable, as the bonus rules require.
+  steps:
+    - Read docker-compose.yml comments and ARCHITECTURE.md section "Deployment".
+    - Create a placeholder FastAPI "hello" container per service (red-api, blue-api, grc-api).
+    - Mark lab_targets as internal - true so containers on it cannot reach the internet.
+    - Bind published ports to 127.0.0.1 only.
+    - Add health checks and depends_on with condition service_healthy.
+    - Init script creates schemas red, blue, grc, common in Postgres and enables pgvector.
+    - Write "docker compose --profile all up" instructions in README.md.
+  tools: [Docker, Docker Compose v2]
+  learn:
+    - "Compose profiles: https://docs.docker.com/compose/how-tos/profiles/"
+    - "Compose networks: https://docs.docker.com/compose/how-tos/networking/"
+  deliverable: Working docker-compose.yml; all placeholder services healthy.
+  acceptance:
+    - "docker compose --profile all up -d then docker compose ps shows all healthy."
+    - A container on lab_targets cannot curl https://example.com.
+    - "docker compose --profile grc up starts only GRC + DB."
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INF-05
+  title: Blue lab network - OPNsense, Ubuntu server, attacker VM, host-only segments
+  owner: Hamza
+  support: [Omar]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M2
+  week: W1-W2
+  module: INFRA
+  effort_h: 9
+  deps: [INF-03]
+  req: [411-R1, 411-R4, 411-G1]
+  objective: Build the isolated enterprise network that Blue monitors and that attack scenarios run in.
+  what: >-
+    On Host A create host-only networks for the segments in docs/lab/LAB_SETUP.md (internal,
+    DMZ, management). Install OPNsense as the gateway/firewall with Suricata enabled, one
+    Ubuntu 24.04 server (auditd, rsyslog), and one Kali attacker VM. Take clean snapshots.
+  why: Blue must collect firewall, IDS and Linux telemetry from real systems, and all attacks must stay isolated.
+  steps:
+    - Create host-only networks (VirtualBox or VMware) with no NAT adapter on lab VMs.
+    - Install OPNsense; assign interfaces per segment; enable Suricata in IDS mode on internal.
+    - Enable OPNsense remote syslog to the collector IP and create an API key (store in .env only).
+    - Install Ubuntu server; enable auditd with the rules from docs/lab/LAB_SETUP.md.
+    - Install Kali on the attacker segment.
+    - Verify that no lab VM can reach the internet (ping 8.8.8.8 fails).
+    - Snapshot every VM as "clean-baseline".
+  tools: [VirtualBox or VMware Workstation, OPNsense, Ubuntu 24.04, Kali Linux]
+  learn:
+    - "OPNsense docs: https://docs.opnsense.org/"
+    - "OPNsense API: https://docs.opnsense.org/development/api.html"
+    - "Suricata: https://docs.suricata.io/"
+  deliverable: Running VMs, snapshots, IP plan filled in docs/lab/LAB_SETUP.md.
+  acceptance:
+    - OPNsense syslog lines arrive at the collector host (test with nc -lu 5514).
+    - Lab VMs have no internet route.
+    - Each VM has a clean-baseline snapshot.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INF-06
+  title: Windows AD domain with Sysmon and audit policy
+  owner: Omar
+  support: [Hamza]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M2
+  week: W1-W2
+  module: INFRA
+  effort_h: 8
+  deps: [INF-05]
+  req: [411-R1, 411-R4, 411-G1]
+  objective: Create the Windows/Active Directory part of the enterprise (needed for Kerberoasting and password spraying).
+  what: >-
+    Install Windows Server (evaluation) as domain controller for horusmart.lab, one Windows
+    client joined to the domain, Sysmon with a community config, and advanced audit policy
+    that produces events 4624, 4625, 4768, 4769, 4771, 4720, 4732.
+  why: Two of the five required Blue techniques (T1558.003, T1110.003) need a real AD domain.
+  steps:
+    - Download Windows Server evaluation ISO from the Microsoft Evaluation Center (180-day licence).
+    - Promote to DC for horusmart.lab; create users from docs/lab/LAB_SETUP.md (including one SPN service account with a weak password for Kerberoasting).
+    - Join a Windows 10/11 evaluation client.
+    - Install Sysmon with the sysmon-modular or SwiftOnSecurity config.
+    - Enable "Audit Kerberos Service Ticket Operations" and "Audit Logon" (Success and Failure) by GPO.
+    - Snapshot both VMs as clean-baseline.
+  tools: [Windows Server evaluation, Sysmon, Group Policy]
+  learn:
+    - "Microsoft Evaluation Center: https://www.microsoft.com/en-us/evalcenter"
+    - "Sysmon: https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon"
+    - "sysmon-modular: https://github.com/olafhartong/sysmon-modular"
+  deliverable: Working domain; event IDs visible in Event Viewer; snapshots.
+  acceptance:
+    - A failed domain logon creates event 4625 or 4771 on the DC.
+    - Requesting a service ticket creates event 4769.
+    - Sysmon Operational log shows process creation (Event ID 1).
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INF-07
+  title: Multi-vendor devices - FortiGate-VM permanent trial and Cisco ASAv (CML-Free) or recorded logs
+  owner: Hamza
+  support: [Omar]
+  priority: P1
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M3
+  week: W2-W3
+  module: INFRA
+  effort_h: 7
+  deps: [INF-05]
+  req: [411-R1, 411-G1, 411-R3]
+  objective: Produce real Fortinet and Cisco telemetry and test containment APIs, so the vendor-agnostic claim is backed by real devices.
+  what: >-
+    Spike first (2 h) - check if FortiGate-VM permanent trial runs on Host A and whether its REST
+    API works under the trial limits. Then do the same for Cisco ASAv inside Cisco Modeling Labs Free.
+    If a device cannot run, record real-format sample logs from vendor documentation and mark
+    the adapter as "simulated" (see decision D-008).
+  why: >-
+    The 411 core rubric (30%) names Fortinet and Cisco. The proposal made them optional, which
+    risks marks. Trial limits (1 vCPU, 2 GB RAM, 3 interfaces/policies/routes for FortiGate) are enough for a lab.
+  steps:
+    - Create a FortiCloud account; deploy FortiGate-VM; apply the permanent evaluation licence.
+    - Create ONE deny policy that uses an address group TS_BLOCKLIST (this fits the 3-policy limit).
+    - Create a REST API admin; test adding an address to TS_BLOCKLIST with curl from the lab.
+    - Send FortiGate syslog to the collector.
+    - Install CML-Free if RAM allows; run one ASAv node; send syslog to the collector.
+    - If either device fails, document why and collect sample log lines for parser tests.
+    - Record results in DECISIONS.md (D-008 outcome).
+  tools: [FortiGate-VM, Cisco Modeling Labs Free, curl]
+  learn:
+    - "FortiGate-VM permanent trial: https://docs.fortinet.com/document/fortigate/7.4.6/administration-guide/441460"
+    - "CML-Free: https://developer.cisco.com/docs/modeling-labs/cml-free/"
+  deliverable: Working device(s) or documented simulated fallback with sample logs.
+  acceptance:
+    - At least one non-open-source vendor produces logs that reach the collector, OR the fallback is approved in D-008.
+    - API block test result recorded (success or documented failure).
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INF-08
+  title: Lab isolation preflight check script
+  owner: Hamza
+  support: [Yassin]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M2
+  week: W2
+  module: INFRA
+  effort_h: 4
+  deps: [INF-04]
+  req: [418-R4, 411-R4, BONUS-6]
+  objective: Prove before every demo that nothing in the lab can reach the internet or university network.
+  what: >-
+    Write scripts/preflight.py - checks Docker lab network has internal - true, lab containers
+    cannot resolve or reach public hosts, the Red allowlist contains only lab ranges, and
+    SOAR adapters point only to lab IPs. Exit code non-zero on any failure.
+  why: >-
+    Attacking unauthorized infrastructure means project failure. A repeatable check is also
+    good evidence for the "guardrails" rubric items.
+  steps:
+    - List the checks in docs/lab/LAB_SETUP.md section "Preflight".
+    - Implement each check as a small function that returns PASS/FAIL with a reason.
+    - Run it from make preflight and print a table.
+    - Add a screenshot of a passing run to docs/evidence/.
+  tools: [Python, Docker SDK or subprocess]
+  learn: []
+  deliverable: scripts/preflight.py and make preflight target.
+  acceptance:
+    - Preflight fails if you temporarily remove internal - true from the lab network.
+    - Preflight passes on the clean lab.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INF-09
+  title: Red targets and instrumented reverse proxy (Juice Shop, crAPI, nginx + ModSecurity, OOB listener)
+  owner: Hamza
+  support: [Yassin]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M2
+  week: W2
+  module: INFRA
+  effort_h: 6
+  deps: [INF-04]
+  req: [418-R1, 418-R4, 411-R4, BONUS-3B]
+  objective: Run the vulnerable targets behind a proxy that logs every request (including X-Exercise-Run-ID) for Blue.
+  what: >-
+    Add OWASP Juice Shop and OWASP crAPI to the targets profile on the lab_targets network.
+    Put nginx with ModSecurity + OWASP CRS (detection-only by default) in front. Log JSON access
+    logs including the X-Exercise-Run-ID header, and ship them to Blue. Add a tiny OOB callback
+    listener (HTTP + DNS) inside the lab for SSRF and XSS verification.
+  why: >-
+    Without this, Blue cannot see Red's web attacks and the integrated scenario breaks. ModSecurity
+    is also used later for Blue virtual patches (BLU-09) and the Red WAF stretch (RED-10).
+  steps:
+    - Add juice-shop and crapi services (use the official crAPI compose file as a reference).
+    - Add nginx-modsecurity container (owasp/modsecurity-crs image) with SecRuleEngine DetectionOnly.
+    - Configure log_format json including $http_x_exercise_run_id.
+    - Mount the logs to a volume read by the Blue collector.
+    - Add oob-listener (small FastAPI app + dnslib) that records callbacks with a token.
+    - Add the target hostnames to the GRC asset register (coordinate with Ahmed, GRC-01).
+  tools: [Docker, nginx, ModSecurity, OWASP CRS, OWASP Juice Shop, OWASP crAPI]
+  learn:
+    - "Juice Shop: https://github.com/juice-shop/juice-shop"
+    - "crAPI: https://github.com/OWASP/crAPI"
+    - "OWASP CRS: https://coreruleset.org/"
+  deliverable: targets profile running; JSON access logs with run ID; OOB listener.
+  acceptance:
+    - A curl with X-Exercise-Run-ID - EXR-TEST appears in the proxy JSON log.
+    - OOB listener records a callback with the expected token.
+    - Targets cannot reach the internet.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INF-10
+  title: Reproducible deployment - make targets, reset/snapshot procedure, setup guide
+  owner: Hamza
+  support: [Ganna]
+  priority: P1
+  status: Not Started
+  phase: "4 - Deliverables"
+  milestone: M5
+  week: W6-W7
+  module: INFRA
+  effort_h: 5
+  deps: [INT-08]
+  req: [418-R5, 411-R5, 419-R5, BONUS-9]
+  objective: A grader can rebuild the system from the README on a fresh machine.
+  what: >-
+    Finalize Makefile targets (up, down, reset, seed, preflight, demo, test). Write the
+    deployment and user guide section used by all three reports. Test on a second machine.
+  why: All three rubrics grade a reproducible Docker/GitHub repo (15% dimension).
+  steps:
+    - List every manual step currently needed; automate or document each.
+    - Write docs/DEPLOYMENT.md with .env explanation and API usage examples.
+    - Ask a teammate who did not build it (Ganna) to follow the guide on her machine.
+    - Fix every step where she got stuck.
+  tools: [Make, Docker]
+  learn: []
+  deliverable: docs/DEPLOYMENT.md and working make targets, verified by a second person.
+  acceptance:
+    - A second member reproduces the stack from a fresh clone without help.
+  issue: ""
+  pr: ""
+  evidence: ""
