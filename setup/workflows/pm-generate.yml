@@ -1,0 +1,41 @@
+name: PM generate
+
+# Rebuilds generated project-management files from pm/tasks/*.yaml and docs/requirements.yaml
+# and commits them back to main, so the dashboard and member files never drift from the task data.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pm/**"
+      - "docs/requirements.yaml"
+      - "docs/REQUIREMENTS.md"
+      - "scripts/pm/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pm-generate
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pyyaml
+      - run: python scripts/pm/generate.py
+      - name: Commit regenerated files
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add pm docs/REQUIREMENTS.md
+            git commit -m "chore(pm): regenerate dashboard, registry and member files"
+            git push
+          else
+            echo "Generated files already up to date."
+          fi
