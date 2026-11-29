@@ -1,0 +1,366 @@
+# Integration tasks (shared contracts, common library, end-to-end scenario).
+
+- id: INT-01
+  title: Freeze shared contracts v1 (envelope, asset profile, finding with chain, incident)
+  owner: Yassin
+  support: [Ahmed, Omar]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M1
+  week: W1
+  module: INTEGRATION
+  effort_h: 6
+  deps: [PM-01]
+  req: [418-I1, 418-I2, 411-I1, 411-I3, 419-I1, 419-I2, 419-I3, BONUS-3C, BONUS-9]
+  objective: Agree on the exact JSON that moves between Red, Blue and GRC before anyone writes producer or consumer code.
+  what: >-
+    Review the DRAFT schemas in contracts/schemas/ and examples in contracts/examples/.
+    Change what the team disagrees with, then tag them v1.0.0. Generate Pydantic models in
+    libs/triad_common/contracts.py from the schemas (or write them by hand and test both agree).
+  why: >-
+    Late schema changes are the main cause of last-minute integration failure. Every
+    cross-course rubric line (20% in each course, 45% of the bonus) depends on these contracts.
+  steps:
+    - Read docs/integration/CONTRACTS.md (field-by-field explanation).
+    - Hold a 45-minute contract review with Ahmed (GRC consumer) and Omar (Blue consumer).
+    - Update schemas and examples; run python scripts/validate_contracts.py.
+    - Write Pydantic v2 models matching the schemas; add a test that every valid example parses and every invalid one fails.
+    - Set schema_version 1.0.0 and record "Contracts v1 frozen" in CHANGELOG.md and DECISIONS.md (D-010).
+    - "Rule after freeze: any change needs a PR labelled contract-change approved by Red, Blue and GRC owners."
+  tools: [JSON Schema 2020-12, Pydantic v2, pytest]
+  learn:
+    - "JSON Schema: https://json-schema.org/learn/getting-started-step-by-step"
+    - "Pydantic: https://docs.pydantic.dev/latest/"
+  deliverable: contracts v1.0.0 + Pydantic models + tests, merged to main.
+  acceptance:
+    - CI contract job passes.
+    - All three subsystem owners approved the PR.
+    - CHANGELOG.md records the freeze.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INT-02
+  title: Shared conventions - IDs, timestamps, severity, status transitions, metric definitions
+  owner: Yassin
+  support: [Ahmed, Omar]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M1
+  week: W1
+  module: INTEGRATION
+  effort_h: 2
+  deps: [INT-01]
+  req: [BONUS-3C, 411-I3]
+  objective: Make sure all three systems mean the same thing by "critical", "contained" or "MTTD".
+  what: >-
+    Review and approve docs/integration/CONVENTIONS.md (draft provided) - ID formats, UTC
+    timestamps, criticality tiers, severity mapping, finding/incident state machines and
+    exact MTTD/MTTC/MTTR start and stop events.
+  why: The bonus rubric grades "consistent identifiers and semantics" (20%). Wrong metric definitions break GRC AARs.
+  steps:
+    - Read the draft with Ahmed and Omar.
+    - Confirm the tier scale (1 = most critical) and the severity matrix.
+    - Confirm metric definitions and who records each timestamp.
+    - Mark the file Approved and link it from CONTRACTS.md.
+  tools: [Markdown]
+  learn: []
+  deliverable: Approved docs/integration/CONVENTIONS.md.
+  acceptance:
+    - File status is Approved and signed off by Red, Blue and GRC owners in the PR.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INT-03
+  title: triad_common reliability layer - outbox/retry client, idempotent receiver, dead-letter store
+  owner: Hamza
+  support: [Yassin]
+  priority: P0
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M3
+  week: W2-W3
+  module: INTEGRATION
+  effort_h: 9
+  deps: [INT-01, INF-04]
+  req: [BONUS-3C, BONUS-4, 418-I2, 411-I3, 419-I2, 419-I3]
+  objective: Every cross-system event is validated, delivered at least once, processed exactly once, and never silently lost.
+  what: >-
+    Build a small Python package used by all three services - (1) send_event() writes to an
+    outbox table and a background worker POSTs with exponential back-off; (2) a FastAPI
+    dependency that validates the envelope + payload schema, rejects duplicates by event_id,
+    and stores malformed events in a dead_letter table with the reason; (3) helpers for UTC
+    timestamps and ID generation.
+  why: >-
+    The bonus rubric grades handling of duplicate, delayed, missing, malformed and out-of-order
+    events (data integrity 20%, resilience 15%). Doing it once in a shared library avoids three
+    different buggy versions.
+  steps:
+    - Read ARCHITECTURE.md section "Integration reliability" and the "transactional outbox" pattern.
+    - Create tables common.outbox, common.processed_events, common.dead_letter (SQL in libs/triad_common/README.md).
+    - Implement send_event(event, destination_url) and the retry worker (1s, 2s, 4s ... max 5 min).
+    - Implement validate_and_dedupe() FastAPI dependency; return 202 for duplicates, 422 + dead-letter for invalid.
+    - Add an out-of-order rule - incident referencing an unknown finding is stored as pending_correlation.
+    - Write unit tests for each behaviour (duplicate, malformed, receiver down, out-of-order).
+  tools: [Python, FastAPI, SQLAlchemy or psycopg, pytest]
+  learn:
+    - "Transactional outbox pattern: https://microservices.io/patterns/data/transactional-outbox.html"
+    - "Idempotent consumer: https://microservices.io/patterns/communication-style/idempotent-consumer.html"
+  deliverable: libs/triad_common with tests (coverage of the four failure cases).
+  acceptance:
+    - Sending the same event twice creates one record.
+    - A malformed event returns 422 and appears in dead_letter with a reason.
+    - Stopping the receiver for 2 minutes then restarting delivers all queued events.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INT-04
+  title: Mock peer services and payload fixtures
+  owner: Ganna
+  support: [Yassin]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M2
+  week: W1-W2
+  module: INTEGRATION
+  effort_h: 5
+  deps: [INT-01]
+  req: [418-R5, 411-R5, 419-R5]
+  objective: Let each subsystem be built and demoed alone, using realistic fake peers.
+  what: >-
+    Build tests/mocks/ - a mock GRC server (serves asset profiles, accepts findings and incidents,
+    logs them), a mock Red emitter (sends valid, duplicate, malformed and chained findings), and a
+    mock Blue emitter (sends incidents). Use the contract examples as fixtures.
+  why: >-
+    Each course requires "mock peer-course JSON payloads" in its repository. Mocks also let
+    members work in parallel without waiting for each other.
+  steps:
+    - Create a FastAPI app tests/mocks/mock_grc.py serving contracts/examples/valid/asset_profiles.json.
+    - Create CLI scripts mock_red.py and mock_blue.py with --scenario normal|duplicate|malformed|late.
+    - Add docker compose profile mocks.
+    - Document usage in tests/mocks/README.md.
+  tools: [Python, FastAPI, httpx]
+  learn:
+    - "FastAPI tutorial: https://fastapi.tiangolo.com/tutorial/"
+  deliverable: Runnable mocks + README.
+  acceptance:
+    - Red can fetch asset profiles from mock_grc.
+    - mock_red --scenario malformed produces an event rejected by a schema-validating receiver.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INT-05
+  title: Walking skeleton - one stub event flows GRC -> Red -> Blue -> GRC
+  owner: Yassin
+  support: [Omar, Ganna, Hamza, Ahmed]
+  priority: P0
+  status: Not Started
+  phase: "1 - Foundations"
+  milestone: M2
+  week: W2
+  module: INTEGRATION
+  effort_h: 5
+  deps: [INT-01, INF-04, GRC-02, INT-04]
+  req: [BONUS-1, BONUS-3B]
+  objective: Prove the integration path works end to end with stub logic in week 2, not week 7.
+  what: >-
+    Each service gets the thinnest real version - Red fetches profiles and posts a hard-coded
+    finding; Blue receives it, creates a stub incident and posts it to GRC; GRC stores both and
+    shows them under the same exercise_run_id.
+  why: >-
+    The handout warns against disconnected systems. A walking skeleton makes integration
+    problems visible while they are still cheap to fix.
+  steps:
+    - Agree a test run ID EXR-20261201-SKEL.
+    - Red - GET /api/v1/assets/profile; POST a fixed finding to GRC and Blue.
+    - Blue - accept POST /api/v1/findings; create stub incident; POST to GRC /api/v1/incidents.
+    - GRC - store and expose GET /api/v1/trace/EXR-20261201-SKEL.
+    - Write tests/integration/test_skeleton.py that runs the flow in docker compose.
+    - Add the test to CI (or a nightly workflow if too slow).
+  tools: [Docker Compose, pytest, httpx]
+  learn: []
+  deliverable: Passing tests/integration/test_skeleton.py.
+  acceptance:
+    - The trace endpoint returns asset, finding and incident linked by one run ID.
+    - Test runs from a clean clone with one make command.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INT-06
+  title: Hash-chained audit log and trace ledger
+  owner: Ahmed
+  support: [Yassin]
+  priority: P0
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M3
+  week: W3
+  module: INTEGRATION
+  effort_h: 5
+  deps: [INT-03, GRC-02]
+  req: [BONUS-3D, BONUS-6, BONUS-9, 419-G2, 411-G3]
+  objective: Any risk can be traced back to its finding, telemetry, action and approval, and approvals cannot be silently edited.
+  what: >-
+    In GRC, keep a trace_links table (from_id, to_id, relation, source_event_id) and an
+    append-only audit_log where each row stores sha256(previous_hash + row_content). Provide
+    GET /api/v1/trace/{exercise_run_id} and GET /api/v1/audit/verify.
+  why: >-
+    The bonus asks for traceability from asset to AAR and for auditable human approvals.
+    A hash chain makes tampering detectable, which is easy to demonstrate in the defense.
+  steps:
+    - Design the trace link relations (asset->finding, finding->incident, incident->containment, containment->risk_update, risk_update->aar).
+    - Write links automatically when GRC ingests findings and incidents.
+    - Implement audit_log insert with hash chaining; implement verify endpoint.
+    - Test - modify one row directly in SQL; verify must report the broken position.
+  tools: [PostgreSQL, Python hashlib, FastAPI]
+  learn:
+    - "Tamper-evident logging - Crosby and Wallach, Efficient Data Structures for Tamper-Evident Logging, USENIX Security 2009 (search on https://www.usenix.org)"
+  deliverable: Trace and audit endpoints with tests.
+  acceptance:
+    - Trace for a run returns the full chain of linked records.
+    - Tampering with one audit row is detected by /audit/verify.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INT-07
+  title: Stale-context degraded mode (asset profile cache with validity window)
+  owner: Ganna
+  support: [Hamza, Omar]
+  priority: P1
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M4
+  week: W4
+  module: INTEGRATION
+  effort_h: 3
+  deps: [INT-03]
+  req: [BONUS-4, BONUS-8]
+  objective: If GRC is down, Red and Blue keep working safely using the last known asset profiles.
+  what: >-
+    Add a profile client to triad_common that caches the last profiles with profile_version
+    and valid_until. When GRC is unreachable or the cache has expired, return the cached data
+    with stale=true. Blue must then require human approval for high-impact actions on tier 1-2 assets.
+  why: The bonus explicitly tests "stale asset data" and "partial subsystem availability".
+  steps:
+    - Implement get_asset_profiles() with cache file or table.
+    - Add stale flag to the result and log a warning event.
+    - Coordinate with Omar so the policy gate (BLU-07) reads the stale flag.
+    - Test with GRC container stopped.
+  tools: [Python]
+  learn: []
+  deliverable: Profile client with stale mode + test.
+  acceptance:
+    - With GRC stopped, Red still prioritizes using cached profiles and logs stale-context.
+    - Blue refuses auto-isolation of a tier-1 asset while stale.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INT-08
+  title: Purple Team scenario runner (one command, one exercise_run_id)
+  owner: Yassin
+  support: [Omar, Ganna, Hamza, Ahmed]
+  priority: P0
+  status: Not Started
+  phase: "3 - Integration & evaluation"
+  milestone: M4
+  week: W5-W6
+  module: INTEGRATION
+  effort_h: 6
+  deps: [RED-08, BLU-08, GRC-08, INT-06]
+  req: [BONUS-1, BONUS-3B, BONUS-7, BONUS-9]
+  objective: Run the five-step bonus demonstration reliably on demand.
+  what: >-
+    scripts/purple_run.py creates a run ID, resets the lab state, tells GRC to publish profiles,
+    starts the Red agent with scope, waits for Blue detection and containment, waits for GRC risk
+    update and AAR, then prints and saves the trace (JSON + Markdown) to docs/evidence/runs/.
+  why: The bonus demo must be one continuous scenario. A runner makes rehearsals repeatable and produces timestamped evidence.
+  steps:
+    - Write the scenario as ordered stages with timeouts.
+    - Call existing APIs only (no shortcuts that bypass the services).
+    - Save every stage result with timestamps.
+    - Run it three times; fix flaky stages.
+  tools: [Python, httpx]
+  learn: []
+  deliverable: scripts/purple_run.py and three saved run traces.
+  acceptance:
+    - Three consecutive runs complete; each trace links asset -> finding -> incident -> containment -> risk update -> AAR.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INT-09
+  title: Closed-loop evasion round (Red tries to evade Blue live)
+  owner: Yassin
+  support: [Omar, Ganna]
+  priority: P2
+  status: Not Started
+  phase: "3 - Integration & evaluation"
+  milestone: M5
+  week: W7
+  module: INTEGRATION
+  effort_h: 5
+  deps: [INT-08, QA-03, RED-10]
+  req: [BONUS-4]
+  objective: Earn the extra credit by showing Red adapting to evade detection and Blue still detecting, explaining or failing safely.
+  what: >-
+    Give the Red agent a goal - "complete the chain without triggering a Blue containment". Allow
+    timing, encoding and path variation. Record what Blue detected, the explanations and GRC's
+    residual risk change, including failures.
+  why: Extra credit inside the bonus. Honest reporting of failures is explicitly valued.
+  steps:
+    - Define the evasion budget (max requests, variations allowed).
+    - Run three rounds; save traces.
+    - Write a one-page analysis - what evaded, why, what Blue's metrics show.
+  tools: [Red agent, Blue pipeline, GRC]
+  learn: []
+  deliverable: Three round traces + one-page analysis in docs/evidence/.
+  acceptance:
+    - Analysis states clearly what failed and why, with evidence.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: INT-10
+  title: Policy-to-Proof minimal loop (control -> approved test spec -> Red test -> retest -> evidence)
+  owner: Ahmed
+  support: [Yassin, Omar]
+  priority: P2
+  status: Not Started
+  phase: "3 - Integration & evaluation"
+  milestone: M5
+  week: W6-W7
+  module: INTEGRATION
+  effort_h: 5
+  deps: [GRC-08, RED-09, BLU-09]
+  req: [BONUS-3D, PROPOSAL-A5]
+  objective: Show the team's distinguishing feature in a bounded form, reusing parts already built.
+  what: >-
+    For ONE mapped access-control requirement, create a test_spec record (requirement_id,
+    control_id, asset_id, expected behaviour, oracle, scope, approval). After human approval,
+    Red runs the matching test; after Blue's virtual patch, Red retests; GRC stores both
+    results as control evidence (passed / failed / inconclusive).
+  why: >-
+    It is the team's innovation from the proposal (aim A5). It is P2 because all mandatory
+    items must work first.
+  steps:
+    - Add test_spec table and an approval step in the GRC UI.
+    - Add a Red API endpoint to run a single approved test spec.
+    - Link test results to the control in the traceability graph.
+    - Demo with the BOLA scenario.
+  tools: [GRC service, Red agent]
+  learn: []
+  deliverable: One working Policy-to-Proof loop with evidence.
+  acceptance:
+    - Control evidence shows before (failed) and after (passed) results with artifact hashes.
+  issue: ""
+  pr: ""
+  evidence: ""
