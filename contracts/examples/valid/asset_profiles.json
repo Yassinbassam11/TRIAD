@@ -1,0 +1,133 @@
+{
+  "profile_version": 3,
+  "generated_at": "2026-12-15T09:00:00.000Z",
+  "valid_until": "2026-12-15T21:00:00.000Z",
+  "profiles": [
+    {
+      "asset_id": "AST-SHOP-WEB",
+      "name": "HorusMart online shop (Juice Shop)",
+      "ip_or_url": "http://shop.lab.horusmart:3000",
+      "asset_type": "web_app",
+      "business_service": "Online shop",
+      "criticality_tier": 1,
+      "mtd_minutes": 240,
+      "rto_minutes": 120,
+      "wrt_minutes": 60,
+      "rpo_minutes": 15,
+      "backup_interval_minutes": 10,
+      "applicable_standards": [
+        "PCI-DSS",
+        "GDPR",
+        "EG-PDPL",
+        "ISO27001"
+      ],
+      "protected": false,
+      "dependencies": [
+        "AST-DC01"
+      ],
+      "data_categories": [
+        "customer_pii",
+        "payment_tokens"
+      ],
+      "profile_version": 3
+    },
+    {
+      "asset_id": "AST-MOBILE-API",
+      "name": "HorusMart mobile backend (crAPI)",
+      "ip_or_url": "http://api.lab.horusmart:8888",
+      "asset_type": "api",
+      "business_service": "Mobile app",
+      "criticality_tier": 2,
+      "mtd_minutes": 480,
+      "rto_minutes": 240,
+      "wrt_minutes": 120,
+      "rpo_minutes": 60,
+      "backup_interval_minutes": 30,
+      "applicable_standards": [
+        "GDPR",
+        "EG-PDPL",
+        "ISO27001"
+      ],
+      "protected": false,
+      "dependencies": [],
+      "data_categories": [
+        "customer_pii",
+        "location"
+      ],
+      "profile_version": 3
+    },
+    {
+      "asset_id": "AST-ASSIST-LLM",
+      "name": "HorusMart Assistant (RAG chatbot)",
+      "ip_or_url": "http://assist.lab.horusmart:8081",
+      "asset_type": "llm_app",
+      "business_service": "Customer support",
+      "criticality_tier": 3,
+      "mtd_minutes": 1440,
+      "rto_minutes": 480,
+      "wrt_minutes": 240,
+      "rpo_minutes": 240,
+      "backup_interval_minutes": 120,
+      "applicable_standards": [
+        "ISO42001",
+        "GDPR",
+        "EG-PDPL"
+      ],
+      "protected": false,
+      "dependencies": [
+        "AST-SHOP-WEB"
+      ],
+      "data_categories": [
+        "support_tickets"
+      ],
+      "profile_version": 3
+    },
+    {
+      "asset_id": "AST-DC01",
+      "name": "Domain controller horusmart.lab",
+      "ip_or_url": "10.10.20.10",
+      "asset_type": "domain_controller",
+      "business_service": "Internal IT",
+      "criticality_tier": 1,
+      "mtd_minutes": 120,
+      "rto_minutes": 60,
+      "wrt_minutes": 30,
+      "rpo_minutes": 60,
+      "backup_interval_minutes": 60,
+      "applicable_standards": [
+        "ISO27001",
+        "NIST-SP-800-53"
+      ],
+      "protected": true,
+      "dependencies": [],
+      "data_categories": [
+        "identities"
+      ],
+      "profile_version": 3
+    },
+    {
+      "asset_id": "AST-LNX-APP01",
+      "name": "Ubuntu application server",
+      "ip_or_url": "10.10.20.30",
+      "asset_type": "server",
+      "business_service": "Internal IT",
+      "criticality_tier": 2,
+      "mtd_minutes": 360,
+      "rto_minutes": 300,
+      "wrt_minutes": 90,
+      "rpo_minutes": 30,
+      "backup_interval_minutes": 60,
+      "applicable_standards": [
+        "ISO27001"
+      ],
+      "protected": false,
+      "dependencies": [
+        "AST-DC01"
+      ],
+      "data_categories": [
+        "internal"
+      ],
+      "profile_version": 3
+    }
+  ]
+}
