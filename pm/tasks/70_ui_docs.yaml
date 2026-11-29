@@ -1,0 +1,326 @@
+# Console (UI), reports, videos, defense preparation and submission.
+# effort_split divides a shared task's hours between members for workload tracking.
+
+- id: UI-01
+  title: TRIAD Console shell (Streamlit) and end-to-end trace view
+  owner: Ganna
+  support: [Ahmed]
+  priority: P0
+  status: Not Started
+  phase: "2 - Core engines"
+  milestone: M4
+  week: W4-W5
+  module: UI
+  effort_h: 7
+  deps: [INT-06]
+  req: [BONUS-3D, BONUS-8, 419-R5]
+  objective: One operator view that traces a risk back to finding, telemetry, action and evidence, and shows provenance.
+  what: >-
+    Streamlit multipage app (services/console) with a shared layout, login role selector, API client,
+    and the Trace page - pick an exercise_run_id, see a timeline (asset -> finding -> alerts -> incident
+    -> containment -> risk update -> AAR) with provenance badges (AI-generated / verified / human-approved)
+    and links to evidence. Other members add their own pages (UI-02..UI-04).
+  why: >-
+    Bonus "unified operational experience" and "make uncertainty visible". Streamlit lets each backend
+    owner build their own page in Python (decision D-014).
+  steps:
+    - Create the app skeleton and page template other members copy.
+    - Build the API client reading base URLs from .env.
+    - Build the Trace page using GET /api/v1/trace/{run_id}.
+    - Add provenance badge component (colour + text, not colour only).
+  tools: [Streamlit, httpx, pandas]
+  learn:
+    - "Streamlit multipage apps: https://docs.streamlit.io/develop/concepts/multipage-apps"
+  deliverable: Console with shell + Trace page.
+  acceptance:
+    - The Trace page shows a full chain for a saved run with provenance badges.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: UI-02
+  title: Console pages - Blue alerts, explanations and approval queue
+  owner: Omar
+  support: [Ganna]
+  priority: P0
+  status: Not Started
+  phase: "3 - Integration & evaluation"
+  milestone: M4
+  week: W5
+  module: UI
+  effort_h: 4
+  deps: [UI-01, BLU-06]
+  req: [411-X1, 411-Q-C, 411-V3]
+  objective: The analyst sees each alert's explanation and approves or rejects high-impact actions in one place.
+  what: >-
+    Alerts list (severity, asset tier, technique, confidence shown separately), alert detail with
+    evidence events and SHAP/rule explanation, approval queue with approve/reject + comment.
+  why: The handout asks how the explanation is surfaced to the human at the moment of approval.
+  steps:
+    - Build pages using the console template.
+    - Call Blue APIs for alerts and approvals.
+    - Record a short clip of an approval for the video.
+  tools: [Streamlit]
+  learn: []
+  deliverable: Two console pages.
+  acceptance:
+    - An approval made in the UI appears in the GRC audit log.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: UI-03
+  title: Console pages - GRC upload/mapping review, risk register, optimizer, BIA, sign-off
+  owner: Ahmed
+  support: [Ganna, Hamza]
+  priority: P0
+  status: Not Started
+  phase: "3 - Integration & evaluation"
+  milestone: M4
+  week: W5-W6
+  module: UI
+  effort_h: 6
+  deps: [UI-01, GRC-05, GRC-08]
+  req: [419-R5, 419-V1, 419-A2]
+  objective: Give the CISO panel a usable GRC workflow for the live demo.
+  what: >-
+    Pages - upload regulation and review mappings/conflicts; risk register with live updates and risk
+    timeline; optimizer with budget slider; BIA validation table; sign-off inbox.
+  why: 419 deliverables require a frontend and an executive workflow walkthrough in the demo.
+  steps:
+    - Build pages with the template; reuse tables and charts.
+    - Add auto-refresh for the risk register during the purple run.
+  tools: [Streamlit]
+  learn: []
+  deliverable: GRC console pages.
+  acceptance:
+    - A full GRC demo can be done from the console without curl.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: UI-04
+  title: Console page - Red run control and findings/chain view
+  owner: Yassin
+  support: [Omar]
+  priority: P1
+  status: Not Started
+  phase: "3 - Integration & evaluation"
+  milestone: M4
+  week: W5
+  module: UI
+  effort_h: 3
+  deps: [UI-01, RED-09]
+  req: [418-V1, 418-V3]
+  objective: Start a scoped Red run and show the agent's reasoning, verdicts and chain steps live.
+  what: Page with run start (scope shown read-only), live decision log, verified/rejected verdicts, chain step view, SARIF download.
+  why: The 418 demo must show the agent reasoning and verification live.
+  steps:
+    - Build page; stream decision log via polling.
+    - Show rejected candidates too (anti-hallucination evidence).
+  tools: [Streamlit]
+  learn: []
+  deliverable: Red console page.
+  acceptance:
+    - A run can be started and followed live from the page.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: DOC-01
+  title: CNC 418 technical report (8-10 pages), 3-5 min narrated video, Red README
+  owner: Yassin
+  support: [Omar, Ganna]
+  priority: P0
+  status: Not Started
+  phase: "4 - Deliverables"
+  milestone: M6
+  week: W6-W8
+  module: DOCS
+  effort_h: 14
+  effort_split: {Yassin: 9, Omar: 4, Ganna: 1}
+  deps: [RED-08, RED-09, QA-06]
+  req: [418-R5, 418-V1, 418-V2, 418-V3, 418-V4]
+  objective: Submit a complete 418 package that answers every architectural question with evidence.
+  what: Follow the outline in docs/DELIVERABLES.md section "CNC 418". Omar writes the LLM/ML, API and web-verifier sections.
+  why: 15% of the 418 grade, and the report is where Q-A to Q-D answers are graded.
+  steps:
+    - Draft outline in week 6; fill sections as features finish.
+    - Insert evidence (screenshots, SARIF, chain trace, metrics) from docs/evidence/.
+    - Record the video using the script in DELIVERABLES.md; keep within 5 minutes.
+    - Cross-review by Ahmed (non-Red reader) for clarity.
+    - Add AI-assistance disclosure and division of work.
+  tools: [Word/LaTeX, OBS Studio]
+  learn:
+    - "OBS Studio: https://obsproject.com/"
+  deliverable: PDF report, MP4 video, services/red/README.md.
+  acceptance:
+    - Every item in the 418 deliverables checklist (REQUIREMENTS.md) is ticked.
+    - Video length 3-5 minutes.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: DOC-02
+  title: CNC 411 technical report (8-10 pages), 3-5 min narrated video, Blue README
+  owner: Omar
+  support: [Hamza, Ganna]
+  priority: P0
+  status: Not Started
+  phase: "4 - Deliverables"
+  milestone: M6
+  week: W6-W8
+  module: DOCS
+  effort_h: 16
+  effort_split: {Omar: 6, Hamza: 6, Ganna: 4}
+  deps: [BLU-08, QA-02, QA-03]
+  req: [411-R5, 411-V1, 411-V2, 411-V3, 411-V4]
+  objective: Submit a complete 411 package with the confusion-matrix results as a main result.
+  what: >-
+    Follow docs/DELIVERABLES.md section "CNC 411". Hamza writes telemetry, normalization, lab and SOAR
+    sections; Omar writes detection, triage, explainability and policy gate; Ganna writes dataset and evaluation.
+  why: 15% of the 411 grade; Section 3 metrics must appear in the main body.
+  steps:
+    - Draft outline in week 6; fill as features finish.
+    - Insert confusion matrix and trade-off plots in the main body.
+    - Record the video (three attacks, explanation per detection, containment, KPI export).
+    - Cross-review by Yassin.
+  tools: [Word/LaTeX, OBS Studio]
+  learn: []
+  deliverable: PDF report, MP4 video, services/blue/README.md.
+  acceptance:
+    - Every item in the 411 deliverables checklist is ticked.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: DOC-03
+  title: CNC 419 technical report (8-10 pages), 3-5 min narrated video, GRC README
+  owner: Ahmed
+  support: [Hamza, Ganna]
+  priority: P0
+  status: Not Started
+  phase: "4 - Deliverables"
+  milestone: M6
+  week: W6-W8
+  module: DOCS
+  effort_h: 14
+  effort_split: {Ahmed: 10, Hamza: 2, Ganna: 2}
+  deps: [GRC-10, GRC-11, QA-04]
+  req: [419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5]
+  objective: Submit a complete 419 package with a flagged conflict, BIA validation and optimizer evidence.
+  what: Follow docs/DELIVERABLES.md section "CNC 419". Hamza writes the optimizer section; Ganna writes mapping evaluation.
+  why: 15% of the 419 grade.
+  steps:
+    - Draft outline in week 6; fill as features finish.
+    - Insert flagged conflict, BIA table, budget sweep, AAR sample.
+    - Record the video.
+    - Cross-review by Omar.
+  tools: [Word/LaTeX, OBS Studio]
+  learn: []
+  deliverable: PDF report, MP4 video, services/grc/README.md.
+  acceptance:
+    - Every item in the 419 deliverables checklist is ticked.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: DOC-04
+  title: Integrated bonus evidence pack
+  owner: Yassin
+  support: [Omar, Ganna, Hamza, Ahmed]
+  priority: P1
+  status: Not Started
+  phase: "4 - Deliverables"
+  milestone: M6
+  week: W7
+  module: DOCS
+  effort_h: 8
+  effort_split: {Yassin: 4, Omar: 1, Ganna: 1, Hamza: 1, Ahmed: 1}
+  deps: [INT-08, QA-05]
+  req: [BONUS-9]
+  objective: Package every item the bonus section 9 asks for in one place.
+  what: >-
+    Architecture and data-flow diagram, API contracts with example requests/responses, one traced
+    end-to-end run with timestamps, fault-injection results, record of human approvals and AI vs.
+    verified outputs, closed-loop results if attempted.
+  why: Bonus evidence is assessed separately from the course reports.
+  steps:
+    - Use the checklist in REQUIREMENTS.md section "Bonus evidence".
+    - Each owner contributes their evidence files.
+    - Yassin assembles docs/bonus/EVIDENCE.md with links.
+  tools: [Markdown]
+  learn: []
+  deliverable: docs/bonus/EVIDENCE.md with all linked artifacts.
+  acceptance:
+    - All six bonus evidence items are linked and present.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: DOC-05
+  title: Cross-training teach-backs and oral-defense preparation (everyone defends everything)
+  owner: Yassin
+  support: [Omar, Ganna, Hamza, Ahmed]
+  priority: P0
+  status: Not Started
+  phase: "4 - Deliverables"
+  milestone: M6
+  week: "W4, W7-W8"
+  module: DOCS
+  effort_h: 20
+  effort_split: {Yassin: 4, Omar: 4, Ganna: 4, Hamza: 4, Ahmed: 4}
+  deps: []
+  req: [418-R4D, 411-R4D, 419-R4D, BONUS-10, GEN-02]
+  objective: Every member can explain and defend any part of the codebase in all three courses.
+  what: >-
+    Two teach-back rounds (week 4 and week 7) - each member presents their module in 15 minutes and
+    answers questions. Build a shared question bank (docs/DEFENSE_QA.md). Run two mock defenses
+    where members are questioned on modules they did not build.
+  why: All three courses grade individual oral code defense (15%), and the handout requires every member to defend everything.
+  steps:
+    - Schedule teach-back 1 at end of week 4 (after M3).
+    - Each member adds 10 likely questions + answers for their module to DEFENSE_QA.md.
+    - Teach-back 2 + mock defense in week 7; leader rotates who answers.
+    - Final mock defense two days before the real one, with a timer (5-7 minutes per course).
+  tools: [Teams/Discord]
+  learn: []
+  deliverable: DEFENSE_QA.md with at least 50 questions; two mock defense records in MEETINGS.md.
+  acceptance:
+    - Each member answers at least 3 questions correctly on modules they did not build in the mock defense.
+  issue: ""
+  pr: ""
+  evidence: ""
+
+- id: DOC-06
+  title: Purple Team rehearsals and final submission of all deliverables
+  owner: Yassin
+  support: [Omar, Ganna, Hamza, Ahmed]
+  priority: P0
+  status: Not Started
+  phase: "4 - Deliverables"
+  milestone: M6
+  week: W7-W8
+  module: DOCS
+  effort_h: 10
+  effort_split: {Yassin: 2, Omar: 2, Ganna: 2, Hamza: 2, Ahmed: 2}
+  deps: [INT-08, DOC-01, DOC-02, DOC-03, DOC-05]
+  req: [418-R4D, 411-R4D, 419-R4D, BONUS-7, ADMIN-04]
+  objective: Rehearse the live demos under time limits and submit every package on time.
+  what: >-
+    Two full rehearsals (each course 5-7 minutes + integrated scenario) including an injected surprise
+    (instructor-style variation). Then final review by all members and submission by the leader.
+  why: Live demo and defense are 15% of every course and the bonus is demo-driven.
+  steps:
+    - Rehearsal 1 (week 7) - full run, timed, note every failure.
+    - Fix and run rehearsal 2 with a surprise inject chosen by a non-owner.
+    - Freeze code (tag v1.0.0); all members review final PDFs/videos/repo.
+    - Leader submits one package per course; record receipts in MEETINGS.md.
+  tools: [GitHub releases]
+  learn: []
+  deliverable: Two rehearsal records; v1.0.0 tag; submission receipts.
+  acceptance:
+    - All three packages submitted before the official deadlines with receipts.
+  issue: ""
+  pr: ""
+  evidence: ""
