@@ -1,0 +1,97 @@
+# TRIAD — Integrated AI-Powered Red–Blue–GRC Cybersecurity Platform
+
+> E-JUST · Integrated Cybersecurity Capstone · Fall 2026 · Instructor: Dr. Muhammad Hataba
+> CNC 418 Software Security · CNC 411 Fundamentals of Cybersecurity · CNC 419 IT Security and Risk Management
+
+**Status (2026-11-29):** planning package — architecture and tasks proposed, **not yet approved**. No implementation yet. See [`pm/PROGRESS.md`](pm/PROGRESS.md).
+
+*Think like attackers. Engineer like defenders. Decide like risk owners.*
+
+## What we are building
+
+Three course systems that also work as one platform:
+
+| System | Course | What it does |
+|---|---|---|
+| **Red Agent** | CNC 418 | LLM-planned, programmatically verified attack chains across web, business logic, LLM/ML and mobile/API targets; exports JSON + SARIF 2.1.0 |
+| **Blue Pipeline** | CNC 411 | Vendor-agnostic telemetry (FortiGate, Cisco, OPNsense, Windows/AD, Linux) → rules + ML with explanations → LLM triage → guarded SOAR containment → MTTD/MTTC/MTTR |
+| **GRC Platform** | CNC 419 | Asset criticality, standard-neutral regulation ingestion, cross-framework mapping with conflicts, pluggable risk engine with live updates, BIA, optimizer, CISO sign-off, AARs |
+| **Integration** | Bonus | Shared contracts, exercise run IDs, idempotent delivery, trace ledger and hash-chained audit log, one continuous Purple scenario |
+
+```mermaid
+flowchart LR
+  GRC["GRC (419)"] -- "asset profiles" --> RED["Red (418)"]
+  GRC -- "asset profiles" --> BLUE["Blue (411)"]
+  RED -- "tagged attacks" --> LAB["Isolated lab"]
+  LAB -- "telemetry" --> BLUE
+  RED -- "verified findings (JSON/SARIF)" --> GRC
+  RED -- "findings + PoCs" --> BLUE
+  BLUE -- "incidents + MTTD/MTTC/MTTR" --> GRC
+  BLUE -- "containment" --> LAB
+```
+
+Full design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Team
+
+| Member | Role | Personal file |
+|---|---|---|
+| Yassin Bassam | Team Leader & Red Team Lead | [`pm/team/Yassin.md`](pm/team/Yassin.md) |
+| Omar Sameh | Blue Team Co-Lead & AI Security | [`pm/team/Omar.md`](pm/team/Omar.md) |
+| Ganna Mokhtar | AI/ML, Data & QA Lead + Security Support | [`pm/team/Ganna.md`](pm/team/Ganna.md) |
+| Hamza Ahmed | Blue Team Co-Lead & Infrastructure | [`pm/team/Hamza.md`](pm/team/Hamza.md) |
+| Ahmed Mohammed | GRC Lead | [`pm/team/Ahmed.md`](pm/team/Ahmed.md) |
+
+## Where to find things
+
+| I want to… | Open |
+|---|---|
+| See project status | [`pm/PROGRESS.md`](pm/PROGRESS.md) |
+| See my tasks | `pm/team/<MyName>.md` |
+| See all tasks | [`pm/TASKS.md`](pm/TASKS.md) |
+| See the timeline | [`pm/ROADMAP.md`](pm/ROADMAP.md) |
+| Understand requirements and rubric coverage | [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) |
+| Understand why we chose X | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
+| Read the proposal critique | [`docs/ANALYSIS.md`](docs/ANALYSIS.md) |
+| Check API contracts | [`docs/integration/CONTRACTS.md`](docs/integration/CONTRACTS.md) |
+| Plan tests and evaluation | [`docs/TESTING.md`](docs/TESTING.md) |
+| Set up the lab | [`docs/lab/LAB_SETUP.md`](docs/lab/LAB_SETUP.md) |
+| Set up GitHub | [`docs/GITHUB_SETUP.md`](docs/GITHUB_SETUP.md) |
+| Prepare reports and videos | [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md) |
+| Contribute code | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| Brief an AI assistant | [`AI_CONTEXT.md`](AI_CONTEXT.md) |
+
+## Getting started (developers)
+
+Prerequisites: Git, Python 3.11+, Docker with Compose v2, GitHub CLI.
+
+```bash
+git clone https://github.com/Yassinbassam11/TRIAD.git triad && cd triad
+cp .env.example .env                 # fill in lab-only values; never commit .env
+pip install pyyaml jsonschema referencing ruff pytest
+make check                           # lint + contracts + PM files + tests
+docker compose --profile grc up -d   # start one subsystem (after INF-04 is done)
+```
+
+Profiles: `grc`, `red`, `blue`, `targets`, `mocks`, `all`. Lab VMs are set up separately ([`docs/lab/LAB_SETUP.md`](docs/lab/LAB_SETUP.md)).
+
+## Safety rules (non-negotiable)
+
+1. Offensive actions only against the isolated lab. The Red allowlist is **hard-coded**.
+2. Automated containment never touches university or public networks.
+3. Synthetic data only. No real or personal data goes to external AI services.
+4. High-impact actions (account disable, host isolation, risk acceptance) need recorded human approval.
+5. Run `make preflight` before every lab session and demo.
+
+## Repository layout
+
+```
+contracts/   shared JSON Schemas + examples         services/red|blue|grc|console
+libs/        triad_common shared package        lab/        targets, proxy, collectors
+docs/        engineering documentation              tests/      integration, mocks, faults
+pm/          project management (generated + manual) scripts/   generator, GitHub setup, validators
+```
+
+## Academic integrity and AI assistance
+
+AI assistants are used for planning, drafting and coding support. Every AI-produced artifact is reviewed, tested and understood by the team member who submits it, and AI assistance is disclosed in each report, as the handout requires.

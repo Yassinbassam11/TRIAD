@@ -1,0 +1,132 @@
+# TRIAD docker-compose SKELETON (owner: Hamza, task INF-04).
+# Status: draft. Infrastructure images (postgres, redis, juice-shop, modsecurity) are real;
+# service build contexts (services/*) will exist once each service skeleton is created.
+#
+# Profiles:  grc | red | blue | targets | mocks | all
+#   docker compose --profile grc up -d          # CNC 419 alone (+ mocks)
+#   docker compose --profile all up -d          # integrated platform
+#
+# Safety rules (see docs/lab/LAB_SETUP.md):
+#   - lab_targets is internal: containers on it cannot reach the internet.
+#   - Published ports bind to 127.0.0.1 only.
+
+name: triad
+
+x-service-common: &service-common
+  env_file: .env
+  restart: unless-stopped
+  networks: [platform]
+
+services:
+  # ---------------------------------------------------------------- shared infrastructure
+  postgres:
+    image: pgvector/pgvector:pg16
+    profiles: [grc, red, blue, all]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-triad}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-triad}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./lab/postgres-init:/docker-entrypoint-initdb.d:ro   # TODO INF-04: create schemas red, blue, grc, common + CREATE EXTENSION vector
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-triad}"]
+      interval: 5s
+      retries: 10
+    networks: [platform]
+
+  redis:
+    image: redis:7-alpine
+    profiles: [blue, all]
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    networks: [platform]
+
+  # ---------------------------------------------------------------- CNC 419 GRC
+  grc-api:
+    <<: *service-common
+    build: ./services/grc
+    profiles: [grc, all]
+    depends_on: { postgres: { condition: service_healthy } }
+    ports: ["127.0.0.1:8003:8000"]
+
+  # ---------------------------------------------------------------- CNC 418 Red
+  red-api:
+    <<: *service-common
+    build: ./services/red
+    profiles: [red, all]
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [platform, lab_targets]     # needs to reach targets; allowlist enforced in code
+    ports: ["127.0.0.1:8001:8000"]
+
+  oob-listener:                           # INF-09: out-of-band callback listener for XSS/SSRF oracles
+    build: ./lab/oob-listener
+    profiles: [red, targets, all]
+    networks: [lab_targets, platform]
+
+  # ---------------------------------------------------------------- CNC 411 Blue
+  blue-api:
+    <<: *service-common
+    build: ./services/blue
+    profiles: [blue, all]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    ports: ["127.0.0.1:8002:8000", "127.0.0.1:8090:8090"]   # 8090 = /ingest/raw for Fluent Bit (bind to mgmt IP on the collector host)
+    volumes:
+      - proxy-logs:/var/log/triad-proxy:ro
+
+  # ---------------------------------------------------------------- Console
+  console:
+    <<: *service-common
+    build: ./services/console
+    profiles: [grc, all]
+    ports: ["127.0.0.1:8501:8501"]
+
+  # ---------------------------------------------------------------- Red targets (lab only)
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    profiles: [targets, all]
+    networks: [lab_targets]
+
+  # crAPI is multi-container. TODO INF-09: add its services here based on the official
+  # compose file (https://github.com/OWASP/crAPI/tree/develop/deploy/docker), attached to lab_targets only.
+
+  assist-llm:                             # RED-04: HorusMart Assistant chatbot target (Omar)
+    build: ./services/red/targets/assist
+    profiles: [targets, all]
+    networks: [lab_targets]
+
+  proxy:                                  # INF-09: nginx + ModSecurity CRS in front of targets; JSON logs incl. X-Exercise-Run-ID
+    image: owasp/modsecurity-crs:nginx
+    profiles: [targets, all]
+    environment:
+      MODSEC_RULE_ENGINE: DetectionOnly   # set to On for RED-10 / BLU-09 tests
+      BACKEND: http://juice-shop:3000
+    volumes:
+      - proxy-logs:/var/log/nginx
+      - ./lab/proxy/virtual-patches:/etc/modsecurity.d/triad:ro   # BLU-09 virtual patches
+    networks: [lab_targets]
+
+  # ---------------------------------------------------------------- Mocks (INT-04)
+  mock-grc:
+    build: ./tests/mocks
+    command: ["uvicorn", "mock_grc:app", "--host", "0.0.0.0", "--port", "8000"]
+    profiles: [mocks]
+    ports: ["127.0.0.1:8013:8000"]
+    networks: [platform]
+
+networks:
+  platform:
+    driver: bridge
+  lab_targets:
+    driver: bridge
+    internal: true        # NO internet access for targets (418 §6)
+
+volumes:
+  pgdata:
+  proxy-logs:
