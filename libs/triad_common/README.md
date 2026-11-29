@@ -1,0 +1,28 @@
+# libs/triad_common — Shared Python Package
+
+Owners: Hamza (reliability, INT-03), Yassin (contracts models, INT-01), Ganna (LLM client AI-01, profile cache INT-07), Ahmed (audit client INT-06).
+
+| Module | Task | Purpose |
+|---|---|---|
+| `contracts.py` | INT-01 | Pydantic v2 models matching `contracts/schemas/` |
+| `envelope.py` | INT-01/03 | Build/parse envelopes; wrap bare payloads (D-010) |
+| `outbox.py` | INT-03 | `send_event()` + retry worker (exponential back-off) |
+| `receiver.py` | INT-03 | FastAPI dependency: validate, dedupe on event_id, dead-letter, pending_correlation |
+| `profiles.py` | INT-07 | Asset profile client with cache and `stale` flag |
+| `llm.py` | AI-01 | OpenAI-compatible client (Ollama default), JSON-schema output, retries, provider rule D-005 |
+| `audit.py` | INT-06 | Client for GRC hash-chained audit log |
+| `timeutil.py`, `ids.py` | INT-02 | UTC timestamps, ID formats from CONVENTIONS.md |
+
+## Tables (schema `common`)
+
+```sql
+CREATE TABLE common.outbox (
+  id BIGSERIAL PRIMARY KEY, event_id UUID NOT NULL UNIQUE, destination TEXT NOT NULL,
+  body JSONB NOT NULL, attempts INT NOT NULL DEFAULT 0, next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  delivered_at TIMESTAMPTZ, last_error TEXT);
+CREATE TABLE common.processed_events (
+  event_id UUID PRIMARY KEY, consumer TEXT NOT NULL, received_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE common.dead_letter (
+  id BIGSERIAL PRIMARY KEY, consumer TEXT NOT NULL, received_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reason TEXT NOT NULL, body TEXT NOT NULL);
+```
