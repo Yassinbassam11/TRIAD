@@ -1,0 +1,99 @@
+# CONTRACTS.md — Shared API Contracts (v0.1.0-draft)
+
+> Status: **DRAFT for review in INT-01.** After the review the version becomes **1.0.0** and changes need a `contract-change` PR approved by the Red, Blue and GRC owners.
+> Machine-readable source: `contracts/schemas/*.schema.json`. Examples: `contracts/examples/valid|invalid/`. Check with `python scripts/validate_contracts.py`.
+
+## 1. Rules
+
+1. **Handout fields are required and keep their exact names.** Our additions are optional, so a peer team's pipeline can still talk to us (D-010).
+2. **Tolerant reader.** Consumers ignore unknown fields. They accept a bare handout payload *or* an envelope. A bare payload is wrapped server-side with `source_system: "external"` and `provenance: "deterministic"`.
+3. **Strict producer.** Our own producers always send the full envelope and validate before sending.
+4. **Idempotency.** `event_id` (UUIDv4) is unique per event. Re-sending the same event is safe.
+5. **Time.** All timestamps are UTC ISO 8601 with milliseconds and `Z` (e.g., `2026-12-15T10:02:03.120Z`).
+6. **Versioning.** `schema_version` uses semantic versioning. Adding an optional field = minor; renaming/removing/making required = major (needs all-owner approval).
+
+## 2. Endpoints
+
+| Method + path | Owner | Body / response | Status codes |
+|---|---|---|---|
+| `GET /api/v1/assets/profile` (`?asset_id=` optional) | GRC | `asset_profile_response` | 200 |
+| `POST /api/v1/findings` | GRC **and** Blue | envelope(`finding.verified` / `finding.updated`) or bare `finding` | 202 accepted · 202 duplicate · 422 invalid (dead-lettered) |
+| `POST /api/v1/incidents` | GRC | envelope(`incident.opened` / `incident.updated`) or bare `incident` | 202 · 422 |
+| `GET /api/v1/trace/{exercise_run_id}` | GRC | trace graph (nodes + links + provenance) | 200 · 404 |
+| `GET /api/v1/audit/verify` | GRC | `{ok, broken_at}` | 200 |
+| `POST /api/v1/approvals/{decision_id}` | Blue | `{approver, decision, comment}` | 200 · 403 |
+
+Authentication: header `X-TRIAD-Key: <per-service key>` (from `.env`). In "peer mode" a separate key is issued to the visiting team.
+
+## 3. Envelope
+
+| Field | Required | Meaning |
+|---|---|---|
+| `event_id` | ✔ | UUIDv4, idempotency key |
+| `event_type` | ✔ | `asset_profile.published`, `finding.verified`, `finding.updated`, `incident.opened`, `incident.updated`, `containment.executed`, `approval.recorded`, `risk.updated`, `aar.generated` |
+| `schema_version` | ✔ | e.g. `1.0.0` |
+| `exercise_run_id` | – | Required in practice for findings and incidents (inside payload too) |
+| `source_system` | ✔ | `red`, `blue`, `grc`, `mock`, `external` |
+| `event_time` | ✔ | When the event happened (producer clock) |
+| `received_time` | – | Set by the consumer |
+| `provenance` | ✔ | `ai_generated`, `deterministic`, `verified`, `human_approved` |
+| `evidence_refs` | – | Paths/URIs of artifacts |
+| `correlation` | – | `finding_id`, `incident_id`, `parent_event_id` |
+| `payload` | ✔ | The business object below |
+
+## 4. Asset profile (GRC → Red, Blue)
+
+Required (handout): `asset_id`, `ip_or_url`, `criticality_tier` (1 = most critical … 4), `mtd_minutes`, `rpo_minutes`, `applicable_standards`.
+Optional (TRIAD): `name`, `asset_type`, `business_service`, `owner_role`, `rto_minutes`, `wrt_minutes`, `backup_interval_minutes`, `protected` (never-block), `dependencies`, `data_categories`, `profile_version`, `valid_until`.
+
+Who uses what:
+
+| Field | Red uses it for | Blue uses it for |
+|---|---|---|
+| `criticality_tier`, `mtd_minutes` | Prioritizing targets (planner score) | Alert severity weighting; policy-gate tier |
+| `applicable_standards` | Tagging findings with affected frameworks | Incident context for GRC |
+| `protected` | — | Never-block list |
+| `valid_until` | Stale-context detection | Stale-context detection |
+
+## 5. Finding (Red → GRC, Blue)
+
+Required (handout): `finding_id`, `exercise_run_id`, `target_asset`, `cwe_id`, `stride_category`, `mitre_technique_id`, `cvss_vector`, `exploit_status`, `verified_poc`.
+
+- `exploit_status`: our producers export only `verified`. Consumers treat other values as informational (no risk increase).
+- `verified_poc`: object with `oracle`, `requests[]`, `expected`, `observed`, `artifact_sha256[]`, `replay_command`. A string is tolerated from peers.
+- `chain` (optional): `{chain_id, goal, steps[]}` with **at least 2 steps**. Each step has `step_index`, `domain`, `action`, `oracle`, `verdict`, optional pre/postconditions, CWE, technique and evidence. In SARIF the same chain is a `codeFlow` (D-018).
+- `mitre_technique_id`: ATT&CK (`T1190`) or ATLAS (`AML.T0051`) for LLM attacks.
+
+## 6. Incident (Blue → GRC)
+
+Required (handout): `incident_id`, `exercise_run_id`, `target_asset`, `mitre_technique_id`, `mttd_sec`, `mttc_sec`, `mttr_sec`, `containment_action`, `residual_status`.
+
+- `mttc_sec` / `mttr_sec` may be `null` until containment/recovery happens; send `incident.updated` when they are known.
+- `containment_action`: `none`, `block_ip`, `isolate_host`, `disable_account`, `kill_process`, `virtual_patch`, `rate_limit`, `other`.
+- `residual_status`: `open`, `contained`, `monitoring`, `remediated`, `failed_containment`, `false_positive`, `accepted`.
+- `explanation` (optional in the schema, **always sent by us**): must include `summary`, `evidence_event_ids` and at least one of `rule_id`, `features`, `indicators`. A confidence score alone is rejected (411 §3).
+- `approval`: `{required, approved_by, approved_at, decision, comment}`.
+- `virtual_patch_validation`: result of replaying Red's PoC after a virtual patch.
+
+## 7. Common event (internal to Blue)
+
+Normalized events use Elastic Common Schema names. Minimum fields:
+
+| Field | Example |
+|---|---|
+| `event.id` | `EVT-9f2c1` |
+| `@timestamp` | `2026-12-15T10:02:03.120Z` |
+| `event.category` / `event.action` / `event.outcome` | `authentication` / `logon-failed` / `failure` |
+| `observer.vendor` / `observer.product` | `Fortinet` / `FortiGate` |
+| `source.ip`, `destination.ip`, `destination.port` | |
+| `user.name`, `host.name`, `process.command_line` | |
+| `dns.question.name`, `url.path`, `http.request.method` | |
+| `labels.exercise_run_id` | from `X-Exercise-Run-ID` when present (never used as an ML feature) |
+| `labels.asset_id`, `labels.criticality_tier`, `labels.stale_context` | enrichment from GRC |
+| `event.original` | raw line |
+
+## 8. Change log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1.0-draft | 2026-11-29 | Initial draft for INT-01 review |
