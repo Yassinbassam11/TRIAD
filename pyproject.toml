@@ -22,3 +22,4 @@ markers = [
   "slow: takes more than 30 seconds",
 ]
 testpaths = ["tests", "services", "libs"]
+pythonpath = ["services/red"]
