@@ -8,7 +8,7 @@ You own the Blue foundation: GitHub setup and CI, Docker Compose base, the EVE-N
 
 ## Where your work runs
 
-Your laptop is the services host: Postgres + pgvector, GRC and Blue services, Fluent Bit and Streamlit run here. 16 GB RAM and 30+ GB free are expected; confirm your real specs in H-02.
+Your laptop is the services host: Postgres + pgvector, GRC and Blue services, Fluent Bit and Streamlit run here. Your specs: 16 GB RAM, 6 GB VRAM, 200 GB free. Record them as evidence in H-02. Keep Docker memory at about 8 GB. With 6 GB VRAM you can also run a small fallback Ollama model (3B to 7B, Q4) if another laptop is busy.
 
 ## First steps (Week 1)
 

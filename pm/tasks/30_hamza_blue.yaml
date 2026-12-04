@@ -50,7 +50,7 @@
   why: 'Covers: 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md).'
   steps:
   - 'Hosts are decided: EVE on Omar''s laptop, services on Hamza''s laptop. Confirm your own specs with the same
-    PowerShell commands (expected 16 GB RAM, 30+ GB free).'
+    PowerShell commands (Hamza reported 16 GB RAM, 6 GB VRAM, 200 GB free; record the real numbers as evidence).'
   - docker-compose with Postgres 16 + pgvector and one service folder per team.
   - Internal-only networks; nothing bridged to the university network.
   - Small isolation check script (lab hosts cannot reach the internet or the university network).

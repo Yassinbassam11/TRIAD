@@ -17,13 +17,13 @@
 |---|---|---|---|---|---|
 | Omar | i7 13th gen | 40 GB | RTX 4060 8 GB | 100 GB | **EVE-NG host** (VMware Workstation) + Ollama for Blue |
 | Yassin | Dell G15 5530, i7-13650HX | 16 GB | RTX 4060 8 GB | 100 GB (after cleanup) | Red stack in Docker Desktop + Ollama for Red |
-| Hamza | (to confirm in H-02) | 16 GB expected | — | 30+ GB expected | Services host (Postgres, GRC, Blue, Fluent Bit, Streamlit) |
+| Hamza | (record in H-02) | 16 GB | 6 GB VRAM | 200 GB | Services host (Postgres, GRC, Blue, Fluent Bit, Streamlit) |
 | Ganna | (to confirm) | — | — | — | Ollama for GRC and ML work |
 | Ahmed | — | 7 GB | 6 GB | — | Development only (no Docker, no LLM) |
 
 Rule: nobody adds or buys hardware. Docker Desktop must not run on the EVE host (Hyper-V breaks VMware nesting). Full install list: `docs/PLAN.md` section 6.
 
-## 3. Placement (decided in D-022, see `docs/PLAN.md` section 9)
+## 3. Placement (decided in D-022)
 
 | Host | Components |
 |---|---|
