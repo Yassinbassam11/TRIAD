@@ -175,7 +175,7 @@
   - Each tool works against one target and its traffic appears in the proxy log.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.txt
 - id: Y-06
   title: Web & session attacks with verifiers
   owner: Yassin
