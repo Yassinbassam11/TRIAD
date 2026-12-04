@@ -1,0 +1,78 @@
+id,title,owner,support,priority,status,milestone,week,module,effort_h,deps,labels
+AI-01,"Local LLM serving (Ollama) and model benchmark for Red, Blue and GRC prompts",Ganna,Omar,P0,In Review,M1,W1-W2,AI-ML,7,INF-03,priority:P0;module:ai-ml;week:W1-W2
+AI-02,"Labelled dataset - benign baseline + attack runs, split by run (no leakage)",Ganna,Hamza;Omar,P0,Not Started,M3,W3-W4,AI-ML,10,BLU-02;BLU-03,priority:P0;module:ai-ml;week:W3-W4
+AI-03,"Behavioural ML detectors with SHAP explanations (spraying, DNS tunneling, lateral/auth anomalies)",Ganna,Omar,P0,Not Started,M3,W4-W5,AI-ML,12,AI-02,priority:P0;module:ai-ml;week:W4-W5
+AI-04,AI security hardening and model cards for TRIAD's own AI components,Omar,Ganna,P1,Not Started,M4,W5,AI-ML,5,AI-01;BLU-05;GRC-05,priority:P1;module:ai-ml;week:W5
+BLU-01,"Telemetry collection with Fluent Bit (Windows, Linux, OPNsense/Suricata, FortiGate/ASA, proxy logs)",Hamza,Omar,P0,Not Started,M3,W2-W3,BLUE,8,INF-05;INF-06;INF-09,priority:P0;module:blue;week:W2-W3
+BLU-02,Normalizer - vendor parsers to the TRIAD Common Event schema (ECS-based) + GRC enrichment,Hamza,Omar,P0,Not Started,M3,W3-W4,BLUE,12,BLU-01;GRC-02,priority:P0;module:blue;week:W3-W4
+BLU-03,"Attack scenario scripts - Kerberoasting, password spraying, Linux privesc/persistence, ARP poisoning, DNS tunneling",Ganna,Hamza;Yassin,P0,Not Started,M3,W3-W4,BLUE,10,INF-05;INF-06,priority:P0;module:blue;week:W3-W4
+BLU-04,"Detection engine - Sigma-style rules, correlation windows, ATT&CK mapping",Omar,Hamza,P0,Not Started,M3,W3-W4,BLUE,12,BLU-02,priority:P0;module:blue;week:W3-W4
+BLU-05,LLM/RAG triage - incident narrative with evidence-ID validator,Omar,Ganna,P0,Not Started,M4,W4-W5,BLUE,11,BLU-04;AI-01;AI-03,priority:P0;module:blue;week:W4-W5
+BLU-06,Explanation object and human-in-the-loop policy gate,Omar,Ahmed,P0,Not Started,M4,W4-W5,BLUE,10,BLU-04;AI-03;INT-07,priority:P0;module:blue;week:W4-W5
+BLU-07,"Vendor-neutral SOAR adapters (OPNsense, FortiGate, Cisco, WinRM/AD, SSH/nftables) with rollback",Hamza,Omar,P0,Not Started,M4,W4-W5,BLUE,12,INF-05;INF-06;INF-07;BLU-06,priority:P0;module:blue;week:W4-W5
+BLU-08,"Incident manager - MTTD/MTTC/MTTR, Red correlation, export to GRC",Omar,Hamza,P0,Not Started,M4,W5,BLUE,6,BLU-05;BLU-07;INT-03;RED-09,priority:P0;module:blue;week:W5
+BLU-09,Virtual patch and PoC replay validation (Blue validates fixes against Red PoCs),Omar,Yassin;Hamza,P1,Not Started,M4,W5-W6,BLUE,6,BLU-08;RED-09;INF-09,priority:P1;module:blue;week:W5-W6
+DOC-01,"CNC 418 technical report (8-10 pages), 3-5 min narrated video, Red README",Yassin,Omar;Ganna,P0,Not Started,M6,W6-W8,DOCS,14,RED-08;RED-09;QA-06,priority:P0;module:docs;week:W6-W8
+DOC-02,"CNC 411 technical report (8-10 pages), 3-5 min narrated video, Blue README",Omar,Hamza;Ganna,P0,Not Started,M6,W6-W8,DOCS,16,BLU-08;QA-02;QA-03,priority:P0;module:docs;week:W6-W8
+DOC-03,"CNC 419 technical report (8-10 pages), 3-5 min narrated video, GRC README",Ahmed,Hamza;Ganna,P0,Not Started,M6,W6-W8,DOCS,14,GRC-10;GRC-11;QA-04,priority:P0;module:docs;week:W6-W8
+DOC-04,Integrated bonus evidence pack,Yassin,Omar;Ganna;Hamza;Ahmed,P1,Not Started,M6,W7,DOCS,8,INT-08;QA-05,priority:P1;module:docs;week:W7
+DOC-05,Cross-training teach-backs and oral-defense preparation (everyone defends everything),Yassin,Omar;Ganna;Hamza;Ahmed,P0,Not Started,M6,"W4, W7-W8",DOCS,20,,"priority:P0;module:docs;week:W4, W7-W8"
+DOC-06,Purple Team rehearsals and final submission of all deliverables,Yassin,Omar;Ganna;Hamza;Ahmed,P0,Not Started,M6,W7-W8,DOCS,10,INT-08;DOC-01;DOC-02;DOC-03;DOC-05,priority:P0;module:docs;week:W7-W8
+GRC-01,"HorusMart synthetic enterprise - assets, identities, dependencies, tiers, BIA values",Ahmed,Hamza;Yassin,P0,Not Started,M1,W1,GRC,6,PM-01,priority:P0;module:grc;week:W1
+GRC-02,GRC service skeleton - asset profile API and findings/incidents ingest endpoints,Ahmed,Yassin,P0,Not Started,M2,W1-W2,GRC,6,GRC-01;INT-01;INF-04,priority:P0;module:grc;week:W1-W2
+GRC-03,"Regulation ingestion - parse, split clauses, extract atomic obligations",Ahmed,Ganna,P0,Not Started,M3,W2-W3,GRC,10,GRC-02;AI-01,priority:P0;module:grc;week:W2-W3
+GRC-04,"Standards knowledge base and retrieval (pgvector + re-ranker), licence-safe",Ganna,Ahmed,P0,Not Started,M3,W3,GRC,6,GRC-03,priority:P0;module:grc;week:W3
+GRC-05,"Cross-framework mapping engine - relationship types, rationale with quotes, many-to-many",Ahmed,Ganna;Omar,P0,Not Started,M3,W3-W4,GRC,11,GRC-04,priority:P0;module:grc;week:W3-W4
+GRC-06,"Gap and conflicting-obligation detection (e.g., GDPR erasure vs. PDPL/sector retention)",Ahmed,Ganna,P0,Not Started,M3,W4,GRC,7,GRC-05,priority:P0;module:grc;week:W4
+GRC-07,Pluggable risk engine - ISO 27005 / NIST SP 800-30 (default) and OCTAVE Allegro plug-in; STRIDE and SPOF,Ahmed,Yassin,P0,Not Started,M3,W3-W4,GRC,10,GRC-02,priority:P0;module:grc;week:W3-W4
+GRC-08,"Live risk updates from Red findings and Blue incidents (inherent up, residual only with evidence)",Ahmed,Yassin;Omar,P0,Not Started,M4,W4-W5,GRC,7,GRC-07;INT-03;INT-06,priority:P0;module:grc;week:W4-W5
+GRC-09,"BIA validator, resumption-site recommender and SLA clause auditor",Ahmed,Hamza,P0,Not Started,M3,W4,GRC,7,GRC-01,priority:P0;module:grc;week:W4
+GRC-10,"Human-in-the-loop sign-off, automated AARs and breach-notification timelines",Ahmed,Omar,P0,Not Started,M4,W5,GRC,8,GRC-08;INT-06,priority:P0;module:grc;week:W5
+GRC-11,Budget-constrained risk-treatment optimizer (CP-SAT) for Mitigate/Transfer/Avoid/Accept,Hamza,Ahmed,P0,Not Started,M3,W4-W5,GRC,7,GRC-07,priority:P0;module:grc;week:W4-W5
+GRC-12,Policy hierarchy generation (policy -> standard -> procedure) with approval states,Ahmed,,P1,Not Started,M4,W5-W6,GRC,5,GRC-05,priority:P1;module:grc;week:W5-W6
+GRC-13,"AI model governance register (ISO/IEC 42001, GDPR/PDPL) for TRIAD's own AI components",Ahmed,Omar;Ganna,P1,Not Started,M4,W5-W6,GRC,4,AI-04,priority:P1;module:grc;week:W5-W6
+INF-01,"Create GitHub repo, branch protection, labels, milestones and board",Hamza,Yassin,P0,In Progress,M1,W1,INFRA,4,PM-01,priority:P0;module:infra;week:W1
+INF-02,"CI pipeline (lint, tests, contract validation, secret scan, PM check)",Hamza,Ganna,P0,Not Started,M1,W1,INFRA,5,INF-01,priority:P0;module:infra;week:W1
+INF-03,Hardware inventory and lab placement plan,Hamza,Yassin;Omar;Ganna;Ahmed,P0,Not Started,M1,W1,INFRA,3,,priority:P0;module:infra;week:W1
+INF-04,"Docker Compose skeleton with profiles, isolated networks, Postgres and Redis",Hamza,Yassin,P0,Not Started,M2,W1-W2,INFRA,8,INF-01;INF-03,priority:P0;module:infra;week:W1-W2
+INF-05,"Blue lab network - OPNsense, Ubuntu server, attacker VM, host-only segments",Hamza,Omar,P0,Not Started,M2,W1-W2,INFRA,9,INF-03,priority:P0;module:infra;week:W1-W2
+INF-06,Windows AD domain with Sysmon and audit policy,Omar,Hamza,P0,Not Started,M2,W1-W2,INFRA,8,INF-05,priority:P0;module:infra;week:W1-W2
+INF-07,Multi-vendor devices - FortiGate-VM permanent trial and Cisco ASAv (CML-Free) or recorded logs,Hamza,Omar,P1,Not Started,M3,W2-W3,INFRA,7,INF-05,priority:P1;module:infra;week:W2-W3
+INF-08,Lab isolation preflight check script,Hamza,Yassin,P0,Not Started,M2,W2,INFRA,4,INF-04,priority:P0;module:infra;week:W2
+INF-09,"Red targets and instrumented reverse proxy (Juice Shop, crAPI, nginx + ModSecurity, OOB listener)",Hamza,Yassin,P0,Not Started,M2,W2,INFRA,6,INF-04,priority:P0;module:infra;week:W2
+INF-10,"Reproducible deployment - make targets, reset/snapshot procedure, setup guide",Hamza,Ganna,P1,Not Started,M5,W6-W7,INFRA,5,INT-08,priority:P1;module:infra;week:W6-W7
+INT-01,"Freeze shared contracts v1 (envelope, asset profile, finding with chain, incident)",Yassin,Ahmed;Omar,P0,Not Started,M1,W1,INTEGRATION,6,PM-01,priority:P0;module:integration;week:W1
+INT-02,"Shared conventions - IDs, timestamps, severity, status transitions, metric definitions",Yassin,Ahmed;Omar,P0,Not Started,M1,W1,INTEGRATION,2,INT-01,priority:P0;module:integration;week:W1
+INT-03,"triad_common reliability layer - outbox/retry client, idempotent receiver, dead-letter store",Hamza,Yassin,P0,Not Started,M3,W2-W3,INTEGRATION,9,INT-01;INF-04,priority:P0;module:integration;week:W2-W3
+INT-04,Mock peer services and payload fixtures,Ganna,Yassin,P0,Not Started,M2,W1-W2,INTEGRATION,5,INT-01,priority:P0;module:integration;week:W1-W2
+INT-05,Walking skeleton - one stub event flows GRC -> Red -> Blue -> GRC,Yassin,Omar;Ganna;Hamza;Ahmed,P0,Not Started,M2,W2,INTEGRATION,5,INT-01;INF-04;GRC-02;INT-04,priority:P0;module:integration;week:W2
+INT-06,Hash-chained audit log and trace ledger,Ahmed,Yassin,P0,Not Started,M3,W3,INTEGRATION,5,INT-03;GRC-02,priority:P0;module:integration;week:W3
+INT-07,Stale-context degraded mode (asset profile cache with validity window),Ganna,Hamza;Omar,P1,Not Started,M4,W4,INTEGRATION,3,INT-03,priority:P1;module:integration;week:W4
+INT-08,"Purple Team scenario runner (one command, one exercise_run_id)",Yassin,Omar;Ganna;Hamza;Ahmed,P0,Not Started,M4,W5-W6,INTEGRATION,6,RED-08;BLU-08;GRC-08;INT-06,priority:P0;module:integration;week:W5-W6
+INT-09,Closed-loop evasion round (Red tries to evade Blue live),Yassin,Omar;Ganna,P2,Not Started,M5,W7,INTEGRATION,5,INT-08;QA-03;RED-10,priority:P2;module:integration;week:W7
+INT-10,Policy-to-Proof minimal loop (control -> approved test spec -> Red test -> retest -> evidence),Ahmed,Yassin;Omar,P2,Not Started,M5,W6-W7,INTEGRATION,5,GRC-08;RED-09;BLU-09,priority:P2;module:integration;week:W6-W7
+PM-00,"Steps 1-3 proposal package (backgrounds, contract, proposal)",Yassin,Omar;Ganna;Hamza;Ahmed,P0,In Review,M0,Before W1,PM,0,,priority:P0;module:pm;week:Before W1
+PM-01,"Kick-off meeting - approve plan, decisions and owners",Yassin,Omar;Ganna;Hamza;Ahmed,P0,Not Started,M1,W1,PM,3,,priority:P0;module:pm;week:W1
+PM-02,Send clarification questions to the instructor,Yassin,,P0,Not Started,M1,W1,PM,1,PM-01,priority:P0;module:pm;week:W1
+PM-03,Weekly management routine (8 weeks),Yassin,,P0,Not Started,M6,W1-W8,PM,16,PM-01,priority:P0;module:pm;week:W1-W8
+PM-04,Milestone workload and contribution audits,Yassin,,P1,Not Started,M5,"W2, W4, W6",PM,3,PM-03,"priority:P1;module:pm;week:W2, W4, W6"
+QA-01,"Test strategy, test harness and evidence folder conventions",Ganna,Yassin,P0,Not Started,M2,W2,QA,3,INF-02,priority:P0;module:qa;week:W2
+QA-02,"Detection evaluation - confusion matrix, Precision/Recall/F1/Accuracy, threshold sweep",Ganna,Omar,P0,Not Started,M5,W5-W6,QA,6,AI-03;BLU-04,priority:P0;module:qa;week:W5-W6
+QA-03,Concept-drift test - modified attack variants not seen in training,Ganna,Omar,P1,Not Started,M5,W6,QA,4,QA-02,priority:P1;module:qa;week:W6
+QA-04,"GRC mapping gold set and evaluation (mapping P/R/F1, relation accuracy, conflict recall, optimizer gap)",Ganna,Ahmed,P0,Not Started,M5,W4-W6,QA,8,GRC-05;GRC-06,priority:P0;module:qa;week:W4-W6
+QA-05,"Fault-injection suite - duplicate, late, malformed, out-of-order events, API outage, clock skew",Ganna,Hamza;Yassin,P0,Not Started,M5,W6,QA,6,INT-03;INT-07;INT-08,priority:P0;module:qa;week:W6
+QA-06,"Red evaluation - chain success, verification rate, false-finding rate, GRC-priority ablation",Ganna,Yassin,P1,Not Started,M5,W6,QA,4,RED-08,priority:P1;module:qa;week:W6
+RED-01,Scope guard - hard-coded target allowlist enforced in every transport,Yassin,Omar,P0,Not Started,M2,W1-W2,RED,5,,priority:P0;module:red;week:W1-W2
+RED-02,"Recon and execution adapters (HTTP, headless browser, OpenAPI ingest, mitmproxy, LLM chat)",Yassin,Omar,P0,Not Started,M3,W2-W3,RED,10,RED-01;INF-09,priority:P0;module:red;week:W2-W3
+RED-03,"Planner and attack state - LLM proposes, deterministic policy decides",Yassin,Ganna,P0,Not Started,M3,W3-W4,RED,14,RED-02;AI-01;GRC-02,priority:P0;module:red;week:W3-W4
+RED-04,"LLM/ML attack domain - chatbot target with canaries, injection probes and oracles",Omar,Ganna,P0,Not Started,M3,W2-W4,RED,12,INF-09;AI-01,priority:P0;module:red;week:W2-W4
+RED-05,"Mobile/API and business-logic domain - BOLA/IDOR two-account oracle, token handling, workflow bypass",Omar,Yassin,P0,Not Started,M3,W3-W4,RED,11,RED-02;RED-07,priority:P0;module:red;week:W3-W4
+RED-06,"Web and session domain verifiers - XSS callback, blind SQLi, SSRF OOB, CORS, clickjacking, session fixation",Omar,Yassin,P0,Not Started,M3,W3-W4,RED,11,RED-02;RED-07;INF-09,priority:P0;module:red;week:W3-W4
+RED-07,"Verification framework (Evidence Court module) - verdicts, artifacts, hashes",Yassin,Omar,P0,Not Started,M3,W2-W3,RED,5,RED-01,priority:P0;module:red;week:W2-W3
+RED-08,Attack-chain engine and chain practice on crAPI (unseen-target readiness),Yassin,Omar,P0,Not Started,M4,W4-W5,RED,10,RED-03;RED-05;RED-06;RED-04,priority:P0;module:red;week:W4-W5
+RED-09,"Reporter - JSON + SARIF 2.1.0 (chains as codeFlows), export to Blue and GRC",Yassin,Ahmed,P0,Not Started,M3,W3-W4,RED,7,RED-07;INT-01;INT-03,priority:P0;module:red;week:W3-W4
+RED-10,WAF and rate-limit adaptation (stretch),Yassin,Omar,P2,Not Started,M5,W6,RED,5,RED-08,priority:P2;module:red;week:W6
+UI-01,TRIAD Console shell (Streamlit) and end-to-end trace view,Ganna,Ahmed,P0,Not Started,M4,W4-W5,UI,7,INT-06,priority:P0;module:ui;week:W4-W5
+UI-02,"Console pages - Blue alerts, explanations and approval queue",Omar,Ganna,P0,Not Started,M4,W5,UI,4,UI-01;BLU-06,priority:P0;module:ui;week:W5
+UI-03,"Console pages - GRC upload/mapping review, risk register, optimizer, BIA, sign-off",Ahmed,Ganna;Hamza,P0,Not Started,M4,W5-W6,UI,6,UI-01;GRC-05;GRC-08,priority:P0;module:ui;week:W5-W6
+UI-04,Console page - Red run control and findings/chain view,Yassin,Omar,P1,Not Started,M4,W5,UI,3,UI-01;RED-09,priority:P1;module:ui;week:W5

@@ -13,6 +13,13 @@ Owners: Hamza (reliability, INT-03), Yassin (contracts models, INT-01), Ganna (L
 | `audit.py` | INT-06 | Client for GRC hash-chained audit log |
 | `timeutil.py`, `ids.py` | INT-02 | UTC timestamps, ID formats from CONVENTIONS.md |
 
+## Using `llm.py` (AI-01)
+
+- Settings come from `.env` (`LLM_*`, `EMBEDDING_MODEL`); models chosen in D-006, see `docs/evidence/llm_benchmark.md`.
+- Copy the example at the top of `llm.py`: `LLMClient.from_env().complete_json(role=..., system=..., user=..., schema=..., data_class=...)`.
+- `role`: `planner` (Red), `triage` (Blue), `grc` (GRC). `data_class="lab"` (default) is never sent to a hosted LLM (D-005).
+- Until the package is installable, run with `PYTHONPATH=libs` (pytest sets this from `pyproject.toml`).
+
 ## Tables (schema `common`)
 
 ```sql

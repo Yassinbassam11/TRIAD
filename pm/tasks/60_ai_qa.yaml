@@ -5,7 +5,7 @@
   owner: Ganna
   support: [Omar]
   priority: P0
-  status: Not Started
+  status: In Review
   phase: "1 - Foundations"
   milestone: M1
   week: W1-W2
@@ -41,7 +41,7 @@
     - All three services can call the client with a JSON schema and get validated output.
   issue: ""
   pr: ""
-  evidence: ""
+  evidence: "Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py: 10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against local Ollama)."
 
 - id: AI-02
   title: Labelled dataset - benign baseline + attack runs, split by run (no leakage)

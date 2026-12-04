@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-04 — feature — Shared LLM client and model benchmark (AI-01, D-005, D-006)
+
+- Added `libs/triad_common/llm.py`: one OpenAI-compatible client (Ollama default) with timeout, retries, JSON-schema validation, a `max_tokens` loop guard and the D-005 provider rule.
+- Added `tests/llm_bench/` (synthetic Red/Blue/GRC/embedding sets + `bench.py`); results and D-006 recommendation in `docs/evidence/llm_benchmark.md`.
+
 ### 2026-11-29 — decision — Project name fixed as TRIAD (D-001 approved)
 
 - Renamed every reference from the working name to TRIAD: docs, repo name, `libs/triad_common`, `X-TRIAD-Key` header, contract `$id` URLs, Compose project name.
