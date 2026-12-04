@@ -40,6 +40,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Generated files (TASKS, PROGRESS tables, member task lists, REQUIREMENTS matrix, backlog.csv) are placeholders until `python scripts/pm/generate.py` is run (or the PM generate workflow after the workflows are moved to `.github/workflows/`).
 - **PR #1 (G-01, LLM benchmark):** keep Ganna's code (`libs/triad_common/llm.py`, `tests/llm_bench/*`, `docs/evidence/llm_benchmark.md`). For conflicts in generated files, take main's side and re-run the generator. G-01's task entry already has `pr: "#1"`.
 
+### 2026-12-04 — feature — Shared LLM client and model benchmark (AI-01, D-005, D-006)
+
+- Added `libs/triad_common/llm.py`: one OpenAI-compatible client (Ollama default) with timeout, retries, JSON-schema validation, a `max_tokens` loop guard and the D-005 provider rule.
+- Added `tests/llm_bench/` (synthetic Red/Blue/GRC/embedding sets + `bench.py`); results and D-006 recommendation in `docs/evidence/llm_benchmark.md`.
+
 ### 2026-11-29 — decision — Project name fixed as TRIAD (D-001 approved)
 
 - Renamed every reference from the working name to TRIAD: docs, repo name, `libs/triad_common`, `X-TRIAD-Key` header, contract `$id` URLs, Compose project name.

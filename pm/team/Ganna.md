@@ -91,7 +91,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Depends on | None |
 | Requirements | 411-R2, BONUS-5, 418-R5 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #1 |
-| Completion evidence | — |
+| Completion evidence | Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py: 10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against local Ollama). |
 
 **Objective.** Local LLM serving (Ollama) + model benchmark
 

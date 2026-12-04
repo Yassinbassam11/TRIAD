@@ -1,0 +1,33 @@
+{
+  "task": "embed",
+  "description": "Embedding retrieval: each query is a control written in other words; find the clause it maps to. Corpus = the 10 invented clauses of grc.json.",
+  "scoring": "recall@1 (top result is the expected clause) and MRR (mean reciprocal rank)",
+  "corpus_from": "grc.json",
+  "distractors_note": "Invented near-miss clauses on the same topics; no query targets them. They make retrieval harder so models can be compared.",
+  "distractors": [
+    {"id": "D01", "text": "Art. 4(3) Encryption keys for payment systems must be rotated at least once a year by the key custodian."},
+    {"id": "D02", "text": "Art. 4(4) Merchants shall delete marketing contact lists that have not been used for twenty-four months."},
+    {"id": "D03", "text": "Art. 5(2) New database accounts must be requested through the service desk and approved by the line manager."},
+    {"id": "D04", "text": "Art. 1(4) In this regulation, 'processing' means any operation performed on customer data, such as collection, storage or deletion."},
+    {"id": "D05", "text": "Art. 9(3) The organization must keep an internal register of all security incidents, including those that were not reported."},
+    {"id": "D06", "text": "Art. 6(5) Company laptops must not be left unattended in vehicles or public places."},
+    {"id": "D07", "text": "Art. 11(3) Service providers must store backup copies of customer data in a second data centre at least 50 km away."},
+    {"id": "D08", "text": "Art. 3(6) The internal audit team should assess compliance with this policy once a year and report to the board."},
+    {"id": "D09", "text": "Art. 7(3) User passwords must be at least twelve characters long and must be changed after a suspected compromise."},
+    {"id": "D10", "text": "Art. 1(2) This regulation enters into force six months after its publication and replaces the previous edition."},
+    {"id": "D11", "text": "Art. 8(1) Point-of-sale terminals must be inspected weekly for signs of tampering by store staff."},
+    {"id": "D12", "text": "Art. 10(1) Customers may ask HorusMart for a copy of the personal data it holds about them, free of charge, once a year."}
+  ],
+  "queries": [
+    {"id": "Q01", "text": "Cardholder information kept on disk is protected with strong cryptography.", "expected": "G01"},
+    {"id": "Q02", "text": "Keep payment activity records for a year; never keep CVV after approval.", "expected": "G02"},
+    {"id": "Q03", "text": "Periodic recertification of who can reach live DB servers.", "expected": "G03"},
+    {"id": "Q04", "text": "What counts as information about a person who can be identified?", "expected": "G04"},
+    {"id": "Q05", "text": "Report a security incident involving personal information to the authority within three days.", "expected": "G05"},
+    {"id": "Q06", "text": "Bring-your-own-device phones allowed for mail when they are centrally managed.", "expected": "G06"},
+    {"id": "Q07", "text": "Cross-border movement of client records only to jurisdictions with equivalent safeguards.", "expected": "G07"},
+    {"id": "Q08", "text": "Security policy waivers need written sign-off from the security chief and an end date.", "expected": "G08"},
+    {"id": "Q09", "text": "Use a second factor for VPN logins and give each admin a personal account.", "expected": "G09"},
+    {"id": "Q10", "text": "Which shops and websites are covered by the rules?", "expected": "G10"}
+  ]
+}
