@@ -19,6 +19,7 @@ Owners: Hamza (reliability, INT-03), Yassin (contracts models, INT-01), Ganna (L
 - Copy the example at the top of `llm.py`: `LLMClient.from_env().complete_json(role=..., system=..., user=..., schema=..., data_class=...)`.
 - `role`: `planner` (Red), `triage` (Blue), `grc` (GRC). `data_class="lab"` (default) is never sent to a hosted LLM (D-005).
 - Until the package is installable, run with `PYTHONPATH=libs` (pytest sets this from `pyproject.toml`).
+- Needs `openai` and `jsonschema`: `pip install -r libs/triad_common/requirements.txt`.
 
 ## Tables (schema `common`)
 
