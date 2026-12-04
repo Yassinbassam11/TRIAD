@@ -166,13 +166,84 @@ Install Ollama on the GPU laptop, then `ollama pull <model>` for each:
 - EVE folder names must use the exact lowercase prefix (fortinet-, winserver-, win-, linux-, opnsense-) and the right disk name, then run `/opt/unetlab/wrappers/unl_wrapper -a fixpermissions`.
 - Never connect a lab segment to EVE's management/NAT network or the university Wi-Fi. Use a separate offline switch or router to link the laptops.
 - Do not copy Cisco CML images into EVE (licence).
+- VMware Workstation cannot do nested virtualization while the Windows Hypervisor Platform is on (a known issue with recent Workstation versions). On Omar's laptop turn off Hyper-V, Virtual Machine Platform, Windows Hypervisor Platform, WSL and Memory Integrity, then restart.
 - All RAM/disk sizes here are planning estimates. Hamza confirms them in H-02 once the lab is built.
+
+### 6.9 What each member downloads and installs
+
+Do the steps in order. Each member also needs a GitHub account (Yassin adds you to the repo). Download sizes and exact versions change, so check the vendor page when you download.
+
+#### Omar - EVE-NG host + Blue LLM
+
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Turn off Hyper-V features | Windows Features (Hyper-V, Virtual Machine Platform, Windows Hypervisor Platform, WSL), Core Isolation > Memory Integrity OFF | Needed so VMware can do nested virtualization. Restart. Do NOT install Docker Desktop on this laptop. |
+| 2 | BIOS virtualization | BIOS/UEFI: Intel VT-x / Virtualization ON | Check in Task Manager > Performance > CPU: Virtualization = Enabled. |
+| 3 | VMware Workstation Pro (free) | VMware / Broadcom download page (linked from eve-ng.net/index.php/download) | A free Broadcom account may be needed. |
+| 4 | EVE-NG Community Edition (OVA) | eve-ng.net/index.php/download > Free EVE Community Edition | Import: VMware > File > Open the OVA. Set 8 vCPU, 16-20 GB RAM, enable 'Virtualize Intel VT-x/EPT', network NAT at first (updates, FortiGate activation); switch to host-only for exercises. |
+| 5 | EVE-NG client pack | From the EVE web page (new EVE versions offer it from the server) | Gives telnet / VNC / Wireshark links from the browser. |
+| 6 | Lab images (Hamza downloads, you upload) | See table 'EVE-NG images' above; upload with WinSCP | Then run fixpermissions (see 'Watch out'). |
+| 7 | Ollama + models | ollama.com; then: ollama pull qwen3.5:4b ; ollama pull nomic-embed-text | Update the NVIDIA driver first. Check: ollama list. |
+| 8 | Dev tools | Git, Python 3.12, VS Code, Postman or Bruno | Python packages: pandas, scikit-learn, shap, ldap3, paramiko + the 'All services' set. |
+
+**Done when:** EVE web page opens, one test node starts, `ollama list` shows both models, `python --version` shows 3.12.
+
+#### Yassin - Red + team leader
+
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Docker Desktop with WSL2 | docker.com | Limit WSL memory to about 10 GB in .wslconfig so Windows keeps room. Check: docker run hello-world. |
+| 2 | Ollama + models | ollama.com; ollama pull gemma4:e4b-it-qat ; ollama pull qwen3.5:4b | Red planner and the chatbot target. Update the NVIDIA driver first. |
+| 3 | Docker images | docker pull bkimminich/juice-shop ; owasp/modsecurity-crs (nginx tag) ; mitmproxy/mitmproxy ; crAPI compose from github.com/OWASP/crAPI (deploy/docker) | Own images (chatbot, callback listener) are built in Y-04. |
+| 4 | Python 3.12 + venv + packages | python.org | playwright (then: playwright install chromium), mitmproxy, httpx + the 'All services' set. |
+| 5 | Dev tools | Git, VS Code, Postman or Bruno | Yassin owns the repo and adds collaborators. |
+| 6 | Free disk | - | Keep 100 GB free (images and models use about 20-30 GB). |
+
+**Done when:** Juice Shop opens on localhost, `ollama list` shows the models, `playwright` runs a test page.
+
+#### Hamza - Blue lab + services host
+
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Docker Desktop with WSL2 | docker.com | Limit WSL memory to about 8 GB in .wslconfig. Check: docker run hello-world. |
+| 2 | Docker images | docker pull pgvector/pgvector:pg16 ; fluent/fluent-bit | Postgres 16 + pgvector and the log aggregator. |
+| 3 | Accounts for the lab images | FortiCloud (FortiGate VM), Microsoft Evaluation Center form (Windows Server / client eval ISO), optional Cisco account for CML-Free | Create them in W1; the FortiGate trial needs internet once. |
+| 4 | Download the lab images | OPNsense DVD ISO (opnsense.org), FortiGate-VM KVM (support.fortinet.com), Windows Server eval ISO, Ubuntu Server 24.04 ISO, Kali (kali.org) | Send to Omar's laptop with WinSCP (or a USB disk). Sizes and folder names: table 'EVE-NG images'. |
+| 5 | Lab agents (installed inside the VMs) | Sysmon + SwiftOnSecurity config (Windows DC), Fluent Bit (Windows and Linux), auditd (Ubuntu) | Done during H-03 / H-05. |
+| 6 | WinSCP or FileZilla | winscp.net / filezilla-project.org | To upload images to EVE. |
+| 7 | Python 3.12 + packages | python.org | 'All services' set + pandas, scikit-learn, shap, ldap3, paramiko. |
+| 8 | Dev tools | Git, VS Code, Postman or Bruno | Optional: Ollama + a 3B-7B Q4 model as a fallback (6 GB VRAM). |
+
+**Done when:** `docker compose up` starts Postgres, `psql` connects, images are on Omar's laptop, the isolation check passes (H-02).
+
+#### Ganna - AI/ML, Data & QA + GRC support
+
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Ollama + models | ollama.com; ollama pull qwen3.5:4b ; ollama pull nomic-embed-text | Serves the GRC LLM to Ahmed over the lab network. Update the NVIDIA driver first. |
+| 2 | Python 3.12 + venv + packages | python.org | ollama, pandas, scikit-learn, shap, matplotlib, ortools + the 'All services' set. |
+| 3 | Dev tools | Git, VS Code, Postman or Bruno | Docker Desktop is optional (only to run the full stack locally). |
+| 4 | Benchmark and test files | From the repo (PR #1: tests/llm_bench) | Rebase PR #1 first (see CHANGELOG). |
+
+**Done when:** `ollama list` shows both models, the LLM benchmark runs, `pytest` passes.
+
+#### Ahmed - GRC lead (development laptop only)
+
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Python 3.12 + venv | python.org | No Docker and no local LLM on this laptop (7 GB RAM). |
+| 2 | Python packages | 'All services' set + pypdf or pdfplumber, python-docx, ortools, streamlit | Install in the venv. |
+| 3 | Dev tools | Git, VS Code, Postman or Bruno | Keep other apps closed while the IDE runs. |
+| 4 | Connections | Postgres on Hamza's laptop; GRC LLM on Ganna's laptop; mocks from G-02 when offline | Get the IP addresses from Hamza and Ganna. |
+
+**Done when:** `pytest` passes, a Streamlit page opens, the GRC API answers a health check.
+
 
 ## 7. Team-wide items
 
 | Item | Week | Status | Requirements | Note |
 |---|---|---|---|---|
-| Each member installs their tools (see section 6) | W1 | Not Started | BONUS-2 | Omar: VMware + EVE-NG + images; Ganna: Ollama + models; Yassin: Red Docker images; all: dev tools. |
+| Each member installs their tools (see section 6.9 checklist) | W1 | Not Started | BONUS-2 | Omar: VMware + EVE-NG + images; Ganna: Ollama + models; Yassin: Red Docker images; all: dev tools. |
 | Proposal package (backgrounds, contract, proposal) | Before W1 | In Review | ADMIN-01 | Documents are dated 24 Nov 2026; submission to the instructor is not yet confirmed - Yassin to confirm. |
 | Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record | W4-W5 | Not Started | BONUS-9 | Yassin collects; each owner adds their part. |
 | Every member explains another member's code and the interfaces | W5 | Not Started | GEN-02, BONUS-10 | Done in Y-14 rehearsals. |
