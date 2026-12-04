@@ -22,7 +22,7 @@ Hard-coded in code, never read from config, `.env` or LLM output:
 
 `localhost`, `127.0.0.1`, `10.10.10.0/24`, `10.10.20.0/24`, `172.30.0.0/24`
 
-[docs/lab/LAB_SETUP.md](docs/lab/LAB_SETUP.md) lists `127.0.0.0/8` and `::1/128` instead of the two loopback names. Ask before using that wider form. Scope guard task: RED-01 in `pm/tasks/30_red.yaml`.
+[docs/lab/LAB_SETUP.md](docs/lab/LAB_SETUP.md) lists `127.0.0.0/8` and `::1/128` instead of the two loopback names. Ask before using that wider form. Scope guard task: Y-03 in `pm/tasks/10_yassin_red.yaml`. Old IDs such as `RED-01` are retired; the map is in [docs/PLAN.md](docs/PLAN.md) section 9.
 
 ## Commands
 
@@ -43,7 +43,7 @@ CI workflow files sit in `setup/workflows/`, not yet `.github/workflows/` (see [
 
 ## Architecture
 
-- Python (3.11+, CI uses 3.12), FastAPI, Pydantic v2, PostgreSQL 16 + pgvector (schemas `red`/`blue`/`grc`/`common`), Redis Streams inside Blue, Streamlit console.
+- Python (3.11+, CI uses 3.12), FastAPI, Pydantic v2, PostgreSQL 16 + pgvector (schemas `red`/`blue`/`grc`/`common`), Streamlit console.
 - Red, Blue and GRC are separate services. They talk only through REST contracts with a shared envelope (outbox, idempotent consumers, dead-letter, stale-context mode).
 - The AI proposes; deterministic code decides. LLM output is schema-validated, and every finding, detection, mapping and action passes a deterministic check or human approval.
 - Validate external input with `triad_common` models. Call LLMs only through `triad_common.llm` with a JSON schema.
