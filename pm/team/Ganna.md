@@ -10,6 +10,20 @@ You make TRIAD's AI measurable: local LLM serving and benchmark (G-01, In Review
 
 Your laptop runs Ollama for GRC and ML work. Re-run the Red benchmark on Yassin's RTX 4060 in W1 (see G-01 note).
 
+## What you download and install
+
+Do the steps in order. Each member also needs a GitHub account (Yassin adds you to the repo). Download sizes and exact versions change, so check the vendor page when you download.
+
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Ollama + models | ollama.com; ollama pull qwen3.5:4b ; ollama pull nomic-embed-text | Serves the GRC LLM to Ahmed over the lab network. Update the NVIDIA driver first. |
+| 2 | Python 3.12 + venv + packages | python.org | ollama, pandas, scikit-learn, shap, matplotlib, ortools + the 'All services' set (docs/PLAN.md section 6.7). |
+| 3 | Dev tools | Git, VS Code, Postman or Bruno | Docker Desktop is optional (only to run the full stack locally). |
+| 4 | Benchmark and test files | From the repo (PR #1: tests/llm_bench) | Rebase PR #1 first (see CHANGELOG). |
+
+**Done when:** `ollama list` shows both models, the LLM benchmark runs, `pytest` passes.
+
+
 ## First steps (Week 1)
 
 G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services · G-06 standards KB.

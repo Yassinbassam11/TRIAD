@@ -10,6 +10,24 @@ You own the Blue foundation: GitHub setup and CI, Docker Compose base, the EVE-N
 
 Your laptop is the services host: Postgres + pgvector, GRC and Blue services, Fluent Bit and Streamlit run here. Your specs: 16 GB RAM, 6 GB VRAM, 200 GB free. Record them as evidence in H-02. Keep Docker memory at about 8 GB. With 6 GB VRAM you can also run a small fallback Ollama model (3B to 7B, Q4) if another laptop is busy.
 
+## What you download and install
+
+Do the steps in order. Each member also needs a GitHub account (Yassin adds you to the repo). Download sizes and exact versions change, so check the vendor page when you download.
+
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Docker Desktop with WSL2 | docker.com | Limit WSL memory to about 8 GB in .wslconfig. Check: docker run hello-world. |
+| 2 | Docker images | docker pull pgvector/pgvector:pg16 ; fluent/fluent-bit | Postgres 16 + pgvector and the log aggregator. |
+| 3 | Accounts for the lab images | FortiCloud (FortiGate VM), Microsoft Evaluation Center form (Windows Server / client eval ISO), optional Cisco account for CML-Free | Create them in W1; the FortiGate trial needs internet once. |
+| 4 | Download the lab images | OPNsense DVD ISO (opnsense.org), FortiGate-VM KVM (support.fortinet.com), Windows Server eval ISO, Ubuntu Server 24.04 ISO, Kali (kali.org) | Send to Omar's laptop with WinSCP (or a USB disk). Sizes and folder names: docs/PLAN.md section 6.3. |
+| 5 | Lab agents (installed inside the VMs) | Sysmon + SwiftOnSecurity config (Windows DC), Fluent Bit (Windows and Linux), auditd (Ubuntu) | Done during H-03 / H-05. |
+| 6 | WinSCP or FileZilla | winscp.net / filezilla-project.org | To upload images to EVE. |
+| 7 | Python 3.12 + packages | python.org | 'All services' set + pandas, scikit-learn, shap, ldap3, paramiko (docs/PLAN.md section 6.7). |
+| 8 | Dev tools | Git, VS Code, Postman or Bruno | Optional: Ollama + a 3B-7B Q4 model as a fallback (6 GB VRAM). |
+
+**Done when:** `docker compose up` starts Postgres, `psql` connects, images are on Omar's laptop, the isolation check passes (H-02).
+
+
 ## First steps (Week 1)
 
 H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · H-03 build the lab with Omar.

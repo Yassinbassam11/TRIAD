@@ -10,6 +10,24 @@ You own detection and response intelligence: the three attack scripts that creat
 
 Your laptop (i7 13th gen, 40 GB RAM, RTX 4060 8 GB, 100 GB free): EVE-NG in VMware Workstation (the lab host) plus Ollama for Blue triage. Docker Desktop must not run on this machine.
 
+## What you download and install
+
+Do the steps in order. Each member also needs a GitHub account (Yassin adds you to the repo). Download sizes and exact versions change, so check the vendor page when you download.
+
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Turn off Hyper-V features | Windows Features (Hyper-V, Virtual Machine Platform, Windows Hypervisor Platform, WSL), Core Isolation > Memory Integrity OFF | Needed so VMware can do nested virtualization. Restart. Do NOT install Docker Desktop on this laptop. |
+| 2 | BIOS virtualization | BIOS/UEFI: Intel VT-x / Virtualization ON | Check in Task Manager > Performance > CPU: Virtualization = Enabled. |
+| 3 | VMware Workstation Pro (free) | VMware / Broadcom download page (linked from eve-ng.net/index.php/download) | A free Broadcom account may be needed. |
+| 4 | EVE-NG Community Edition (OVA) | eve-ng.net/index.php/download > Free EVE Community Edition | Import: VMware > File > Open the OVA. Set 8 vCPU, 16-20 GB RAM, enable 'Virtualize Intel VT-x/EPT', network NAT at first (updates, FortiGate activation); switch to host-only for exercises. |
+| 5 | EVE-NG client pack | From the EVE web page (new EVE versions offer it from the server) | Gives telnet / VNC / Wireshark links from the browser. |
+| 6 | Lab images (Hamza downloads, you upload) | See docs/PLAN.md section 6.3 (EVE-NG images); upload with WinSCP | Then run fixpermissions (docs/PLAN.md section 6.8). |
+| 7 | Ollama + models | ollama.com; then: ollama pull qwen3.5:4b ; ollama pull nomic-embed-text | Update the NVIDIA driver first. Check: ollama list. |
+| 8 | Dev tools | Git, Python 3.12, VS Code, Postman or Bruno | Python packages: pandas, scikit-learn, shap, ldap3, paramiko + the 'All services' set (docs/PLAN.md section 6.7). |
+
+**Done when:** EVE web page opens, one test node starts, `ollama list` shows both models, `python --version` shows 3.12.
+
+
 ## First steps (Week 1)
 
 O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up) · install VMware Workstation and EVE-NG (with Hamza, H-03).

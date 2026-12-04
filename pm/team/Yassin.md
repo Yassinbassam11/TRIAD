@@ -10,6 +10,22 @@ You lead the team and own the whole Red Team agent: scope guard, targets, execut
 
 Your laptop (Dell G15, i7-13650HX, 16 GB RAM, RTX 4060 8 GB): Docker Desktop (WSL2) with the Red stack, plus Ollama for the Red planner and the chatbot target. Do not run EVE-NG here.
 
+## What you download and install
+
+Do the steps in order. Each member also needs a GitHub account (Yassin adds you to the repo). Download sizes and exact versions change, so check the vendor page when you download.
+
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Docker Desktop with WSL2 | docker.com | Limit WSL memory to about 10 GB in .wslconfig so Windows keeps room. Check: docker run hello-world. |
+| 2 | Ollama + models | ollama.com; ollama pull gemma4:e4b-it-qat ; ollama pull qwen3.5:4b | Red planner and the chatbot target. Update the NVIDIA driver first. |
+| 3 | Docker images | docker pull bkimminich/juice-shop ; owasp/modsecurity-crs (nginx tag) ; mitmproxy/mitmproxy ; crAPI compose from github.com/OWASP/crAPI (deploy/docker) | Own images (chatbot, callback listener) are built in Y-04. |
+| 4 | Python 3.12 + venv + packages | python.org | playwright (then: playwright install chromium), mitmproxy, httpx + the 'All services' set (docs/PLAN.md section 6.7). |
+| 5 | Dev tools | Git, VS Code, Postman or Bruno | Yassin owns the repo and adds collaborators. |
+| 6 | Free disk | - | Keep 100 GB free (images and models use about 20-30 GB). |
+
+**Done when:** Juice Shop opens on localhost, `ollama list` shows the models, `playwright` runs a test page.
+
+
 ## First steps (Week 1)
 
 Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · Y-04 Red targets. Free 100 GB of disk first.

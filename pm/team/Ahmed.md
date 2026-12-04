@@ -10,6 +10,20 @@ You own the whole GRC platform: HorusMart assets, GRC API, regulation upload, ma
 
 Your laptop (7 GB RAM, 6 GB GPU) is for development only: no Docker, no LLM. Run services and models on Hamza's and Ganna's laptops.
 
+## What you download and install
+
+Do the steps in order. Each member also needs a GitHub account (Yassin adds you to the repo). Download sizes and exact versions change, so check the vendor page when you download.
+
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Python 3.12 + venv | python.org | No Docker and no local LLM on this laptop (7 GB RAM). |
+| 2 | Python packages | 'All services' set (docs/PLAN.md section 6.7) + pypdf or pdfplumber, python-docx, ortools, streamlit | Install in the venv. |
+| 3 | Dev tools | Git, VS Code, Postman or Bruno | Keep other apps closed while the IDE runs. |
+| 4 | Connections | Postgres on Hamza's laptop; GRC LLM on Ganna's laptop; mocks from G-02 when offline | Get the IP addresses from Hamza and Ganna. |
+
+**Done when:** `pytest` passes, a Streamlit page opens, the GRC API answers a health check.
+
+
 ## First steps (Week 1)
 
 A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read GDPR, PDPL and NIST sources for A-03.
