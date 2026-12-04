@@ -1,0 +1,49 @@
+{
+  "task": "grc",
+  "description": "GRC extraction: obligations from one clause of an INVENTED regulation (no copyrighted standard text, D-015).",
+  "scoring": "correct if the number of obligations matches, the sorted modality lists match, and every quote is found word for word in the clause (case and spaces ignored)",
+  "system": "You extract obligations from one clause of a regulation for a compliance team. An obligation is a duty, prohibition, recommendation or permission placed on an actor. Use modality 'must' for must/shall/is required to, 'must_not' for must not/shall not/is prohibited, 'should' for should/is recommended, 'may' for may/is permitted. Split a sentence that contains two duties into two obligations. Definitions and scope statements are NOT obligations: return an empty list for them. 'quote' must be copied word for word from the clause. Answer only with JSON.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "obligations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "actor": {"type": "string"},
+            "action": {"type": "string"},
+            "modality": {"type": "string", "enum": ["must", "must_not", "should", "may"]},
+            "quote": {"type": "string"}
+          },
+          "required": ["actor", "action", "modality", "quote"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["obligations"],
+    "additionalProperties": false
+  },
+  "items": [
+    {"id": "G01", "input": "Art. 4(1) The data controller must encrypt stored customer payment data using AES-256 or a stronger algorithm.",
+     "expected": {"modalities": ["must"]}},
+    {"id": "G02", "input": "Art. 4(2) Merchants shall retain transaction logs for at least twelve months and shall not store card verification codes after authorization.",
+     "expected": {"modalities": ["must", "must_not"]}},
+    {"id": "G03", "input": "Art. 5(1) Access rights to production databases should be reviewed every quarter by the system owner.",
+     "expected": {"modalities": ["should"]}},
+    {"id": "G04", "input": "Art. 1(3) In this regulation, 'personal data' means any information relating to an identified or identifiable customer.",
+     "expected": {"modalities": []}},
+    {"id": "G05", "input": "Art. 9(1) The organization must notify the regulator within 72 hours of becoming aware of a personal data breach and must inform affected customers without undue delay.",
+     "expected": {"modalities": ["must", "must"]}},
+    {"id": "G06", "input": "Art. 6(4) Employees may use personal mobile devices for company email if the device is enrolled in mobile device management.",
+     "expected": {"modalities": ["may"]}},
+    {"id": "G07", "input": "Art. 11(2) Service providers must not transfer customer data to another country unless the receiving country provides an adequate level of protection.",
+     "expected": {"modalities": ["must_not"]}},
+    {"id": "G08", "input": "Art. 3(5) The CISO must approve every exception to this policy in writing. Each exception must have an expiry date, and the risk owner should review it every month.",
+     "expected": {"modalities": ["must", "must", "should"]}},
+    {"id": "G09", "input": "Art. 7(2) Administrators shall enable multi-factor authentication for all remote access and must not share administrator accounts.",
+     "expected": {"modalities": ["must", "must_not"]}},
+    {"id": "G10", "input": "Art. 1(1) This regulation applies to all retail branches and online stores operated by HorusMart in Cairo and Alexandria.",
+     "expected": {"modalities": []}}
+  ]
+}
