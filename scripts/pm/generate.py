@@ -57,10 +57,9 @@ MILESTONES = {
     "M0": "Proposal package (Steps 1-3)",
     "M1": "Foundations ready (end W1)",
     "M2": "Walking skeleton end-to-end (end W2)",
-    "M3": "Standalone MVPs per course (end W4)",
-    "M4": "Integrated & feature-complete (end W6)",
-    "M5": "Evaluated, fault-tested, rehearsed (end W7)",
-    "M6": "Submitted & defended (W8)",
+    "M3": "Standalone MVPs per course (end W3)",
+    "M4": "Integrated and feature-complete (end W4)",
+    "M5": "Evaluated, rehearsed, submitted (end W5)",
 }
 REQUIRED = [
     "id", "title", "owner", "support", "priority", "status", "phase", "milestone", "week",
