@@ -1,0 +1,396 @@
+# TRIAD final 5-week plan - tasks for Ahmed. Edit status/issue/pr/evidence here, then run scripts/pm/generate.py
+
+- id: A-01
+  title: HorusMart synthetic enterprise (assets = real lab machines)
+  owner: Ahmed
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M1
+  week: W1
+  module: GRC
+  effort_h: 5
+  deps: []
+  req:
+  - 419-I1
+  - 419-G3
+  - BONUS-3A
+  objective: HorusMart synthetic enterprise (assets = real lab machines)
+  what: HorusMart synthetic enterprise (assets = real lab machines)
+  why: 'Covers: 419-I1, 419-G3, BONUS-3A (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Asset register: asset_id, ip_or_url, criticality_tier, mtd_minutes, rpo_minutes, applicable_standards.'
+  - Use the real lab hosts (Juice Shop, crAPI, DC, Ubuntu...).
+  - Synthetic data only - no real personal data.
+  tools: []
+  learn: []
+  deliverable: Red and Blue use the same asset_ids.
+  acceptance:
+  - Red and Blue use the same asset_ids.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-02
+  title: 'GRC API: asset profile, findings, incidents'
+  owner: Ahmed
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M2
+  week: W1-W2
+  module: GRC
+  effort_h: 6
+  deps:
+  - Y-02
+  - A-01
+  req:
+  - 419-I1
+  - 419-I2
+  - 419-I3
+  objective: 'GRC API: asset profile, findings, incidents'
+  what: 'GRC API: asset profile, findings, incidents'
+  why: 'Covers: 419-I1, 419-I2, 419-I3 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'FastAPI: GET /api/v1/assets/profile, POST /api/v1/findings, POST /api/v1/incidents.'
+  - Validate against the frozen contracts; store in Postgres.
+  tools: []
+  learn: []
+  deliverable: Red and Blue can call the API; bad payload = 422.
+  acceptance:
+  - Red and Blue can call the API; bad payload = 422.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-03
+  title: 'Regulation upload: clauses -> obligations (LLM) with quote check'
+  owner: Ahmed
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W2 Core engines 1
+  milestone: M2
+  week: W2
+  module: GRC
+  effort_h: 8
+  deps:
+  - A-02
+  req:
+  - 419-P1
+  - 419-V1
+  - 419-C4
+  objective: 'Regulation upload: clauses -> obligations (LLM) with quote check'
+  what: 'Regulation upload: clauses -> obligations (LLM) with quote check'
+  why: 'Covers: 419-P1, 419-V1, 419-C4 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Upload PDF/DOCX, split into clauses.
+  - LLM (role='grc') extracts obligations; the quote must match the text word for word.
+  - Keep sample regulatory documents in the repo; test on 1 regulation the engine has not seen.
+  tools: []
+  learn: []
+  deliverable: Unseen regulation produces obligations with exact quotes.
+  acceptance:
+  - Unseen regulation produces obligations with exact quotes.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-04
+  title: Cross-framework mapping, gaps and conflicts
+  owner: Ahmed
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W2 Core engines 1
+  milestone: M3
+  week: W2-W3
+  module: GRC
+  effort_h: 10
+  deps:
+  - A-03
+  - G-06
+  req:
+  - 419-C1
+  - 419-C2
+  - 419-C3
+  - 419-C4
+  - 419-C5
+  - 419-C6
+  - 419-V1
+  - 419-V2
+  objective: Cross-framework mapping, gaps and conflicts
+  what: Cross-framework mapping, gaps and conflicts
+  why: 'Covers: 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Map obligations to controls many-to-many (uses Ganna's retrieval).
+  - 'Type: equivalent / overlapping / partial / framework-specific, with rationale and quoted evidence (not keyword
+    similarity only).'
+  - 'Keep traceability: requirement -> control -> policy -> evidence -> risk.'
+  - List gaps; flag conflicting obligations (e.g. GDPR vs PDPL data residency/deletion) for a human.
+  tools: []
+  learn: []
+  deliverable: Mapping report for the unseen regulation incl. >= 1 gap and 1 flagged conflict.
+  acceptance:
+  - Mapping report for the unseen regulation incl. >= 1 gap and 1 flagged conflict.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-05
+  title: 'Risk engine: 2 pluggable methods + STRIDE / single points of failure'
+  owner: Ahmed
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M3
+  week: W3
+  module: GRC
+  effort_h: 8
+  deps:
+  - A-01
+  req:
+  - 419-P2
+  - 419-V3
+  objective: 'Risk engine: 2 pluggable methods + STRIDE / single points of failure'
+  what: 'Risk engine: 2 pluggable methods + STRIDE / single points of failure'
+  why: 'Covers: 419-P2, 419-V3 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'One interface, two plug-ins: ISO 27005 / NIST SP 800-30 (likelihood x impact) and OCTAVE Allegro (impact areas
+    -> relative risk score); analyst can pick and adjust weights.'
+  - In the report, explain how CRAMM, MEHARI or EBIOS would fit the same interface.
+  - LLM-assisted STRIDE list and SPOF list per asset, reviewed by a human.
+  tools: []
+  learn: []
+  deliverable: Same asset scored by both methods; switching method is a config change.
+  acceptance:
+  - Same asset scored by both methods; switching method is a config change.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-06
+  title: Live risk updates from Red findings and Blue incidents
+  owner: Ahmed
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M4
+  week: W3-W4
+  module: GRC
+  effort_h: 5
+  deps:
+  - A-05
+  - Y-10
+  - O-06
+  req:
+  - 419-P2
+  - 419-I2
+  - 419-I3
+  - BONUS-3B
+  objective: Live risk updates from Red findings and Blue incidents
+  what: Live risk updates from Red findings and Blue incidents
+  why: 'Covers: 419-P2, 419-I2, 419-I3, BONUS-3B (see docs/REQUIREMENTS.md).'
+  steps:
+  - Finding (esp. chain) raises inherent risk; containment lowers residual risk.
+  - Flag compliance drift for the standards linked to the affected asset.
+  - Keep the history of each change with its source event.
+  tools: []
+  learn: []
+  deliverable: Dashboard shows a risk change after a Red finding and after Blue containment.
+  acceptance:
+  - Dashboard shows a risk change after a Red finding and after Blue containment.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-07
+  title: BIA validator, recovery strategy, SLA audit
+  owner: Ahmed
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M3
+  week: W3
+  module: GRC
+  effort_h: 5
+  deps:
+  - A-01
+  req:
+  - 419-P4
+  - 419-A1
+  - 419-V4
+  objective: BIA validator, recovery strategy, SLA audit
+  what: BIA validator, recovery strategy, SLA audit
+  why: 'Covers: 419-P4, 419-A1, 419-V4 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Rule 1: RTO + WRT <= MTD. Rule 2: RPO checked separately.'
+  - Recommend a resumption site (cold, warm, hot, mirrored or shared) from downtime tolerance and budget.
+  - Audit sample third-party SLAs for vague or unenforceable terms, and compare Blue MTTR to the SLA.
+  tools: []
+  learn: []
+  deliverable: Tests for pass and fail cases of both rules.
+  acceptance:
+  - Tests for pass and fail cases of both rules.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-08
+  title: CISO sign-off, after-action review, breach-notification timeline
+  owner: Ahmed
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: GRC
+  effort_h: 6
+  deps:
+  - A-05
+  req:
+  - 419-P3
+  - 419-P4
+  - 419-A2
+  - 419-A3
+  - 419-G2
+  objective: CISO sign-off, after-action review, breach-notification timeline
+  what: CISO sign-off, after-action review, breach-notification timeline
+  why: 'Covers: 419-P3, 419-P4, 419-A2, 419-A3, 419-G2 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Record a treatment per risk: Mitigate, Transfer, Avoid or Accept.'
+  - Risk acceptance/exceptions need CISO sign-off (403 without it).
+  - Auto AAR from the Blue incident timeline, with policy-update suggestions.
+  - Breach-notification timeline + draft notice (GDPR 72 h; check the PDPL text), CSIRT roles and escalation matrix.
+  - Append-only audit log of decisions.
+  tools: []
+  learn: []
+  deliverable: Accept without sign-off is refused; an AAR is generated after an incident.
+  acceptance:
+  - Accept without sign-off is refused; an AAR is generated after an incident.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-09
+  title: Policy hierarchy + AI model governance register
+  owner: Ahmed
+  support: []
+  priority: P1
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: GRC
+  effort_h: 4
+  deps:
+  - A-03
+  req:
+  - 419-P1
+  objective: Policy hierarchy + AI model governance register
+  what: Policy hierarchy + AI model governance register
+  why: 'Covers: 419-P1 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Generate policy -> standard -> procedure from mapped controls (human-reviewed).
+  - Register TRIAD's own AI models (ISO 42001 style).
+  tools: []
+  learn: []
+  deliverable: Both outputs in the repo and the 419 report.
+  acceptance:
+  - Both outputs in the repo and the 419 report.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-10
+  title: GRC dashboard (Streamlit)
+  owner: Ahmed
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: UI
+  effort_h: 5
+  deps:
+  - A-04
+  - A-05
+  req:
+  - 419-R4D
+  - 419-R5
+  - BONUS-3D
+  objective: GRC dashboard (Streamlit)
+  what: GRC dashboard (Streamlit)
+  why: 'Covers: 419-R4D, 419-R5, BONUS-3D (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Pages: assets, mapping report, risk register (live), BIA, optimizer, sign-off queue.'
+  tools: []
+  learn: []
+  deliverable: Full executive workflow can be shown in 5-7 min.
+  acceptance:
+  - Full executive workflow can be shown in 5-7 min.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-11
+  title: CNC 419 report, video, README (lead, with Ganna)
+  owner: Ahmed
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M5
+  week: W4-W5
+  module: DOCS
+  effort_h: 10
+  deps:
+  - A-08
+  req:
+  - 419-R5
+  - 419-V1
+  - 419-V2
+  - 419-V3
+  - 419-V4
+  - 419-V5
+  objective: CNC 419 report, video, README (lead, with Ganna)
+  what: CNC 419 report, video, README (lead, with Ganna)
+  why: 'Covers: 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Pillars I-IV decisions; BIA with both rules; HITL; screenshots incl. one flagged conflict and AAR/notification
+    drafts.
+  - Add the deployment guide (.env, API docs) and the division of work.
+  - Video in the order the handout lists.
+  tools: []
+  learn: []
+  deliverable: All members reviewed; PDF within page limit.
+  acceptance:
+  - All members reviewed; PDF within page limit.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: A-12
+  title: Policy-to-Proof loop (stretch)
+  owner: Ahmed
+  support: []
+  priority: P2
+  status: Not Started
+  phase: W5 Finish + defend
+  milestone: M5
+  week: W5
+  module: GRC
+  effort_h: 3
+  deps:
+  - A-06
+  req:
+  - PROPOSAL-A5
+  objective: Policy-to-Proof loop (stretch)
+  what: Policy-to-Proof loop (stretch)
+  why: 'Covers: PROPOSAL-A5 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Pick one control, ask Red to test it, Blue verifies, link evidence to the control.
+  tools: []
+  learn: []
+  deliverable: One control shows test + evidence.
+  acceptance:
+  - One control shows test + evidence.
+  issue: ''
+  pr: ''
+  evidence: ''

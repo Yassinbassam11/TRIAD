@@ -5,6 +5,41 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-04 — feature — Red CORS, clickjacking and session-fixation checks, PR2 (Y-06)
+
+- New oracles: `CorsOracle` (verified only if our origin is reflected AND `Allow-Credentials: true` — a bare `*` is not enough), `FramingOracle` (CSP `frame-ancestors` overrides `X-Frame-Options` when present; `Content-Security-Policy-Report-Only` never protects), `SessionFixationOracle` (proof is access: the pre-login cookie value must gain access at login, not just stay unchanged).
+- `red/domains/web/{cors,clickjacking,session}.py`: thin engines over those oracles, targeting Juice Shop by default. `session.run()` takes a session factory so the victim and each replay attempt use separate cookie jars.
+- Decision (option A): Juice Shop is kept as the live negative control for all three — none of them should verify there, and the tests prove that. crAPI's front page (no `X-Frame-Options`, no CSP) is the live positive for clickjacking; CORS and session fixation have no live positive target in the current lab, so their positive path is unit-tested only.
+- Gap carried forward: this covers session **fixation** only, not session **hijacking** (reusing another user's live token) — Y-06 stays `In Progress`.
+- Tests: `test_cors.py`, `test_clickjacking.py`, `test_session.py` (unit, mock servers); extended `test_web_lab.py` with a live case against Juice Shop + crAPI. Full suite: 171 unit tests pass, lint clean, live lab run confirms the expected verdicts (evidence: `docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt`).
+
+### 2026-12-04 — feature — Red web attacks with verifiers, PR1 (Y-06)
+
+- `red/verify/`: oracle core (`Candidate`, `Proof`, `Verdict`, `Oracle`) and an export gate that keeps a finding only on a `VERIFIED` verdict — a fabricated or LLM-claimed finding never exports.
+- Oracles: OOB callback (shared by SSRF and XSS), boolean-difference and timing (SQLi).
+- `red/domains/web/`: blind SQLi on login (boolean primary, timing only corroborates), SSRF via profile-image URL (OOB), reflected XSS in search (OOB, proven by execution). `juice_auth.py` registers + logs in a throwaway lab account so the SSRF engine can set the authenticated profile image. `lab.py`: `OOB_LISTENER_INTERNAL` for target-reachable callbacks.
+- `adapters/browser.py`: `BrowserTool.visit(..., wait_ms=)` keeps the page open after the document settles, so a single-page app can render injected content before we leave (the reflected-XSS payload needs this).
+- Tests: unit oracles + the acceptance test (a fake finding is rejected); live lab test confirms SQLi, SSRF and reflected XSS all verify on Juice Shop. PR2 will add CORS, clickjacking and session checks.
+
+### 2026-12-04 — feature — Red lab targets (Y-04)
+
+- `docker-compose.yml`: Juice Shop, crAPI, vulnerable chatbot with its own Ollama, OOB listener and a ModSecurity proxy, all with fixed IPs on the internal 172.30.0.0/24 network; ports on 127.0.0.1 only.
+- `scripts/lab/targets.py` (`up | down | reset | status | pull-model`). Usage and IP table: `docs/lab/LAB_SETUP.md` section 4.1.
+### 2026-12-04 — feature — Red scope guard (Y-03)
+
+- Hard-coded target allowlist with scoped httpx transports and a scoped Playwright browser; every request carries `X-Exercise-Run-ID`.
+- Browser limits: WebSockets are blocked; redirects of sub-requests and of non-GET 307/308 navigations are not followed.
+
+### 2026-12-04 — plan — Final 5-week plan loaded (D-022)
+
+- Replaced the 8-week / 77-task registry with the final plan: 58 tasks + 5 team-wide items (T-01..T-05), 5 weeks (W1 = 6–12 Dec 2026), milestones M0..M5. Planned P0+P1 hours: Yassin 86, Ahmed 72, Hamza 68, Ganna 68, Omar 64.
+- Strict roles: Yassin Red; Omar and Hamza Blue; Ganna AI/ML, Data & QA + GRC support; Ahmed GRC.
+- Simplified design (no Redis/outbox, two risk plug-ins, no trace ledger) and a fixed hardware plan with no hardware upgrades.
+- New: `docs/PLAN.md` (roles, timeline, hardware, installs, D-022 and the old→new task ID map). Rewritten: ROADMAP, FIRST_WEEK, LEADER_PLAN, PROGRESS (manual part), member files, README, AI_CONTEXT, RISKS, LAB_SETUP. `scripts/pm/generate.py`: milestones M0..M5.
+- Not yet updated (still describe the old plan; `docs/PLAN.md` wins where they differ): `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/DECISIONS.md` (D-020, D-021), `docs/ANALYSIS.md`, `docs/DEFENSE_QA.md`, service READMEs, `docker-compose.yml` (still has Redis), `scripts/github/setup_milestones.sh` comment, issue template examples.
+- Generated files (TASKS, PROGRESS tables, member task lists, REQUIREMENTS matrix, backlog.csv) are placeholders until `python scripts/pm/generate.py` is run (or the PM generate workflow after the workflows are moved to `.github/workflows/`).
+- **PR #1 (G-01, LLM benchmark):** keep Ganna's code (`libs/triad_common/llm.py`, `tests/llm_bench/*`, `docs/evidence/llm_benchmark.md`). For conflicts in generated files, take main's side and re-run the generator. G-01's task entry already has `pr: "#1"`.
+
 ### 2026-12-04 — feature — Shared LLM client and model benchmark (AI-01, D-005, D-006)
 
 - Added `libs/triad_common/llm.py`: one OpenAI-compatible client (Ollama default) with timeout, retries, JSON-schema validation, a `max_tokens` loop guard and the D-005 provider rule.

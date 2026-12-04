@@ -1,18 +1,19 @@
 # PROGRESS.md — Project Progress Dashboard
 
-> **Last updated:** 2026-11-30 (baseline + repository created)
+> **Last updated:** 2026-12-04 (final 5-week plan loaded)
 > **Updated by:** Yassin (with AI assistance)
-> **Current phase:** Phase 1 — Foundations (week W1 has not started yet)
-> **Next milestone:** M1 — Foundations ready (end of W1)
-> **Final deadline:** ❓ Unknown — confirm with instructor (PM-02). Plan uses relative weeks W1–W8.
+> **Current phase:** Before W1 (W1 starts 6 Dec 2026)
+> **Next milestone:** M1 — Foundations ready (end W1)
+> **Final deadline:** ❓ Unknown — confirm with the instructor (Y-01). Plan uses W1–W5.
 
 ## Baseline statement (confirmed facts only)
 
 - ✅ Confirmed: proposal, team contract and five individual backgrounds exist (dated 24 Nov 2026).
-- ❓ Not yet confirmed: that the Steps 1–3 package was submitted and the contract signed by all five (PM-00 is "In Review").
-- ✅ Confirmed: private repository https://github.com/Yassinbassam11/TRIAD created; planning package uploaded to `main` (INF-01 In Progress).
-- ⬜ No implementation work is recorded yet. All other implementation tasks are "Not Started".
-- All percentages below are computed by `scripts/pm/generate.py`. They are 0% because nothing is completed yet — this is correct, not a placeholder.
+- ❓ Not confirmed: that the proposal package was submitted and the contract signed by all five (T-02 is In Review).
+- ✅ Confirmed: private repository https://github.com/Yassinbassam11/TRIAD exists. GitHub setup is In Progress (H-01).
+- 🟨 G-01 (LLM benchmark) is In Review: branch `feature/int-llm-benchmark`, PR #1 open, not merged.
+- ⬜ Everything else is Not Started.
+- Percentages are computed by `scripts/pm/generate.py`. They are 0% because nothing is Completed yet.
 
 ## How progress is calculated
 
@@ -26,95 +27,91 @@
 | Milestone | Target | Exit criteria | Status |
 |---|---|---|---|
 | M0 Proposal package | Before W1 | Package submitted, contract signed | 🟨 Awaiting confirmation |
-| M1 Foundations ready | End W1 | Repo + CI, contracts v1 frozen, hardware plan, HorusMart assets, LLM serving | ⬜ |
-| M2 Walking skeleton | End W2 | Stub event flows GRC→Red→Blue→GRC in Docker; targets + lab VMs up; preflight passes | ⬜ |
-| M3 Standalone MVPs | End W4 | Red: verified findings in 2+ domains; Blue: 1 scenario detected+explained+contained; GRC: upload→mapping report, risk register updates from mocks | ⬜ |
-| M4 Integrated, feature-complete | End W6 | Purple run passes 3×; all P0 tasks completed | ⬜ |
-| M5 Evaluated & rehearsed | End W7 | Metrics, fault tests, drafts of 3 reports, rehearsal 1 done | ⬜ |
-| M6 Submitted & defended | W8 | All packages submitted with receipts; defenses done | ⬜ |
+| M1 Foundations ready | End W1 | Repo + CI, contracts v1 frozen, lab host decided, Red targets up, assets drafted, LLM client | ⬜ |
+| M2 Walking skeleton | End W2 | Stub event flows GRC→Red→Blue→GRC; lab VMs and logs up; first web attacks verified | ⬜ |
+| M3 Standalone MVPs | End W3 | Red: verified findings; Blue: one scenario detected, explained, contained; GRC: mapping + risk register | ⬜ |
+| M4 Integrated, feature-complete | End W4 | Purple run passes 3 times; all P0 tasks done; confusion matrix ready | ⬜ |
+| M5 Evaluated, rehearsed, submitted | End W5 | Reports, videos, repos submitted; rehearsals done | ⬜ |
 
 ## Recent achievements
 
-- 2026-11-30 — Planning package uploaded to the GitHub repository (INF-01 steps 1–2 done).
-- 2026-11-29 — Initial project plan, task registry and repository package prepared (not yet approved by the team).
+- 2026-12-04 — Final 5-week plan loaded into the task registry (63 tasks incl. team-wide items).
+- 2026-11-30 — Repository created and planning package uploaded.
 
 ## Current blockers
 
 | # | Blocker | Affects | Owner | Since | Action |
 |---|---|---|---|---|---|
-| B-1 | Final deadlines and defense date unknown | Whole roadmap | Yassin | 2026-11-29 | Ask instructor (PM-02) |
-| B-2 | Hardware capacity unknown (lab needs ~28–32 GB RAM total) | INF-05, INF-06, AI-01 | Hamza | 2026-11-29 | Hardware inventory (INF-03) |
+| B-1 | Final deadlines and defense date unknown | Whole roadmap | Yassin | 2026-11-29 | Ask instructor (Y-01) |
+| B-2 | Hamza's real specs not confirmed (16 GB RAM, 30+ GB free expected) | H-02 | Hamza | 2026-12-04 | Confirm in H-02 |
 
 ## Immediate next actions
 
-- [ ] Yassin — share this package with the team and schedule the kick-off (PM-01).
-- [ ] Everyone — read your own file in `pm/team/` and `docs/ARCHITECTURE.md` before the kick-off.
-- [ ] Everyone — post your hardware details (RAM, CPU, GPU, disk) for INF-03.
-- [ ] Yassin — send instructor questions (PM-02) right after the kick-off.
-- [ ] Yassin — move `setup/workflows/*.yml` to `.github/workflows/` and run the "PM generate" workflow (docs/GITHUB_SETUP.md §1).
-- [ ] Yassin — add the four teammates as collaborators (Write access).
-- [ ] Hamza — finish INF-01: labels, milestones, board, issues, branch protection.
+- [ ] Yassin — kick-off, approve `docs/PLAN.md`, send instructor questions (Y-01).
+- [ ] Yassin — move `setup/workflows/*.yml` to `.github/workflows/`, add collaborators, run the "PM generate" workflow.
+- [ ] Hamza — finish GitHub setup (H-01); confirm laptop specs (H-02).
+- [ ] Everyone — install your tools (T-01); fill GitHub usernames in `pm/github_users.yaml` and `.github/CODEOWNERS`.
+- [ ] Ganna and Yassin — review PR #1 and approve D-006. PR #1 must be rebased (see CHANGELOG).
+- [ ] Yassin — confirm the proposal package was submitted (T-02).
 
 <!-- AUTO:START - generated by scripts/pm/generate.py. Do not edit inside this block. -->
 
 ## Overall
 
 **Overall completion (P0+P1, effort-weighted, Completed only): ░░░░░░░░░░░░░░░░░░░░ 0%**  
-Completed effort: 0 h of 556 h.
+Completed effort: 0 h of 358 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 77 | 0 | 1 | 2 | 0 | 74 |
+| 63 | 0 | 3 | 4 | 0 | 56 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yassin Bassam](team/Yassin.md) | 115 h | 0 h | ░░░░░░░░░░ 0% | 22 | 0 | 0 | 1 | 0 | 10 h |
-| [Omar Sameh](team/Omar.md) | 113 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 0 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 105 h | 0 h | ░░░░░░░░░░ 0% | 14 | 0 | 0 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 114 h | 0 h | ░░░░░░░░░░ 0% | 14 | 0 | 1 | 0 | 0 | 0 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 109 h | 0 h | ░░░░░░░░░░ 0% | 15 | 0 | 0 | 0 | 0 | 5 h |
+| [Yassin Bassam](team/Yassin.md) | 86 h | 0 h | ░░░░░░░░░░ 0% | 19 | 0 | 2 | 3 | 0 | 4 h |
+| [Omar Sameh](team/Omar.md) | 64 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 0 | 0 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 68 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 1 | 0 | 0 h |
+| [Hamza Ahmed](team/Hamza.md) | 68 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 1 | 0 | 0 | 0 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 72 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 0 | 0 | 3 h |
 
-> Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 111 h).
+> Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 72 h).
 
 ## Progress per module
 
 | Module | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
-| PM | 5 | 23 h | 0 h | ░░░░░░░░░░ 0% |
-| INFRA | 10 | 59 h | 0 h | ░░░░░░░░░░ 0% |
-| INTEGRATION | 8 | 41 h | 0 h | ░░░░░░░░░░ 0% |
-| RED | 9 | 85 h | 0 h | ░░░░░░░░░░ 0% |
-| BLUE | 9 | 87 h | 0 h | ░░░░░░░░░░ 0% |
-| GRC | 13 | 94 h | 0 h | ░░░░░░░░░░ 0% |
-| AI-ML | 4 | 34 h | 0 h | ░░░░░░░░░░ 0% |
-| QA | 6 | 31 h | 0 h | ░░░░░░░░░░ 0% |
-| UI | 4 | 20 h | 0 h | ░░░░░░░░░░ 0% |
-| DOCS | 6 | 82 h | 0 h | ░░░░░░░░░░ 0% |
+| PM | 5 | 6 h | 0 h | ░░░░░░░░░░ 0% |
+| INFRA | 5 | 31 h | 0 h | ░░░░░░░░░░ 0% |
+| INTEGRATION | 5 | 20 h | 0 h | ░░░░░░░░░░ 0% |
+| RED | 9 | 62 h | 0 h | ░░░░░░░░░░ 0% |
+| BLUE | 9 | 70 h | 0 h | ░░░░░░░░░░ 0% |
+| GRC | 11 | 68 h | 0 h | ░░░░░░░░░░ 0% |
+| AI-ML | 4 | 26 h | 0 h | ░░░░░░░░░░ 0% |
+| QA | 3 | 16 h | 0 h | ░░░░░░░░░░ 0% |
+| UI | 3 | 14 h | 0 h | ░░░░░░░░░░ 0% |
+| DOCS | 6 | 45 h | 0 h | ░░░░░░░░░░ 0% |
 
 ## Progress per milestone
 
 | Milestone | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
-| M1 — Foundations ready (end W1) | 9 | 37 h | 0 h | ░░░░░░░░░░ 0% |
-| M2 — Walking skeleton end-to-end (end W2) | 10 | 59 h | 0 h | ░░░░░░░░░░ 0% |
-| M3 — Standalone MVPs per course (end W4) | 23 | 213 h | 0 h | ░░░░░░░░░░ 0% |
-| M4 — Integrated & feature-complete (end W6) | 17 | 113 h | 0 h | ░░░░░░░░░░ 0% |
-| M5 — Evaluated, fault-tested, rehearsed (end W7) | 7 | 36 h | 0 h | ░░░░░░░░░░ 0% |
-| M6 — Submitted & defended (W8) | 7 | 98 h | 0 h | ░░░░░░░░░░ 0% |
+| M1 — Foundations ready (end W1) | 10 | 39 h | 0 h | ░░░░░░░░░░ 0% |
+| M2 — Walking skeleton end-to-end (end W2) | 8 | 62 h | 0 h | ░░░░░░░░░░ 0% |
+| M3 — Standalone MVPs per course (end W3) | 16 | 123 h | 0 h | ░░░░░░░░░░ 0% |
+| M4 — Integrated and feature-complete (end W4) | 16 | 83 h | 0 h | ░░░░░░░░░░ 0% |
+| M5 — Evaluated, rehearsed, submitted (end W5) | 9 | 51 h | 0 h | ░░░░░░░░░░ 0% |
 
 ## Progress per phase
 
 | Phase | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
-| 0 - Proposal | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
-| 1 - Foundations | 19 | 96 h | 0 h | ░░░░░░░░░░ 0% |
-| 1-4 - All | 2 | 19 h | 0 h | ░░░░░░░░░░ 0% |
-| 2 - Core engines | 28 | 256 h | 0 h | ░░░░░░░░░░ 0% |
-| 3 - Integration & evaluation | 17 | 98 h | 0 h | ░░░░░░░░░░ 0% |
-| 4 - Deliverables | 7 | 87 h | 0 h | ░░░░░░░░░░ 0% |
+| W1 Foundations | 16 | 81 h | 0 h | ░░░░░░░░░░ 0% |
+| W2 Core engines 1 | 11 | 93 h | 0 h | ░░░░░░░░░░ 0% |
+| W3 Core engines 2 | 13 | 83 h | 0 h | ░░░░░░░░░░ 0% |
+| W4 Integration + evaluation | 17 | 92 h | 0 h | ░░░░░░░░░░ 0% |
+| W5 Finish + defend | 3 | 9 h | 0 h | ░░░░░░░░░░ 0% |
 
 ## 🟥 Blocked tasks
 
@@ -124,38 +121,44 @@ Completed effort: 0 h of 556 h.
 
 | Task | Owner | Status | Week | Blocks (other owners) |
 |---|---|---|---|---|
-| AI-01 Local LLM serving (Ollama) and model benchmark for Red, | Ganna | 🟨 In Review | W1-W2 | RED-03 (Yassin), RED-04 (Omar), BLU-05 (Omar), GRC-03 (Ahmed), AI-04 (Omar) |
-| INF-06 Windows AD domain with Sysmon and audit policy | Omar | ⬜ Not Started | W1-W2 | BLU-01 (Hamza), BLU-03 (Ganna), BLU-07 (Hamza) |
-| INT-01 Freeze shared contracts v1 (envelope, asset profile, fi | Yassin | ⬜ Not Started | W1 | INT-03 (Hamza), INT-04 (Ganna), GRC-02 (Ahmed) |
-| GRC-02 GRC service skeleton - asset profile API and findings/i | Ahmed | ⬜ Not Started | W1-W2 | INT-05 (Yassin), RED-03 (Yassin), BLU-02 (Hamza) |
-| PM-01 Kick-off meeting - approve plan, decisions and owners | Yassin | ⬜ Not Started | W1 | INF-01 (Hamza), GRC-01 (Ahmed) |
-| INF-04 Docker Compose skeleton with profiles, isolated network | Hamza | ⬜ Not Started | W1-W2 | INT-05 (Yassin), GRC-02 (Ahmed) |
-| INF-05 Blue lab network - OPNsense, Ubuntu server, attacker VM | Hamza | ⬜ Not Started | W1-W2 | INF-06 (Omar), BLU-03 (Ganna) |
-| INF-02 CI pipeline (lint, tests, contract validation, secret s | Hamza | ⬜ Not Started | W1 | QA-01 (Ganna) |
-| INF-03 Hardware inventory and lab placement plan | Hamza | ⬜ Not Started | W1 | AI-01 (Ganna) |
-| INT-04 Mock peer services and payload fixtures | Ganna | ⬜ Not Started | W1-W2 | INT-05 (Yassin) |
-| INT-03 triad_common reliability layer - outbox/retry client, i | Hamza | ⬜ Not Started | W2-W3 | INT-06 (Ahmed), INT-07 (Ganna), RED-09 (Yassin), BLU-08 (Omar), GRC-08 (Ahmed), QA-05 (Ganna) |
-| INF-09 Red targets and instrumented reverse proxy (Juice Shop, | Hamza | ⬜ Not Started | W2 | RED-02 (Yassin), RED-04 (Omar), RED-06 (Omar), BLU-09 (Omar) |
-| RED-02 Recon and execution adapters (HTTP, headless browser, O | Yassin | ⬜ Not Started | W2-W3 | RED-05 (Omar), RED-06 (Omar) |
-| RED-07 Verification framework (Evidence Court module) - verdic | Yassin | ⬜ Not Started | W2-W3 | RED-05 (Omar), RED-06 (Omar) |
-| RED-04 LLM/ML attack domain - chatbot target with canaries, in | Omar | ⬜ Not Started | W2-W4 | RED-08 (Yassin) |
-| GRC-03 Regulation ingestion - parse, split clauses, extract at | Ahmed | ⬜ Not Started | W2-W3 | GRC-04 (Ganna) |
-| RED-09 Reporter - JSON + SARIF 2.1.0 (chains as codeFlows), ex | Yassin | ⬜ Not Started | W3-W4 | INT-10 (Ahmed), BLU-08 (Omar), BLU-09 (Omar) |
-| INT-06 Hash-chained audit log and trace ledger | Ahmed | ⬜ Not Started | W3 | INT-08 (Yassin), UI-01 (Ganna) |
-| BLU-02 Normalizer - vendor parsers to the TRIAD Common Event s | Hamza | ⬜ Not Started | W3-W4 | BLU-04 (Omar), AI-02 (Ganna) |
-| GRC-05 Cross-framework mapping engine - relationship types, ra | Ahmed | ⬜ Not Started | W3-W4 | AI-04 (Omar), QA-04 (Ganna) |
+| Y-02 Freeze the shared JSON contracts (with Omar and Ahmed) | Yassin | ⬜ Not Started | W1 | H-06 (Hamza), H-08 (Hamza), G-02 (Ganna), A-02 (Ahmed) |
+| G-01 Local LLM serving (Ollama) + model benchmark | Ganna | 🟨 In Review | W1 | Y-08 (Yassin), Y-09 (Yassin), O-04 (Omar) |
+| O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | ⬜ Not Started | W1-W3 | G-03 (Ganna) |
+| H-02 Hardware inventory + Docker Compose base (Postgres+pgve | Hamza | ⬜ Not Started | W1 | Y-04 (Yassin) |
+| H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | ⬜ Not Started | W1-W2 | O-02 (Omar) |
+| A-02 GRC API: asset profile, findings, incidents | Ahmed | ⬜ Not Started | W1-W2 | O-06 (Omar) |
+| H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | ⬜ Not Started | W2-W3 | O-03 (Omar), G-03 (Ganna) |
+| Y-06 Web & session attacks with verifiers | Yassin | 🟦 In Progress | W2 | O-07 (Omar) |
+| O-03 Detection rules mapped to ATT&CK, severity weighted by  | Omar | ⬜ Not Started | W2-W3 | G-05 (Ganna) |
+| G-06 GRC: standards knowledge base + RAG retrieval (licence- | Ganna | ⬜ Not Started | W2 | A-04 (Ahmed) |
+| A-04 Cross-framework mapping, gaps and conflicts | Ahmed | ⬜ Not Started | W2-W3 | G-08 (Ganna) |
+| Y-10 Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | ⬜ Not Started | W3 | G-12 (Ganna), A-06 (Ahmed) |
+| O-06 Incident manager: correlate Red run, MTTD/MTTC/MTTR, se | Omar | ⬜ Not Started | W3-W4 | G-12 (Ganna), A-06 (Ahmed) |
+| H-07 SOAR containment adapters with rollback | Hamza | ⬜ Not Started | W3-W4 | O-07 (Omar) |
+| A-05 Risk engine: 2 pluggable methods + STRIDE / single poin | Ahmed | ⬜ Not Started | W3 | G-07 (Ganna) |
+| A-06 Live risk updates from Red findings and Blue incidents | Ahmed | ⬜ Not Started | W3-W4 | G-12 (Ganna) |
+| O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
+| G-12 Purple Team scenario runner: one command GRC -> Red ->  | Ganna | ⬜ Not Started | W4 | T-03 (Yassin) |
+| A-11 CNC 419 report, video, README (lead, with Ganna) | Ahmed | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
 
 ## ▶️ Ready to start now (all dependencies Completed, not started yet)
 
-- [ ] **INF-03** Hardware inventory and lab placement plan — Hamza (P0, W1)
-- [ ] **PM-01** Kick-off meeting - approve plan, decisions and owners — Yassin (P0, W1)
-- [ ] **RED-01** Scope guard - hard-coded target allowlist enforced in every transport — Yassin (P0, W1-W2)
-- [ ] **DOC-05** Cross-training teach-backs and oral-defense preparation (everyone defends everything) — Yassin (P0, W4, W7-W8)
+- [ ] **A-01** HorusMart synthetic enterprise (assets = real lab machines) — Ahmed (P0, W1)
+- [ ] **H-02** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) — Hamza (P0, W1)
+- [ ] **O-01** Blue side of the contracts + incident format — Omar (P0, W1)
+- [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
+- [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
+- [ ] **Y-02** Freeze the shared JSON contracts (with Omar and Ahmed) — Yassin (P0, W1)
+- [ ] **T-05** Closed-loop evasion round (Red adapts to Blue) - stretch — Yassin (P2, W5)
 
 ## In progress / in review
 
-- 🟨 **PM-00** Steps 1-3 proposal package (backgrounds, contract, proposal) — Yassin — In Review
-- 🟦 **INF-01** Create GitHub repo, branch protection, labels, milestones and board — Hamza — In Progress
-- 🟨 **AI-01** Local LLM serving (Ollama) and model benchmark for Red, Blue and GRC prompts — Ganna — In Review
+- 🟦 **Y-03** Scope guard: hard-coded target allowlist + run ID tag — Yassin — In Progress
+- 🟨 **Y-04** Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) — Yassin — In Review
+- 🟨 **Y-05** Execution tools: HTTP, headless browser, API, chat client, proxy log — Yassin — In Review
+- 🟦 **Y-06** Web & session attacks with verifiers — Yassin — In Progress
+- 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
+- 🟦 **H-01** Finish GitHub setup (labels, board, branch protection, CI workflows) — Hamza — In Progress
+- 🟨 **G-01** Local LLM serving (Ollama) + model benchmark — Ganna — In Review
 
 <!-- AUTO:END -->

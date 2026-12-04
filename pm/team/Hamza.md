@@ -1,776 +1,451 @@
-# Hamza Ahmed — Blue Team Co-Lead & Infrastructure (M4)
+# Hamza Ahmed — Blue Team (CNC 411)
 
-> Open this file to know exactly what you do. Task details below are generated from `pm/tasks/*.yaml`.
+> Open this file to see exactly what you do. The task list below is generated from `pm/tasks/*.yaml`. Full plan: `docs/PLAN.md`.
 
 ## Role in one paragraph
 
-You build the **foundation everyone stands on**: the GitHub repository and CI, the Docker Compose stack, the isolated lab network with OPNsense and Linux, the multi-vendor devices (FortiGate-VM, Cisco ASAv), the Red targets behind an instrumented proxy, and the isolation preflight. In Blue you own the **"plumbing"**: telemetry collection, the vendor-agnostic normalizer (30% core of 411) and the vendor-neutral SOAR adapters. You also build the shared **reliability library** (outbox, idempotency, dead-letter) and the **GRC budget optimizer**, reusing your OR-Tools experience from the timetable project.
+You own the Blue foundation: GitHub setup and CI, Docker Compose base, the EVE-NG lab design, FortiGate-VM, log collection, the normalizer, SOAR containment with rollback, reliable delivery, the setup guide and your report sections. You do not build Red attacks.
 
-## What you own per course
+## Where your work runs
 
-| Course | You own | Others contribute |
-|---|---|---|
-| CNC 411 Blue | Lab network, vendor devices, collectors, normalizer + parsers, SOAR adapters, 411 report sections (lab, telemetry, SOAR) | Omar, Ganna |
-| CNC 418 Red | Targets + instrumented proxy + OOB listener (INF-09) | Yassin |
-| CNC 419 GRC | Budget-constrained optimizer (GRC-11) and its report section | Ahmed |
-| Bonus | Repo/CI, Compose, preflight, reliability library, reproducible deployment | Everyone |
+Your laptop is the services host: Postgres + pgvector, GRC and Blue services, Fluent Bit and Streamlit run here. Your specs: 16 GB RAM, 6 GB VRAM, 200 GB free. Record them as evidence in H-02. Keep Docker memory at about 8 GB. With 6 GB VRAM you can also run a small fallback Ollama model (3B to 7B, Q4) if another laptop is busy.
 
-## What to learn first (in this order)
+## What you download and install
 
-1. **GitHub branch protection, Actions and gh CLI** — you set up the repo on day 2. Follow `docs/GITHUB_SETUP.md`.
-2. **Docker Compose profiles and internal networks.** https://docs.docker.com/compose/how-tos/profiles/
-3. **OPNsense setup + API.** https://docs.opnsense.org/development/api.html
-4. **Fluent Bit inputs (winevtlog, tail, syslog).** https://docs.fluentbit.io/manual/pipeline/inputs
-5. **Elastic Common Schema field names.** https://www.elastic.co/guide/en/ecs/current/index.html
-6. **Transactional outbox pattern.** https://microservices.io/patterns/data/transactional-outbox.html
+Do the steps in order. Each member also needs a GitHub account (Yassin adds you to the repo). Download sizes and exact versions change, so check the vendor page when you download.
 
-## Key collaborators
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Docker Desktop with WSL2 | docker.com | Limit WSL memory to about 8 GB in .wslconfig. Check: docker run hello-world. |
+| 2 | Docker images | docker pull pgvector/pgvector:pg16 ; fluent/fluent-bit | Postgres 16 + pgvector and the log aggregator. |
+| 3 | Accounts for the lab images | FortiCloud (FortiGate VM), Microsoft Evaluation Center form (Windows Server / client eval ISO), optional Cisco account for CML-Free | Create them in W1; the FortiGate trial needs internet once. |
+| 4 | Download the lab images | OPNsense DVD ISO (opnsense.org), FortiGate-VM KVM (support.fortinet.com), Windows Server eval ISO, Ubuntu Server 24.04 ISO, Kali (kali.org) | Send to Omar's laptop with WinSCP (or a USB disk). Sizes and folder names: docs/PLAN.md section 6.3. |
+| 5 | Lab agents (installed inside the VMs) | Sysmon + SwiftOnSecurity config (Windows DC), Fluent Bit (Windows and Linux), auditd (Ubuntu) | Done during H-03 / H-05. |
+| 6 | WinSCP or FileZilla | winscp.net / filezilla-project.org | To upload images to EVE. |
+| 7 | Python 3.12 + packages | python.org | 'All services' set + pandas, scikit-learn, shap, ldap3, paramiko (docs/PLAN.md section 6.7). |
+| 8 | Dev tools | Git, VS Code, Postman or Bruno | Optional: Ollama + a 3B-7B Q4 model as a fallback (6 GB VRAM). |
 
-| Person | About |
-|---|---|
-| Everyone | Hardware inventory (INF-03) on day 1 |
-| Omar | Windows AD VMs on your host; SOAR executes his policy-gate decisions; parsers feed his rules |
-| Yassin | Targets/proxy for Red; preflight; reliability library used by his reporter |
-| Ganna | Dataset needs your normalized events; fault tests exercise your library; she tests your deployment guide |
-| Ahmed | IP plan → asset register; optimizer inputs from his risk register |
+**Done when:** `docker compose up` starts Postgres, `psql` connects, images are on Omar's laptop, the isolation check passes (H-02).
 
-## First-week objectives (W1)
 
-- [ ] Hardware inventory done and lab placement decided (INF-03) — day 1–2.
-- [ ] Repo created, protected, labels/milestones/board, backlog imported (INF-01) — day 2–3.
-- [ ] CI green on main (INF-02).
-- [ ] Compose skeleton with Postgres/Redis and placeholder services (INF-04 started).
-- [ ] Host-only networks + OPNsense installed (INF-05 started).
+## First steps (Week 1)
 
-## Immediate next actions
+H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · H-03 build the lab with Omar.
 
-1. Post the hardware form in the team chat today.
-2. Install `gh` CLI and authenticate (`gh auth login`).
-3. Download OPNsense, Ubuntu Server 24.04 and Kali images.
+## Rules
 
-## Current blockers
-
-- None recorded. Watch R-01 (hardware) — you own the mitigation.
+- Offensive work only in the isolated lab. Synthetic data only. No real data to external LLMs.
+- Never mark a task Completed without evidence (PR, test output, screenshot).
+- You must be able to explain any part of the system at the oral defense.
 
 <!-- AUTO:START - generated by scripts/pm/generate.py. Do not edit inside this block. -->
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 114 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 0 h
+**Planned effort (P0+P1): 68 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
-| [INF-01](#inf-01) | Create GitHub repo, branch protection, labels, milestones and board | P0 | 🟦 In Progress | W1 | 4 h | PM-01 | — |
-| [INF-02](#inf-02) | CI pipeline (lint, tests, contract validation, secret scan, PM check) | P0 | ⬜ Not Started | W1 | 5 h | INF-01 | — |
-| [INF-03](#inf-03) | Hardware inventory and lab placement plan | P0 | ⬜ Not Started | W1 | 3 h | — | — |
-| [INF-04](#inf-04) | Docker Compose skeleton with profiles, isolated networks, Postgres and Redis | P0 | ⬜ Not Started | W1-W2 | 8 h | INF-01, INF-03 | — |
-| [INF-05](#inf-05) | Blue lab network - OPNsense, Ubuntu server, attacker VM, host-only segments | P0 | ⬜ Not Started | W1-W2 | 9 h | INF-03 | — |
-| [BLU-01](#blu-01) | Telemetry collection with Fluent Bit (Windows, Linux, OPNsense/Suricata, FortiGate/ASA, proxy logs) | P0 | ⬜ Not Started | W2-W3 | 8 h | INF-05, INF-06, INF-09 | — |
-| [INF-07](#inf-07) | Multi-vendor devices - FortiGate-VM permanent trial and Cisco ASAv (CML-Free) or recorded logs | P1 | ⬜ Not Started | W2-W3 | 7 h | INF-05 | — |
-| [INF-08](#inf-08) | Lab isolation preflight check script | P0 | ⬜ Not Started | W2 | 4 h | INF-04 | — |
-| [INF-09](#inf-09) | Red targets and instrumented reverse proxy (Juice Shop, crAPI, nginx + ModSecurity, OOB listener) | P0 | ⬜ Not Started | W2 | 6 h | INF-04 | — |
-| [INT-03](#int-03) | triad_common reliability layer - outbox/retry client, idempotent receiver, dead-letter store | P0 | ⬜ Not Started | W2-W3 | 9 h | INT-01, INF-04 | — |
-| [BLU-02](#blu-02) | Normalizer - vendor parsers to the TRIAD Common Event schema (ECS-based) + GRC enrichment | P0 | ⬜ Not Started | W3-W4 | 12 h | BLU-01, GRC-02 | — |
-| [BLU-07](#blu-07) | Vendor-neutral SOAR adapters (OPNsense, FortiGate, Cisco, WinRM/AD, SSH/nftables) with rollback | P0 | ⬜ Not Started | W4-W5 | 12 h | INF-05, INF-06, INF-07, BLU-06 | — |
-| [GRC-11](#grc-11) | Budget-constrained risk-treatment optimizer (CP-SAT) for Mitigate/Transfer/Avoid/Accept | P0 | ⬜ Not Started | W4-W5 | 7 h | GRC-07 | — |
-| [INF-10](#inf-10) | Reproducible deployment - make targets, reset/snapshot procedure, setup guide | P1 | ⬜ Not Started | W6-W7 | 5 h | INT-08 | — |
-
-### Tasks where I support someone else
-
-| ID | Task | Owner | Week | My share | Status |
-|---|---|---|---|---|---|
-| GRC-01 | HorusMart synthetic enterprise - assets, identities, dependencies, tiers, BIA values | Ahmed | W1 | review / help | ⬜ Not Started |
-| INF-06 | Windows AD domain with Sysmon and audit policy | Omar | W1-W2 | review / help | ⬜ Not Started |
-| PM-00 | Steps 1-3 proposal package (backgrounds, contract, proposal) | Yassin | Before W1 | review / help | 🟨 In Review |
-| PM-01 | Kick-off meeting - approve plan, decisions and owners | Yassin | W1 | review / help | ⬜ Not Started |
-| INT-05 | Walking skeleton - one stub event flows GRC -> Red -> Blue -> GRC | Yassin | W2 | review / help | ⬜ Not Started |
-| AI-02 | Labelled dataset - benign baseline + attack runs, split by run (no leakage) | Ganna | W3-W4 | review / help | ⬜ Not Started |
-| BLU-03 | Attack scenario scripts - Kerberoasting, password spraying, Linux privesc/persistence, ARP poisoning, DNS tunneling | Ganna | W3-W4 | review / help | ⬜ Not Started |
-| BLU-04 | Detection engine - Sigma-style rules, correlation windows, ATT&CK mapping | Omar | W3-W4 | review / help | ⬜ Not Started |
-| DOC-05 | Cross-training teach-backs and oral-defense preparation (everyone defends everything) | Yassin | W4, W7-W8 | 4 h | ⬜ Not Started |
-| GRC-09 | BIA validator, resumption-site recommender and SLA clause auditor | Ahmed | W4 | review / help | ⬜ Not Started |
-| INT-07 | Stale-context degraded mode (asset profile cache with validity window) | Ganna | W4 | review / help | ⬜ Not Started |
-| BLU-08 | Incident manager - MTTD/MTTC/MTTR, Red correlation, export to GRC | Omar | W5 | review / help | ⬜ Not Started |
-| BLU-09 | Virtual patch and PoC replay validation (Blue validates fixes against Red PoCs) | Omar | W5-W6 | review / help | ⬜ Not Started |
-| INT-08 | Purple Team scenario runner (one command, one exercise_run_id) | Yassin | W5-W6 | review / help | ⬜ Not Started |
-| UI-03 | Console pages - GRC upload/mapping review, risk register, optimizer, BIA, sign-off | Ahmed | W5-W6 | review / help | ⬜ Not Started |
-| DOC-02 | CNC 411 technical report (8-10 pages), 3-5 min narrated video, Blue README | Omar | W6-W8 | 6 h | ⬜ Not Started |
-| DOC-03 | CNC 419 technical report (8-10 pages), 3-5 min narrated video, GRC README | Ahmed | W6-W8 | 2 h | ⬜ Not Started |
-| QA-05 | Fault-injection suite - duplicate, late, malformed, out-of-order events, API outage, clock skew | Ganna | W6 | review / help | ⬜ Not Started |
-| DOC-04 | Integrated bonus evidence pack | Yassin | W7 | 1 h | ⬜ Not Started |
-| DOC-06 | Purple Team rehearsals and final submission of all deliverables | Yassin | W7-W8 | 2 h | ⬜ Not Started |
+| [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | P0 | 🟦 In Progress | W1 | 3 h | — | — |
+| [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | P0 | ⬜ Not Started | W1 | 6 h | — | — |
+| [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | P0 | ⬜ Not Started | W1-W2 | 12 h | H-02 | — |
+| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | ⬜ Not Started | W2 | 6 h | H-03 | — |
+| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | ⬜ Not Started | W2 | 6 h | H-03 | — |
+| [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | ⬜ Not Started | W2-W3 | 10 h | H-05, Y-02 | — |
+| [H-07](#h-07) | SOAR containment adapters with rollback | P0 | ⬜ Not Started | W3-W4 | 10 h | H-06 | — |
+| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | ⬜ Not Started | W3 | 5 h | Y-02 | — |
+| [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | ⬜ Not Started | W4 | 4 h | H-07 | — |
+| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | ⬜ Not Started | W4-W5 | 6 h | H-07 | — |
 
 ### ⚠️ Teammates waiting for my work
 
-- **INF-04** → blocks INT-05 (Yassin), GRC-02 (Ahmed)
-- **INF-05** → blocks INF-06 (Omar), BLU-03 (Ganna)
-- **INF-02** → blocks QA-01 (Ganna)
-- **INF-03** → blocks AI-01 (Ganna)
-- **INT-03** → blocks INT-06 (Ahmed), INT-07 (Ganna), RED-09 (Yassin), BLU-08 (Omar), GRC-08 (Ahmed), QA-05 (Ganna)
-- **INF-09** → blocks RED-02 (Yassin), RED-04 (Omar), RED-06 (Omar), BLU-09 (Omar)
-- **BLU-02** → blocks BLU-04 (Omar), AI-02 (Ganna)
-- **BLU-07** → blocks BLU-08 (Omar)
-- **GRC-11** → blocks DOC-03 (Ahmed)
+- **H-02** → blocks Y-04 (Yassin)
+- **H-03** → blocks O-02 (Omar)
+- **H-06** → blocks O-03 (Omar), G-03 (Ganna)
+- **H-07** → blocks O-07 (Omar)
 
 ### What I am waiting for (dependencies owned by others)
 
-- INF-01 needs **PM-01** (Yassin, Not Started)
-- BLU-01 needs **INF-06** (Omar, Not Started)
-- INT-03 needs **INT-01** (Yassin, Not Started)
-- BLU-02 needs **GRC-02** (Ahmed, Not Started)
-- BLU-07 needs **INF-06** (Omar, Not Started)
-- BLU-07 needs **BLU-06** (Omar, Not Started)
-- GRC-11 needs **GRC-07** (Ahmed, Not Started)
-- INF-10 needs **INT-08** (Yassin, Not Started)
+- H-06 needs **Y-02** (Yassin, Not Started)
+- H-08 needs **Y-02** (Yassin, Not Started)
 
 ## Task details
 
-<a id="inf-01"></a>
+<a id="h-01"></a>
 
-### INF-01 — Create GitHub repo, branch protection, labels, milestones and board
+### H-01 — Finish GitHub setup (labels, board, branch protection, CI workflows)
 
 | Field | Value |
 |---|---|
 | Owner | **Hamza** |
-| Support | Yassin |
+| Support | — |
 | Priority | P0 |
 | Status | 🟦 In Progress |
-| Phase / Milestone / Week | 1 - Foundations / M1 / W1 |
-| Module | INFRA |
-| Estimated effort | 4 h |
-| Depends on | [PM-01](../TASKS.md#pm-01) |
-| Requirements | 418-R5, 411-R5, 419-R5, BONUS-2 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | Repo https://github.com/Yassinbassam11/TRIAD created by Yassin (private); planning package uploaded to main on 2026-11-29/30. Labels, milestones, board, issues and branch protection still to do. |
-
-**Objective.** Give the team one protected repository with a working task board on day 2.
-
-**What needs to be done.** Create the private repo, push this package, protect main, create labels and milestones, create the GitHub Project board and import the backlog. Follow docs/GITHUB_SETUP.md exactly.
-
-**Why it is necessary.** The contract requires a protected main, Conventional Commits and a Projects board. The board is how the leader tracks work.
-
-**Step-by-step approach**
-
-- [x] Create a private repo named triad under the leader's account or a team organization.
-- [x] Push the package contents to main (first and only direct push).
-- [ ] Run scripts/github/setup_labels.sh and scripts/github/setup_milestones.sh.
-- [ ] Create the Project board with the columns in docs/GITHUB_SETUP.md.
-- [ ] Run python scripts/pm/create_github_issues.py --dry-run, check output, then run without --dry-run.
-- [ ] Enable branch protection on main (1 approval, required status checks, no force push).
-- [ ] Add the issue numbers to pm/tasks/*.yaml (the script prints them) and regenerate.
-
-**Tools and knowledge.** GitHub, gh CLI, Python 3.11+
-
-**Learning resources**
-
-- gh CLI manual: https://cli.github.com/manual/
-- Branch protection: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository
-
-**Expected deliverable.** Repo URL, protected main, labels, milestones, board with all issues.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] A direct push to main is rejected.
-- [ ] Every task in TASKS.md has a GitHub issue number.
-- [ ] All five members have write access.
-
-<a id="inf-02"></a>
-
-### INF-02 — CI pipeline (lint, tests, contract validation, secret scan, PM check)
-
-| Field | Value |
-|---|---|
-| Owner | **Hamza** |
-| Support | Ganna |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 1 - Foundations / M1 / W1 |
-| Module | INFRA |
-| Estimated effort | 5 h |
-| Depends on | [INF-01](../TASKS.md#inf-01) |
-| Requirements | 418-R5, 411-R5, 419-R5, BONUS-3C, GEN-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Every pull request is checked automatically before review.
-
-**What needs to be done.** Enable .github/workflows/ci.yml (provided). Make it pass on main. Add service jobs as services appear. Make CI a required check in branch protection.
-
-**Why it is necessary.** Broken contracts or leaked secrets are the most expensive mistakes in an integrated project. CI catches them on every PR.
-
-**Step-by-step approach**
-
-- [ ] Read .github/workflows/ci.yml and docs/GITHUB_SETUP.md section "CI".
-- [ ] Push a test branch and open a PR to see all jobs run.
-- [ ] Fix failures. Expected jobs: lint (ruff), contracts (schema + examples), pm-check, secrets (gitleaks), tests (pytest).
-- [ ] Add CI as a required status check on main.
-- [ ] Document how to run the same checks locally (make check) in CONTRIBUTING.md.
-
-**Tools and knowledge.** GitHub Actions, ruff, pytest, jsonschema, gitleaks
-
-**Learning resources**
-
-- GitHub Actions quickstart: https://docs.github.com/en/actions/writing-workflows/quickstart
-- Ruff: https://docs.astral.sh/ruff/
-- gitleaks: https://github.com/gitleaks/gitleaks
-
-**Expected deliverable.** Green CI on main; CI required for merge.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] A PR that breaks a contract example fails CI.
-- [ ] A PR containing a fake AWS key string fails the secrets job.
-
-<a id="inf-03"></a>
-
-### INF-03 — Hardware inventory and lab placement plan
-
-| Field | Value |
-|---|---|
-| Owner | **Hamza** |
-| Support | Yassin, Omar, Ganna, Ahmed |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 1 - Foundations / M1 / W1 |
+| Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INFRA |
 | Estimated effort | 3 h |
 | Depends on | None |
-| Requirements | 411-R1, 418-R4, BONUS-6 (see docs/REQUIREMENTS.md) |
+| Requirements | BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Decide which machine runs which part of the lab before anyone installs anything.
+**Objective.** Finish GitHub setup (labels, board, branch protection, CI workflows)
 
-**What needs to be done.** Collect each member's RAM, CPU cores, GPU (VRAM), free disk and OS. Ask the instructor or department whether a shared lab server exists. Fill docs/lab/LAB_SETUP.md placement table.
+**What needs to be done.** Repo created and package uploaded (evidence: GitHub repo Yassinbassam11/TRIAD).
 
-**Why it is necessary.** The full lab needs roughly 28-32 GB RAM (see ARCHITECTURE.md). One laptop cannot run it. This is the top project risk (R-01).
+**Why it is necessary.** Covers: BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Post the hardware form (in docs/lab/LAB_SETUP.md) in the team chat.
-- [ ] Ask about a university lab server or spare desktop with 32 GB+ RAM.
-- [ ] Assign roles: Host A = Blue VMs, Host B = LLM (GPU) + Red targets, Host C = GRC + DB + console.
-- [ ] Decide how hosts connect during the integrated demo (isolated switch or offline hotspot; no internet).
-- [ ] Record the decision as D-021 in DECISIONS.md.
+- [ ] Move setup/workflows/*.yml to .github/workflows/.
+- [ ] Yassin (repo owner) adds collaborators; Hamza sets labels, board and branch protection on main.
 
-**Tools and knowledge.** Spreadsheet or Markdown table
+**Tools and knowledge.** —
 
-**Expected deliverable.** Completed placement table and decision D-021.
+**Expected deliverable.** CI runs on a PR; main needs 1 review.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Every component in ARCHITECTURE.md has a host.
-- [ ] Total RAM per host is within its capacity with 20% spare.
+- [ ] CI runs on a PR; main needs 1 review.
 
-<a id="inf-04"></a>
+<a id="h-02"></a>
 
-### INF-04 — Docker Compose skeleton with profiles, isolated networks, Postgres and Redis
+### H-02 — Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
 
 | Field | Value |
 |---|---|
 | Owner | **Hamza** |
-| Support | Yassin |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 1 - Foundations / M2 / W1-W2 |
+| Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INFRA |
-| Estimated effort | 8 h |
-| Depends on | [INF-01](../TASKS.md#inf-01), [INF-03](../TASKS.md#inf-03) |
-| Requirements | 418-R5, 411-R5, 419-R5, 418-R4 (see docs/REQUIREMENTS.md) |
+| Estimated effort | 6 h |
+| Depends on | None |
+| Requirements | 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** One command starts any subsystem alone or all three together.
+**Objective.** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
 
-**What needs to be done.** Turn the provided docker-compose.yml skeleton into a working file. Profiles - red, blue, grc, targets, all. Networks - lab_targets (internal, no internet), platform (services), and no published ports on 0.0.0.0. Postgres 16 with pgvector, Redis 7, health checks.
+**What needs to be done.** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
 
-**Why it is necessary.** Each course must be reproducible with Docker. Profiles keep each course independently demonstrable, as the bonus rules require.
+**Why it is necessary.** Covers: 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Read docker-compose.yml comments and ARCHITECTURE.md section "Deployment".
-- [ ] Create a placeholder FastAPI "hello" container per service (red-api, blue-api, grc-api).
-- [ ] Mark lab_targets as internal - true so containers on it cannot reach the internet.
-- [ ] Bind published ports to 127.0.0.1 only.
-- [ ] Add health checks and depends_on with condition service_healthy.
-- [ ] Init script creates schemas red, blue, grc, common in Postgres and enables pgvector.
-- [ ] Write "docker compose --profile all up" instructions in README.md.
+- [ ] Hosts are decided: EVE on Omar's laptop, services on Hamza's laptop. Confirm your own specs with the same PowerShell commands (Hamza reported 16 GB RAM, 6 GB VRAM, 200 GB free; record the real numbers as evidence).
+- [ ] docker-compose with Postgres 16 + pgvector and one service folder per team.
+- [ ] Internal-only networks; nothing bridged to the university network.
+- [ ] Small isolation check script (lab hosts cannot reach the internet or the university network).
 
-**Tools and knowledge.** Docker, Docker Compose v2
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- Compose profiles: https://docs.docker.com/compose/how-tos/profiles/
-- Compose networks: https://docs.docker.com/compose/how-tos/networking/
-
-**Expected deliverable.** Working docker-compose.yml; all placeholder services healthy.
+**Expected deliverable.** `docker compose up` starts the base stack; the isolation check passes.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] docker compose --profile all up -d then docker compose ps shows all healthy.
-- [ ] A container on lab_targets cannot curl https://example.com.
-- [ ] docker compose --profile grc up starts only GRC + DB.
+- [ ] `docker compose up` starts the base stack; the isolation check passes.
 
-<a id="inf-05"></a>
+<a id="h-03"></a>
 
-### INF-05 — Blue lab network - OPNsense, Ubuntu server, attacker VM, host-only segments
+### H-03 — Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 
 | Field | Value |
 |---|---|
 | Owner | **Hamza** |
-| Support | Omar |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 1 - Foundations / M2 / W1-W2 |
+| Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | INFRA |
-| Estimated effort | 9 h |
-| Depends on | [INF-03](../TASKS.md#inf-03) |
+| Estimated effort | 12 h |
+| Depends on | [H-02](../TASKS.md#h-02) |
 | Requirements | 411-R1, 411-R4, 411-G1 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Build the isolated enterprise network that Blue monitors and that attack scenarios run in.
+**Objective.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 
-**What needs to be done.** On Host A create host-only networks for the segments in docs/lab/LAB_SETUP.md (internal, DMZ, management). Install OPNsense as the gateway/firewall with Suricata enabled, one Ubuntu 24.04 server (auditd, rsyslog), and one Kali attacker VM. Take clean snapshots.
+**What needs to be done.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 
-**Why it is necessary.** Blue must collect firewall, IDS and Linux telemetry from real systems, and all attacks must stay isolated.
+**Why it is necessary.** Covers: 411-R1, 411-R4, 411-G1 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Create host-only networks (VirtualBox or VMware) with no NAT adapter on lab VMs.
-- [ ] Install OPNsense; assign interfaces per segment; enable Suricata in IDS mode on internal.
-- [ ] Enable OPNsense remote syslog to the collector IP and create an API key (store in .env only).
-- [ ] Install Ubuntu server; enable auditd with the rules from docs/lab/LAB_SETUP.md.
-- [ ] Install Kali on the attacker segment.
-- [ ] Verify that no lab VM can reach the internet (ping 8.8.8.8 fails).
-- [ ] Snapshot every VM as "clean-baseline".
+- [ ] Install EVE-NG Community in VMware Workstation on Omar's laptop (40 GB RAM) together with Omar, and add the images from the 'EVE-NG images' table.
+- [ ] Internal lab segments behind OPNsense; connect the lab to the Docker host only through a VMware host-only network.
+- [ ] Windows Server DC with Sysmon + audit policy (the AD attacks target the DC; add a Windows client later only if Omar still has 30+ GB free disk).
+- [ ] Ubuntu server (auditd) and Kali attacker.
+- [ ] Suricata IDS on OPNsense and DNS query logging, so the network scenario is visible.
 
-**Tools and knowledge.** VirtualBox or VMware Workstation, OPNsense, Ubuntu 24.04, Kali Linux
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- OPNsense docs: https://docs.opnsense.org/
-- OPNsense API: https://docs.opnsense.org/development/api.html
-- Suricata: https://docs.suricata.io/
-
-**Expected deliverable.** Running VMs, snapshots, IP plan filled in docs/lab/LAB_SETUP.md.
+**Expected deliverable.** Omar can run all three attack scripts; logs are produced on each host.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] OPNsense syslog lines arrive at the collector host (test with nc -lu 5514).
-- [ ] Lab VMs have no internet route.
-- [ ] Each VM has a clean-baseline snapshot.
+- [ ] Omar can run all three attack scripts; logs are produced on each host.
 
-<a id="blu-01"></a>
+<a id="h-04"></a>
 
-### BLU-01 — Telemetry collection with Fluent Bit (Windows, Linux, OPNsense/Suricata, FortiGate/ASA, proxy logs)
+### H-04 — FortiGate-VM (Cisco ASAv only if hardware allows)
 
 | Field | Value |
 |---|---|
 | Owner | **Hamza** |
-| Support | Omar |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W2-W3 |
-| Module | BLUE |
-| Estimated effort | 8 h |
-| Depends on | [INF-05](../TASKS.md#inf-05), [INF-06](../TASKS.md#inf-06), [INF-09](../TASKS.md#inf-09) |
-| Requirements | 411-R1, 411-Q-A, 411-G1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Get raw security events from every source into the Blue ingest API with low endpoint overhead.
-
-**What needs to be done.** Install Fluent Bit on the Windows DC and client (winevtlog input - Security, Sysmon/Operational), on the Ubuntu server (tail auditd and auth.log), and on the collector host (syslog input for OPNsense, Suricata eve.json, FortiGate, ASA; tail nginx JSON logs). Output to POST /ingest/raw on blue-api with a source tag. blue-api writes raw events to the Redis stream blue.raw.
-
-**Why it is necessary.** Core 411 scope item 1 (30% core engineering). Fluent Bit is one lightweight agent for all OSes (decision D-007).
-
-**Step-by-step approach**
-
-- [ ] Write one Fluent Bit config per host type in services/blue/collectors/.
-- [ ] Add source tags - win.security, win.sysmon, linux.auditd, linux.auth, fw.opnsense, ids.suricata, fw.fortigate, fw.asa, web.proxy.
-- [ ] Implement POST /ingest/raw (batch, API key header, size limit) -> Redis XADD blue.raw.
-- [ ] Measure CPU/RAM of Fluent Bit on the Windows client during a test (for the report).
-- [ ] Write a "source checklist" test that confirms each tag arrived in the last 10 minutes.
-
-**Tools and knowledge.** Fluent Bit, Redis Streams, FastAPI
-
-**Learning resources**
-
-- Fluent Bit Windows event log inputs (winevtlog / winlog): https://docs.fluentbit.io/manual/pipeline/inputs
-- Fluent Bit tail and syslog inputs: https://docs.fluentbit.io/manual/pipeline/inputs
-- Redis Streams intro: https://redis.io/docs/latest/develop/data-types/streams/
-
-**Expected deliverable.** Collector configs + ingest endpoint + source checklist test.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Every source tag has events in blue.raw.
-- [ ] Fluent Bit uses under 5% CPU on the Windows client in normal operation (measured).
-
-<a id="inf-07"></a>
-
-### INF-07 — Multi-vendor devices - FortiGate-VM permanent trial and Cisco ASAv (CML-Free) or recorded logs
-
-| Field | Value |
-|---|---|
-| Owner | **Hamza** |
-| Support | Omar |
+| Support | — |
 | Priority | P1 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W2-W3 |
-| Module | INFRA |
-| Estimated effort | 7 h |
-| Depends on | [INF-05](../TASKS.md#inf-05) |
-| Requirements | 411-R1, 411-G1, 411-R3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Produce real Fortinet and Cisco telemetry and test containment APIs, so the vendor-agnostic claim is backed by real devices.
-
-**What needs to be done.** Spike first (2 h) - check if FortiGate-VM permanent trial runs on Host A and whether its REST API works under the trial limits. Then do the same for Cisco ASAv inside Cisco Modeling Labs Free. If a device cannot run, record real-format sample logs from vendor documentation and mark the adapter as "simulated" (see decision D-008).
-
-**Why it is necessary.** The 411 core rubric (30%) names Fortinet and Cisco. The proposal made them optional, which risks marks. Trial limits (1 vCPU, 2 GB RAM, 3 interfaces/policies/routes for FortiGate) are enough for a lab.
-
-**Step-by-step approach**
-
-- [ ] Create a FortiCloud account; deploy FortiGate-VM; apply the permanent evaluation licence.
-- [ ] Create ONE deny policy that uses an address group TS_BLOCKLIST (this fits the 3-policy limit).
-- [ ] Create a REST API admin; test adding an address to TS_BLOCKLIST with curl from the lab.
-- [ ] Send FortiGate syslog to the collector.
-- [ ] Install CML-Free if RAM allows; run one ASAv node; send syslog to the collector.
-- [ ] If either device fails, document why and collect sample log lines for parser tests.
-- [ ] Record results in DECISIONS.md (D-008 outcome).
-
-**Tools and knowledge.** FortiGate-VM, Cisco Modeling Labs Free, curl
-
-**Learning resources**
-
-- FortiGate-VM permanent trial: https://docs.fortinet.com/document/fortigate/7.4.6/administration-guide/441460
-- CML-Free: https://developer.cisco.com/docs/modeling-labs/cml-free/
-
-**Expected deliverable.** Working device(s) or documented simulated fallback with sample logs.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] At least one non-open-source vendor produces logs that reach the collector, OR the fallback is approved in D-008.
-- [ ] API block test result recorded (success or documented failure).
-
-<a id="inf-08"></a>
-
-### INF-08 — Lab isolation preflight check script
-
-| Field | Value |
-|---|---|
-| Owner | **Hamza** |
-| Support | Yassin |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 1 - Foundations / M2 / W2 |
-| Module | INFRA |
-| Estimated effort | 4 h |
-| Depends on | [INF-04](../TASKS.md#inf-04) |
-| Requirements | 418-R4, 411-R4, BONUS-6 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Prove before every demo that nothing in the lab can reach the internet or university network.
-
-**What needs to be done.** Write scripts/preflight.py - checks Docker lab network has internal - true, lab containers cannot resolve or reach public hosts, the Red allowlist contains only lab ranges, and SOAR adapters point only to lab IPs. Exit code non-zero on any failure.
-
-**Why it is necessary.** Attacking unauthorized infrastructure means project failure. A repeatable check is also good evidence for the "guardrails" rubric items.
-
-**Step-by-step approach**
-
-- [ ] List the checks in docs/lab/LAB_SETUP.md section "Preflight".
-- [ ] Implement each check as a small function that returns PASS/FAIL with a reason.
-- [ ] Run it from make preflight and print a table.
-- [ ] Add a screenshot of a passing run to docs/evidence/.
-
-**Tools and knowledge.** Python, Docker SDK or subprocess
-
-**Expected deliverable.** scripts/preflight.py and make preflight target.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Preflight fails if you temporarily remove internal - true from the lab network.
-- [ ] Preflight passes on the clean lab.
-
-<a id="inf-09"></a>
-
-### INF-09 — Red targets and instrumented reverse proxy (Juice Shop, crAPI, nginx + ModSecurity, OOB listener)
-
-| Field | Value |
-|---|---|
-| Owner | **Hamza** |
-| Support | Yassin |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 1 - Foundations / M2 / W2 |
+| Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | INFRA |
 | Estimated effort | 6 h |
-| Depends on | [INF-04](../TASKS.md#inf-04) |
-| Requirements | 418-R1, 418-R4, 411-R4, BONUS-3B (see docs/REQUIREMENTS.md) |
+| Depends on | [H-03](../TASKS.md#h-03) |
+| Requirements | 411-G1, 411-R3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Run the vulnerable targets behind a proxy that logs every request (including X-Exercise-Run-ID) for Blue.
+**Objective.** FortiGate-VM (Cisco ASAv only if hardware allows)
 
-**What needs to be done.** Add OWASP Juice Shop and OWASP crAPI to the targets profile on the lab_targets network. Put nginx with ModSecurity + OWASP CRS (detection-only by default) in front. Log JSON access logs including the X-Exercise-Run-ID header, and ship them to Blue. Add a tiny OOB callback listener (HTTP + DNS) inside the lab for SSRF and XSS verification.
+**What needs to be done.** FortiGate-VM (Cisco ASAv only if hardware allows)
 
-**Why it is necessary.** Without this, Blue cannot see Red's web attacks and the integrated scenario breaks. ModSecurity is also used later for Blue virtual patches (BLU-09) and the Red WAF stretch (RED-10).
+**Why it is necessary.** Covers: 411-G1, 411-R3 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Add juice-shop and crapi services (use the official crAPI compose file as a reference).
-- [ ] Add nginx-modsecurity container (owasp/modsecurity-crs image) with SecRuleEngine DetectionOnly.
-- [ ] Configure log_format json including $http_x_exercise_run_id.
-- [ ] Mount the logs to a volume read by the Blue collector.
-- [ ] Add oob-listener (small FastAPI app + dnslib) that records callbacks with a token.
-- [ ] Add the target hostnames to the GRC asset register (coordinate with Ahmed, GRC-01).
+- [ ] Add the FortiGate-VM KVM image to EVE-NG; activate the permanent trial with a FortiCloud account before isolating the lab; send syslog to the pipeline.
+- [ ] Cisco: the ASAv image from CML-Free may only be used inside CML. Either run CML-Free on a separate machine with ASAv sending syslog, or write the ASA log parser and test it on labelled sample logs (say so in the report).
 
-**Tools and knowledge.** Docker, nginx, ModSecurity, OWASP CRS, OWASP Juice Shop, OWASP crAPI
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- Juice Shop: https://github.com/juice-shop/juice-shop
-- crAPI: https://github.com/OWASP/crAPI
-- OWASP CRS: https://coreruleset.org/
-
-**Expected deliverable.** targets profile running; JSON access logs with run ID; OOB listener.
+**Expected deliverable.** Logs from 2+ vendors (OPNsense + FortiGate) reach the normalizer.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] A curl with X-Exercise-Run-ID - EXR-TEST appears in the proxy JSON log.
-- [ ] OOB listener records a callback with the expected token.
-- [ ] Targets cannot reach the internet.
+- [ ] Logs from 2+ vendors (OPNsense + FortiGate) reach the normalizer.
 
-<a id="int-03"></a>
+<a id="h-05"></a>
 
-### INT-03 — triad_common reliability layer - outbox/retry client, idempotent receiver, dead-letter store
+### H-05 — Log collection with Fluent Bit (Windows, Linux, firewalls)
 
 | Field | Value |
 |---|---|
 | Owner | **Hamza** |
-| Support | Yassin |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W2-W3 |
+| Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
+| Module | BLUE |
+| Estimated effort | 6 h |
+| Depends on | [H-03](../TASKS.md#h-03) |
+| Requirements | 411-R1, 411-Q-A (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Log collection with Fluent Bit (Windows, Linux, firewalls)
+
+**What needs to be done.** Log collection with Fluent Bit (Windows, Linux, firewalls)
+
+**Why it is necessary.** Covers: 411-R1, 411-Q-A (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Fluent Bit on Windows (event log incl. Sysmon) and Linux (auditd, auth).
+- [ ] Syslog input for OPNsense/Suricata and FortiGate.
+- [ ] Web proxy logs from Y-04 (with X-Exercise-Run-ID): a Fluent Bit container on Yassin's laptop forwards them to the services host.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Events from every host type land in Postgres within seconds.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Events from every host type land in Postgres within seconds.
+
+<a id="h-06"></a>
+
+### H-06 — Normalizer: one common schema + GRC asset enrichment
+
+| Field | Value |
+|---|---|
+| Owner | **Hamza** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
+| Module | BLUE |
+| Estimated effort | 10 h |
+| Depends on | [H-05](../TASKS.md#h-05), [Y-02](../TASKS.md#y-02) |
+| Requirements | 411-R1, 411-Q-A, 411-I1 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Normalizer: one common schema + GRC asset enrichment
+
+**What needs to be done.** Normalizer: one common schema + GRC asset enrichment
+
+**Why it is necessary.** Covers: 411-R1, 411-Q-A, 411-I1 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] One parser per source -> common fields (time UTC, host, user, src/dst, action, event_id).
+- [ ] Add asset_id and criticality_tier from the GRC profile API.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Parser tests pass for every source; each event has asset_id.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Parser tests pass for every source; each event has asset_id.
+
+<a id="h-07"></a>
+
+### H-07 — SOAR containment adapters with rollback
+
+| Field | Value |
+|---|---|
+| Owner | **Hamza** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
+| Module | BLUE |
+| Estimated effort | 10 h |
+| Depends on | [H-06](../TASKS.md#h-06) |
+| Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** SOAR containment adapters with rollback
+
+**What needs to be done.** SOAR containment adapters with rollback
+
+**Why it is necessary.** Covers: 411-R3, 411-V3, 411-Q-C, 411-G3 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] One interface, three adapters: firewall block (OPNsense/FortiGate API), AD account disable, Linux host isolation (iptables over SSH).
+- [ ] Dry-run mode and rollback for each.
+- [ ] Every action is logged with who/what/why.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Each adapter blocks and then rolls back in the lab; never-block list is respected.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Each adapter blocks and then rolls back in the lab; never-block list is respected.
+
+<a id="h-08"></a>
+
+### H-08 — Reliable delivery: retries, duplicates, bad events, GRC down
+
+| Field | Value |
+|---|---|
+| Owner | **Hamza** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | INTEGRATION |
-| Estimated effort | 9 h |
-| Depends on | [INT-01](../TASKS.md#int-01), [INF-04](../TASKS.md#inf-04) |
-| Requirements | BONUS-3C, BONUS-4, 418-I2, 411-I3, 419-I2, 419-I3 (see docs/REQUIREMENTS.md) |
+| Estimated effort | 5 h |
+| Depends on | [Y-02](../TASKS.md#y-02) |
+| Requirements | BONUS-3C, BONUS-8, 411-I3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Every cross-system event is validated, delivered at least once, processed exactly once, and never silently lost.
+**Objective.** Reliable delivery: retries, duplicates, bad events, GRC down
 
-**What needs to be done.** Build a small Python package used by all three services - (1) send_event() writes to an outbox table and a background worker POSTs with exponential back-off; (2) a FastAPI dependency that validates the envelope + payload schema, rejects duplicates by event_id, and stores malformed events in a dead_letter table with the reason; (3) helpers for UTC timestamps and ID generation.
+**What needs to be done.** Reliable delivery: retries, duplicates, bad events, GRC down
 
-**Why it is necessary.** The bonus rubric grades handling of duplicate, delayed, missing, malformed and out-of-order events (data integrity 20%, resilience 15%). Doing it once in a shared library avoids three different buggy versions.
+**Why it is necessary.** Covers: BONUS-3C, BONUS-8, 411-I3 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Read ARCHITECTURE.md section "Integration reliability" and the "transactional outbox" pattern.
-- [ ] Create tables common.outbox, common.processed_events, common.dead_letter (SQL in libs/triad_common/README.md).
-- [ ] Implement send_event(event, destination_url) and the retry worker (1s, 2s, 4s ... max 5 min).
-- [ ] Implement validate_and_dedupe() FastAPI dependency; return 202 for duplicates, 422 + dead-letter for invalid.
-- [ ] Add an out-of-order rule - incident referencing an unknown finding is stored as pending_correlation.
-- [ ] Write unit tests for each behaviour (duplicate, malformed, receiver down, out-of-order).
+- [ ] Shared helper: retry with backoff, reject duplicate event_id, store invalid events in a dead-letter table.
+- [ ] Use the last cached asset profile if GRC is down (mark it 'stale').
+- [ ] Normalize timestamps to UTC and accept late/out-of-order events by event time.
 
-**Tools and knowledge.** Python, FastAPI, SQLAlchemy or psycopg, pytest
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- Transactional outbox pattern: https://microservices.io/patterns/data/transactional-outbox.html
-- Idempotent consumer: https://microservices.io/patterns/communication-style/idempotent-consumer.html
-
-**Expected deliverable.** libs/triad_common with tests (coverage of the four failure cases).
+**Expected deliverable.** Tests for duplicate, malformed, out-of-order and GRC-down cases pass.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Sending the same event twice creates one record.
-- [ ] A malformed event returns 422 and appears in dead_letter with a reason.
-- [ ] Stopping the receiver for 2 minutes then restarting delivers all queued events.
+- [ ] Tests for duplicate, malformed, out-of-order and GRC-down cases pass.
 
-<a id="blu-02"></a>
+<a id="h-09"></a>
 
-### BLU-02 — Normalizer - vendor parsers to the TRIAD Common Event schema (ECS-based) + GRC enrichment
+### H-09 — Reproducible setup guide + isolation check
 
 | Field | Value |
 |---|---|
 | Owner | **Hamza** |
-| Support | Omar |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W3-W4 |
-| Module | BLUE |
-| Estimated effort | 12 h |
-| Depends on | [BLU-01](../TASKS.md#blu-01), [GRC-02](../TASKS.md#grc-02) |
-| Requirements | 411-R1, 411-Q-A, 411-G1, 411-I1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Turn every vendor format into one schema so detection logic never depends on the vendor.
-
-**What needs to be done.** A parser per source that maps fields to the common event schema (docs/integration/CONTRACTS.md section "Common event") using Elastic Common Schema field names - @timestamp, event.category, event.action, event.outcome, source.ip, destination.ip, user.name, host.name, process.*, dns.*, url.*, plus labels.exercise_run_id when present. Enrich with asset_id and criticality_tier from GRC profiles. Store in Postgres blue.events (JSONB) and publish to stream blue.events.
-
-**Why it is necessary.** This is literally the 411 core rubric line "vendor-agnostic telemetry normalization". Unit-tested parsers with real sample lines are strong evidence.
-
-**Step-by-step approach**
-
-- [ ] Collect 10+ real sample lines per source into services/blue/tests/fixtures/.
-- [ ] Write parsers (Windows XML/JSON, auditd key=value, Suricata eve JSON, OPNsense filterlog CSV, FortiGate key=value, ASA %ASA- messages, nginx JSON).
-- [ ] Map to the common schema; unknown fields go to event.original + vendor.* namespace.
-- [ ] Enrich with asset profile (ip -> asset_id, tier); mark stale_context if profiles are stale.
-- [ ] Write one unit test per parser with expected output JSON.
-- [ ] Track parse failures (count + sample) rather than dropping silently.
-
-**Tools and knowledge.** Python, Pydantic, pytest
-
-**Learning resources**
-
-- Elastic Common Schema reference: https://www.elastic.co/guide/en/ecs/current/index.html
-- FortiOS Log Message Reference (search the title on https://docs.fortinet.com)
-- Cisco Secure Firewall ASA Series Syslog Messages (search the title on https://www.cisco.com)
-
-**Expected deliverable.** Parsers + tests + parse-failure metric.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] All parser tests pass, including FortiGate and ASA sample lines.
-- [ ] The same detection rule fires on an equivalent event from OPNsense and from FortiGate.
-
-<a id="blu-07"></a>
-
-### BLU-07 — Vendor-neutral SOAR adapters (OPNsense, FortiGate, Cisco, WinRM/AD, SSH/nftables) with rollback
-
-| Field | Value |
-|---|---|
-| Owner | **Hamza** |
-| Support | Omar |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M4 / W4-W5 |
-| Module | BLUE |
-| Estimated effort | 12 h |
-| Depends on | [INF-05](../TASKS.md#inf-05), [INF-06](../TASKS.md#inf-06), [INF-07](../TASKS.md#inf-07), [BLU-06](../TASKS.md#blu-06) |
-| Requirements | 411-R3, 411-Q-C, 411-V3, 411-G3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** One abstract action (block_ip, isolate_host, disable_account) runs on any supported vendor or OS.
-
-**What needs to be done.** Abstract interface ContainmentAdapter with execute(), verify(), rollback(). Implementations - OPNsense (alias table via REST API), FortiGate (address group TS_BLOCKLIST via REST API), Cisco (ACL entry via netmiko/SSH, or simulated if D-008 says so), Windows AD (Disable-ADAccount via pywinrm), Linux (nftables drop rule via Paramiko; host isolation = allow only management IP). Every action has an expiry and verification step.
-
-**Why it is necessary.** 411 Q-C asks exactly this. Rollback and verification are the safety story for the defense.
-
-**Step-by-step approach**
-
-- [ ] Write the interface and a registry mapping (action, asset type/vendor) -> adapter.
-- [ ] Implement OPNsense adapter first (works on the base lab).
-- [ ] Implement WinRM and SSH adapters; test with snapshots so mistakes are reversible.
-- [ ] Implement FortiGate and Cisco adapters (real or simulated per D-008).
-- [ ] verify() checks the effect (e.g., ping blocked, account disabled); record result.
-- [ ] Scheduled rollback after expiry; record rollback in the audit log.
-
-**Tools and knowledge.** httpx, pywinrm, Paramiko, netmiko
-
-**Learning resources**
-
-- pywinrm: https://github.com/diyan/pywinrm
-- Paramiko: https://docs.paramiko.org/
-- netmiko: https://github.com/ktbyers/netmiko
-
-**Expected deliverable.** Adapters + integration tests in the lab.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] block_ip works on OPNsense and at least one other vendor (real or approved simulation).
-- [ ] disable_account and isolate_host work and are rolled back automatically.
-
-<a id="grc-11"></a>
-
-### GRC-11 — Budget-constrained risk-treatment optimizer (CP-SAT) for Mitigate/Transfer/Avoid/Accept
-
-| Field | Value |
-|---|---|
-| Owner | **Hamza** |
-| Support | Ahmed |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W4-W5 |
-| Module | GRC |
-| Estimated effort | 7 h |
-| Depends on | [GRC-07](../TASKS.md#grc-07) |
-| Requirements | 419-P3, 419-A1, 419-V5 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Recommend the highest risk-reduction set of safeguards within a strict budget, with explanation.
-
-**What needs to be done.** 0/1 optimization with OR-Tools CP-SAT - variables per (risk, treatment option); constraints - total cost <= budget, at most one treatment per risk, safeguard dependencies, shared safeguards counted once; objective - maximize total risk reduction (or ROI). Transfer = insurance premium option; Avoid = remove asset/service option with business cost; Accept = zero cost, needs sign-off (GRC-10). Validate against brute force on small instances.
-
-**Why it is necessary.** 419 Pillar III and AI/automation rubric line. Hamza has prior OR-Tools experience.
-
-**Step-by-step approach**
-
-- [ ] Define safeguard catalog data/horusmart/safeguards.yaml (synthetic costs and effects).
-- [ ] Build the CP-SAT model; return chosen set + explanation (marginal value per safeguard).
-- [ ] Write brute-force checker for up to 12 options; compare results in tests.
-- [ ] Budget sweep for the report (QA-04 helps with plots).
-- [ ] Expose POST /api/v1/optimize.
-
-**Tools and knowledge.** OR-Tools CP-SAT, Python
-
-**Learning resources**
-
-- OR-Tools CP-SAT: https://developers.google.com/optimization/cp/cp_solver
-
-**Expected deliverable.** Optimizer API + brute-force validation tests + budget sweep data.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Optimizer equals brute force on all small test instances.
-- [ ] Result explains why each safeguard was selected or skipped.
-
-<a id="inf-10"></a>
-
-### INF-10 — Reproducible deployment - make targets, reset/snapshot procedure, setup guide
-
-| Field | Value |
-|---|---|
-| Owner | **Hamza** |
-| Support | Ganna |
+| Support | — |
 | Priority | P1 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 4 - Deliverables / M5 / W6-W7 |
+| Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INFRA |
-| Estimated effort | 5 h |
-| Depends on | [INT-08](../TASKS.md#int-08) |
-| Requirements | 418-R5, 411-R5, 419-R5, BONUS-9 (see docs/REQUIREMENTS.md) |
+| Estimated effort | 4 h |
+| Depends on | [H-07](../TASKS.md#h-07) |
+| Requirements | 418-R5, 411-R5, 419-R5, 418-R4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** A grader can rebuild the system from the README on a fresh machine.
+**Objective.** Reproducible setup guide + isolation check
 
-**What needs to be done.** Finalize Makefile targets (up, down, reset, seed, preflight, demo, test). Write the deployment and user guide section used by all three reports. Test on a second machine.
+**What needs to be done.** Reproducible setup guide + isolation check
 
-**Why it is necessary.** All three rubrics grade a reproducible Docker/GitHub repo (15% dimension).
+**Why it is necessary.** Covers: 418-R5, 411-R5, 419-R5, 418-R4 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] List every manual step currently needed; automate or document each.
-- [ ] Write docs/DEPLOYMENT.md with .env explanation and API usage examples.
-- [ ] Ask a teammate who did not build it (Ganna) to follow the guide on her machine.
-- [ ] Fix every step where she got stuck.
+- [ ] Step-by-step LAB_SETUP.md that a new person can follow.
+- [ ] Re-run the isolation check on the final setup and save the output as evidence.
 
-**Tools and knowledge.** Make, Docker
+**Tools and knowledge.** —
 
-**Expected deliverable.** docs/DEPLOYMENT.md and working make targets, verified by a second person.
+**Expected deliverable.** Another member rebuilds the stack from the guide.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] A second member reproduces the stack from a fresh clone without help.
+- [ ] Another member rebuilds the stack from the guide.
+
+<a id="h-10"></a>
+
+### H-10 — CNC 411 report and video sections (lab, logs, SOAR)
+
+| Field | Value |
+|---|---|
+| Owner | **Hamza** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
+| Module | DOCS |
+| Estimated effort | 6 h |
+| Depends on | [H-07](../TASKS.md#h-07) |
+| Requirements | 411-R5, 411-V1, 411-V3 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** CNC 411 report and video sections (lab, logs, SOAR)
+
+**What needs to be done.** CNC 411 report and video sections (lab, logs, SOAR)
+
+**Why it is necessary.** Covers: 411-R5, 411-V1, 411-V3 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Write the architecture, log schema and containment sections; record those video parts.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Sections merged into Omar's report.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Sections merged into Omar's report.
 
 <!-- AUTO:END -->

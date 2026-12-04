@@ -1,0 +1,37 @@
+script: python scripts/lab/targets.py status
+git commit: 11f98a3
+run ID: healthcheck-1796381958
+date: 2026-12-04T10:59:20Z
+task: Y-04   exit code: 0
+
+PASS  lab network internal + subnet: internal=True subnet=['172.30.0.0/24']
+PASS  container proxy: running/healthy ip=172.30.0.10 want=172.30.0.10
+PASS  proxy ports on 127.0.0.1 only: 127.0.0.1,127.0.0.1,127.0.0.1,127.0.0.1
+PASS  container juice-shop: running/healthy ip=172.30.0.20 want=172.30.0.20
+PASS  container crapi-web: running/healthy ip=172.30.0.30 want=172.30.0.30
+PASS  container crapi-identity: running/healthy ip=172.30.0.31 want=172.30.0.31
+PASS  container crapi-community: running/healthy ip=172.30.0.32 want=172.30.0.32
+PASS  container crapi-workshop: running/healthy ip=172.30.0.33 want=172.30.0.33
+PASS  container postgresdb: running/healthy ip=172.30.0.34 want=172.30.0.34
+PASS  container mongodb: running/healthy ip=172.30.0.35 want=172.30.0.35
+PASS  container mailhog: running/healthy ip=172.30.0.36 want=172.30.0.36
+PASS  container crapi-gateway: running/healthy ip=172.30.0.37 want=172.30.0.37
+PASS  container assist-llm: running/healthy ip=172.30.0.40 want=172.30.0.40
+PASS  container ollama: running/healthy ip=172.30.0.41 want=172.30.0.41
+PASS  container oob-listener: running/healthy ip=172.30.0.50 want=172.30.0.50
+PASS  HTTP Juice Shop: http://127.0.0.1:8080/rest/admin/application-version -> 200
+PASS  HTTP crAPI web: http://127.0.0.1:8081/ -> 200
+PASS  HTTP crAPI identity: http://127.0.0.1:8081/identity/health_check -> 200
+PASS  HTTP Chatbot + model: http://127.0.0.1:8082/health -> 200
+PASS  HTTP OOB listener: http://127.0.0.1:8088/health -> 200
+PASS  proxy log has the run ID: healthcheck-1796381958: 5 lines
+PASS  targets cannot reach the internet: BLOCKED
+
+22 passed, 0 failed
+
+proxy access log (this run):
+{"time":"2026-12-04T10:59:19+00:00","run_id":"healthcheck-1796381958","client":"172.29.0.1","port":"8080","host":"127.0.0.1:8080","method":"GET","uri":"/rest/admin/application-version","status":200,"bytes":20,"request_time":0.012,"user_agent":"Python-urllib/3.14"}
+{"time":"2026-12-04T10:59:19+00:00","run_id":"healthcheck-1796381958","client":"172.29.0.1","port":"8081","host":"127.0.0.1:8081","method":"GET","uri":"/","status":200,"bytes":1207,"request_time":0.013,"user_agent":"Python-urllib/3.14"}
+{"time":"2026-12-04T10:59:19+00:00","run_id":"healthcheck-1796381958","client":"172.29.0.1","port":"8081","host":"127.0.0.1:8081","method":"GET","uri":"/identity/health_check","status":200,"bytes":42,"request_time":0.014,"user_agent":"Python-urllib/3.14"}
+{"time":"2026-12-04T10:59:19+00:00","run_id":"healthcheck-1796381958","client":"172.29.0.1","port":"8082","host":"127.0.0.1:8082","method":"GET","uri":"/health","status":200,"bytes":38,"request_time":0.041,"user_agent":"Python-urllib/3.14"}
+{"time":"2026-12-04T10:59:19+00:00","run_id":"healthcheck-1796381958","client":"172.29.0.1","port":"8088","host":"127.0.0.1:8088","method":"GET","uri":"/health","status":200,"bytes":15,"request_time":0.003,"user_agent":"Python-urllib/3.14"}

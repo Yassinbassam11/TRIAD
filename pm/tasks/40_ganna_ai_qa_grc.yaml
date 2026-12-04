@@ -1,0 +1,391 @@
+# TRIAD final 5-week plan - tasks for Ganna. Edit status/issue/pr/evidence here, then run scripts/pm/generate.py
+
+- id: G-12
+  title: 'Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC'
+  owner: Ganna
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: INTEGRATION
+  effort_h: 5
+  deps:
+  - Y-10
+  - O-06
+  - A-06
+  - G-02
+  req:
+  - BONUS-1
+  - BONUS-3B
+  - BONUS-7
+  objective: 'Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC'
+  what: 'Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC'
+  why: 'Covers: BONUS-1, BONUS-3B, BONUS-7 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Script that starts a run_id, runs Red, waits for Blue incident, checks GRC risk update.
+  - Each owner provides their step; Ganna joins them and checks the result (feeds G-09).
+  tools: []
+  learn: []
+  deliverable: One command produces finding, alert, incident, containment and risk update with the same run_id.
+  acceptance:
+  - One command produces finding, alert, incident, containment and risk update with the same run_id.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-01
+  title: Local LLM serving (Ollama) + model benchmark
+  owner: Ganna
+  support: []
+  priority: P0
+  status: In Review
+  phase: W1 Foundations
+  milestone: M1
+  week: W1
+  module: AI-ML
+  effort_h: 7
+  deps: []
+  req:
+  - 411-R2
+  - BONUS-5
+  - 418-R5
+  objective: Local LLM serving (Ollama) + model benchmark
+  what: 'Branch feature/int-llm-benchmark pushed; report docs/evidence/llm_benchmark.md; waiting for PR review.
+    Follow-up in W1: re-run the Red benchmark on Yassin''s RTX 4060 (8 GB) to check speed and whether both models
+    fit in VRAM.'
+  why: 'Covers: 411-R2, BONUS-5, 418-R5 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Shared LLM client with JSON-schema output, retries, timeouts.
+  - Benchmark models on Red/Blue/GRC tasks; record the choice (D-006).
+  tools: []
+  learn: []
+  deliverable: Benchmark report + tests merged.
+  acceptance:
+  - Benchmark report + tests merged.
+  issue: ''
+  pr: '#1'
+  evidence: 'Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models
+    x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written
+    (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py:
+    10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against
+    local Ollama).'
+- id: G-02
+  title: Mock peer services + example payloads
+  owner: Ganna
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M1
+  week: W1
+  module: INTEGRATION
+  effort_h: 4
+  deps:
+  - Y-02
+  req:
+  - 418-R5
+  - 411-R5
+  - 419-R5
+  - BONUS-3C
+  objective: Mock peer services + example payloads
+  what: Mock peer services + example payloads
+  why: 'Covers: 418-R5, 411-R5, 419-R5, BONUS-3C (see docs/REQUIREMENTS.md).'
+  steps:
+  - mock_grc, mock_red, mock_blue (FastAPI) serving contracts/examples.
+  - 'Scenarios: normal, duplicate, malformed, late.'
+  tools: []
+  learn: []
+  deliverable: Each team can run its service alone against the mocks.
+  acceptance:
+  - Each team can run its service alone against the mocks.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-03
+  title: Labelled dataset from the lab (split by run)
+  owner: Ganna
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W2 Core engines 1
+  milestone: M3
+  week: W2-W3
+  module: AI-ML
+  effort_h: 8
+  deps:
+  - O-02
+  - H-06
+  req:
+  - 411-X3
+  - 411-Q-B
+  objective: Labelled dataset from the lab (split by run)
+  what: Labelled dataset from the lab (split by run)
+  why: 'Covers: 411-X3, 411-Q-B (see docs/REQUIREMENTS.md).'
+  steps:
+  - Collect normalized logs from Omar's attack runs and normal activity.
+  - Label by the logged attack start/end times.
+  - Split train/test by run (no leakage); write a short datasheet.
+  tools: []
+  learn: []
+  deliverable: Dataset + datasheet in data/; split script reproducible.
+  acceptance:
+  - Dataset + datasheet in data/; split script reproducible.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-04
+  title: ML anomaly detector with SHAP explanations
+  owner: Ganna
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M3
+  week: W3
+  module: AI-ML
+  effort_h: 8
+  deps:
+  - G-03
+  req:
+  - 411-R2
+  - 411-X1
+  - 411-Q-B
+  objective: ML anomaly detector with SHAP explanations
+  what: ML anomaly detector with SHAP explanations
+  why: 'Covers: 411-R2, 411-X1, 411-Q-B (see docs/REQUIREMENTS.md).'
+  steps:
+  - Isolation Forest (unsupervised) and/or gradient boosting (supervised).
+  - SHAP top features returned with each detection (feeds O-05).
+  tools: []
+  learn: []
+  deliverable: Detector serves predictions + explanation to Blue.
+  acceptance:
+  - Detector serves predictions + explanation to Blue.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-05
+  title: 'Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant'
+  owner: Ganna
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: QA
+  effort_h: 6
+  deps:
+  - G-04
+  - O-03
+  req:
+  - 411-X3
+  - 411-X4
+  - 411-X5
+  - GEN-01
+  objective: 'Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant'
+  what: 'Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant'
+  why: 'Covers: 411-X3, 411-X4, 411-X5, GEN-01 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Confusion matrix on the test runs; Precision, Recall, F1, Accuracy.
+  - 'Threshold sweep: detections vs false alarms.'
+  - Handle an unseen attack without too many false alarms or disruptive containment (graded challenge).
+  - 'Stretch: concept drift - a modified attack is detected, flagged low-confidence, or fails safely; explain the
+    blind spot.'
+  tools: []
+  learn: []
+  deliverable: Results table + figures ready for the 411 report main body.
+  acceptance:
+  - Results table + figures ready for the 411 report main body.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-06
+  title: 'GRC: standards knowledge base + RAG retrieval (licence-safe)'
+  owner: Ganna
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W2 Core engines 1
+  milestone: M2
+  week: W2
+  module: GRC
+  effort_h: 6
+  deps:
+  - G-01
+  req:
+  - 419-P1
+  - 419-C1
+  objective: 'GRC: standards knowledge base + RAG retrieval (licence-safe)'
+  what: 'GRC: standards knowledge base + RAG retrieval (licence-safe)'
+  why: 'Covers: 419-P1, 419-C1 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Load public texts: GDPR, NIST SP 800 family (e.g. 800-53), Egypt PDPL (Law 151/2020; label any unofficial translation).'
+  - 'ISO 27001/42001 and PCI DSS: only control IDs, titles and our own summaries.'
+  - Embed with nomic-embed-text into pgvector; retrieval function for Ahmed.
+  tools: []
+  learn: []
+  deliverable: Retrieval returns the right clause for 10 test questions.
+  acceptance:
+  - Retrieval returns the right clause for 10 test questions.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-07
+  title: 'GRC: budget-constrained risk-treatment optimizer'
+  owner: Ganna
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M3
+  week: W3
+  module: GRC
+  effort_h: 5
+  deps:
+  - A-05
+  req:
+  - 419-P3
+  - 419-A1
+  - 419-V5
+  objective: 'GRC: budget-constrained risk-treatment optimizer'
+  what: 'GRC: budget-constrained risk-treatment optimizer'
+  why: 'Covers: 419-P3, 419-A1, 419-V5 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Inputs: risks, safeguards (cost, risk reduction), budget.'
+  - 0/1 knapsack (OR-Tools or simple DP) picks the highest risk reduction per budget (ROI).
+  - Show why each safeguard was chosen.
+  tools: []
+  learn: []
+  deliverable: Changing the budget changes the chosen set (demo-ready).
+  acceptance:
+  - Changing the budget changes the chosen set (demo-ready).
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-08
+  title: 'GRC: mapping quality check (gold set)'
+  owner: Ganna
+  support: []
+  priority: P1
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: QA
+  effort_h: 4
+  deps:
+  - A-04
+  req:
+  - 419-C3
+  - 419-V2
+  objective: 'GRC: mapping quality check (gold set)'
+  what: 'GRC: mapping quality check (gold set)'
+  why: 'Covers: 419-C3, 419-V2 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 20 hand-labelled requirement->control mappings incl. 1 conflict.
+  - Measure how many Ahmed's engine gets right.
+  tools: []
+  learn: []
+  deliverable: Accuracy table for the 419 report.
+  acceptance:
+  - Accuracy table for the 419 report.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-09
+  title: 'QA: end-to-end and fault-injection tests'
+  owner: Ganna
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: QA
+  effort_h: 6
+  deps:
+  - G-12
+  req:
+  - BONUS-8
+  - BONUS-3C
+  - BONUS-9
+  - GEN-01
+  objective: 'QA: end-to-end and fault-injection tests'
+  what: 'QA: end-to-end and fault-injection tests'
+  why: 'Covers: BONUS-8, BONUS-3C, BONUS-9, GEN-01 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Run the Purple scenario; check one run_id links all records.
+  - 'Inject: duplicate, malformed, late event; GRC stopped; LLM timeout.'
+  - Record what happened (safe behaviour, no crash).
+  tools: []
+  learn: []
+  deliverable: Test report in docs/evidence with pass/fail per case.
+  acceptance:
+  - Test report in docs/evidence with pass/fail per case.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-10
+  title: Trace view + AI model cards
+  owner: Ganna
+  support: []
+  priority: P1
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: UI
+  effort_h: 4
+  deps:
+  - G-12
+  req:
+  - BONUS-3D
+  - BONUS-5
+  - BONUS-9
+  objective: Trace view + AI model cards
+  what: Trace view + AI model cards
+  why: 'Covers: BONUS-3D, BONUS-5, BONUS-9 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Small page: pick a run_id -> finding, alert, incident, action, risk change.'
+  - 'Label each item: AI-generated / verified / human-approved.'
+  - One-page model card per AI component (model, prompt, limits).
+  tools: []
+  learn: []
+  deliverable: Trace page works for a saved run; cards linked from the reports.
+  acceptance:
+  - Trace page works for a saved run; cards linked from the reports.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-11
+  title: Report sections (ML in 411, RAG + optimizer in 419)
+  owner: Ganna
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W5 Finish + defend
+  milestone: M5
+  week: W5
+  module: DOCS
+  effort_h: 5
+  deps:
+  - G-05
+  - G-07
+  req:
+  - 411-R5
+  - 419-R5
+  objective: Report sections (ML in 411, RAG + optimizer in 419)
+  what: Report sections (ML in 411, RAG + optimizer in 419)
+  why: 'Covers: 411-R5, 419-R5 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Write those sections; record the ML and optimizer video parts.
+  tools: []
+  learn: []
+  deliverable: Sections merged into the course reports.
+  acceptance:
+  - Sections merged into the course reports.
+  issue: ''
+  pr: ''
+  evidence: ''

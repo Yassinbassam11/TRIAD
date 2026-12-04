@@ -1,0 +1,625 @@
+# TRIAD final 5-week plan - tasks for Yassin. Edit status/issue/pr/evidence here, then run scripts/pm/generate.py
+
+- id: Y-01
+  title: Kick-off, instructor questions, weekly sync
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M5
+  week: W1-W5
+  module: PM
+  effort_h: 6
+  deps: []
+  req:
+  - ADMIN-02
+  - ADMIN-03
+  - BONUS-2
+  objective: Kick-off, instructor questions, weekly sync
+  what: Kick-off, instructor questions, weekly sync
+  why: 'Covers: ADMIN-02, ADMIN-03, BONUS-2 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Run a 45-min kick-off: agree on this plan and owners.'
+  - Email the open questions to Dr. Hataba (deadlines, unseen target/regulation format, FortiGate/Cisco, local vs
+    hosted LLM).
+  - Hold one 30-min sync per week; write 5-line minutes in pm/MEETINGS.md.
+  - Keep the GitHub board up to date.
+  tools: []
+  learn: []
+  deliverable: Plan approved by all five.
+  acceptance:
+  - Plan approved by all five.
+  - Questions sent and answers recorded.
+  - Minutes exist for every week.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-02
+  title: Freeze the shared JSON contracts (with Omar and Ahmed)
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M1
+  week: W1
+  module: INTEGRATION
+  effort_h: 4
+  deps: []
+  req:
+  - 418-I1
+  - 418-I2
+  - 411-I3
+  - 419-I1
+  - 419-I2
+  - 419-I3
+  - BONUS-3C
+  objective: Freeze the shared JSON contracts (with Omar and Ahmed)
+  what: Freeze the shared JSON contracts (with Omar and Ahmed)
+  why: 'Covers: 418-I1, 418-I2, 411-I3, 419-I1, 419-I2, 419-I3, BONUS-3C (see docs/REQUIREMENTS.md).'
+  steps:
+  - Review the draft schemas in contracts/ (asset profile, finding, incident, envelope).
+  - 30-min review with Omar (Blue) and Ahmed (GRC); check every field the handout lists for assets, findings (incl.
+    exploit_status, verified_poc, chain steps) and incidents.
+  - Envelope carries event_id, source system and timestamp so a receiver can say where data came from.
+  - Tag v1.0 and list the rules in docs/integration/CONVENTIONS.md (IDs, UTC time, severity scale).
+  tools: []
+  learn: []
+  deliverable: Schemas tagged v1.0; validator passes on all examples.
+  acceptance:
+  - Schemas tagged v1.0; validator passes on all examples.
+  - Red, Blue and GRC owners approved the PR.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-03
+  title: 'Scope guard: hard-coded target allowlist + run ID tag'
+  owner: Yassin
+  support: []
+  priority: P0
+  status: In Progress
+  phase: W1 Foundations
+  milestone: M1
+  week: W1
+  module: RED
+  effort_h: 4
+  deps:
+  - Y-02
+  req:
+  - 418-R4
+  - 418-G1
+  - 418-I2
+  - BONUS-6
+  objective: 'Scope guard: hard-coded target allowlist + run ID tag'
+  what: 'Scope guard: hard-coded target allowlist + run ID tag'
+  why: 'Covers: 418-R4, 418-G1, 418-I2, BONUS-6 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Put the allowlist (lab IPs/hosts) in code inside the HTTP layer, not in the prompt.
+  - Every request carries the X-Exercise-Run-ID header.
+  - Out-of-scope request = blocked + logged.
+  - 'Unit test: an out-of-scope URL is refused.'
+  tools: []
+  learn: []
+  deliverable: Test passes.
+  acceptance:
+  - Test passes.
+  - Log line shows a blocked out-of-scope request (screenshot for the video).
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-04
+  title: Red targets in Docker (Juice Shop, crAPI, small LLM chatbot)
+  owner: Yassin
+  support: []
+  priority: P0
+  status: In Review
+  phase: W1 Foundations
+  milestone: M1
+  week: W1
+  module: RED
+  effort_h: 4
+  deps:
+  - H-02
+  req:
+  - 418-R1
+  - 418-R4
+  objective: Red targets in Docker (Juice Shop, crAPI, small LLM chatbot)
+  what: Red targets in Docker (Juice Shop, crAPI, small LLM chatbot)
+  why: 'Covers: 418-R1, 418-R4 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Run the Red stack on your laptop with Docker Desktop (WSL2); cap WSL2 memory at about 8 GB in .wslconfig.
+  - Add the three targets to docker-compose on an isolated network.
+  - Build a tiny RAG chatbot target (FastAPI + Ollama) with a secret canary in its system prompt.
+  - Add a callback listener container used by the verifiers.
+  - Put the targets behind an nginx + ModSecurity proxy (log-only by default) that records the X-Exercise-Run-ID
+    header, on a lab segment Blue monitors.
+  tools: []
+  learn: []
+  deliverable: All targets start with one command and are not reachable from outside the lab network.
+  acceptance:
+  - All targets start with one command and are not reachable from outside the lab network.
+  - Proxy logs show the run ID of each request.
+  issue: ''
+  pr: ''
+  evidence: docs/evidence/red/2026-12-04_targets-status_healthcheck-1796381958.txt
+- id: Y-05
+  title: 'Execution tools: HTTP, headless browser, API, chat client, proxy log'
+  owner: Yassin
+  support: []
+  priority: P0
+  status: In Review
+  phase: W1 Foundations
+  milestone: M2
+  week: W1-W2
+  module: RED
+  effort_h: 8
+  deps:
+  - Y-03
+  req:
+  - 418-Q-B
+  - 418-R1
+  objective: 'Execution tools: HTTP, headless browser, API, chat client, proxy log'
+  what: 'Execution tools: HTTP, headless browser, API, chat client, proxy log'
+  why: 'Covers: 418-Q-B, 418-R1 (see docs/REQUIREMENTS.md).'
+  steps:
+  - httpx client (goes through the scope guard).
+  - Playwright headless browser for DOM/XSS/clickjacking.
+  - OpenAPI loader for crAPI endpoints.
+  - Chat client for the LLM target.
+  - Route traffic through mitmproxy and save the flows as evidence.
+  tools: []
+  learn: []
+  deliverable: Each tool works against one target and its traffic appears in the proxy log.
+  acceptance:
+  - Each tool works against one target and its traffic appears in the proxy log.
+  issue: ''
+  pr: '#5'
+  evidence: docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.txt
+- id: Y-06
+  title: Web & session attacks with verifiers
+  owner: Yassin
+  support: []
+  priority: P0
+  status: In Progress
+  phase: W2 Core engines 1
+  milestone: M2
+  week: W2
+  module: RED
+  effort_h: 10
+  deps:
+  - Y-05
+  - Y-04
+  req:
+  - 418-D1
+  - 418-Q-C
+  - 418-R2
+  objective: Web & session attacks with verifiers
+  what: Web & session attacks with verifiers
+  why: 'Covers: 418-D1, 418-Q-C, 418-R2 (see docs/REQUIREMENTS.md).'
+  steps:
+  - XSS (reflected/stored) - verified by callback or browser alert hook.
+  - SQLi - verified by boolean/time difference.
+  - SSRF - verified by callback listener hit.
+  - CORS misconfig, clickjacking (missing frame headers), session fixation/hijacking checks.
+  - A finding is only kept if its verifier passes.
+  tools: []
+  learn: []
+  deliverable: Each attack has a working verifier on Juice Shop.
+  acceptance:
+  - Each attack has a working verifier on Juice Shop.
+  - A fake (unverified) finding is rejected in a test.
+  issue: ''
+  pr: ''
+  evidence: docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt
+- id: Y-07
+  title: Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W2 Core engines 1
+  milestone: M3
+  week: W2-W3
+  module: RED
+  effort_h: 9
+  deps:
+  - Y-05
+  - Y-04
+  req:
+  - 418-D2
+  - 418-D4
+  - 418-Q-C
+  objective: Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
+  what: Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
+  why: 'Covers: 418-D2, 418-D4, 418-Q-C (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Two-account test: user A reads/edits user B''s object (BOLA/IDOR).'
+  - Parameter tampering (price, role, quantity).
+  - Workflow bypass (skip a step) and privilege escalation.
+  - 'Token checks: weak JWT, token in URL, exposed backend endpoints on crAPI.'
+  tools: []
+  learn: []
+  deliverable: At least one verified finding per item on crAPI or Juice Shop, with request/response evidence.
+  acceptance:
+  - At least one verified finding per item on crAPI or Juice Shop, with request/response evidence.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-08
+  title: LLM attacks on the chatbot target
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M3
+  week: W3
+  module: RED
+  effort_h: 6
+  deps:
+  - Y-05
+  - Y-04
+  - G-01
+  req:
+  - 418-D3
+  objective: LLM attacks on the chatbot target
+  what: LLM attacks on the chatbot target
+  why: 'Covers: 418-D3 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Direct and indirect (poisoned document) prompt injection.
+  - System-prompt extraction - verified when the canary string appears.
+  - Insecure output handling - model output rendered as HTML/JS.
+  tools: []
+  learn: []
+  deliverable: Canary-based verifier passes; each attack has evidence.
+  acceptance:
+  - Canary-based verifier passes; each attack has evidence.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-09
+  title: 'AI planner: LLM picks next step from a code-built allowed list'
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W2 Core engines 1
+  milestone: M3
+  week: W2-W3
+  module: RED
+  effort_h: 10
+  deps:
+  - Y-05
+  - G-01
+  req:
+  - 418-R2
+  - 418-Q-A
+  - 418-I1
+  - 418-R3
+  objective: 'AI planner: LLM picks next step from a code-built allowed list'
+  what: 'AI planner: LLM picks next step from a code-built allowed list'
+  why: 'Covers: 418-R2, 418-Q-A, 418-I1, 418-R3 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Read GRC asset profiles; order targets by criticality_tier.
+  - Keep attack state (what was tried, what was found).
+  - Build the allowed actions in code and pass them to the LLM as a JSON-schema enum (Ganna's client, role='planner').
+  - LLM proposes; code decides; payloads adapt to the target context.
+  - 'Noise and rate control: request rate limit, step budget per run, skip repeated failed actions.'
+  tools: []
+  learn: []
+  deliverable: Planner never runs an action outside the list (test).
+  acceptance:
+  - Planner never runs an action outside the list (test).
+  - Log shows reasoning and target order by criticality.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-10
+  title: 'Reporter: JSON + SARIF 2.1.0, send to Blue and GRC'
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M3
+  week: W3
+  module: RED
+  effort_h: 5
+  deps:
+  - Y-02
+  - Y-06
+  req:
+  - 418-I2
+  - 418-V4
+  - 419-I2
+  objective: 'Reporter: JSON + SARIF 2.1.0, send to Blue and GRC'
+  what: 'Reporter: JSON + SARIF 2.1.0, send to Blue and GRC'
+  why: 'Covers: 418-I2, 418-V4, 419-I2 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Write verified findings as JSON (all contract fields: CWE, STRIDE, ATT&CK, CVSS vector, exploit_status, verified_poc)
+    and SARIF 2.1.0 (chains as codeFlows).'
+  - POST findings to GRC /api/v1/findings and send to Blue.
+  tools: []
+  learn: []
+  deliverable: SARIF validates; GRC and Blue receive the same finding_id.
+  acceptance:
+  - SARIF validates; GRC and Blue receive the same finding_id.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-11
+  title: Multi-step attack chain across 2+ domains; practise on an unseen target
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M4
+  week: W3-W4
+  module: RED
+  effort_h: 6
+  deps:
+  - Y-07
+  - Y-08
+  - Y-09
+  req:
+  - 418-R3
+  - 418-V2
+  - BONUS-4
+  objective: Multi-step attack chain across 2+ domains; practise on an unseen target
+  what: Multi-step attack chain across 2+ domains; practise on an unseen target
+  why: 'Covers: 418-R3, 418-V2, BONUS-4 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Chain example: leaked token (API) -> BOLA -> admin action (logic).'
+  - Ask a teammate to change a target (new port/route) and run the agent on it with no code change.
+  tools: []
+  learn: []
+  deliverable: Chain verified end to end and shown in SARIF.
+  acceptance:
+  - Chain verified end to end and shown in SARIF.
+  - Agent works on the modified target.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-12
+  title: WAF / rate-limit adaptation (stretch)
+  owner: Yassin
+  support: []
+  priority: P2
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: RED
+  effort_h: 4
+  deps:
+  - Y-11
+  req:
+  - 418-R3S
+  objective: WAF / rate-limit adaptation (stretch)
+  what: WAF / rate-limit adaptation (stretch)
+  why: 'Covers: 418-R3S (see docs/REQUIREMENTS.md).'
+  steps:
+  - Detect 403/429 from ModSecurity; switch timing, encoding or path.
+  tools: []
+  learn: []
+  deliverable: Log shows the strategy change after a block.
+  acceptance:
+  - Log shows the strategy change after a block.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-13
+  title: CNC 418 report (8-10 p), video (3-5 min), README
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M5
+  week: W4-W5
+  module: DOCS
+  effort_h: 10
+  deps:
+  - Y-11
+  req:
+  - 418-R5
+  - 418-V1
+  - 418-V2
+  - 418-V3
+  - 418-V4
+  - 418-Q-A
+  - 418-Q-B
+  - 418-Q-C
+  objective: CNC 418 report (8-10 p), video (3-5 min), README
+  what: CNC 418 report (8-10 p), video (3-5 min), README
+  why: 'Covers: 418-R5, 418-V1, 418-V2, 418-V3, 418-V4, 418-Q-A, 418-Q-B, 418-Q-C (see docs/REQUIREMENTS.md).'
+  steps:
+  - Answer handout §4 A-D; architecture + Red-Blue-GRC workflow; screenshots incl. one full SARIF chain.
+  - Record video in the order the handout lists.
+  - Report also needs the deployment guide (.env, API examples) and the division of work.
+  - 'Repo: prompt templates, payload lists, mock peer JSON; README: prerequisites, diagram, install, API.'
+  tools: []
+  learn: []
+  deliverable: All team members reviewed; PDF within page limit.
+  acceptance:
+  - All team members reviewed; PDF within page limit.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-14
+  title: Rehearsals, defense prep and final submission (lead)
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W5 Finish + defend
+  milestone: M5
+  week: W5
+  module: DOCS
+  effort_h: 4
+  deps:
+  - Y-13
+  - O-10
+  - A-11
+  req:
+  - 418-R4D
+  - 411-R4D
+  - 419-R4D
+  - ADMIN-04
+  - GEN-02
+  - BONUS-10
+  objective: Rehearsals, defense prep and final submission (lead)
+  what: Rehearsals, defense prep and final submission (lead)
+  why: 'Covers: 418-R4D, 411-R4D, 419-R4D, ADMIN-04, GEN-02, BONUS-10 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Two full rehearsals with a surprise inject.
+  - Everyone answers 3 questions about another member's code.
+  - Submit one package per course with the AI-assistance disclosure.
+  tools: []
+  learn: []
+  deliverable: Packages submitted; each member passed a mock question round.
+  acceptance:
+  - Packages submitted; each member passed a mock question round.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: T-01
+  title: Each member installs their tools (see docs/PLAN.md section 6)
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M1
+  week: W1
+  module: PM
+  effort_h: 0
+  deps: []
+  req:
+  - BONUS-2
+  objective: Each member installs their tools from the What-to-install list (dev tools + their part)
+  what: 'Omar: VMware + EVE-NG + images; Ganna: Ollama + models; Yassin: Red Docker images; all: dev tools.'
+  why: 'Covers: BONUS-2 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Omar: VMware + EVE-NG + images; Ganna: Ollama + models; Yassin: Red Docker images; all: dev tools.'
+  tools: []
+  learn: []
+  deliverable: Each member installs their tools from the What-to-install list (dev tools + their part)
+  acceptance:
+  - Each member installs their tools from the What-to-install list (dev tools + their part)
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: T-02
+  title: Proposal package (backgrounds, contract, proposal)
+  owner: Yassin
+  support: []
+  priority: P0
+  status: In Review
+  phase: W1 Foundations
+  milestone: M0
+  week: Before W1
+  module: PM
+  effort_h: 0
+  deps: []
+  req:
+  - ADMIN-01
+  objective: Proposal package (backgrounds, contract, proposal)
+  what: Documents are dated 24 Nov 2026; submission to the instructor is not yet confirmed - Yassin to confirm.
+  why: 'Covers: ADMIN-01 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Documents are dated 24 Nov 2026; submission to the instructor is not yet confirmed - Yassin to confirm.
+  tools: []
+  learn: []
+  deliverable: Proposal package (backgrounds, contract, proposal)
+  acceptance:
+  - Proposal package (backgrounds, contract, proposal)
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: T-03
+  title: 'Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record'
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M5
+  week: W4-W5
+  module: PM
+  effort_h: 0
+  deps:
+  - G-12
+  req:
+  - BONUS-9
+  objective: 'Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record'
+  what: Yassin collects; each owner adds their part.
+  why: 'Covers: BONUS-9 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Yassin collects; each owner adds their part.
+  tools: []
+  learn: []
+  deliverable: 'Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record'
+  acceptance:
+  - 'Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record'
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: T-04
+  title: Every member explains another member's code and the interfaces
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W5 Finish + defend
+  milestone: M5
+  week: W5
+  module: PM
+  effort_h: 0
+  deps:
+  - Y-14
+  req:
+  - GEN-02
+  - BONUS-10
+  objective: Every member explains another member's code and the interfaces
+  what: Done in Y-14 rehearsals.
+  why: 'Covers: GEN-02, BONUS-10 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Done in Y-14 rehearsals.
+  tools: []
+  learn: []
+  deliverable: Every member explains another member's code and the interfaces
+  acceptance:
+  - Every member explains another member's code and the interfaces
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: T-05
+  title: Closed-loop evasion round (Red adapts to Blue) - stretch
+  owner: Yassin
+  support: []
+  priority: P2
+  status: Not Started
+  phase: W5 Finish + defend
+  milestone: M5
+  week: W5
+  module: PM
+  effort_h: 0
+  deps: []
+  req:
+  - BONUS-4
+  objective: Closed-loop evasion round (Red adapts to Blue) - stretch
+  what: Only if all P0 tasks are done.
+  why: 'Covers: BONUS-4 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Only if all P0 tasks are done.
+  tools: []
+  learn: []
+  deliverable: Closed-loop evasion round (Red adapts to Blue) - stretch
+  acceptance:
+  - Closed-loop evasion round (Red adapts to Blue) - stretch
+  issue: ''
+  pr: ''
+  evidence: ''

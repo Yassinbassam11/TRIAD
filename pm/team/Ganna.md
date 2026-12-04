@@ -1,746 +1,528 @@
-# Ganna Mokhtar — AI/ML, Data & QA Lead + Security Support (M3)
+# Ganna Mokhtar — AI/ML, Data & QA Lead + GRC support
 
-> Open this file to know exactly what you do. Task details below are generated from `pm/tasks/*.yaml`.
+> Open this file to see exactly what you do. The task list below is generated from `pm/tasks/*.yaml`. Full plan: `docs/PLAN.md`.
 
 ## Role in one paragraph
 
-You make TRIAD's AI **measurable and honest**. You set up local LLM serving and benchmark the models, build the labelled Blue dataset and the behavioural ML detectors with SHAP explanations, and run every evaluation the reports need: the 411 confusion matrix, the drift test, the 419 mapping gold set and the Red metrics. You also own the attack-scenario scripts that create ground truth, the GRC retrieval layer, the mock peers, the stale-context fallback, the fault-injection suite, and the Console shell with the end-to-end trace view (your React background transfers well to Streamlit).
+You make TRIAD's AI measurable: local LLM serving and benchmark (G-01, In Review in PR #1), mock peer services, dataset, ML + SHAP, evaluation, plus GRC support (standards KB and retrieval, optimizer, mapping quality check), end-to-end and fault tests, the Purple scenario runner and trace view.
 
-## What you own per course
+## Where your work runs
 
-| Course | You own | Others contribute |
-|---|---|---|
-| CNC 411 Blue | Attack scenario scripts, dataset, ML + SHAP, confusion matrix, threshold sweep, drift test, evaluation section of the report | Omar, Hamza |
-| CNC 418 Red | Red evaluation (QA-06); LLM prompt help for the planner | Yassin |
-| CNC 419 GRC | Standards KB + retrieval (GRC-04), mapping gold set + evaluation (QA-04) | Ahmed |
-| Bonus | LLM serving, mocks, stale mode, fault-injection suite, Console + trace view | Everyone |
+Your laptop runs Ollama for GRC and ML work. Re-run the Red benchmark on Yassin's RTX 4060 in W1 (see G-01 note).
 
-## Independence note
+## What you download and install
 
-You evaluate other people's components (rules, mapping judge, Red agent). Keep evaluation scripts separate from the code under test, and ask a second person to label part of each gold set. This is what makes the numbers credible in the defense.
+Do the steps in order. Each member also needs a GitHub account (Yassin adds you to the repo). Download sizes and exact versions change, so check the vendor page when you download.
 
-## What to learn first (in this order)
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Ollama + models | ollama.com; ollama pull qwen3.5:4b ; ollama pull nomic-embed-text | Serves the GRC LLM to Ahmed over the lab network. Update the NVIDIA driver first. |
+| 2 | Python 3.12 + venv + packages | python.org | ollama, pandas, scikit-learn, shap, matplotlib, ortools + the 'All services' set (docs/PLAN.md section 6.7). |
+| 3 | Dev tools | Git, VS Code, Postman or Bruno | Docker Desktop is optional (only to run the full stack locally). |
+| 4 | Benchmark and test files | From the repo (PR #1: tests/llm_bench) | Rebase PR #1 first (see CHANGELOG). |
 
-1. **Ollama + structured outputs.** https://docs.ollama.com/ and https://ollama.com/blog/structured-outputs
-2. **FastAPI basics** (for mocks). https://fastapi.tiangolo.com/tutorial/
-3. **Attack tools for ground truth:** Impacket GetUserSPNs, kerbrute/NetExec, bettercap, dnscat2/iodine — lab only. https://github.com/fortra/impacket
-4. **Split-by-run evaluation and calibration** (you know ML; focus on leakage). https://scikit-learn.org/stable/modules/calibration.html
-5. **Streamlit multipage apps.** https://docs.streamlit.io/develop/concepts/multipage-apps
+**Done when:** `ollama list` shows both models, the LLM benchmark runs, `pytest` passes.
 
-## Key collaborators
 
-| Person | About |
-|---|---|
-| Hamza | Lab VMs and normalized events feed your dataset; fault tests use his reliability library |
-| Omar | Same alert format for ML and rules; triage uses your LLM client |
-| Ahmed | Retrieval feeds his mapping judge; joint gold-set annotation (kappa) |
-| Yassin | Mock peers for the walking skeleton; Red evaluation; planner prompts |
+## First steps (Week 1)
 
-## First-week objectives (W1)
+G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services · G-06 standards KB.
 
-- [ ] Ollama installed on the GPU host; 3–4 candidate models pulled; benchmark test sets drafted (AI-01).
-- [ ] Mock GRC server serving asset profiles from the contract examples (INT-04).
-- [ ] Read `docs/TESTING.md` and list changes for QA-01.
+## Rules
 
-## Immediate next actions
-
-1. Post your laptop's GPU/VRAM for INF-03 — the LLM host choice depends on it.
-2. Start the model downloads (several GB each).
-3. Write 10 labelled test items for each of the three benchmark tasks.
-
-## Current blockers
-
-- None recorded. (GPU availability unknown — see RISKS.md R-02.)
+- Offensive work only in the isolated lab. Synthetic data only. No real data to external LLMs.
+- Never mark a task Completed without evidence (PR, test output, screenshot).
+- You must be able to explain any part of the system at the oral defense.
 
 <!-- AUTO:START - generated by scripts/pm/generate.py. Do not edit inside this block. -->
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 105 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 0 h
+**Planned effort (P0+P1): 68 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
-| [AI-01](#ai-01) | Local LLM serving (Ollama) and model benchmark for Red, Blue and GRC prompts | P0 | 🟨 In Review | W1-W2 | 7 h | INF-03 | — |
-| [INT-04](#int-04) | Mock peer services and payload fixtures | P0 | ⬜ Not Started | W1-W2 | 5 h | INT-01 | — |
-| [QA-01](#qa-01) | Test strategy, test harness and evidence folder conventions | P0 | ⬜ Not Started | W2 | 3 h | INF-02 | — |
-| [AI-02](#ai-02) | Labelled dataset - benign baseline + attack runs, split by run (no leakage) | P0 | ⬜ Not Started | W3-W4 | 10 h | BLU-02, BLU-03 | — |
-| [BLU-03](#blu-03) | Attack scenario scripts - Kerberoasting, password spraying, Linux privesc/persistence, ARP poisoning, DNS tunneling | P0 | ⬜ Not Started | W3-W4 | 10 h | INF-05, INF-06 | — |
-| [GRC-04](#grc-04) | Standards knowledge base and retrieval (pgvector + re-ranker), licence-safe | P0 | ⬜ Not Started | W3 | 6 h | GRC-03 | — |
-| [AI-03](#ai-03) | Behavioural ML detectors with SHAP explanations (spraying, DNS tunneling, lateral/auth anomalies) | P0 | ⬜ Not Started | W4-W5 | 12 h | AI-02 | — |
-| [INT-07](#int-07) | Stale-context degraded mode (asset profile cache with validity window) | P1 | ⬜ Not Started | W4 | 3 h | INT-03 | — |
-| [QA-04](#qa-04) | GRC mapping gold set and evaluation (mapping P/R/F1, relation accuracy, conflict recall, optimizer gap) | P0 | ⬜ Not Started | W4-W6 | 8 h | GRC-05, GRC-06 | — |
-| [UI-01](#ui-01) | TRIAD Console shell (Streamlit) and end-to-end trace view | P0 | ⬜ Not Started | W4-W5 | 7 h | INT-06 | — |
-| [QA-02](#qa-02) | Detection evaluation - confusion matrix, Precision/Recall/F1/Accuracy, threshold sweep | P0 | ⬜ Not Started | W5-W6 | 6 h | AI-03, BLU-04 | — |
-| [QA-03](#qa-03) | Concept-drift test - modified attack variants not seen in training | P1 | ⬜ Not Started | W6 | 4 h | QA-02 | — |
-| [QA-05](#qa-05) | Fault-injection suite - duplicate, late, malformed, out-of-order events, API outage, clock skew | P0 | ⬜ Not Started | W6 | 6 h | INT-03, INT-07, INT-08 | — |
-| [QA-06](#qa-06) | Red evaluation - chain success, verification rate, false-finding rate, GRC-priority ablation | P1 | ⬜ Not Started | W6 | 4 h | RED-08 | — |
-
-### Tasks where I support someone else
-
-| ID | Task | Owner | Week | My share | Status |
-|---|---|---|---|---|---|
-| INF-02 | CI pipeline (lint, tests, contract validation, secret scan, PM check) | Hamza | W1 | review / help | ⬜ Not Started |
-| INF-03 | Hardware inventory and lab placement plan | Hamza | W1 | review / help | ⬜ Not Started |
-| PM-00 | Steps 1-3 proposal package (backgrounds, contract, proposal) | Yassin | Before W1 | review / help | 🟨 In Review |
-| PM-01 | Kick-off meeting - approve plan, decisions and owners | Yassin | W1 | review / help | ⬜ Not Started |
-| GRC-03 | Regulation ingestion - parse, split clauses, extract atomic obligations | Ahmed | W2-W3 | review / help | ⬜ Not Started |
-| INT-05 | Walking skeleton - one stub event flows GRC -> Red -> Blue -> GRC | Yassin | W2 | review / help | ⬜ Not Started |
-| RED-04 | LLM/ML attack domain - chatbot target with canaries, injection probes and oracles | Omar | W2-W4 | review / help | ⬜ Not Started |
-| GRC-05 | Cross-framework mapping engine - relationship types, rationale with quotes, many-to-many | Ahmed | W3-W4 | review / help | ⬜ Not Started |
-| RED-03 | Planner and attack state - LLM proposes, deterministic policy decides | Yassin | W3-W4 | review / help | ⬜ Not Started |
-| BLU-05 | LLM/RAG triage - incident narrative with evidence-ID validator | Omar | W4-W5 | review / help | ⬜ Not Started |
-| DOC-05 | Cross-training teach-backs and oral-defense preparation (everyone defends everything) | Yassin | W4, W7-W8 | 4 h | ⬜ Not Started |
-| GRC-06 | Gap and conflicting-obligation detection (e.g., GDPR erasure vs. PDPL/sector retention) | Ahmed | W4 | review / help | ⬜ Not Started |
-| AI-04 | AI security hardening and model cards for TRIAD's own AI components | Omar | W5 | review / help | ⬜ Not Started |
-| GRC-13 | AI model governance register (ISO/IEC 42001, GDPR/PDPL) for TRIAD's own AI components | Ahmed | W5-W6 | review / help | ⬜ Not Started |
-| INT-08 | Purple Team scenario runner (one command, one exercise_run_id) | Yassin | W5-W6 | review / help | ⬜ Not Started |
-| UI-02 | Console pages - Blue alerts, explanations and approval queue | Omar | W5 | review / help | ⬜ Not Started |
-| UI-03 | Console pages - GRC upload/mapping review, risk register, optimizer, BIA, sign-off | Ahmed | W5-W6 | review / help | ⬜ Not Started |
-| DOC-01 | CNC 418 technical report (8-10 pages), 3-5 min narrated video, Red README | Yassin | W6-W8 | 1 h | ⬜ Not Started |
-| DOC-02 | CNC 411 technical report (8-10 pages), 3-5 min narrated video, Blue README | Omar | W6-W8 | 4 h | ⬜ Not Started |
-| DOC-03 | CNC 419 technical report (8-10 pages), 3-5 min narrated video, GRC README | Ahmed | W6-W8 | 2 h | ⬜ Not Started |
-| INF-10 | Reproducible deployment - make targets, reset/snapshot procedure, setup guide | Hamza | W6-W7 | review / help | ⬜ Not Started |
-| DOC-04 | Integrated bonus evidence pack | Yassin | W7 | 1 h | ⬜ Not Started |
-| DOC-06 | Purple Team rehearsals and final submission of all deliverables | Yassin | W7-W8 | 2 h | ⬜ Not Started |
-| INT-09 | Closed-loop evasion round (Red tries to evade Blue live) | Yassin | W7 | review / help | ⬜ Not Started |
+| [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | P0 | 🟨 In Review | W1 | 7 h | — | — |
+| [G-02](#g-02) | Mock peer services + example payloads | P0 | ⬜ Not Started | W1 | 4 h | Y-02 | — |
+| [G-03](#g-03) | Labelled dataset from the lab (split by run) | P0 | ⬜ Not Started | W2-W3 | 8 h | O-02, H-06 | — |
+| [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | P0 | ⬜ Not Started | W2 | 6 h | G-01 | — |
+| [G-04](#g-04) | ML anomaly detector with SHAP explanations | P0 | ⬜ Not Started | W3 | 8 h | G-03 | — |
+| [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | P0 | ⬜ Not Started | W3 | 5 h | A-05 | — |
+| [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | P0 | ⬜ Not Started | W4 | 6 h | G-04, O-03 | — |
+| [G-08](#g-08) | GRC: mapping quality check (gold set) | P1 | ⬜ Not Started | W4 | 4 h | A-04 | — |
+| [G-09](#g-09) | QA: end-to-end and fault-injection tests | P0 | ⬜ Not Started | W4 | 6 h | G-12 | — |
+| [G-10](#g-10) | Trace view + AI model cards | P1 | ⬜ Not Started | W4 | 4 h | G-12 | — |
+| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | P0 | ⬜ Not Started | W4 | 5 h | Y-10, O-06, A-06, G-02 | — |
+| [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | P0 | ⬜ Not Started | W5 | 5 h | G-05, G-07 | — |
 
 ### ⚠️ Teammates waiting for my work
 
-- **AI-01** → blocks RED-03 (Yassin), RED-04 (Omar), BLU-05 (Omar), GRC-03 (Ahmed), AI-04 (Omar)
-- **INT-04** → blocks INT-05 (Yassin)
-- **GRC-04** → blocks GRC-05 (Ahmed)
-- **UI-01** → blocks UI-02 (Omar), UI-03 (Ahmed), UI-04 (Yassin)
-- **AI-03** → blocks BLU-05 (Omar), BLU-06 (Omar)
-- **INT-07** → blocks BLU-06 (Omar)
-- **QA-04** → blocks DOC-03 (Ahmed)
-- **QA-02** → blocks DOC-02 (Omar)
-- **QA-03** → blocks INT-09 (Yassin), DOC-02 (Omar)
-- **QA-05** → blocks DOC-04 (Yassin)
-- **QA-06** → blocks DOC-01 (Yassin)
+- **G-01** → blocks Y-08 (Yassin), Y-09 (Yassin), O-04 (Omar)
+- **G-06** → blocks A-04 (Ahmed)
+- **G-12** → blocks T-03 (Yassin)
 
 ### What I am waiting for (dependencies owned by others)
 
-- AI-01 needs **INF-03** (Hamza, Not Started)
-- INT-04 needs **INT-01** (Yassin, Not Started)
-- QA-01 needs **INF-02** (Hamza, Not Started)
-- AI-02 needs **BLU-02** (Hamza, Not Started)
-- BLU-03 needs **INF-05** (Hamza, Not Started)
-- BLU-03 needs **INF-06** (Omar, Not Started)
-- GRC-04 needs **GRC-03** (Ahmed, Not Started)
-- INT-07 needs **INT-03** (Hamza, Not Started)
-- QA-04 needs **GRC-05** (Ahmed, Not Started)
-- QA-04 needs **GRC-06** (Ahmed, Not Started)
-- UI-01 needs **INT-06** (Ahmed, Not Started)
-- QA-02 needs **BLU-04** (Omar, Not Started)
-- QA-05 needs **INT-03** (Hamza, Not Started)
-- QA-05 needs **INT-08** (Yassin, Not Started)
-- QA-06 needs **RED-08** (Yassin, Not Started)
+- G-02 needs **Y-02** (Yassin, Not Started)
+- G-03 needs **O-02** (Omar, Not Started)
+- G-03 needs **H-06** (Hamza, Not Started)
+- G-07 needs **A-05** (Ahmed, Not Started)
+- G-05 needs **O-03** (Omar, Not Started)
+- G-08 needs **A-04** (Ahmed, Not Started)
+- G-12 needs **Y-10** (Yassin, Not Started)
+- G-12 needs **O-06** (Omar, Not Started)
+- G-12 needs **A-06** (Ahmed, Not Started)
 
 ## Task details
 
-<a id="ai-01"></a>
+<a id="g-01"></a>
 
-### AI-01 — Local LLM serving (Ollama) and model benchmark for Red, Blue and GRC prompts
+### G-01 — Local LLM serving (Ollama) + model benchmark
 
 | Field | Value |
 |---|---|
 | Owner | **Ganna** |
-| Support | Omar |
+| Support | — |
 | Priority | P0 |
 | Status | 🟨 In Review |
-| Phase / Milestone / Week | 1 - Foundations / M1 / W1-W2 |
+| Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | AI-ML |
 | Estimated effort | 7 h |
-| Depends on | [INF-03](../TASKS.md#inf-03) |
-| Requirements | 418-R5, 411-R2, 419-P1, BONUS-5 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| Depends on | None |
+| Requirements | 411-R2, BONUS-5, 418-R5 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / #1 |
 | Completion evidence | Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py: 10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against local Ollama). |
 
-**Objective.** Choose the models with evidence and give every service one stable LLM endpoint.
+**Objective.** Local LLM serving (Ollama) + model benchmark
 
-**What needs to be done.** Install Ollama on the GPU host (Host B). Benchmark 3-4 candidate open-weight models that fit the hardware (for example Qwen3 8B, Llama 3.1 8B, Gemma 3 12B, Mistral 7B - check what is current) on three small task sets - Red action JSON planning, Blue triage JSON, GRC obligation extraction. Measure valid-JSON rate, task accuracy on 10 labelled items each, latency and memory. Also choose an embedding model. Write libs/triad_common/llm.py - one OpenAI-compatible client with timeout, retries, JSON-schema validation and a provider switch (local default; hosted only for public or synthetic text, decision D-005).
+**What needs to be done.** Branch feature/int-llm-benchmark pushed; report docs/evidence/llm_benchmark.md; waiting for PR review. Follow-up in W1: re-run the Red benchmark on Yassin's RTX 4060 (8 GB) to check speed and whether both models fit in VRAM.
 
-**Why it is necessary.** Every AI feature depends on model quality. The handout requires teams to explain model selection, evaluation and failure modes. "Benchmarked, not assumed" was promised in the proposal.
+**Why it is necessary.** Covers: 411-R2, BONUS-5, 418-R5 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Install Ollama; pull candidates; record VRAM/RAM used.
-- [ ] Create small labelled test sets in tests/llm_bench/ (10 items per task, with expected outputs).
-- [ ] Write bench.py - runs each model x task, records JSON validity, accuracy, p50/p95 latency.
-- [ ] Write the results table in docs/evidence/llm_benchmark.md and recommend models (decision D-006).
-- [ ] Implement llm.py client and an example call used by Red, Blue and GRC.
+- [ ] Shared LLM client with JSON-schema output, retries, timeouts.
+- [ ] Benchmark models on Red/Blue/GRC tasks; record the choice (D-006).
 
-**Tools and knowledge.** Ollama, Python, openai Python SDK (OpenAI-compatible)
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- Ollama docs: https://docs.ollama.com/
-- Ollama structured outputs: https://ollama.com/blog/structured-outputs
-
-**Expected deliverable.** Benchmark report + chosen models (D-006) + shared LLM client.
+**Expected deliverable.** Benchmark report + tests merged.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Benchmark table with real measurements for each model and task.
-- [ ] All three services can call the client with a JSON schema and get validated output.
+- [ ] Benchmark report + tests merged.
 
-<a id="int-04"></a>
+<a id="g-02"></a>
 
-### INT-04 — Mock peer services and payload fixtures
+### G-02 — Mock peer services + example payloads
 
 | Field | Value |
 |---|---|
 | Owner | **Ganna** |
-| Support | Yassin |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 1 - Foundations / M2 / W1-W2 |
+| Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
-| Estimated effort | 5 h |
-| Depends on | [INT-01](../TASKS.md#int-01) |
-| Requirements | 418-R5, 411-R5, 419-R5 (see docs/REQUIREMENTS.md) |
+| Estimated effort | 4 h |
+| Depends on | [Y-02](../TASKS.md#y-02) |
+| Requirements | 418-R5, 411-R5, 419-R5, BONUS-3C (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Let each subsystem be built and demoed alone, using realistic fake peers.
+**Objective.** Mock peer services + example payloads
 
-**What needs to be done.** Build tests/mocks/ - a mock GRC server (serves asset profiles, accepts findings and incidents, logs them), a mock Red emitter (sends valid, duplicate, malformed and chained findings), and a mock Blue emitter (sends incidents). Use the contract examples as fixtures.
+**What needs to be done.** Mock peer services + example payloads
 
-**Why it is necessary.** Each course requires "mock peer-course JSON payloads" in its repository. Mocks also let members work in parallel without waiting for each other.
+**Why it is necessary.** Covers: 418-R5, 411-R5, 419-R5, BONUS-3C (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Create a FastAPI app tests/mocks/mock_grc.py serving contracts/examples/valid/asset_profiles.json.
-- [ ] Create CLI scripts mock_red.py and mock_blue.py with --scenario normal|duplicate|malformed|late.
-- [ ] Add docker compose profile mocks.
-- [ ] Document usage in tests/mocks/README.md.
+- [ ] mock_grc, mock_red, mock_blue (FastAPI) serving contracts/examples.
+- [ ] Scenarios: normal, duplicate, malformed, late.
 
-**Tools and knowledge.** Python, FastAPI, httpx
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- FastAPI tutorial: https://fastapi.tiangolo.com/tutorial/
-
-**Expected deliverable.** Runnable mocks + README.
+**Expected deliverable.** Each team can run its service alone against the mocks.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Red can fetch asset profiles from mock_grc.
-- [ ] mock_red --scenario malformed produces an event rejected by a schema-validating receiver.
+- [ ] Each team can run its service alone against the mocks.
 
-<a id="qa-01"></a>
+<a id="g-03"></a>
 
-### QA-01 — Test strategy, test harness and evidence folder conventions
+### G-03 — Labelled dataset from the lab (split by run)
 
 | Field | Value |
 |---|---|
 | Owner | **Ganna** |
-| Support | Yassin |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 1 - Foundations / M2 / W2 |
-| Module | QA |
-| Estimated effort | 3 h |
-| Depends on | [INF-02](../TASKS.md#inf-02) |
-| Requirements | 418-R5, 411-R5, 419-R5, BONUS-9 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Everyone tests the same way and stores evidence where reports can find it.
-
-**What needs to be done.** Approve docs/TESTING.md (draft provided). Set up pytest markers (unit, contract, integration, lab, slow), a shared conftest with fixtures, and the docs/evidence/ structure with naming rules (<date>_<scenario>_<run_id>).
-
-**Why it is necessary.** Reports need screenshots, metrics and traces. Consistent evidence saves days at the end.
-
-**Step-by-step approach**
-
-- [ ] Review TESTING.md with Yassin; adjust.
-- [ ] Create tests/conftest.py and pytest.ini markers.
-- [ ] Create docs/evidence/README.md with naming and what to capture per scenario.
-
-**Tools and knowledge.** pytest
-
-**Learning resources**
-
-- pytest docs: https://docs.pytest.org/
-
-**Expected deliverable.** Approved TESTING.md, pytest config, evidence conventions.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] pytest -m unit runs in CI.
-
-<a id="ai-02"></a>
-
-### AI-02 — Labelled dataset - benign baseline + attack runs, split by run (no leakage)
-
-| Field | Value |
-|---|---|
-| Owner | **Ganna** |
-| Support | Hamza, Omar |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W3-W4 |
+| Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | AI-ML |
-| Estimated effort | 10 h |
-| Depends on | [BLU-02](../TASKS.md#blu-02), [BLU-03](../TASKS.md#blu-03) |
-| Requirements | 411-X3, 411-Q-B, 411-V2 (see docs/REQUIREMENTS.md) |
+| Estimated effort | 8 h |
+| Depends on | [O-02](../TASKS.md#o-02), [H-06](../TASKS.md#h-06) |
+| Requirements | 411-X3, 411-Q-B (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Build an honest labelled dataset from our own lab to train and evaluate detection.
+**Objective.** Labelled dataset from the lab (split by run)
 
-**What needs to be done.** Generate benign activity (normal logons, admin tasks, DNS browsing simulation, cron jobs, web traffic) for several hours and attack runs (BLU-03 scenarios, several repetitions and variants). Label normalized events using the attack manifests (time window + source + target). Split by run (train/validation/test runs are different), never by random row. Exclude exercise_run_id and labels from features. Optionally add a public dataset only for pre-training comparison, clearly separated.
+**What needs to be done.** Labelled dataset from the lab (split by run)
 
-**Why it is necessary.** The confusion matrix must be computed on a labelled test dataset (mandatory result in 411). Split by run avoids label leakage, which graders often probe.
+**Why it is necessary.** Covers: 411-X3, 411-Q-B (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Write a benign traffic generator (scheduled scripts on Windows/Linux VMs).
-- [ ] Run benign for at least 6 hours total; run each attack scenario at least 5 times (+2 variants held out).
-- [ ] Write label.py - assigns label, technique and run_id from manifests.
-- [ ] Export features per window (e.g., 1-minute per source/user) to Parquet in data/datasets/ (git-ignored; store a small sample in repo).
-- [ ] Write a datasheet - sources, sizes, class balance, labelling rules, known limitations.
+- [ ] Collect normalized logs from Omar's attack runs and normal activity.
+- [ ] Label by the logged attack start/end times.
+- [ ] Split train/test by run (no leakage); write a short datasheet.
 
-**Tools and knowledge.** Python, pandas, Parquet
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- Datasheets for Datasets (Gebru et al.): https://arxiv.org/abs/1803.09010
-
-**Expected deliverable.** Dataset files + datasheet + labelling script.
+**Expected deliverable.** Dataset + datasheet in data/; split script reproducible.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Datasheet states class counts per split.
-- [ ] No run appears in more than one split (automated check).
+- [ ] Dataset + datasheet in data/; split script reproducible.
 
-<a id="blu-03"></a>
+<a id="g-06"></a>
 
-### BLU-03 — Attack scenario scripts - Kerberoasting, password spraying, Linux privesc/persistence, ARP poisoning, DNS tunneling
+### G-06 — GRC: standards knowledge base + RAG retrieval (licence-safe)
 
 | Field | Value |
 |---|---|
 | Owner | **Ganna** |
-| Support | Hamza, Yassin |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W3-W4 |
-| Module | BLUE |
-| Estimated effort | 10 h |
-| Depends on | [INF-05](../TASKS.md#inf-05), [INF-06](../TASKS.md#inf-06) |
-| Requirements | 411-R4, 411-Q-D, 411-V1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Run each required attack repeatably, with a ground-truth manifest, so detection can be measured.
-
-**What needs to be done.** Scripts on the Kali VM that run each multi-stage scenario and write a manifest (scenario ID, technique IDs, start/end time per stage, source IP, target). Three demo scenarios - AD (spray -> valid account -> Kerberoast -> offline crack), Linux (SSH login -> sudo misconfig privesc -> cron persistence), Network (ARP poisoning -> DNS tunneling exfiltration). Each supports variants (slower, different encoding) for the drift test.
-
-**Why it is necessary.** 411 requires at least three distinct multi-stage scenarios spanning network, Windows/AD and Linux. The manifest is the ground truth for the confusion matrix and MTTD.
-
-**Step-by-step approach**
-
-- [ ] Write scenarios/ad_chain.sh using Impacket (GetUserSPNs.py) and a spray tool (kerbrute or netexec).
-- [ ] Write scenarios/linux_chain.sh (planted sudo misconfig + cron persistence on the Ubuntu VM).
-- [ ] Write scenarios/net_chain.sh (arpspoof or bettercap; dnscat2 or iodine to a lab DNS server).
-- [ ] Every script writes manifests/<run_id>.json with UTC timestamps.
-- [ ] Add --variant slow|encoded flags for drift.
-- [ ] Run each scenario twice and confirm Windows/Linux/network events appear.
-
-**Tools and knowledge.** Kali, Impacket, kerbrute or NetExec, bettercap/arpspoof, dnscat2 or iodine
-
-**Learning resources**
-
-- Impacket: https://github.com/fortra/impacket
-- ATT&CK T1558.003: https://attack.mitre.org/techniques/T1558/003/
-- ATT&CK T1110.003: https://attack.mitre.org/techniques/T1110/003/
-- ATT&CK T1557.002: https://attack.mitre.org/techniques/T1557/002/
-- ATT&CK T1071.004: https://attack.mitre.org/techniques/T1071/004/
-
-**Expected deliverable.** Three multi-stage scenario scripts with manifests and variants.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Each scenario runs end to end twice without manual steps.
-- [ ] Manifests contain correct technique IDs and timestamps.
-
-<a id="grc-04"></a>
-
-### GRC-04 — Standards knowledge base and retrieval (pgvector + re-ranker), licence-safe
-
-| Field | Value |
-|---|---|
-| Owner | **Ganna** |
-| Support | Ahmed |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W3 |
+| Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | GRC |
 | Estimated effort | 6 h |
-| Depends on | [GRC-03](../TASKS.md#grc-03) |
+| Depends on | [G-01](../TASKS.md#g-01) |
 | Requirements | 419-P1, 419-C1 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Pre-load the required frameworks and retrieve candidate controls for each obligation.
+**Objective.** GRC: standards knowledge base + RAG retrieval (licence-safe)
 
-**What needs to be done.** Load ISO/IEC 27001 Annex A, ISO/IEC 42001 Annex A, PCI DSS v4.0.1, NIST CSF 2.0 / SP 800-53, GDPR and Egypt PDPL as control records. For copyrighted standards (ISO, PCI) store only control IDs, titles and team-written summaries - never the full text (decision D-015). Embed with a sentence-transformers model, store in pgvector, retrieve top-k and re-rank with a cross-encoder.
+**What needs to be done.** GRC: standards knowledge base + RAG retrieval (licence-safe)
 
-**Why it is necessary.** Pillar I requires pre-loaded standards. Licensing must be respected in a public or graded repo.
+**Why it is necessary.** Covers: 419-P1, 419-C1 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Create data/standards/<framework>.yaml with id, title, summary, source_url, licence_note.
-- [ ] Use NIST OLIR/CPRT crosswalks where available as seed relationships.
-- [ ] Embed and index; implement retrieve(obligation, k=20) + re-rank to top 5.
-- [ ] Measure retrieval recall@5 on the gold set (QA-04); Ahmed reviews the result.
+- [ ] Load public texts: GDPR, NIST SP 800 family (e.g. 800-53), Egypt PDPL (Law 151/2020; label any unofficial translation).
+- [ ] ISO 27001/42001 and PCI DSS: only control IDs, titles and our own summaries.
+- [ ] Embed with nomic-embed-text into pgvector; retrieval function for Ahmed.
 
-**Tools and knowledge.** pgvector, sentence-transformers, cross-encoder
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- pgvector: https://github.com/pgvector/pgvector
-- Sentence-Transformers (embeddings and cross-encoders): https://sbert.net/
-- NIST CSF 2.0: https://www.nist.gov/cyberframework
-- NIST OLIR: https://csrc.nist.gov/projects/olir
-
-**Expected deliverable.** Standards loader, vector index, retrieval API.
+**Expected deliverable.** Retrieval returns the right clause for 10 test questions.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] No copyrighted full standard text in the repository.
-- [ ] Retrieval recall@5 reported against the gold set.
+- [ ] Retrieval returns the right clause for 10 test questions.
 
-<a id="ai-03"></a>
+<a id="g-04"></a>
 
-### AI-03 — Behavioural ML detectors with SHAP explanations (spraying, DNS tunneling, lateral/auth anomalies)
+### G-04 — ML anomaly detector with SHAP explanations
 
 | Field | Value |
 |---|---|
 | Owner | **Ganna** |
-| Support | Omar |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W4-W5 |
+| Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | AI-ML |
-| Estimated effort | 12 h |
-| Depends on | [AI-02](../TASKS.md#ai-02) |
-| Requirements | 411-R2, 411-Q-B, 411-X1, 411-X2 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Detect statistical attack patterns that rules miss and explain each decision with features and evidence.
-
-**What needs to be done.** Supervised gradient-boosted model (scikit-learn HistGradientBoosting or XGBoost) per feature family - authentication windows (distinct users per source, failure ratio, inter-arrival time) and DNS windows (label entropy, query length, TXT ratio, unique subdomains). Isolation Forest for unknown anomalies. TreeSHAP gives top feature contributions per alert. Output - score, calibrated confidence, top features with values, linked raw event IDs. Low-confidence or anomaly-only alerts are marked "review", never auto-contained.
-
-**Why it is necessary.** 411 requires behavioural ML + explanations. Ganna and Yassin already used Isolation Forest + TreeSHAP in HybridShield, so this reuses real team experience.
-
-**Step-by-step approach**
-
-- [ ] Train baseline models on train runs; tune on validation runs only.
-- [ ] Calibrate probabilities (CalibratedClassifierCV) so confidence means something.
-- [ ] Compute TreeSHAP per alert; keep top 5 features with values.
-- [ ] Wrap as an inference worker reading blue.events windows; emit alerts in the same format as BLU-04.
-- [ ] Save model files with version and training data hash; write a model card (input to AI-04/GRC-13).
-
-**Tools and knowledge.** scikit-learn, XGBoost (optional), SHAP, pandas
-
-**Learning resources**
-
-- scikit-learn ensembles and IsolationForest: https://scikit-learn.org/stable/modules/ensemble.html
-- SHAP TreeExplainer: https://shap.readthedocs.io/en/latest/
-- Model Cards (Mitchell et al.): https://arxiv.org/abs/1810.03993
-
-**Expected deliverable.** Trained models, inference worker, SHAP explanations, model card.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Each ML alert has top-5 SHAP features and linked event IDs.
-- [ ] Model files are versioned and reproducible from the dataset with one command.
-
-<a id="int-07"></a>
-
-### INT-07 — Stale-context degraded mode (asset profile cache with validity window)
-
-| Field | Value |
-|---|---|
-| Owner | **Ganna** |
-| Support | Hamza, Omar |
-| Priority | P1 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M4 / W4 |
-| Module | INTEGRATION |
-| Estimated effort | 3 h |
-| Depends on | [INT-03](../TASKS.md#int-03) |
-| Requirements | BONUS-4, BONUS-8 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** If GRC is down, Red and Blue keep working safely using the last known asset profiles.
-
-**What needs to be done.** Add a profile client to triad_common that caches the last profiles with profile_version and valid_until. When GRC is unreachable or the cache has expired, return the cached data with stale=true. Blue must then require human approval for high-impact actions on tier 1-2 assets.
-
-**Why it is necessary.** The bonus explicitly tests "stale asset data" and "partial subsystem availability".
-
-**Step-by-step approach**
-
-- [ ] Implement get_asset_profiles() with cache file or table.
-- [ ] Add stale flag to the result and log a warning event.
-- [ ] Coordinate with Omar so the policy gate (BLU-07) reads the stale flag.
-- [ ] Test with GRC container stopped.
-
-**Tools and knowledge.** Python
-
-**Expected deliverable.** Profile client with stale mode + test.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] With GRC stopped, Red still prioritizes using cached profiles and logs stale-context.
-- [ ] Blue refuses auto-isolation of a tier-1 asset while stale.
-
-<a id="qa-04"></a>
-
-### QA-04 — GRC mapping gold set and evaluation (mapping P/R/F1, relation accuracy, conflict recall, optimizer gap)
-
-| Field | Value |
-|---|---|
-| Owner | **Ganna** |
-| Support | Ahmed |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M5 / W4-W6 |
-| Module | QA |
 | Estimated effort | 8 h |
-| Depends on | [GRC-05](../TASKS.md#grc-05), [GRC-06](../TASKS.md#grc-06) |
-| Requirements | 419-C3, 419-V1, 419-V2 (see docs/REQUIREMENTS.md) |
+| Depends on | [G-03](../TASKS.md#g-03) |
+| Requirements | 411-R2, 411-X1, 411-Q-B (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Measure the mapping engine against a labelled reference instead of claiming it works.
+**Objective.** ML anomaly detector with SHAP explanations
 
-**What needs to be done.** Build a gold set of about 60 obligation-control pairs with relationship labels from published crosswalks (NIST OLIR/CPRT, official ISO 27001-to-NIST mappings where available) plus team annotation by two people (measure agreement). Evaluate retrieval-only vs. retrieval+judge. Evaluate conflict-detection recall on the seeded set. Report optimizer gap vs. brute force (from GRC-11 tests).
+**What needs to be done.** ML anomaly detector with SHAP explanations
 
-**Why it is necessary.** 419 asks for explainable mappings, not keyword similarity; numbers prove it.
+**Why it is necessary.** Covers: 411-R2, 411-X1, 411-Q-B (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Select pairs covering all relationship types.
-- [ ] Ganna and Ahmed annotate independently; compute Cohen's kappa; resolve disagreements.
-- [ ] Run the engine in both modes; compute metrics; write docs/evidence/grc/mapping_eval.md.
+- [ ] Isolation Forest (unsupervised) and/or gradient boosting (supervised).
+- [ ] SHAP top features returned with each detection (feeds O-05).
 
-**Tools and knowledge.** Python, scikit-learn metrics
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- NIST CPRT (crosswalks): https://csrc.nist.gov/projects/cprt
-
-**Expected deliverable.** Gold set (license-safe), metrics report.
+**Expected deliverable.** Detector serves predictions + explanation to Blue.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Report includes P/R/F1, relation-type accuracy, kappa and conflict recall from a rerunnable script.
+- [ ] Detector serves predictions + explanation to Blue.
 
-<a id="ui-01"></a>
+<a id="g-07"></a>
 
-### UI-01 — TRIAD Console shell (Streamlit) and end-to-end trace view
+### G-07 — GRC: budget-constrained risk-treatment optimizer
 
 | Field | Value |
 |---|---|
 | Owner | **Ganna** |
-| Support | Ahmed |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M4 / W4-W5 |
+| Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
+| Module | GRC |
+| Estimated effort | 5 h |
+| Depends on | [A-05](../TASKS.md#a-05) |
+| Requirements | 419-P3, 419-A1, 419-V5 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** GRC: budget-constrained risk-treatment optimizer
+
+**What needs to be done.** GRC: budget-constrained risk-treatment optimizer
+
+**Why it is necessary.** Covers: 419-P3, 419-A1, 419-V5 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Inputs: risks, safeguards (cost, risk reduction), budget.
+- [ ] 0/1 knapsack (OR-Tools or simple DP) picks the highest risk reduction per budget (ROI).
+- [ ] Show why each safeguard was chosen.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Changing the budget changes the chosen set (demo-ready).
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Changing the budget changes the chosen set (demo-ready).
+
+<a id="g-05"></a>
+
+### G-05 — Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant
+
+| Field | Value |
+|---|---|
+| Owner | **Ganna** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
+| Module | QA |
+| Estimated effort | 6 h |
+| Depends on | [G-04](../TASKS.md#g-04), [O-03](../TASKS.md#o-03) |
+| Requirements | 411-X3, 411-X4, 411-X5, GEN-01 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant
+
+**What needs to be done.** Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant
+
+**Why it is necessary.** Covers: 411-X3, 411-X4, 411-X5, GEN-01 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Confusion matrix on the test runs; Precision, Recall, F1, Accuracy.
+- [ ] Threshold sweep: detections vs false alarms.
+- [ ] Handle an unseen attack without too many false alarms or disruptive containment (graded challenge).
+- [ ] Stretch: concept drift - a modified attack is detected, flagged low-confidence, or fails safely; explain the blind spot.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Results table + figures ready for the 411 report main body.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Results table + figures ready for the 411 report main body.
+
+<a id="g-08"></a>
+
+### G-08 — GRC: mapping quality check (gold set)
+
+| Field | Value |
+|---|---|
+| Owner | **Ganna** |
+| Support | — |
+| Priority | P1 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
+| Module | QA |
+| Estimated effort | 4 h |
+| Depends on | [A-04](../TASKS.md#a-04) |
+| Requirements | 419-C3, 419-V2 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** GRC: mapping quality check (gold set)
+
+**What needs to be done.** GRC: mapping quality check (gold set)
+
+**Why it is necessary.** Covers: 419-C3, 419-V2 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] 20 hand-labelled requirement->control mappings incl. 1 conflict.
+- [ ] Measure how many Ahmed's engine gets right.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Accuracy table for the 419 report.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Accuracy table for the 419 report.
+
+<a id="g-09"></a>
+
+### G-09 — QA: end-to-end and fault-injection tests
+
+| Field | Value |
+|---|---|
+| Owner | **Ganna** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
+| Module | QA |
+| Estimated effort | 6 h |
+| Depends on | [G-12](../TASKS.md#g-12) |
+| Requirements | BONUS-8, BONUS-3C, BONUS-9, GEN-01 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** QA: end-to-end and fault-injection tests
+
+**What needs to be done.** QA: end-to-end and fault-injection tests
+
+**Why it is necessary.** Covers: BONUS-8, BONUS-3C, BONUS-9, GEN-01 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Run the Purple scenario; check one run_id links all records.
+- [ ] Inject: duplicate, malformed, late event; GRC stopped; LLM timeout.
+- [ ] Record what happened (safe behaviour, no crash).
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Test report in docs/evidence with pass/fail per case.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Test report in docs/evidence with pass/fail per case.
+
+<a id="g-10"></a>
+
+### G-10 — Trace view + AI model cards
+
+| Field | Value |
+|---|---|
+| Owner | **Ganna** |
+| Support | — |
+| Priority | P1 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
-| Estimated effort | 7 h |
-| Depends on | [INT-06](../TASKS.md#int-06) |
-| Requirements | BONUS-3D, BONUS-8, 419-R5 (see docs/REQUIREMENTS.md) |
+| Estimated effort | 4 h |
+| Depends on | [G-12](../TASKS.md#g-12) |
+| Requirements | BONUS-3D, BONUS-5, BONUS-9 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** One operator view that traces a risk back to finding, telemetry, action and evidence, and shows provenance.
+**Objective.** Trace view + AI model cards
 
-**What needs to be done.** Streamlit multipage app (services/console) with a shared layout, login role selector, API client, and the Trace page - pick an exercise_run_id, see a timeline (asset -> finding -> alerts -> incident -> containment -> risk update -> AAR) with provenance badges (AI-generated / verified / human-approved) and links to evidence. Other members add their own pages (UI-02..UI-04).
+**What needs to be done.** Trace view + AI model cards
 
-**Why it is necessary.** Bonus "unified operational experience" and "make uncertainty visible". Streamlit lets each backend owner build their own page in Python (decision D-014).
+**Why it is necessary.** Covers: BONUS-3D, BONUS-5, BONUS-9 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Create the app skeleton and page template other members copy.
-- [ ] Build the API client reading base URLs from .env.
-- [ ] Build the Trace page using GET /api/v1/trace/{run_id}.
-- [ ] Add provenance badge component (colour + text, not colour only).
+- [ ] Small page: pick a run_id -> finding, alert, incident, action, risk change.
+- [ ] Label each item: AI-generated / verified / human-approved.
+- [ ] One-page model card per AI component (model, prompt, limits).
 
-**Tools and knowledge.** Streamlit, httpx, pandas
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- Streamlit multipage apps: https://docs.streamlit.io/develop/concepts/multipage-apps
-
-**Expected deliverable.** Console with shell + Trace page.
+**Expected deliverable.** Trace page works for a saved run; cards linked from the reports.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] The Trace page shows a full chain for a saved run with provenance badges.
+- [ ] Trace page works for a saved run; cards linked from the reports.
 
-<a id="qa-02"></a>
+<a id="g-12"></a>
 
-### QA-02 — Detection evaluation - confusion matrix, Precision/Recall/F1/Accuracy, threshold sweep
+### G-12 — Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC
 
 | Field | Value |
 |---|---|
 | Owner | **Ganna** |
-| Support | Omar |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M5 / W5-W6 |
-| Module | QA |
-| Estimated effort | 6 h |
-| Depends on | [AI-03](../TASKS.md#ai-03), [BLU-04](../TASKS.md#blu-04) |
-| Requirements | 411-X3, 411-X4, 411-V2 (see docs/REQUIREMENTS.md) |
+| Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
+| Module | INTEGRATION |
+| Estimated effort | 5 h |
+| Depends on | [Y-10](../TASKS.md#y-10), [O-06](../TASKS.md#o-06), [A-06](../TASKS.md#a-06), [G-02](../TASKS.md#g-02) |
+| Requirements | BONUS-1, BONUS-3B, BONUS-7 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Produce the mandatory detection metrics and the sensitivity vs. false-alarm trade-off.
+**Objective.** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC
 
-**What needs to be done.** Run rules + ML on the held-out test runs. Report TP, TN, FP, FN, Precision, Recall, F1, Accuracy and false-positive rate, overall and per technique. Sweep the ML threshold and plot precision-recall and FP rate vs. recall; choose an operating point and justify it. Repeat over several runs and report mean and spread.
+**What needs to be done.** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC
 
-**Why it is necessary.** Mandatory experimental result in 411 section 3 and graded engineering challenge (trade-off).
+**Why it is necessary.** Covers: BONUS-1, BONUS-3B, BONUS-7 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Write evaluate.py reading the test split and model/rule outputs.
-- [ ] Produce tables (Markdown) and plots (PNG) into docs/evidence/detection/.
-- [ ] Document the chosen operating point and its effect on auto-containment.
+- [ ] Script that starts a run_id, runs Red, waits for Blue incident, checks GRC risk update.
+- [ ] Each owner provides their step; Ganna joins them and checks the result (feeds G-09).
 
-**Tools and knowledge.** scikit-learn metrics, matplotlib
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- scikit-learn model evaluation: https://scikit-learn.org/stable/modules/model_evaluation.html
-
-**Expected deliverable.** Metrics tables, plots, operating-point justification.
+**Expected deliverable.** One command produces finding, alert, incident, containment and risk update with the same run_id.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Results are computed by a script anyone can rerun; numbers in the report match the script output.
+- [ ] One command produces finding, alert, incident, containment and risk update with the same run_id.
 
-<a id="qa-03"></a>
+<a id="g-11"></a>
 
-### QA-03 — Concept-drift test - modified attack variants not seen in training
+### G-11 — Report sections (ML in 411, RAG + optimizer in 419)
 
 | Field | Value |
 |---|---|
 | Owner | **Ganna** |
-| Support | Omar |
-| Priority | P1 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M5 / W6 |
-| Module | QA |
-| Estimated effort | 4 h |
-| Depends on | [QA-02](../TASKS.md#qa-02) |
-| Requirements | 411-X5, 411-V2, GEN-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Show the system detects, flags low-confidence, or fails safely on unseen variants.
-
-**What needs to be done.** Run the held-out variants (slow spraying, re-encoded DNS tunneling). Record detection, confidence and the policy gate decision. Explain the blind spot using the metrics and SHAP values.
-
-**Why it is necessary.** Stretch challenge in 411; also feeds the closed-loop round.
-
-**Step-by-step approach**
-
-- [ ] Run each variant 3 times; collect outputs.
-- [ ] Check that no disruptive auto-containment happened on low-confidence alerts.
-- [ ] Write a one-page analysis in docs/evidence/detection/drift.md.
-
-**Tools and knowledge.** evaluation scripts
-
-**Expected deliverable.** Drift analysis with numbers.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Analysis states detected / flagged / missed per variant and explains why.
-
-<a id="qa-05"></a>
-
-### QA-05 — Fault-injection suite - duplicate, late, malformed, out-of-order events, API outage, clock skew
-
-| Field | Value |
-|---|---|
-| Owner | **Ganna** |
-| Support | Hamza, Yassin |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M5 / W6 |
-| Module | QA |
-| Estimated effort | 6 h |
-| Depends on | [INT-03](../TASKS.md#int-03), [INT-07](../TASKS.md#int-07), [INT-08](../TASKS.md#int-08) |
-| Requirements | BONUS-3C, BONUS-4, BONUS-8, BONUS-9, GEN-01 (see docs/REQUIREMENTS.md) |
+| Phase / Milestone / Week | W5 Finish + defend / M5 / W5 |
+| Module | DOCS |
+| Estimated effort | 5 h |
+| Depends on | [G-05](../TASKS.md#g-05), [G-07](../TASKS.md#g-07) |
+| Requirements | 411-R5, 419-R5 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Prove the integrated system degrades safely and never corrupts the enterprise record.
+**Objective.** Report sections (ML in 411, RAG + optimizer in 419)
 
-**What needs to be done.** Automated tests that inject each failure (I-2 matrix in TESTING.md) and assert the expected safe behaviour - duplicates ignored, malformed in dead-letter with reason, late incident held as pending correlation then linked, GRC down -> stale mode + no high-impact auto actions, clock skew flagged.
+**What needs to be done.** Report sections (ML in 411, RAG + optimizer in 419)
 
-**Why it is necessary.** Bonus resilience (15%) and data integrity (20%) are graded on evidence of failure handling.
-
-**Step-by-step approach**
-
-- [ ] Write tests/integration/test_faults.py with one test per row of the fault matrix.
-- [ ] Use mock_red/mock_blue scenarios and docker compose stop/start for outages.
-- [ ] Save a results table to docs/evidence/faults/.
-
-**Tools and knowledge.** pytest, Docker Compose
-
-**Learning resources**
-
-- Principles of chaos engineering: https://principlesofchaos.org/
-
-**Expected deliverable.** Fault test suite + results table.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Every fault-matrix row has an automated test with recorded outcome.
-
-<a id="qa-06"></a>
-
-### QA-06 — Red evaluation - chain success, verification rate, false-finding rate, GRC-priority ablation
-
-| Field | Value |
-|---|---|
-| Owner | **Ganna** |
-| Support | Yassin |
-| Priority | P1 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M5 / W6 |
-| Module | QA |
-| Estimated effort | 4 h |
-| Depends on | [RED-08](../TASKS.md#red-08) |
-| Requirements | 418-V1, 418-V2, 418-V3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Measure the Red agent fairly so its report has real numbers.
-
-**What needs to be done.** Run the agent several times on known and modified targets. Measure chain success rate, verification rate (verified / candidate), false-finding rate on bait endpoints, requests and time per verified finding, with vs. without GRC prioritization.
-
-**Why it is necessary.** 418 report needs evidence of intelligence and anti-hallucination.
+**Why it is necessary.** Covers: 411-R5, 419-R5 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Define run configurations; run each at least 3 times.
-- [ ] Collect metrics from the Red run logs; produce tables.
+- [ ] Write those sections; record the ML and optimizer video parts.
 
-**Tools and knowledge.** Python
+**Tools and knowledge.** —
 
-**Expected deliverable.** docs/evidence/red/eval.md with tables.
+**Expected deliverable.** Sections merged into the course reports.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Every number traces to a saved run log.
+- [ ] Sections merged into the course reports.
 
 <!-- AUTO:END -->

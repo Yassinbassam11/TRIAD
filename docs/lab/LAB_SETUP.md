@@ -1,6 +1,6 @@
 # LAB_SETUP.md — Isolated Lab Plan
 
-> Status: **Draft**. Owner: Hamza (INF-03, INF-05, INF-07–INF-09), Omar (INF-06). IP values are proposals — replace them with the real plan and keep GRC's asset register in sync.
+> Status: **Draft**. Owner: Hamza (H-02, H-03, H-04, H-09) with Omar (H-03 host). IP values are proposals — replace them with the real plan and keep GRC's asset register in sync.
 
 ## 1. Hard rules
 
@@ -11,26 +11,28 @@
 5. Run `make preflight` before every session and every demo.
 6. Snapshot every VM as `clean-baseline` and revert after destructive tests.
 
-## 2. Hardware inventory (INF-03 — fill in)
+## 2. Hardware (from the team, 4 Dec 2026)
 
-| Member | Laptop/PC | CPU cores | RAM | GPU (VRAM) | Free disk | OS | Can host |
-|---|---|---|---|---|---|---|---|
-| Yassin | | | | | | | |
-| Omar | | | | | | | |
-| Ganna | | | | | | | |
-| Hamza | | | | | | | |
-| Ahmed | | | | | | | |
-| University server? | | | | | | | |
+| Member | Machine | RAM | GPU | Free disk | Role in the lab |
+|---|---|---|---|---|---|
+| Omar | i7 13th gen | 40 GB | RTX 4060 8 GB | 100 GB | **EVE-NG host** (VMware Workstation) + Ollama for Blue |
+| Yassin | Dell G15 5530, i7-13650HX | 16 GB | RTX 4060 8 GB | 100 GB (after cleanup) | Red stack in Docker Desktop + Ollama for Red |
+| Hamza | (record in H-02) | 16 GB | 6 GB VRAM | 200 GB | Services host (Postgres, GRC, Blue, Fluent Bit, Streamlit) |
+| Ganna | (to confirm) | — | — | — | Ollama for GRC and ML work |
+| Ahmed | — | 7 GB | 6 GB | — | Development only (no Docker, no LLM) |
 
-## 3. Placement (fill after inventory → decision D-021)
+Rule: nobody adds or buys hardware. Docker Desktop must not run on the EVE host (Hyper-V breaks VMware nesting). Full install list: `docs/PLAN.md` section 6.
 
-| Host | Owner | Components |
-|---|---|---|
-| A — Blue lab | | Windows DC, Windows client, Ubuntu, OPNsense, FortiGate-VM, Kali, (CML-Free + ASAv) |
-| B — AI + Red | | Ollama, red-api, targets profile |
-| C — Platform | | postgres, redis, grc-api, blue-api/workers, console |
+## 3. Placement (decided in D-022)
 
-Integrated demo: hosts connect through an isolated switch or an offline hotspot (no uplink). Verify with preflight on each host.
+| Host | Components |
+|---|---|
+| Omar's laptop | EVE-NG: OPNsense + Suricata, FortiGate-VM, Windows Server DC, Ubuntu, Kali. Windows client only if 30+ GB free. Ollama (Blue triage) |
+| Yassin's laptop | Docker Desktop: Red agent, Juice Shop, crAPI, chatbot target, proxy. Ollama (Red planner) |
+| Hamza's laptop | Compose: Postgres + pgvector, GRC and Blue services, Fluent Bit, Streamlit |
+| Ganna's laptop | Ollama for GRC and ML work |
+
+Integrated demo: laptops connect through an isolated switch or an offline hotspot (no uplink). Run preflight (H-09) on each host.
 
 ## 4. Proposed IP plan
 
@@ -39,20 +41,53 @@ Integrated demo: hosts connect through an isolated switch or an offline hotspot 
 | lab-dmz | 10.10.10.0/24 | 10.10.10.1 (OPNsense) | 10.10.10.20 proxy (nginx+ModSecurity) → targets |
 | lab-internal | 10.10.20.0/24 | 10.10.20.1 | 10.10.20.10 DC01 (horusmart.lab), 10.10.20.21 WS01, 10.10.20.30 LNX-APP01 |
 | lab-attack | 10.10.30.0/24 | 10.10.30.1 | 10.10.30.50 Kali |
-| lab-mgmt | 10.10.99.0/24 | 10.10.99.1 | 10.10.99.10 collector/platform, 10.10.99.2 FortiGate mgmt, 10.10.99.3 ASAv mgmt |
-| docker lab_targets | 172.30.0.0/24 | — | juice-shop, crapi, assist-llm, oob-listener |
-| docker platform | 172.31.0.0/24 | — | postgres, redis, apis |
+| lab-mgmt | 10.10.99.0/24 | 10.10.99.1 | 10.10.99.10 collector/platform, 10.10.99.2 FortiGate mgmt, 10.10.99.3 optional Cisco ASA (H-04) |
+| docker lab_targets | 172.30.0.0/24 (internal) | 172.30.0.1 | Red targets, fixed IPs below |
+| docker platform | 172.31.0.0/24 | — | postgres, apis |
+| docker targets_edge | 172.29.0.0/24 | — | proxy only (publishes its ports) |
 
-Red allowlist (RED-01): `127.0.0.0/8`, `::1/128`, `10.10.10.0/24`, `10.10.20.0/24`, `172.30.0.0/24`. Nothing else.
+Red allowlist (Y-03): `127.0.0.0/8`, `::1/128`, `10.10.10.0/24`, `10.10.20.0/24`, `172.30.0.0/24`. Nothing else.
 
-## 5. Windows domain (INF-06)
+### 4.1 Red targets (Y-04)
+
+| IP (lab_targets) | Service | From the host (through the proxy) | From a container on lab_targets |
+|---|---|---|---|
+| 172.30.0.10 | proxy (nginx + ModSecurity, DetectionOnly) | — | — |
+| 172.30.0.20 | juice-shop | http://127.0.0.1:8080 | http://proxy:8080 |
+| 172.30.0.30 | crapi-web | http://127.0.0.1:8081 (mail: `/mailhog/`) | http://proxy:8081 |
+| 172.30.0.40 | assist-llm (chatbot) | http://127.0.0.1:8082 | http://proxy:8082 |
+| 172.30.0.50 | oob-listener (port 8080) | http://127.0.0.1:8088 | http://proxy:8088 |
+| 172.30.0.31–.37 | crapi-identity, -community, -workshop, postgresdb, mongodb, mailhog, crapi-gateway | — | — |
+| 172.30.0.41 | ollama (chatbot model) | — | — |
+
+Red sends traffic to the proxy, not to the target IPs, so that every request is logged with its `X-Exercise-Run-ID`. Targets call the OOB listener directly at `http://172.30.0.50:8080/<token>`; read the result with `GET /hits?token=<token>`. Proxy logs are in the `proxy-logs` volume (`access.json`, `modsec.json`).
+
+**First time (needs internet):**
+
+1. Limit WSL2 memory: put the two lines `[wsl2]` and `memory=8GB` in `%UserProfile%\.wslconfig`, then run `wsl --shutdown`.
+2. Copy `.env.example` to `.env`.
+3. `python scripts/lab/targets.py pull-model`
+4. `python scripts/lab/targets.py up` (downloads and builds the images)
+
+**Every session** (`make targets-up` etc. do the same):
+
+| Command | What it does |
+|---|---|
+| `python scripts/lab/targets.py up` | Start all targets and wait until healthy |
+| `python scripts/lab/targets.py status` | PASS/FAIL per container, IP, URL, run-ID logging and isolation |
+| `python scripts/lab/targets.py down` | Stop, keep data |
+| `python scripts/lab/targets.py reset` | Fresh targets; keeps the platform DB, proxy logs and model |
+
+The targets are deliberately vulnerable. Never publish their ports on anything other than 127.0.0.1.
+
+## 5. Windows domain (H-03)
 
 - Domain `horusmart.lab`, DC `DC01`.
 - Users: 10 normal users (synthetic names), `svc_sql` with SPN `MSSQLSvc/lnx-app01.horusmart.lab:1433` and a weak password (Kerberoasting target), `helpdesk01` (spray target with seasonal password), `da_admin` (protected, never disable).
 - GPO: Advanced Audit — Account Logon (Kerberos Service Ticket Operations, Kerberos Authentication Service: Success/Failure), Logon/Logoff (Logon: Success/Failure), Account Management, Process Creation (+ command line).
 - Sysmon with sysmon-modular or SwiftOnSecurity configuration.
 
-## 6. Linux server auditd rules (INF-05)
+## 6. Linux server auditd rules (H-03)
 
 ```bash
 # /etc/audit/rules.d/triad.rules
@@ -76,7 +111,7 @@ Apply with `sudo augenrules --load`; check with `sudo auditctl -l`.
 | Cisco ASA | syslog | 5516 |
 | Fluent Bit agents → blue-api | HTTP(S) `/ingest/raw` | 8090 |
 
-## 8. Preflight checks (INF-08)
+## 8. Preflight checks (H-09)
 
 | # | Check | Pass when |
 |---|---|---|

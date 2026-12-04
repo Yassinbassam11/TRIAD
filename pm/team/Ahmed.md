@@ -1,584 +1,386 @@
-# Ahmed Mohammed — GRC Lead (M5)
+# Ahmed Mohammed — GRC (CNC 419)
 
-> Open this file to know exactly what you do. Task details below are generated from `pm/tasks/*.yaml`.
+> Open this file to see exactly what you do. The task list below is generated from `pm/tasks/*.yaml`. Full plan: `docs/PLAN.md`.
 
 ## Role in one paragraph
 
-You own the **CNC 419 GRC platform** — the "governance nerve centre" of TRIAD. You create the HorusMart synthetic enterprise (tied to the real lab machines), publish asset profiles, ingest regulations, build the cross-framework mapping engine with conflict detection, the pluggable risk engine with live updates from Red and Blue, BIA validation, human sign-off, AARs and breach-notification timelines. You also own the **trace ledger and hash-chained audit log** that makes the whole platform traceable. Ganna builds the retrieval layer and evaluates your mapping engine; Hamza builds the optimizer.
+You own the whole GRC platform: HorusMart assets, GRC API, regulation upload, mapping and conflicts, risk engine (two methods), live updates, BIA, sign-off and after-action review, dashboard and the CNC 419 report. Ganna supports retrieval, optimizer and quality checks.
 
-## What you own per course
+## Where your work runs
 
-| Course | You own | Others contribute |
-|---|---|---|
-| CNC 419 GRC | HorusMart, GRC API, ingestion, mapping engine, conflicts, risk engine, live updates, BIA/SLA, sign-off/AAR, policy hierarchy, AI register, GRC console pages, 419 report + video | Ganna (retrieval, evaluation), Hamza (optimizer) |
-| CNC 418 / 411 | Review incident and finding contracts as their consumer | Yassin, Omar |
-| Bonus | Trace ledger + audit log, Policy-to-Proof loop (P2) | Yassin, Omar |
+Your laptop (7 GB RAM, 6 GB GPU) is for development only: no Docker, no LLM. Run services and models on Hamza's and Ganna's laptops.
 
-## Licensing warning (read before collecting standards)
+## What you download and install
 
-ISO/IEC 27001, ISO/IEC 42001 and PCI DSS texts are copyrighted. **Do not commit their full text.** Store only control IDs, titles and summaries written by the team (decision D-015). GDPR, NIST publications and the Egyptian PDPL are public and can be stored with their source URL.
+Do the steps in order. Each member also needs a GitHub account (Yassin adds you to the repo). Download sizes and exact versions change, so check the vendor page when you download.
 
-## What to learn first (in this order)
+| # | Install | From | Notes |
+|---|---|---|---|
+| 1 | Python 3.12 + venv | python.org | No Docker and no local LLM on this laptop (7 GB RAM). |
+| 2 | Python packages | 'All services' set (docs/PLAN.md section 6.7) + pypdf or pdfplumber, python-docx, ortools, streamlit | Install in the venv. |
+| 3 | Dev tools | Git, VS Code, Postman or Bruno | Keep other apps closed while the IDE runs. |
+| 4 | Connections | Postgres on Hamza's laptop; GRC LLM on Ganna's laptop; mocks from G-02 when offline | Get the IP addresses from Hamza and Ganna. |
 
-1. **FastAPI + SQLAlchemy** (your service skeleton in W1–W2). https://fastapi.tiangolo.com/tutorial/
-2. **NIST OLIR relationship types** — the vocabulary of your mapping engine. https://csrc.nist.gov/pubs/ir/8278/a/r1/final
-3. **NIST SP 800-30 Rev.1 risk tables** (default risk method). https://csrc.nist.gov/pubs/sp/800/30/r1/final
-4. **NIST SP 800-34 BIA concepts** (MTD, RTO, WRT, RPO). https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final
-5. **GDPR Art. 17, 33, 44–49 and Egypt PDPL** — source of seeded conflicts. https://eur-lex.europa.eu/eli/reg/2016/679/oj
+**Done when:** `pytest` passes, a Streamlit page opens, the GRC API answers a health check.
 
-## Key collaborators
 
-| Person | About |
-|---|---|
-| Hamza | IP plan for assets; optimizer reads your risk register |
-| Yassin | Finding contract; trace ledger; risk update rules from findings |
-| Omar | Incident contract; approvals to audit log; model cards |
-| Ganna | Retrieval → your judge; gold-set annotation together |
+## First steps (Week 1)
 
-## First-week objectives (W1)
+A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read GDPR, PDPL and NIST sources for A-03.
 
-- [ ] HorusMart asset register drafted with real lab IPs/URLs, including two deliberate BIA violations (GRC-01).
-- [ ] Contracts reviewed as the GRC consumer (INT-01, INT-02).
-- [ ] GRC service skeleton started — asset profile endpoint working on a laptop (GRC-02).
-- [ ] Public regulation texts collected (GDPR, PDPL translation, NIST CSF 2.0, SP 800-53 excerpt) with source URLs.
+## Rules
 
-## Immediate next actions
-
-1. Ask Hamza for the draft IP plan (`docs/lab/LAB_SETUP.md`).
-2. Read `docs/integration/CONTRACTS.md` sections "Asset profile", "Finding", "Incident".
-3. Draft 10–15 assets in `data/horusmart/assets.yaml` using the example in `contracts/examples/valid/`.
-
-## Current blockers
-
-- None recorded.
+- Offensive work only in the isolated lab. Synthetic data only. No real data to external LLMs.
+- Never mark a task Completed without evidence (PR, test output, screenshot).
+- You must be able to explain any part of the system at the oral defense.
 
 <!-- AUTO:START - generated by scripts/pm/generate.py. Do not edit inside this block. -->
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 109 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 5 h
+**Planned effort (P0+P1): 72 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 3 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
-| [GRC-01](#grc-01) | HorusMart synthetic enterprise - assets, identities, dependencies, tiers, BIA values | P0 | ⬜ Not Started | W1 | 6 h | PM-01 | — |
-| [GRC-02](#grc-02) | GRC service skeleton - asset profile API and findings/incidents ingest endpoints | P0 | ⬜ Not Started | W1-W2 | 6 h | GRC-01, INT-01, INF-04 | — |
-| [GRC-03](#grc-03) | Regulation ingestion - parse, split clauses, extract atomic obligations | P0 | ⬜ Not Started | W2-W3 | 10 h | GRC-02, AI-01 | — |
-| [GRC-05](#grc-05) | Cross-framework mapping engine - relationship types, rationale with quotes, many-to-many | P0 | ⬜ Not Started | W3-W4 | 11 h | GRC-04 | — |
-| [GRC-07](#grc-07) | Pluggable risk engine - ISO 27005 / NIST SP 800-30 (default) and OCTAVE Allegro plug-in; STRIDE and SPOF | P0 | ⬜ Not Started | W3-W4 | 10 h | GRC-02 | — |
-| [INT-06](#int-06) | Hash-chained audit log and trace ledger | P0 | ⬜ Not Started | W3 | 5 h | INT-03, GRC-02 | — |
-| [GRC-06](#grc-06) | Gap and conflicting-obligation detection (e.g., GDPR erasure vs. PDPL/sector retention) | P0 | ⬜ Not Started | W4 | 7 h | GRC-05 | — |
-| [GRC-08](#grc-08) | Live risk updates from Red findings and Blue incidents (inherent up, residual only with evidence) | P0 | ⬜ Not Started | W4-W5 | 7 h | GRC-07, INT-03, INT-06 | — |
-| [GRC-09](#grc-09) | BIA validator, resumption-site recommender and SLA clause auditor | P0 | ⬜ Not Started | W4 | 7 h | GRC-01 | — |
-| [GRC-10](#grc-10) | Human-in-the-loop sign-off, automated AARs and breach-notification timelines | P0 | ⬜ Not Started | W5 | 8 h | GRC-08, INT-06 | — |
-| [GRC-12](#grc-12) | Policy hierarchy generation (policy -> standard -> procedure) with approval states | P1 | ⬜ Not Started | W5-W6 | 5 h | GRC-05 | — |
-| [GRC-13](#grc-13) | AI model governance register (ISO/IEC 42001, GDPR/PDPL) for TRIAD's own AI components | P1 | ⬜ Not Started | W5-W6 | 4 h | AI-04 | — |
-| [UI-03](#ui-03) | Console pages - GRC upload/mapping review, risk register, optimizer, BIA, sign-off | P0 | ⬜ Not Started | W5-W6 | 6 h | UI-01, GRC-05, GRC-08 | — |
-| [DOC-03](#doc-03) | CNC 419 technical report (8-10 pages), 3-5 min narrated video, GRC README | P0 | ⬜ Not Started | W6-W8 | 10 h | GRC-10, GRC-11, QA-04 | — |
-| [INT-10](#int-10) | Policy-to-Proof minimal loop (control -> approved test spec -> Red test -> retest -> evidence) | P2 | ⬜ Not Started | W6-W7 | 5 h | GRC-08, RED-09, BLU-09 | — |
-
-### Tasks where I support someone else
-
-| ID | Task | Owner | Week | My share | Status |
-|---|---|---|---|---|---|
-| INF-03 | Hardware inventory and lab placement plan | Hamza | W1 | review / help | ⬜ Not Started |
-| INT-01 | Freeze shared contracts v1 (envelope, asset profile, finding with chain, incident) | Yassin | W1 | review / help | ⬜ Not Started |
-| INT-02 | Shared conventions - IDs, timestamps, severity, status transitions, metric definitions | Yassin | W1 | review / help | ⬜ Not Started |
-| PM-00 | Steps 1-3 proposal package (backgrounds, contract, proposal) | Yassin | Before W1 | review / help | 🟨 In Review |
-| PM-01 | Kick-off meeting - approve plan, decisions and owners | Yassin | W1 | review / help | ⬜ Not Started |
-| INT-05 | Walking skeleton - one stub event flows GRC -> Red -> Blue -> GRC | Yassin | W2 | review / help | ⬜ Not Started |
-| GRC-04 | Standards knowledge base and retrieval (pgvector + re-ranker), licence-safe | Ganna | W3 | review / help | ⬜ Not Started |
-| RED-09 | Reporter - JSON + SARIF 2.1.0 (chains as codeFlows), export to Blue and GRC | Yassin | W3-W4 | review / help | ⬜ Not Started |
-| BLU-06 | Explanation object and human-in-the-loop policy gate | Omar | W4-W5 | review / help | ⬜ Not Started |
-| DOC-05 | Cross-training teach-backs and oral-defense preparation (everyone defends everything) | Yassin | W4, W7-W8 | 4 h | ⬜ Not Started |
-| GRC-11 | Budget-constrained risk-treatment optimizer (CP-SAT) for Mitigate/Transfer/Avoid/Accept | Hamza | W4-W5 | review / help | ⬜ Not Started |
-| QA-04 | GRC mapping gold set and evaluation (mapping P/R/F1, relation accuracy, conflict recall, optimizer gap) | Ganna | W4-W6 | review / help | ⬜ Not Started |
-| UI-01 | TRIAD Console shell (Streamlit) and end-to-end trace view | Ganna | W4-W5 | review / help | ⬜ Not Started |
-| INT-08 | Purple Team scenario runner (one command, one exercise_run_id) | Yassin | W5-W6 | review / help | ⬜ Not Started |
-| DOC-04 | Integrated bonus evidence pack | Yassin | W7 | 1 h | ⬜ Not Started |
-| DOC-06 | Purple Team rehearsals and final submission of all deliverables | Yassin | W7-W8 | 2 h | ⬜ Not Started |
+| [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | P0 | ⬜ Not Started | W1 | 5 h | — | — |
+| [A-02](#a-02) | GRC API: asset profile, findings, incidents | P0 | ⬜ Not Started | W1-W2 | 6 h | Y-02, A-01 | — |
+| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | ⬜ Not Started | W2 | 8 h | A-02 | — |
+| [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | P0 | ⬜ Not Started | W2-W3 | 10 h | A-03, G-06 | — |
+| [A-05](#a-05) | Risk engine: 2 pluggable methods + STRIDE / single points of failure | P0 | ⬜ Not Started | W3 | 8 h | A-01 | — |
+| [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | P0 | ⬜ Not Started | W3-W4 | 5 h | A-05, Y-10, O-06 | — |
+| [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | ⬜ Not Started | W3 | 5 h | A-01 | — |
+| [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | ⬜ Not Started | W4 | 6 h | A-05 | — |
+| [A-09](#a-09) | Policy hierarchy + AI model governance register | P1 | ⬜ Not Started | W4 | 4 h | A-03 | — |
+| [A-10](#a-10) | GRC dashboard (Streamlit) | P0 | ⬜ Not Started | W4 | 5 h | A-04, A-05 | — |
+| [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | P0 | ⬜ Not Started | W4-W5 | 10 h | A-08 | — |
+| [A-12](#a-12) | Policy-to-Proof loop (stretch) | P2 | ⬜ Not Started | W5 | 3 h | A-06 | — |
 
 ### ⚠️ Teammates waiting for my work
 
-- **GRC-02** → blocks INT-05 (Yassin), RED-03 (Yassin), BLU-02 (Hamza)
-- **GRC-03** → blocks GRC-04 (Ganna)
-- **INT-06** → blocks INT-08 (Yassin), UI-01 (Ganna)
-- **GRC-05** → blocks AI-04 (Omar), QA-04 (Ganna)
-- **GRC-07** → blocks GRC-11 (Hamza)
-- **GRC-06** → blocks QA-04 (Ganna)
-- **GRC-08** → blocks INT-08 (Yassin)
-- **DOC-03** → blocks DOC-06 (Yassin)
+- **A-02** → blocks O-06 (Omar)
+- **A-04** → blocks G-08 (Ganna)
+- **A-05** → blocks G-07 (Ganna)
+- **A-06** → blocks G-12 (Ganna)
+- **A-11** → blocks Y-14 (Yassin)
 
 ### What I am waiting for (dependencies owned by others)
 
-- GRC-01 needs **PM-01** (Yassin, Not Started)
-- GRC-02 needs **INT-01** (Yassin, Not Started)
-- GRC-02 needs **INF-04** (Hamza, Not Started)
-- GRC-03 needs **AI-01** (Ganna, In Review)
-- GRC-05 needs **GRC-04** (Ganna, Not Started)
-- INT-06 needs **INT-03** (Hamza, Not Started)
-- GRC-08 needs **INT-03** (Hamza, Not Started)
-- GRC-13 needs **AI-04** (Omar, Not Started)
-- UI-03 needs **UI-01** (Ganna, Not Started)
-- DOC-03 needs **GRC-11** (Hamza, Not Started)
-- DOC-03 needs **QA-04** (Ganna, Not Started)
-- INT-10 needs **RED-09** (Yassin, Not Started)
-- INT-10 needs **BLU-09** (Omar, Not Started)
+- A-02 needs **Y-02** (Yassin, Not Started)
+- A-04 needs **G-06** (Ganna, Not Started)
+- A-06 needs **Y-10** (Yassin, Not Started)
+- A-06 needs **O-06** (Omar, Not Started)
 
 ## Task details
 
-<a id="grc-01"></a>
+<a id="a-01"></a>
 
-### GRC-01 — HorusMart synthetic enterprise - assets, identities, dependencies, tiers, BIA values
+### A-01 — HorusMart synthetic enterprise (assets = real lab machines)
 
 | Field | Value |
 |---|---|
 | Owner | **Ahmed** |
-| Support | Hamza, Yassin |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 1 - Foundations / M1 / W1 |
+| Phase / Milestone / Week | W1 Foundations / M1 / W1 |
+| Module | GRC |
+| Estimated effort | 5 h |
+| Depends on | None |
+| Requirements | 419-I1, 419-G3, BONUS-3A (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** HorusMart synthetic enterprise (assets = real lab machines)
+
+**What needs to be done.** HorusMart synthetic enterprise (assets = real lab machines)
+
+**Why it is necessary.** Covers: 419-I1, 419-G3, BONUS-3A (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Asset register: asset_id, ip_or_url, criticality_tier, mtd_minutes, rpo_minutes, applicable_standards.
+- [ ] Use the real lab hosts (Juice Shop, crAPI, DC, Ubuntu...).
+- [ ] Synthetic data only - no real personal data.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Red and Blue use the same asset_ids.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Red and Blue use the same asset_ids.
+
+<a id="a-02"></a>
+
+### A-02 — GRC API: asset profile, findings, incidents
+
+| Field | Value |
+|---|---|
+| Owner | **Ahmed** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | GRC |
 | Estimated effort | 6 h |
-| Depends on | [PM-01](../TASKS.md#pm-01) |
-| Requirements | 419-I1, BONUS-3A, 419-G3 (see docs/REQUIREMENTS.md) |
+| Depends on | [Y-02](../TASKS.md#y-02), [A-01](../TASKS.md#a-01) |
+| Requirements | 419-I1, 419-I2, 419-I3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Create one synthetic enterprise whose assets are the REAL lab machines and targets.
+**Objective.** GRC API: asset profile, findings, incidents
 
-**What needs to be done.** Write data/horusmart/assets.yaml - each lab component (Juice Shop, crAPI, chatbot, DC, Windows client, Ubuntu server, OPNsense, FortiGate, GRC itself) as an asset with asset_id, name, ip_or_url, owner role, business service, criticality_tier, mtd/rto/wrt/rpo minutes, applicable_standards, dependencies, protected (never-block) flag, data categories, and synthetic financial impact values. Include one asset that violates RTO + WRT <= MTD and one that violates RPO (for G-3).
+**What needs to be done.** GRC API: asset profile, findings, incidents
 
-**Why it is necessary.** The bonus requires Red and Blue to use the same asset identities from GRC. Proposal weakness - HorusMart was abstract; tying it to the actual lab makes integration real.
+**Why it is necessary.** Covers: 419-I1, 419-I2, 419-I3 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Get the IP plan from Hamza (docs/lab/LAB_SETUP.md).
-- [ ] Draft 10-15 assets, 3 business services (online shop, customer support chatbot, internal IT).
-- [ ] Assign tiers with a short justification each.
-- [ ] Add synthetic financial figures (hourly downtime cost, data-breach cost) - clearly marked synthetic.
-- [ ] Get review from Yassin (Red view) and Hamza (Blue view).
+- [ ] FastAPI: GET /api/v1/assets/profile, POST /api/v1/findings, POST /api/v1/incidents.
+- [ ] Validate against the frozen contracts; store in Postgres.
 
-**Tools and knowledge.** YAML
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- NIST SP 800-34 Rev.1 (BIA): https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final
-
-**Expected deliverable.** data/horusmart/assets.yaml reviewed by Red and Blue.
+**Expected deliverable.** Red and Blue can call the API; bad payload = 422.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Every lab target and VM has an asset entry with a matching IP/URL.
-- [ ] Two deliberate BIA violations exist and are documented.
+- [ ] Red and Blue can call the API; bad payload = 422.
 
-<a id="grc-02"></a>
+<a id="a-03"></a>
 
-### GRC-02 — GRC service skeleton - asset profile API and findings/incidents ingest endpoints
+### A-03 — Regulation upload: clauses -> obligations (LLM) with quote check
 
 | Field | Value |
 |---|---|
 | Owner | **Ahmed** |
-| Support | Yassin |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 1 - Foundations / M2 / W1-W2 |
+| Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | GRC |
-| Estimated effort | 6 h |
-| Depends on | [GRC-01](../TASKS.md#grc-01), [INT-01](../TASKS.md#int-01), [INF-04](../TASKS.md#inf-04) |
-| Requirements | 419-I1, 419-I2, 419-I3, 418-I1, 411-I1 (see docs/REQUIREMENTS.md) |
+| Estimated effort | 8 h |
+| Depends on | [A-02](../TASKS.md#a-02) |
+| Requirements | 419-P1, 419-V1, 419-C4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Publish asset profiles and accept Red/Blue events on the exact endpoints in the handout.
+**Objective.** Regulation upload: clauses -> obligations (LLM) with quote check
 
-**What needs to be done.** FastAPI service with GET /api/v1/assets/profile (optional ?asset_id=), POST /api/v1/findings, POST /api/v1/incidents, GET /api/v1/trace/{run_id} (stub). Seed the asset table from assets.yaml. Use triad_common validation once available (start with Pydantic models from INT-01).
+**What needs to be done.** Regulation upload: clauses -> obligations (LLM) with quote check
 
-**Why it is necessary.** These three endpoints are the minimum integration contract for all three courses.
+**Why it is necessary.** Covers: 419-P1, 419-V1, 419-C4 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Create services/grc with FastAPI app, settings from .env, Postgres schema grc.
-- [ ] Implement seed command - python -m grc.seed data/horusmart/assets.yaml.
-- [ ] Implement the three endpoints with Pydantic validation.
-- [ ] Write API tests with contract examples.
-- [ ] Check the OpenAPI page at /docs.
+- [ ] Upload PDF/DOCX, split into clauses.
+- [ ] LLM (role='grc') extracts obligations; the quote must match the text word for word.
+- [ ] Keep sample regulatory documents in the repo; test on 1 regulation the engine has not seen.
 
-**Tools and knowledge.** FastAPI, SQLAlchemy, PostgreSQL
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- FastAPI tutorial: https://fastapi.tiangolo.com/tutorial/
-- SQLAlchemy 2.0 tutorial: https://docs.sqlalchemy.org/en/20/tutorial/
-
-**Expected deliverable.** Running grc-api with three endpoints and tests.
+**Expected deliverable.** Unseen regulation produces obligations with exact quotes.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] GET /api/v1/assets/profile returns all assets in contract format.
-- [ ] Valid example finding/incident is stored; invalid example returns 422.
+- [ ] Unseen regulation produces obligations with exact quotes.
 
-<a id="grc-03"></a>
+<a id="a-04"></a>
 
-### GRC-03 — Regulation ingestion - parse, split clauses, extract atomic obligations
+### A-04 — Cross-framework mapping, gaps and conflicts
 
 | Field | Value |
 |---|---|
 | Owner | **Ahmed** |
-| Support | Ganna |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W2-W3 |
+| Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | GRC |
 | Estimated effort | 10 h |
-| Depends on | [GRC-02](../TASKS.md#grc-02), [AI-01](../TASKS.md#ai-01) |
-| Requirements | 419-P1, 419-C1, 419-V1 (see docs/REQUIREMENTS.md) |
+| Depends on | [A-03](../TASKS.md#a-03), [G-06](../TASKS.md#g-06) |
+| Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Upload any regulation (PDF/DOCX/HTML) and get structured, clause-referenced obligations.
+**Objective.** Cross-framework mapping, gaps and conflicts
 
-**What needs to be done.** Parse documents (PyMuPDF for PDF, python-docx for DOCX), detect clause structure (Article/Section numbering), then ask the LLM to extract atomic obligations as JSON - obligation_id, clause_ref, actor, action, object, data_category, condition, time_limit, location, verbatim_quote. A deterministic check confirms that verbatim_quote really appears in the source text.
+**What needs to be done.** Cross-framework mapping, gaps and conflicts
 
-**Why it is necessary.** Pillar I and the graded engineering challenge (upload an unseen regulation).
+**Why it is necessary.** Covers: 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Implement parsers and a clause splitter with regex + heading heuristics; keep page numbers.
-- [ ] Write the extraction prompt with a JSON schema; validate output with Pydantic.
-- [ ] Quote check - normalize whitespace and require exact substring match; reject otherwise.
-- [ ] Store documents, clauses and obligations in Postgres.
-- [ ] Test on GDPR (public), Egypt PDPL (public translation), and NIST SP 800-53 excerpt.
+- [ ] Map obligations to controls many-to-many (uses Ganna's retrieval).
+- [ ] Type: equivalent / overlapping / partial / framework-specific, with rationale and quoted evidence (not keyword similarity only).
+- [ ] Keep traceability: requirement -> control -> policy -> evidence -> risk.
+- [ ] List gaps; flag conflicting obligations (e.g. GDPR vs PDPL data residency/deletion) for a human.
 
-**Tools and knowledge.** PyMuPDF, python-docx, Ollama or hosted LLM (public text only), Pydantic
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- PyMuPDF: https://pymupdf.readthedocs.io/
-- GDPR official text: https://eur-lex.europa.eu/eli/reg/2016/679/oj
-
-**Expected deliverable.** Upload endpoint + obligations table + quote-check tests.
+**Expected deliverable.** Mapping report for the unseen regulation incl. >= 1 gap and 1 flagged conflict.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Uploading GDPR produces obligations with correct article references (spot-check 20).
-- [ ] Any obligation whose quote is not in the source is rejected.
+- [ ] Mapping report for the unseen regulation incl. >= 1 gap and 1 flagged conflict.
 
-<a id="grc-05"></a>
+<a id="a-05"></a>
 
-### GRC-05 — Cross-framework mapping engine - relationship types, rationale with quotes, many-to-many
+### A-05 — Risk engine: 2 pluggable methods + STRIDE / single points of failure
 
 | Field | Value |
 |---|---|
 | Owner | **Ahmed** |
-| Support | Ganna, Omar |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W3-W4 |
+| Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | GRC |
-| Estimated effort | 11 h |
-| Depends on | [GRC-04](../TASKS.md#grc-04) |
-| Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-V1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Map obligations to controls with an explained, evidence-based relationship, not text similarity.
-
-**What needs to be done.** For each obligation and each retrieved control, an LLM judge assigns a relationship - equivalent, subset, superset, partial overlap (intersects), framework-specific (no match) - modelled on NIST OLIR, and must quote supporting text from BOTH sides plus a rationale. Deterministic checks - quotes exist; similarity score alone cannot produce "equivalent"; low confidence goes to the review queue. Mappings are many-to-many through organizational controls (control_catalog table).
-
-**Why it is necessary.** Section 3 of 419 is a dedicated, independently graded engine (core 30%).
-
-**Step-by-step approach**
-
-- [ ] Design tables - obligation, framework_control, org_control, mapping(rel_type, rationale, quotes, confidence, status, provenance).
-- [ ] Write the judge prompt with the OLIR relationship definitions and 3 worked examples.
-- [ ] Implement checks and the human review queue (status proposed -> approved/rejected by reviewer).
-- [ ] Generate the explainable mapping report (Markdown/HTML) per uploaded document - mappings, gaps, conflicts.
-- [ ] Add an ablation flag retrieval-only vs. retrieval+judge (for QA-04).
-
-**Tools and knowledge.** Ollama/hosted LLM, Pydantic, Jinja2
-
-**Learning resources**
-
-- NIST OLIR relationship types (IR 8278A Rev. 1): https://csrc.nist.gov/pubs/ir/8278/a/r1/final
-
-**Expected deliverable.** Mapping engine, review queue and mapping report.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Every mapping has rationale and two verified quotes.
-- [ ] Report lists equivalent, partial and framework-specific requirements and gaps.
-
-<a id="grc-07"></a>
-
-### GRC-07 — Pluggable risk engine - ISO 27005 / NIST SP 800-30 (default) and OCTAVE Allegro plug-in; STRIDE and SPOF
-
-| Field | Value |
-|---|---|
-| Owner | **Ahmed** |
-| Support | Yassin |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W3-W4 |
-| Module | GRC |
-| Estimated effort | 10 h |
-| Depends on | [GRC-02](../TASKS.md#grc-02) |
+| Estimated effort | 8 h |
+| Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P2, 419-V3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Let an analyst choose the risk method and compute inherent and residual risk transparently.
+**Objective.** Risk engine: 2 pluggable methods + STRIDE / single points of failure
 
-**What needs to be done.** RiskMethod interface - score(threat, asset, vulns, controls) -> likelihood, impact, risk, explanation. Plug-ins - NIST SP 800-30 semi-quantitative 5x5 (default), ISO 27005 consequence/likelihood with configurable scales, OCTAVE Allegro impact-area weighting. STRIDE classification per asset/threat. SPOF detection - nodes whose removal disconnects a business service in the dependency graph (networkx).
+**What needs to be done.** Risk engine: 2 pluggable methods + STRIDE / single points of failure
 
-**Why it is necessary.** Pillar II (core 30% includes "pluggable ISRM risk modeling").
+**Why it is necessary.** Covers: 419-P2, 419-V3 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Implement the interface and the 800-30 plug-in with lookup tables from the standard.
-- [ ] Implement ISO 27005 and OCTAVE Allegro plug-ins (document simplifications honestly).
-- [ ] Build the risk register (risk_id, asset, threat, STRIDE, inherent L/I/R, controls, residual L/I/R, owner, treatment).
-- [ ] Implement SPOF detection with networkx articulation points on the dependency graph.
-- [ ] Unit-test each method with a hand-worked example.
+- [ ] One interface, two plug-ins: ISO 27005 / NIST SP 800-30 (likelihood x impact) and OCTAVE Allegro (impact areas -> relative risk score); analyst can pick and adjust weights.
+- [ ] In the report, explain how CRAMM, MEHARI or EBIOS would fit the same interface.
+- [ ] LLM-assisted STRIDE list and SPOF list per asset, reviewed by a human.
 
-**Tools and knowledge.** Python, networkx
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- NIST SP 800-30 Rev.1: https://csrc.nist.gov/pubs/sp/800/30/r1/final
-- OCTAVE Allegro - SEI technical report CMU/SEI-2007-TR-012 (search the report number on https://insights.sei.cmu.edu)
-- networkx articulation points: https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.components.articulation_points.html
-
-**Expected deliverable.** Risk engine with three methods, register, SPOF report.
+**Expected deliverable.** Same asset scored by both methods; switching method is a config change.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Switching method changes scores and the explanation states which method was used.
-- [ ] Hand-worked examples match computed values.
+- [ ] Same asset scored by both methods; switching method is a config change.
 
-<a id="int-06"></a>
+<a id="a-06"></a>
 
-### INT-06 — Hash-chained audit log and trace ledger
+### A-06 — Live risk updates from Red findings and Blue incidents
 
 | Field | Value |
 |---|---|
 | Owner | **Ahmed** |
-| Support | Yassin |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W3 |
-| Module | INTEGRATION |
+| Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
+| Module | GRC |
 | Estimated effort | 5 h |
-| Depends on | [INT-03](../TASKS.md#int-03), [GRC-02](../TASKS.md#grc-02) |
-| Requirements | BONUS-3D, BONUS-6, BONUS-9, 419-G2, 411-G3 (see docs/REQUIREMENTS.md) |
+| Depends on | [A-05](../TASKS.md#a-05), [Y-10](../TASKS.md#y-10), [O-06](../TASKS.md#o-06) |
+| Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Any risk can be traced back to its finding, telemetry, action and approval, and approvals cannot be silently edited.
+**Objective.** Live risk updates from Red findings and Blue incidents
 
-**What needs to be done.** In GRC, keep a trace_links table (from_id, to_id, relation, source_event_id) and an append-only audit_log where each row stores sha256(previous_hash + row_content). Provide GET /api/v1/trace/{exercise_run_id} and GET /api/v1/audit/verify.
+**What needs to be done.** Live risk updates from Red findings and Blue incidents
 
-**Why it is necessary.** The bonus asks for traceability from asset to AAR and for auditable human approvals. A hash chain makes tampering detectable, which is easy to demonstrate in the defense.
+**Why it is necessary.** Covers: 419-P2, 419-I2, 419-I3, BONUS-3B (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Design the trace link relations (asset->finding, finding->incident, incident->containment, containment->risk_update, risk_update->aar).
-- [ ] Write links automatically when GRC ingests findings and incidents.
-- [ ] Implement audit_log insert with hash chaining; implement verify endpoint.
-- [ ] Test - modify one row directly in SQL; verify must report the broken position.
+- [ ] Finding (esp. chain) raises inherent risk; containment lowers residual risk.
+- [ ] Flag compliance drift for the standards linked to the affected asset.
+- [ ] Keep the history of each change with its source event.
 
-**Tools and knowledge.** PostgreSQL, Python hashlib, FastAPI
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- Tamper-evident logging - Crosby and Wallach, Efficient Data Structures for Tamper-Evident Logging, USENIX Security 2009 (search on https://www.usenix.org)
-
-**Expected deliverable.** Trace and audit endpoints with tests.
+**Expected deliverable.** Dashboard shows a risk change after a Red finding and after Blue containment.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Trace for a run returns the full chain of linked records.
-- [ ] Tampering with one audit row is detected by /audit/verify.
+- [ ] Dashboard shows a risk change after a Red finding and after Blue containment.
 
-<a id="grc-06"></a>
+<a id="a-07"></a>
 
-### GRC-06 — Gap and conflicting-obligation detection (e.g., GDPR erasure vs. PDPL/sector retention)
+### A-07 — BIA validator, recovery strategy, SLA audit
 
 | Field | Value |
 |---|---|
 | Owner | **Ahmed** |
-| Support | Ganna |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W4 |
+| Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | GRC |
-| Estimated effort | 7 h |
-| Depends on | [GRC-05](../TASKS.md#grc-05) |
-| Requirements | 419-C5, 419-C6, 419-V2, BONUS-3B (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Flag genuine conflicts explicitly to a human instead of hiding them in a score.
-
-**What needs to be done.** Compare structured attributes of obligations (action type - retain/delete/transfer/notify, data category, time limit, location/residency, actor). Rules flag candidate conflicts (e.g., "retain >= N years" vs. "erase without undue delay" on the same data category; data residency vs. cross-border transfer). The LLM explains each candidate; a reviewer confirms. Gaps = obligations with no mapped org control or only partial coverage.
-
-**Why it is necessary.** Stretch challenge in 419 and part of the bonus scenario ("including any framework conflict").
-
-**Step-by-step approach**
-
-- [ ] Define conflict rules in data/conflict_rules.yaml.
-- [ ] Build a seeded conflict test set (G-2) with at least 3 real conflict pairs and 3 non-conflicts.
-- [ ] Show conflicts in the review queue with both quotes side by side.
-- [ ] Measure conflict-detection recall on the seeded set (with Ganna).
-
-**Tools and knowledge.** Python, LLM
-
-**Learning resources**
-
-- GDPR Art. 17 (erasure) and Art. 44-49 (transfers): https://eur-lex.europa.eu/eli/reg/2016/679/oj
-
-**Expected deliverable.** Conflict detector + seeded test set + review UI entries.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] All seeded conflicts are flagged and none is auto-resolved.
-- [ ] Each flag shows both obligations with quotes.
-
-<a id="grc-08"></a>
-
-### GRC-08 — Live risk updates from Red findings and Blue incidents (inherent up, residual only with evidence)
-
-| Field | Value |
-|---|---|
-| Owner | **Ahmed** |
-| Support | Yassin, Omar |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M4 / W4-W5 |
-| Module | GRC |
-| Estimated effort | 7 h |
-| Depends on | [GRC-07](../TASKS.md#grc-07), [INT-03](../TASKS.md#int-03), [INT-06](../TASKS.md#int-06) |
-| Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B, BONUS-7 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** The risk register reacts to real events and shows why each score changed.
-
-**What needs to be done.** On a verified finding - raise likelihood using CVSS exploitability, chain length and asset exposure; flag compliance drift for mapped controls. On an incident - contained lowers current exposure but NOT residual risk; remediated + passing retest lowers residual risk. Every change writes a risk_update record with the triggering event ID and a trace link. Duplicate events do not double-count.
-
-**Why it is necessary.** The 419 interoperability line (20%) and the core of the integrated demo. "Risk only decreases with evidence" is a strong governance argument.
-
-**Step-by-step approach**
-
-- [ ] Write the update rules as a documented table in services/grc/README.md.
-- [ ] Implement handlers for finding.verified and incident.updated.
-- [ ] Write tests - duplicate finding, incident before finding (pending correlation), containment without remediation.
-- [ ] Show a risk timeline per asset (API + UI).
-
-**Tools and knowledge.** Python, FastAPI
-
-**Learning resources**
-
-- CVSS v3.1 specification: https://www.first.org/cvss/v3-1/specification-document
-
-**Expected deliverable.** Update handlers, rule table, tests, risk timeline API.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Replaying the same finding twice changes risk once.
-- [ ] Containment alone does not reduce residual risk (test).
-
-<a id="grc-09"></a>
-
-### GRC-09 — BIA validator, resumption-site recommender and SLA clause auditor
-
-| Field | Value |
-|---|---|
-| Owner | **Ahmed** |
-| Support | Hamza |
-| Priority | P0 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 2 - Core engines / M3 / W4 |
-| Module | GRC |
-| Estimated effort | 7 h |
-| Depends on | [GRC-01](../TASKS.md#grc-01) |
+| Estimated effort | 5 h |
+| Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Validate recovery requirements correctly and recommend recovery strategies within budget.
+**Objective.** BIA validator, recovery strategy, SLA audit
 
-**What needs to be done.** For each asset check RTO + WRT <= MTD and, separately, backup_interval <= RPO. Report each violation separately with values. Recommend a site type (cold/warm/hot/mirrored/shared) from RTO and budget using a documented table. LLM-assisted SLA audit flags vague terms ("reasonable efforts", no numeric uptime, no penalty) in synthetic vendor SLAs, with quoted clauses.
+**What needs to be done.** BIA validator, recovery strategy, SLA audit
 
-**Why it is necessary.** 419 Pillar IV and the AI/automation rubric line "corrected BIA math validation".
+**Why it is necessary.** Covers: 419-P4, 419-A1, 419-V4 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Implement validation functions with unit tests (including the two seeded violations).
-- [ ] Write the site recommendation table (RTO bands x cost) with sources (NIST SP 800-34).
-- [ ] Write 3 synthetic SLAs (one good, two vague) in data/horusmart/slas/.
-- [ ] Implement SLA audit with quote verification.
+- [ ] Rule 1: RTO + WRT <= MTD. Rule 2: RPO checked separately.
+- [ ] Recommend a resumption site (cold, warm, hot, mirrored or shared) from downtime tolerance and budget.
+- [ ] Audit sample third-party SLAs for vague or unenforceable terms, and compare Blue MTTR to the SLA.
 
-**Tools and knowledge.** Python, LLM
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- NIST SP 800-34 Rev.1: https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final
-
-**Expected deliverable.** BIA report, site recommendations, SLA audit report.
+**Expected deliverable.** Tests for pass and fail cases of both rules.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Both seeded violations are reported separately (G-3).
-- [ ] Vague SLA clauses are flagged with quotes.
+- [ ] Tests for pass and fail cases of both rules.
 
-<a id="grc-10"></a>
+<a id="a-08"></a>
 
-### GRC-10 — Human-in-the-loop sign-off, automated AARs and breach-notification timelines
+### A-08 — CISO sign-off, after-action review, breach-notification timeline
 
 | Field | Value |
 |---|---|
 | Owner | **Ahmed** |
-| Support | Omar |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M4 / W5 |
+| Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | GRC |
-| Estimated effort | 8 h |
-| Depends on | [GRC-08](../TASKS.md#grc-08), [INT-06](../TASKS.md#int-06) |
-| Requirements | 419-P3, 419-P4, 419-A2, 419-A3, BONUS-6 (see docs/REQUIREMENTS.md) |
+| Estimated effort | 6 h |
+| Depends on | [A-05](../TASKS.md#a-05) |
+| Requirements | 419-P3, 419-P4, 419-A2, 419-A3, 419-G2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** AI recommends, a named human decides - and every incident produces a structured after-action review.
+**Objective.** CISO sign-off, after-action review, breach-notification timeline
 
-**What needs to be done.** Risk acceptance and policy exceptions require a CISO/Risk Owner sign-off record (who, when, justification) written to the hash-chained audit log; the API refuses to apply them without it. From Blue incident timelines generate an AAR draft (timeline, MTTD/MTTC/MTTR, what worked, what failed, policy updates) labelled ai_generated until approved. Generate a breach-notification timeline (GDPR 72 h from awareness; PDPL deadline configurable) and a CSIRT escalation matrix.
+**What needs to be done.** CISO sign-off, after-action review, breach-notification timeline
 
-**Why it is necessary.** 419 rubric AI line explicitly lists automated AARs and HITL CISO sign-off.
+**Why it is necessary.** Covers: 419-P3, 419-P4, 419-A2, 419-A3, 419-G2 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Implement roles (analyst, risk_owner, ciso) with simple API keys or login.
-- [ ] Implement sign-off endpoint and enforcement + audit log entry.
-- [ ] Implement AAR generator (template + LLM narrative + metric table).
-- [ ] Implement notification timeline calculator with configurable rules (data/notification_rules.yaml).
-- [ ] Test - acceptance without sign-off is refused.
+- [ ] Record a treatment per risk: Mitigate, Transfer, Avoid or Accept.
+- [ ] Risk acceptance/exceptions need CISO sign-off (403 without it).
+- [ ] Auto AAR from the Blue incident timeline, with policy-update suggestions.
+- [ ] Breach-notification timeline + draft notice (GDPR 72 h; check the PDPL text), CSIRT roles and escalation matrix.
+- [ ] Append-only audit log of decisions.
 
-**Tools and knowledge.** FastAPI, Jinja2, LLM
+**Tools and knowledge.** —
 
-**Learning resources**
-
-- GDPR Art. 33 (72-hour notification): https://eur-lex.europa.eu/eli/reg/2016/679/oj
-
-**Expected deliverable.** Sign-off flow, AAR drafts, notification timelines.
+**Expected deliverable.** Accept without sign-off is refused; an AAR is generated after an incident.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Risk acceptance without CISO sign-off returns 403 (test).
-- [ ] An AAR is generated automatically after an incident is closed.
+- [ ] Accept without sign-off is refused; an AAR is generated after an incident.
 
-<a id="grc-12"></a>
+<a id="a-09"></a>
 
-### GRC-12 — Policy hierarchy generation (policy -> standard -> procedure) with approval states
+### A-09 — Policy hierarchy + AI model governance register
 
 | Field | Value |
 |---|---|
@@ -586,189 +388,141 @@ ISO/IEC 27001, ISO/IEC 42001 and PCI DSS texts are copyrighted. **Do not commit 
 | Support | — |
 | Priority | P1 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M4 / W5-W6 |
+| Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | GRC |
-| Estimated effort | 5 h |
-| Depends on | [GRC-05](../TASKS.md#grc-05) |
+| Estimated effort | 4 h |
+| Depends on | [A-03](../TASKS.md#a-03) |
 | Requirements | 419-P1 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Generate different tiers of security documentation linked to mapped requirements.
+**Objective.** Policy hierarchy + AI model governance register
 
-**What needs to be done.** For a selected control area (e.g., access control), generate an executive policy statement, a standard (measurable requirements), and an operational procedure (steps), each linked to source requirements and labelled draft -> approved after human review.
+**What needs to be done.** Policy hierarchy + AI model governance register
 
-**Why it is necessary.** Pillar I design question on policy hierarchy. Answers it with a working feature.
+**Why it is necessary.** Covers: 419-P1 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Define templates per tier with required sections.
-- [ ] Generate drafts with LLM; attach requirement links.
-- [ ] Add approval state transitions and store in the traceability graph.
+- [ ] Generate policy -> standard -> procedure from mapped controls (human-reviewed).
+- [ ] Register TRIAD's own AI models (ISO 42001 style).
 
-**Tools and knowledge.** LLM, Jinja2
+**Tools and knowledge.** —
 
-**Expected deliverable.** Three linked documents for one control area.
+**Expected deliverable.** Both outputs in the repo and the 419 report.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Each document lists its source requirements and approval state.
+- [ ] Both outputs in the repo and the 419 report.
 
-<a id="grc-13"></a>
+<a id="a-10"></a>
 
-### GRC-13 — AI model governance register (ISO/IEC 42001, GDPR/PDPL) for TRIAD's own AI components
+### A-10 — GRC dashboard (Streamlit)
 
 | Field | Value |
 |---|---|
 | Owner | **Ahmed** |
-| Support | Omar, Ganna |
-| Priority | P1 |
-| Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M4 / W5-W6 |
-| Module | GRC |
-| Estimated effort | 4 h |
-| Depends on | [AI-04](../TASKS.md#ai-04) |
-| Requirements | 419-P1, BONUS-5 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
-
-**Objective.** Govern the Red and Blue AI models - purpose, data, autonomy limits, risks, controls.
-
-**What needs to be done.** An AI inventory (model, version, owner, purpose, data used, personal data yes/no, autonomy level, allowed actions, human oversight, evaluation results, known failure modes) for every AI component in TRIAD, plus a model risk assessment using the GRC risk engine.
-
-**Why it is necessary.** Pillar I explicitly asks how GRC governs Red/Blue AI (ISO 42001, data minimization, privilege boundaries).
-
-**Step-by-step approach**
-
-- [ ] Collect model cards from Omar (AI-04) and Ganna (AI-03).
-- [ ] Store in ai_inventory table; show in UI.
-- [ ] Run risk assessment for 3 AI components.
-
-**Tools and knowledge.** GRC service
-
-**Learning resources**
-
-- ISO/IEC 42001 overview: https://www.iso.org/standard/81230.html
-
-**Expected deliverable.** AI inventory with risk assessments.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Every AI component in ARCHITECTURE.md appears in the inventory with an autonomy boundary.
-
-<a id="ui-03"></a>
-
-### UI-03 — Console pages - GRC upload/mapping review, risk register, optimizer, BIA, sign-off
-
-| Field | Value |
-|---|---|
-| Owner | **Ahmed** |
-| Support | Ganna, Hamza |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M4 / W5-W6 |
+| Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
-| Estimated effort | 6 h |
-| Depends on | [UI-01](../TASKS.md#ui-01), [GRC-05](../TASKS.md#grc-05), [GRC-08](../TASKS.md#grc-08) |
-| Requirements | 419-R5, 419-V1, 419-A2 (see docs/REQUIREMENTS.md) |
+| Estimated effort | 5 h |
+| Depends on | [A-04](../TASKS.md#a-04), [A-05](../TASKS.md#a-05) |
+| Requirements | 419-R4D, 419-R5, BONUS-3D (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Give the CISO panel a usable GRC workflow for the live demo.
+**Objective.** GRC dashboard (Streamlit)
 
-**What needs to be done.** Pages - upload regulation and review mappings/conflicts; risk register with live updates and risk timeline; optimizer with budget slider; BIA validation table; sign-off inbox.
+**What needs to be done.** GRC dashboard (Streamlit)
 
-**Why it is necessary.** 419 deliverables require a frontend and an executive workflow walkthrough in the demo.
+**Why it is necessary.** Covers: 419-R4D, 419-R5, BONUS-3D (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Build pages with the template; reuse tables and charts.
-- [ ] Add auto-refresh for the risk register during the purple run.
+- [ ] Pages: assets, mapping report, risk register (live), BIA, optimizer, sign-off queue.
 
-**Tools and knowledge.** Streamlit
+**Tools and knowledge.** —
 
-**Expected deliverable.** GRC console pages.
+**Expected deliverable.** Full executive workflow can be shown in 5-7 min.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] A full GRC demo can be done from the console without curl.
+- [ ] Full executive workflow can be shown in 5-7 min.
 
-<a id="doc-03"></a>
+<a id="a-11"></a>
 
-### DOC-03 — CNC 419 technical report (8-10 pages), 3-5 min narrated video, GRC README
+### A-11 — CNC 419 report, video, README (lead, with Ganna)
 
 | Field | Value |
 |---|---|
 | Owner | **Ahmed** |
-| Support | Hamza, Ganna |
+| Support | — |
 | Priority | P0 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 4 - Deliverables / M6 / W6-W8 |
+| Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
-| Estimated effort | 14 h (Ahmed 10 h, Hamza 2 h, Ganna 2 h) |
-| Depends on | [GRC-10](../TASKS.md#grc-10), [GRC-11](../TASKS.md#grc-11), [QA-04](../TASKS.md#qa-04) |
+| Estimated effort | 10 h |
+| Depends on | [A-08](../TASKS.md#a-08) |
 | Requirements | 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Submit a complete 419 package with a flagged conflict, BIA validation and optimizer evidence.
+**Objective.** CNC 419 report, video, README (lead, with Ganna)
 
-**What needs to be done.** Follow docs/DELIVERABLES.md section "CNC 419". Hamza writes the optimizer section; Ganna writes mapping evaluation.
+**What needs to be done.** CNC 419 report, video, README (lead, with Ganna)
 
-**Why it is necessary.** 15% of the 419 grade.
+**Why it is necessary.** Covers: 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Draft outline in week 6; fill as features finish.
-- [ ] Insert flagged conflict, BIA table, budget sweep, AAR sample.
-- [ ] Record the video.
-- [ ] Cross-review by Omar.
+- [ ] Pillars I-IV decisions; BIA with both rules; HITL; screenshots incl. one flagged conflict and AAR/notification drafts.
+- [ ] Add the deployment guide (.env, API docs) and the division of work.
+- [ ] Video in the order the handout lists.
 
-**Tools and knowledge.** Word/LaTeX, OBS Studio
+**Tools and knowledge.** —
 
-**Expected deliverable.** PDF report, MP4 video, services/grc/README.md.
+**Expected deliverable.** All members reviewed; PDF within page limit.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Every item in the 419 deliverables checklist is ticked.
+- [ ] All members reviewed; PDF within page limit.
 
-<a id="int-10"></a>
+<a id="a-12"></a>
 
-### INT-10 — Policy-to-Proof minimal loop (control -> approved test spec -> Red test -> retest -> evidence)
+### A-12 — Policy-to-Proof loop (stretch)
 
 | Field | Value |
 |---|---|
 | Owner | **Ahmed** |
-| Support | Yassin, Omar |
+| Support | — |
 | Priority | P2 |
 | Status | ⬜ Not Started |
-| Phase / Milestone / Week | 3 - Integration & evaluation / M5 / W6-W7 |
-| Module | INTEGRATION |
-| Estimated effort | 5 h |
-| Depends on | [GRC-08](../TASKS.md#grc-08), [RED-09](../TASKS.md#red-09), [BLU-09](../TASKS.md#blu-09) |
-| Requirements | BONUS-3D, PROPOSAL-A5 (see docs/REQUIREMENTS.md) |
+| Phase / Milestone / Week | W5 Finish + defend / M5 / W5 |
+| Module | GRC |
+| Estimated effort | 3 h |
+| Depends on | [A-06](../TASKS.md#a-06) |
+| Requirements | PROPOSAL-A5 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Show the team's distinguishing feature in a bounded form, reusing parts already built.
+**Objective.** Policy-to-Proof loop (stretch)
 
-**What needs to be done.** For ONE mapped access-control requirement, create a test_spec record (requirement_id, control_id, asset_id, expected behaviour, oracle, scope, approval). After human approval, Red runs the matching test; after Blue's virtual patch, Red retests; GRC stores both results as control evidence (passed / failed / inconclusive).
+**What needs to be done.** Policy-to-Proof loop (stretch)
 
-**Why it is necessary.** It is the team's innovation from the proposal (aim A5). It is P2 because all mandatory items must work first.
+**Why it is necessary.** Covers: PROPOSAL-A5 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Add test_spec table and an approval step in the GRC UI.
-- [ ] Add a Red API endpoint to run a single approved test spec.
-- [ ] Link test results to the control in the traceability graph.
-- [ ] Demo with the BOLA scenario.
+- [ ] Pick one control, ask Red to test it, Blue verifies, link evidence to the control.
 
-**Tools and knowledge.** GRC service, Red agent
+**Tools and knowledge.** —
 
-**Expected deliverable.** One working Policy-to-Proof loop with evidence.
+**Expected deliverable.** One control shows test + evidence.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Control evidence shows before (failed) and after (passed) results with artifact hashes.
+- [ ] One control shows test + evidence.
 
 <!-- AUTO:END -->
