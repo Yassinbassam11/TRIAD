@@ -48,12 +48,17 @@ class BrowserTool:
     async def __aexit__(self, *exc) -> None:
         await self._session.__aexit__(*exc)
 
-    async def visit(self, url: str) -> PageResult:
+    async def visit(self, url: str, *, wait_ms: float = 0) -> PageResult:
         # The route handler would only abort. Check here so the caller gets the real reason.
         await asyncio.to_thread(self.guard.check_url, url, self.run_id)
         page = await self._context.new_page()
         try:
-            return await self._visit(page, url)
+            result = await self._visit(page, url)
+            # A single-page app renders after the document settles. Dwell with the page still
+            # open so client-rendered content (and anything it triggers) can run before we leave.
+            if wait_ms:
+                await page.wait_for_timeout(wait_ms)
+            return result
         finally:
             await page.close()
 

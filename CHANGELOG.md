@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-04 — feature — Red web attacks with verifiers, PR1 (Y-06)
+
+- `red/verify/`: oracle core (`Candidate`, `Proof`, `Verdict`, `Oracle`) and an export gate that keeps a finding only on a `VERIFIED` verdict — a fabricated or LLM-claimed finding never exports.
+- Oracles: OOB callback (shared by SSRF and XSS), boolean-difference and timing (SQLi).
+- `red/domains/web/`: blind SQLi on login (boolean primary, timing only corroborates), SSRF via profile-image URL (OOB), reflected XSS in search (OOB, proven by execution). `juice_auth.py` registers + logs in a throwaway lab account so the SSRF engine can set the authenticated profile image. `lab.py`: `OOB_LISTENER_INTERNAL` for target-reachable callbacks.
+- `adapters/browser.py`: `BrowserTool.visit(..., wait_ms=)` keeps the page open after the document settles, so a single-page app can render injected content before we leave (the reflected-XSS payload needs this).
+- Tests: unit oracles + the acceptance test (a fake finding is rejected); live lab test confirms SQLi, SSRF and reflected XSS all verify on Juice Shop. PR2 will add CORS, clickjacking and session checks.
+
 ### 2026-12-04 — feature — Red lab targets (Y-04)
 
 - `docker-compose.yml`: Juice Shop, crAPI, vulnerable chatbot with its own Ollama, OOB listener and a ModSecurity proxy, all with fixed IPs on the internal 172.30.0.0/24 network; ports on 127.0.0.1 only.
