@@ -3,7 +3,7 @@
 > E-JUST · Integrated Cybersecurity Capstone · Fall 2026 · Instructor: Dr. Muhammad Hataba
 > CNC 418 Software Security · CNC 411 Fundamentals of Cybersecurity · CNC 419 IT Security and Risk Management
 
-**Status (2026-11-29):** planning package — architecture and tasks proposed, **not yet approved**. No implementation yet. See [`pm/PROGRESS.md`](pm/PROGRESS.md).
+**Status (2026-12-04):** final 5-week plan loaded (W1 starts 6 Dec 2026). Plan not yet approved by the team. Only the LLM benchmark (G-01) exists as code, in PR #1. See [`pm/PROGRESS.md`](pm/PROGRESS.md) and [`docs/PLAN.md`](docs/PLAN.md).
 
 *Think like attackers. Engineer like defenders. Decide like risk owners.*
 
@@ -16,7 +16,7 @@ Three course systems that also work as one platform:
 | **Red Agent** | CNC 418 | LLM-planned, programmatically verified attack chains across web, business logic, LLM/ML and mobile/API targets; exports JSON + SARIF 2.1.0 |
 | **Blue Pipeline** | CNC 411 | Vendor-agnostic telemetry (FortiGate, Cisco, OPNsense, Windows/AD, Linux) → rules + ML with explanations → LLM triage → guarded SOAR containment → MTTD/MTTC/MTTR |
 | **GRC Platform** | CNC 419 | Asset criticality, standard-neutral regulation ingestion, cross-framework mapping with conflicts, pluggable risk engine with live updates, BIA, optimizer, CISO sign-off, AARs |
-| **Integration** | Bonus | Shared contracts, exercise run IDs, idempotent delivery, trace ledger and hash-chained audit log, one continuous Purple scenario |
+| **Integration** | Bonus | Shared contracts, exercise run IDs, reliable delivery (retry, duplicate check, dead-letter), traceable run, one continuous Purple scenario |
 
 ```mermaid
 flowchart LR
@@ -36,11 +36,11 @@ Full design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 | Member | Role | Personal file |
 |---|---|---|
-| Yassin Bassam | Team Leader & Red Team Lead | [`pm/team/Yassin.md`](pm/team/Yassin.md) |
-| Omar Sameh | Blue Team Co-Lead & AI Security | [`pm/team/Omar.md`](pm/team/Omar.md) |
-| Ganna Mokhtar | AI/ML, Data & QA Lead + Security Support | [`pm/team/Ganna.md`](pm/team/Ganna.md) |
-| Hamza Ahmed | Blue Team Co-Lead & Infrastructure | [`pm/team/Hamza.md`](pm/team/Hamza.md) |
-| Ahmed Mohammed | GRC Lead | [`pm/team/Ahmed.md`](pm/team/Ahmed.md) |
+| Yassin Bassam | Team Leader & Red Team (CNC 418) | [`pm/team/Yassin.md`](pm/team/Yassin.md) |
+| Omar Sameh | Blue Team: detection, AI triage, response (CNC 411) | [`pm/team/Omar.md`](pm/team/Omar.md) |
+| Ganna Mokhtar | AI/ML, Data & QA Lead + GRC support | [`pm/team/Ganna.md`](pm/team/Ganna.md) |
+| Hamza Ahmed | Blue Team: lab, logs, containment (CNC 411) | [`pm/team/Hamza.md`](pm/team/Hamza.md) |
+| Ahmed Mohammed | GRC (CNC 419) | [`pm/team/Ahmed.md`](pm/team/Ahmed.md) |
 
 ## Where to find things
 
@@ -49,6 +49,7 @@ Full design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | See project status | [`pm/PROGRESS.md`](pm/PROGRESS.md) |
 | See my tasks | `pm/team/<MyName>.md` |
 | See all tasks | [`pm/TASKS.md`](pm/TASKS.md) |
+| See the final plan | [`docs/PLAN.md`](docs/PLAN.md) |
 | See the timeline | [`pm/ROADMAP.md`](pm/ROADMAP.md) |
 | Understand requirements and rubric coverage | [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) |
 | Understand why we chose X | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
@@ -70,7 +71,7 @@ git clone https://github.com/Yassinbassam11/TRIAD.git triad && cd triad
 cp .env.example .env                 # fill in lab-only values; never commit .env
 pip install pyyaml jsonschema referencing ruff pytest
 make check                           # lint + contracts + PM files + tests
-docker compose --profile grc up -d   # start one subsystem (after INF-04 is done)
+docker compose --profile grc up -d   # start one subsystem (after H-02 is done)
 ```
 
 Profiles: `grc`, `red`, `blue`, `targets`, `mocks`, `all`. Lab VMs are set up separately ([`docs/lab/LAB_SETUP.md`](docs/lab/LAB_SETUP.md)).

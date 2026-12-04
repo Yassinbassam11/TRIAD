@@ -1,7 +1,7 @@
 # AI_CONTEXT.md — Context for AI Assistants
 
 > Paste or attach this file when you start a session with Claude, ChatGPT, Codex or any other assistant. Keep it short and current — the leader updates "Current state" weekly.
-> **Last updated:** 2026-11-29 · **Plan version:** 1.0-draft (not yet approved)
+> **Last updated:** 2026-12-04 · **Plan version:** 2.0 final 5-week plan (see `docs/PLAN.md`; not yet approved by the team)
 
 ## 1. Project in five lines
 
@@ -21,38 +21,40 @@
 6. Task status changes go into `pm/tasks/*.yaml` and are followed by `python scripts/pm/generate.py`. A task can be Completed only with evidence.
 7. Write simple English, short sentences, explain unfamiliar terms; students must be able to defend the code.
 
-## 3. Team
+## 3. Team (strict roles)
 
-| Member | Role | Owns |
+| Member | Role | Task IDs |
 |---|---|---|
-| Yassin Bassam | Leader & Red Lead | Red core agent (scope guard, adapters, planner, verify module, chains, SARIF), contracts, Purple runner, 418 report |
-| Omar Sameh | Blue Co-Lead & AI Security | AD lab, rules, LLM triage, explanation + policy gate, incidents, virtual patch, Red LLM/API/web modules, AI injection tests |
-| Ganna Mokhtar | AI/ML, Data & QA | Ollama + benchmark, attack scenario scripts, dataset, ML + SHAP, all evaluations, GRC retrieval, mocks, stale mode, fault tests, console + trace |
-| Hamza Ahmed | Blue Co-Lead & Infra | Repo/CI/Compose, lab network, FortiGate/ASA, targets + proxy, preflight, collectors, normalizer, SOAR, reliability library, GRC optimizer |
-| Ahmed Mohammed | GRC Lead | HorusMart assets, GRC API, ingestion, mapping + conflicts, risk engine + live updates, BIA/SLA, sign-off/AAR, policy hierarchy, AI register, trace ledger + audit log |
+| Yassin Bassam | Leader + Red Team only | Y-01..Y-14 (scope guard, targets, tools, web/API/LLM attacks, planner, SARIF, chains, report) |
+| Omar Sameh | Blue: detection, triage, response | O-01..O-10 (attack scripts, rules, LLM triage, gate, incidents, virtual patch) |
+| Hamza Ahmed | Blue: lab, logs, containment | H-01..H-10 (GitHub/CI, Compose, EVE-NG lab, FortiGate, Fluent Bit, normalizer, SOAR) |
+| Ganna Mokhtar | AI/ML, Data & QA Lead + GRC support | G-01..G-12 (Ollama, mocks, dataset, ML+SHAP, evaluation, KB, optimizer, fault tests, Purple runner) |
+| Ahmed Mohammed | GRC | A-01..A-12 (HorusMart, GRC API, mapping, risk, BIA, sign-off, dashboard, report) |
+| Team-wide | T-01..T-05 | install tools, proposal, evidence pack, explain-code round, stretch round |
+
+Old 8-week IDs (RED-xx, BLU-xx, GRC-xx, INF-xx, INT-xx, AI-xx, QA-xx, UI-xx, DOC-xx) are retired. Map: `docs/PLAN.md` section 9.
 
 ## 4. Architecture (proposed)
 
-- Python 3.12 + FastAPI + Pydantic v2; PostgreSQL 16 + pgvector (schemas red/blue/grc/common); Redis Streams inside Blue; Docker Compose profiles; Streamlit console.
-- Cross-course: REST on handout endpoints — `GET /api/v1/assets/profile`, `POST /api/v1/findings`, `POST /api/v1/incidents` — with envelope (event_id, provenance…), transactional outbox, idempotent consumers, dead-letter, stale-context mode.
+- Python 3.12 + FastAPI + Pydantic v2; PostgreSQL 16 + pgvector (schemas red/blue/grc/common); Docker Compose profiles; Streamlit console.
+- Cross-course: REST on handout endpoints — `GET /api/v1/assets/profile`, `POST /api/v1/findings`, `POST /api/v1/incidents` — with envelope (event_id, provenance…), plain REST with retry, duplicate check (event_id), dead-letter and stale-context mode. No Redis, no outbox (D-022).
 - Red: own planner loop (LLM proposes JSON → deterministic scoring with GRC tier/MTD → execute → oracle verdict). Oracles: browser callback (XSS), boolean/time stats (blind SQLi), OOB (SSRF), two-account marker (BOLA), canary (prompt injection). Chains = SARIF codeFlows.
 - Blue: Fluent Bit → ingest → normalizer (ECS names, vendor parsers) → Sigma-style rules + GBM/IsolationForest with SHAP → LLM triage with evidence-ID validator → policy gate (tier × impact × confidence × stale; never-block list) → SOAR adapters (OPNsense, FortiGate, Cisco, WinRM, SSH/nftables, ModSecurity virtual patch) with verify + rollback.
-- GRC: parse → clause split → LLM obligation extraction with quote check → pgvector + cross-encoder → LLM judge (NIST OLIR relation types, quotes both sides) → review queue; conflict rules; risk plug-ins (NIST 800-30 default, ISO 27005, OCTAVE Allegro), STRIDE, SPOF; live updates (residual risk drops only with remediation evidence); CP-SAT optimizer; BIA (RTO+WRT≤MTD, backup≤RPO); CISO sign-off; AARs.
-- Lab: VirtualBox/VMware host-only networks; Windows DC + client (Sysmon), Ubuntu (auditd), OPNsense + Suricata, FortiGate-VM permanent trial, Cisco ASAv (CML-Free) if RAM allows, Kali; Docker targets Juice Shop, crAPI, own RAG chatbot behind nginx + ModSecurity.
+- GRC: parse → clause split → LLM obligation extraction with quote check → pgvector + cross-encoder → LLM judge (NIST OLIR relation types, quotes both sides) → review queue; conflict rules; two risk plug-ins (NIST 800-30 / ISO 27005 style default, and OCTAVE Allegro), STRIDE, SPOF; live updates (residual risk drops only with remediation evidence); CP-SAT optimizer; BIA (RTO+WRT≤MTD, backup≤RPO); CISO sign-off; AARs.
+- Lab: EVE-NG in VMware Workstation on Omar's laptop; Windows DC + client (Sysmon), Ubuntu (auditd), OPNsense + Suricata, FortiGate-VM permanent trial, Kali; Cisco ASA only as an optional log parser (H-04); Docker targets Juice Shop, crAPI, own RAG chatbot behind nginx + ModSecurity.
 
-Details: `docs/ARCHITECTURE.md`. Decisions: `docs/DECISIONS.md` (D-001…D-021, all **Proposed**).
+Details: `docs/ARCHITECTURE.md` (written for the old plan; `docs/PLAN.md` wins where they differ). Decisions: `docs/DECISIONS.md` (D-001…D-021, all **Proposed** except D-001) plus D-022 in `docs/PLAN.md` section 9.
 
 ## 5. Timeline
 
-Relative weeks W1–W8 (deadlines unknown). Milestones: M1 Foundations (end W1) · M2 Walking skeleton (end W2) · M3 Standalone MVPs (end W4) · M4 Integrated & feature-complete (end W6) · M5 Evaluated & rehearsed (end W7) · M6 Submitted (W8).
+W1 = 6–12 Dec 2026 … W5 = 3–9 Jan 2027. Milestones: M1 Foundations (W1) · M2 Walking skeleton (W2) · M3 Standalone MVPs (W3) · M4 Integrated (W4) · M5 Submitted (W5). Deadlines still unconfirmed.
 
 ## 6. Current state (update weekly)
 
-- **Phase:** 1 — Foundations, not started. **Week:** before W1.
-- **Completed:** nothing in implementation. Proposal package exists (dated 24 Nov 2026); submission not yet confirmed (PM-00 In Review).
-- **In progress:** none.
-- **Blockers:** deadlines unknown (B-1); hardware capacity unknown (B-2).
-- **Next:** kick-off (PM-01), instructor questions (PM-02), repo setup (INF-01), contracts freeze (INT-01), hardware plan (INF-03).
+- **Week:** before W1. **Completed:** nothing. **In review:** G-01 (PR #1, LLM benchmark), T-02 (proposal package). **In progress:** H-01 (GitHub setup).
+- **Blockers:** deadlines unknown; Hamza's real specs unconfirmed.
+- **Hardware:** Omar = EVE-NG + Blue LLM; Yassin = Red stack + Red LLM; Hamza = services host; Ganna = GRC/ML LLM; Ahmed = development only. No one adds hardware.
+- **Next:** Y-01, Y-02, Y-03, H-02, H-03, G-02, A-01.
 
 ## 7. Key files
 

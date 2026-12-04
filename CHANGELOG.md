@@ -5,6 +5,16 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-04 — plan — Final 5-week plan loaded (D-022)
+
+- Replaced the 8-week / 77-task registry with the final plan: 58 tasks + 5 team-wide items (T-01..T-05), 5 weeks (W1 = 6–12 Dec 2026), milestones M0..M5. Planned P0+P1 hours: Yassin 86, Ahmed 72, Hamza 68, Ganna 68, Omar 64.
+- Strict roles: Yassin Red; Omar and Hamza Blue; Ganna AI/ML, Data & QA + GRC support; Ahmed GRC.
+- Simplified design (no Redis/outbox, two risk plug-ins, no trace ledger) and a fixed hardware plan with no hardware upgrades.
+- New: `docs/PLAN.md` (roles, timeline, hardware, installs, D-022 and the old→new task ID map). Rewritten: ROADMAP, FIRST_WEEK, LEADER_PLAN, PROGRESS (manual part), member files, README, AI_CONTEXT, RISKS, LAB_SETUP.
+- Not yet updated (still describe the old plan; `docs/PLAN.md` wins where they differ): `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/DECISIONS.md` (D-020, D-021), `docs/ANALYSIS.md`, `docs/DEFENSE_QA.md`, service READMEs, `docker-compose.yml` (still has Redis), and `scripts/pm/generate.py` milestone descriptions (M5/M6 text is from the old plan; tasks only use M0..M5).
+- Generated files (TASKS, PROGRESS tables, member task lists, REQUIREMENTS matrix, backlog.csv) are placeholders until `python scripts/pm/generate.py` is run (or the PM generate workflow after the workflows are moved to `.github/workflows/`).
+- **PR #1 (G-01, LLM benchmark):** keep Ganna's code (`libs/triad_common/llm.py`, `tests/llm_bench/*`, `docs/evidence/llm_benchmark.md`). For conflicts in generated files, take main's side and re-run the generator. G-01's task entry already has `pr: "#1"`.
+
 ### 2026-11-29 — decision — Project name fixed as TRIAD (D-001 approved)
 
 - Renamed every reference from the working name to TRIAD: docs, repo name, `libs/triad_common`, `X-TRIAD-Key` header, contract `$id` URLs, Compose project name.
