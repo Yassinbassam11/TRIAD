@@ -9,6 +9,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docker-compose.yml`: Juice Shop, crAPI, vulnerable chatbot with its own Ollama, OOB listener and a ModSecurity proxy, all with fixed IPs on the internal 172.30.0.0/24 network; ports on 127.0.0.1 only.
 - `scripts/lab/targets.py` (`up | down | reset | status | pull-model`). Usage and IP table: `docs/lab/LAB_SETUP.md` section 4.1.
+### 2026-12-04 — feature — Red scope guard (Y-03)
+
+- Hard-coded target allowlist with scoped httpx transports and a scoped Playwright browser; every request carries `X-Exercise-Run-ID`.
+- Browser limits: WebSockets are blocked; redirects of sub-requests and of non-GET 307/308 navigations are not followed.
 
 ### 2026-12-04 — plan — Final 5-week plan loaded (D-022)
 
