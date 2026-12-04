@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-04 — feature — Red scope guard (Y-03)
+
+- Hard-coded target allowlist with scoped httpx transports and a scoped Playwright browser; every request carries `X-Exercise-Run-ID`.
+- Browser limits: WebSockets are blocked; redirects of sub-requests and of non-GET 307/308 navigations are not followed.
+
 ### 2026-12-04 — plan — Final 5-week plan loaded (D-022)
 
 - Replaced the 8-week / 77-task registry with the final plan: 58 tasks + 5 team-wide items (T-01..T-05), 5 weeks (W1 = 6–12 Dec 2026), milestones M0..M5. Planned P0+P1 hours: Yassin 86, Ahmed 72, Hamza 68, Ganna 68, Omar 64.
