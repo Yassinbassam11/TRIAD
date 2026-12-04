@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-04 — feature — Red CORS, clickjacking and session-fixation checks, PR2 (Y-06)
+
+- New oracles: `CorsOracle` (verified only if our origin is reflected AND `Allow-Credentials: true` — a bare `*` is not enough), `FramingOracle` (CSP `frame-ancestors` overrides `X-Frame-Options` when present; `Content-Security-Policy-Report-Only` never protects), `SessionFixationOracle` (proof is access: the pre-login cookie value must gain access at login, not just stay unchanged).
+- `red/domains/web/{cors,clickjacking,session}.py`: thin engines over those oracles, targeting Juice Shop by default. `session.run()` takes a session factory so the victim and each replay attempt use separate cookie jars.
+- Decision (option A): Juice Shop is kept as the live negative control for all three — none of them should verify there, and the tests prove that. crAPI's front page (no `X-Frame-Options`, no CSP) is the live positive for clickjacking; CORS and session fixation have no live positive target in the current lab, so their positive path is unit-tested only.
+- Gap carried forward: this covers session **fixation** only, not session **hijacking** (reusing another user's live token) — Y-06 stays `In Progress`.
+- Tests: `test_cors.py`, `test_clickjacking.py`, `test_session.py` (unit, mock servers); extended `test_web_lab.py` with a live case against Juice Shop + crAPI. Full suite: 171 unit tests pass, lint clean, live lab run confirms the expected verdicts (evidence: `docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt`).
+
 ### 2026-12-04 — feature — Red web attacks with verifiers, PR1 (Y-06)
 
 - `red/verify/`: oracle core (`Candidate`, `Proof`, `Verdict`, `Oracle`) and an export gate that keeps a finding only on a `VERIFIED` verdict — a fabricated or LLM-claimed finding never exports.

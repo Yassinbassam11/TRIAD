@@ -54,7 +54,7 @@ Rules:
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | Yassin | — | P0 | 🟦 In Progress | W1 | M1 | 4 h | Y-02 | — | — |
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | Yassin | — | P0 | 🟨 In Review | W1 | M1 | 4 h | H-02 | — | docs/evidence/red/2026-12-04_targets-status_healthcheck-1796 |
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | Yassin | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-03 | — | docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.t |
-| [Y-06](#y-06) | Web & session attacks with verifiers | Yassin | — | P0 | 🟦 In Progress | W2 | M2 | 10 h | Y-05, Y-04 | — | — |
+| [Y-06](#y-06) | Web & session attacks with verifiers | Yassin | — | P0 | 🟦 In Progress | W2 | M2 | 10 h | Y-05, Y-04 | — | docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF |
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | Yassin | — | P0 | ⬜ Not Started | W2-W3 | M3 | 9 h | Y-05, Y-04 | — | — |
 | [Y-08](#y-08) | LLM attacks on the chatbot target | Yassin | — | P0 | ⬜ Not Started | W3 | M3 | 6 h | Y-05, Y-04, G-01 | — | — |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | Yassin | — | P0 | ⬜ Not Started | W2-W3 | M3 | 10 h | Y-05, G-01 | — | — |
@@ -845,7 +845,7 @@ Rules:
 | Depends on | [Y-05](#y-05), [Y-04](#y-04) |
 | Requirements | 418-D1, 418-Q-C, 418-R2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt |
 
 **Objective.** Web & session attacks with verifiers
 

@@ -1,0 +1,44 @@
+script: TRIAD_LAB=1 pytest services/red -m lab (3 passed)
+git commit: 4831c90 + uncommitted Y-06 PR2 changes (CORS, clickjacking, session fixation)
+date: 2026-12-04
+task: Y-06 (PR2)
+
+Unit tests: python -m pytest services/red -m unit -q -> 171 passed, 11 deselected
+Lint: python -m ruff check . -> All checks passed
+
+Three live runs (lab up via `docker compose --profile red up -d`, all 13 containers healthy):
+
+1. run_id=EXR-20261204-F06D02  (test_lab_acceptance.py, pre-existing)
+   proxy_lines=35
+
+2. run_id=EXR-20261204-B05B7D  (test_web_attacks_verify_on_juice_shop, pre-existing)
+   sqli=verified ssrf=verified xss=verified
+   flows: evidence/red/EXR-20261204-B05B7D/flows.jsonl (local, not committed: holds credentials)
+
+3. run_id=EXR-20261204-EF324F  (test_header_and_session_checks_on_the_lab, NEW this PR)
+   juice_cors=None (not verified: Juice Shop sends Access-Control-Allow-Origin: * with no
+     Allow-Credentials, so the credentialed-reflection oracle correctly rejects it)
+   juice_framing=None (not verified: Juice Shop sends X-Frame-Options: SAMEORIGIN)
+   juice_fixation=None/inconclusive (Juice Shop sets no pre-login session cookie on GET /,
+     so the oracle has nothing to prove fixation on -- session.run() returns INCONCLUSIVE
+     before attempting a login)
+   crapi_framing=verified (crAPI's front page at http://127.0.0.1:8081/ returns 200 text/html
+     with no X-Frame-Options and no Content-Security-Policy: framable by any site)
+   observed: status=200 content-type='text/html' x-frame-options='' content-security-policy=''
+   flows: evidence/red/EXR-20261204-EF324F/flows.jsonl (local, not committed: holds credentials)
+
+Decision (option A, approved by Yassin): Juice Shop is kept as the live negative control for
+CORS, clickjacking and session fixation -- each verifier runs against it and is proven correct
+by returning no finding. crAPI's unprotected front page gives a live positive for clickjacking.
+CORS and session fixation have no live positive target in the current lab; their positive path
+is proven only by the unit tests (test_cors.py, test_session.py) against mock servers.
+
+Gap carried forward: session HIJACKING (stealing/reusing another user's live session token) is
+not covered by this PR, only session FIXATION (the session value isn't rotated at login). Y-06
+should not be marked Completed until that is addressed or explicitly descoped.
+
+proxy access.json lines for run_id=EXR-20261204-EF324F (the new PR2 test):
+{"time":"2026-12-04T13:55:53+00:00","run_id":"EXR-20261204-EF324F","client":"172.29.0.1","port":"8080","host":"127.0.0.1:8080","method":"GET","uri":"/rest/user/whoami","status":200,"bytes":11,"request_time":0.003,"user_agent":"python-httpx/0.28.1"}
+{"time":"2026-12-04T13:55:53+00:00","run_id":"EXR-20261204-EF324F","client":"172.29.0.1","port":"8080","host":"127.0.0.1:8080","method":"GET","uri":"/","status":200,"bytes":3259,"request_time":0.003,"user_agent":"python-httpx/0.28.1"}
+{"time":"2026-12-04T13:55:53+00:00","run_id":"EXR-20261204-EF324F","client":"172.29.0.1","port":"8081","host":"127.0.0.1:8081","method":"GET","uri":"/","status":200,"bytes":1207,"request_time":0.012,"user_agent":"python-httpx/0.28.1"}
+{"time":"2026-12-04T13:55:53+00:00","run_id":"EXR-20261204-EF324F","client":"172.29.0.1","port":"8080","host":"127.0.0.1:8080","method":"GET","uri":"/","status":200,"bytes":3259,"request_time":0.005,"user_agent":"python-httpx/0.28.1"}
