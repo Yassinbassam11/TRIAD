@@ -371,7 +371,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Depends on | [Y-05](../TASKS.md#y-05), [Y-04](../TASKS.md#y-04) |
 | Requirements | 418-D1, 418-Q-C, 418-R2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt |
 
 **Objective.** Web & session attacks with verifiers
 
