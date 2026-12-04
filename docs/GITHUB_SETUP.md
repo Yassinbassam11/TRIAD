@@ -27,16 +27,12 @@ cd triad
 
 Add members: GitHub → Settings → Collaborators → add the four other usernames with **Write** access.
 
-### One-time step: activate the two GitHub Actions workflows (Yassin, 2 minutes)
+### GitHub Actions workflows (done in H-01)
 
-The upload tool could not write into `.github/workflows/` (GitHub requires an extra "workflow" permission for that folder). The two workflow files are therefore stored in `setup/workflows/`. Move them once:
+The two workflows live in `.github/workflows/` (moved from `setup/workflows/` in H-01):
 
-- **On GitHub (no tools needed):** open `setup/workflows/ci.yml` → pencil icon (Edit) → in the file-name box change the path to `.github/workflows/ci.yml` → Commit. Repeat for `setup/workflows/pm-generate.yml` → `.github/workflows/pm-generate.yml`.
-- **Or locally:** `git mv setup/workflows/*.yml .github/workflows/ && git commit -m "ci: activate workflows" && git push`.
-
-Then open the **Actions** tab → "PM generate" → **Run workflow**. It runs `scripts/pm/generate.py` and commits the generated content into `pm/TASKS.md`, `pm/PROGRESS.md`, `pm/team/*.md`, `pm/backlog.csv` and `docs/REQUIREMENTS.md`. Until then those files show only their manual parts (the task tables are still readable in `pm/tasks/*.yaml`).
-
-After that, `pm-generate.yml` runs automatically on every push to `main` that changes task data and commits only when something changed. You can also run the generator locally. If you enable branch protection, allow GitHub Actions to push or change this workflow to open a PR instead.
+- `ci.yml` runs on every PR and every push to `main` (jobs in section 9).
+- `pm-generate.yml` is **manual only** (Actions tab → "PM generate" → Run workflow). `main` is protected, so an automatic push from the workflow would be refused. Run `python scripts/pm/generate.py` yourself before opening a PR; CI's `pm-check` job fails the PR if you forget.
 
 ## 2. Labels and milestones
 
@@ -114,7 +110,7 @@ Also: Settings → Code security → enable **Secret scanning** and **Dependabot
 
 ## 9. CI
 
-`.github/workflows/ci.yml` (after the one-time move in section 1) runs on every PR and push to main:
+`.github/workflows/ci.yml` runs on every PR and push to main:
 
 | Job | Command | Purpose |
 |---|---|---|

@@ -1,15 +1,10 @@
 name: PM generate
 
 # Rebuilds generated project-management files from pm/tasks/*.yaml and docs/requirements.yaml
-# and commits them back to main, so the dashboard and member files never drift from the task data.
+# and commits them back to main.
+# Manual only (H-01): main is protected, so a push from this workflow is refused. Normally the author runs
+# `python scripts/pm/generate.py` in the PR, and CI's pm-check job fails the PR if they forget.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "pm/**"
-      - "docs/requirements.yaml"
-      - "docs/REQUIREMENTS.md"
-      - "scripts/pm/**"
   workflow_dispatch:
 
 permissions:

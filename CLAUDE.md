@@ -39,7 +39,7 @@ docker compose --profile grc up -d        # profiles: grc red blue targets mocks
 
 Pytest markers: `unit`, `contract`, `integration`, `lab` (never in CI), `e2e`, `eval`, `slow`. Mark new tests, or the CI filter skips them.
 
-CI workflow files sit in `setup/workflows/`, not yet `.github/workflows/` (see [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md)).
+CI runs from `.github/workflows/ci.yml` on every PR. `pm-generate.yml` is manual only (main is protected), so run `python scripts/pm/generate.py` in your PR.
 
 ## Architecture
 
