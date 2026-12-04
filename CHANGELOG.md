@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-04 — infra — GitHub setup: CI active, labels, milestones, board (H-01)
+
+- CI workflows moved to `.github/workflows/`; `ci.yml` runs on every PR. The gitleaks job now has `pull-requests: read` (it failed with 403 without it). `pm-generate.yml` is manual only because `main` will be protected.
+- 22 labels from `scripts/github/labels.json`; milestones M0–M5 with end-of-week due dates from `docs/PLAN.md`.
+- Board "TRIAD" (https://github.com/users/33hamza33/projects/1): Status Backlog/Ready/In Progress/In Review/Blocked/Done; fields Priority, Week, Course, Effort (h).
+- Still open: branch protection on `main` (needs the repo owner).
+
 ### 2026-12-04 — feature — Red CORS, clickjacking and session-fixation checks, PR2 (Y-06)
 
 - New oracles: `CorsOracle` (verified only if our origin is reflected AND `Allow-Credentials: true` — a bare `*` is not enough), `FramingOracle` (CSP `frame-ancestors` overrides `X-Frame-Options` when present; `Content-Security-Policy-Report-Only` never protects), `SessionFixationOracle` (proof is access: the pre-login cookie value must gain access at login, not just stay unchanged).
