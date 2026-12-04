@@ -55,6 +55,7 @@ Data flow: **GRC** publishes asset profiles → **Red** attacks by criticality a
 **Priority:** P0 = must do · P1 = needed for full marks · P2 = stretch (not in planned hours).  
 **Status:** Not Started · In Progress · In Review · Blocked · Completed.
 
+
 ## 5. Tasks by member
 
 The full task cards (steps, acceptance checks, dependencies, status) are in `pm/TASKS.md` and `pm/team/<Name>.md`. They are generated from `pm/tasks/*.yaml` by `python scripts/pm/generate.py`.
@@ -69,7 +70,7 @@ The full task cards (steps, acceptance checks, dependencies, status) are in `pm/
 | Yassin's laptop - Dell G15 5530: i7-13650HX (14 cores / 20 threads), 16 GB RAM, RTX 4060 8 GB, Windows 11 Home, ~100 GB free | Yassin | Red stack in Docker Desktop (WSL2): Juice Shop, crAPI, ModSecurity proxy, mitmproxy, chatbot target, Red agent. Ollama on the RTX 4060 for the Red planner and the chatbot target. |
 | Ganna's laptop - RTX 3050 6 GB, 16 GB RAM, Windows 11 | Ganna | Ollama for GRC (qwen3.5:4b + nomic-embed-text), also used by Ahmed over the lab network; ML training/evaluation. |
 | Ahmed's laptop - 7 GB RAM, 6 GB GPU | Ahmed | Development only: Python venv (no Docker), Streamlit pages, GRC code. Uses Postgres on the services host, the GRC LLM on Ganna's laptop, and the mocks (G-02) when offline. |
-| Hamza's laptop - 16 GB RAM, 30+ GB free (expected; confirm in H-02) - services host | Hamza | Postgres + pgvector, GRC API, Blue services, Fluent Bit aggregator, Streamlit console. |
+| Hamza's laptop - 16 GB RAM, 6 GB VRAM, 200 GB free (reported; record in H-02) - services host | Hamza | Postgres + pgvector, GRC API, Blue services, Fluent Bit aggregator, Streamlit console. |
 | All laptops | Each member | Dev tools (see 'Developer tools'). Linked by an offline switch or travel router with static IPs - no internet, no university Wi-Fi during exercises. |
 
 **Why this placement**
@@ -80,7 +81,7 @@ The full task cards (steps, acceptance checks, dependencies, status) are in `pm/
 - Each subsystem now has its own LLM host: Red on Yassin's RTX 4060, Blue on Omar's RTX 4060, GRC on Ganna's RTX 3050. No model swapping, and one slow GPU cannot stall the whole demo.
 - Yassin's laptop stays Red-only; 100 GB free is more than enough (~20-30 GB used).
 - Ahmed's laptop (7 GB RAM) is too small for Docker or a local LLM next to an IDE, so it is a development machine only. His GRC service runs on the services host for integration and demos.
-- Hamza's laptop is the services host: Postgres, the Blue and GRC services, Fluent Bit and Streamlit need only ~3-5 GB RAM and ~15-25 GB disk, so 16 GB RAM and 30+ GB free is enough. Docker Desktop is fine here because it is not the EVE host.
+- Hamza's laptop is the services host: Postgres, the Blue and GRC services, Fluent Bit and Streamlit need only ~3-5 GB RAM and ~15-25 GB disk, so 16 GB RAM and 200 GB free is plenty. Keep Docker memory at about 8 GB. The 6 GB GPU can run a small fallback Ollama model (3B to 7B, Q4), but not together with the full stack during demos. Docker Desktop is fine here because it is not the EVE host.
 - Hardware rule: no one adds or buys hardware. Everything is planned on the laptops the team has now.
 - Yassin's Windows build (26300) looks newer than the normal release builds; if VMware, Docker or GPU drivers misbehave, check this first.
 
@@ -171,11 +172,12 @@ Install Ollama on the GPU laptop, then `ollama pull <model>` for each:
 
 | Item | Week | Status | Requirements | Note |
 |---|---|---|---|---|
-| T-01 Each member installs their tools (see section 6) | W1 | Not Started | BONUS-2 | Omar: VMware + EVE-NG + images; Ganna: Ollama + models; Yassin: Red Docker images; all: dev tools. |
-| T-02 Proposal package (backgrounds, contract, proposal) | Before W1 | In Review | ADMIN-01 | Documents are dated 24 Nov 2026; submission to the instructor is not yet confirmed - Yassin to confirm. |
-| T-03 Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record | W4-W5 | Not Started | BONUS-9 | Yassin collects; each owner adds their part. |
-| T-04 Every member explains another member's code and the interfaces | W5 | Not Started | GEN-02, BONUS-10 | Done in Y-14 rehearsals. |
-| T-05 Closed-loop evasion round (Red adapts to Blue) - stretch | W5 | Not Started | BONUS-4 | Only if all P0 tasks are done. |
+| Each member installs their tools (see section 6) | W1 | Not Started | BONUS-2 | Omar: VMware + EVE-NG + images; Ganna: Ollama + models; Yassin: Red Docker images; all: dev tools. |
+| Proposal package (backgrounds, contract, proposal) | Before W1 | In Review | ADMIN-01 | Documents are dated 24 Nov 2026; submission to the instructor is not yet confirmed - Yassin to confirm. |
+| Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record | W4-W5 | Not Started | BONUS-9 | Yassin collects; each owner adds their part. |
+| Every member explains another member's code and the interfaces | W5 | Not Started | GEN-02, BONUS-10 | Done in Y-14 rehearsals. |
+| Closed-loop evasion round (Red adapts to Blue) - stretch | W5 | Not Started | BONUS-4 | Only if all P0 tasks are done. |
+
 
 ## 8. Rules
 
