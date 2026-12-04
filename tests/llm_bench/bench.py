@@ -360,7 +360,9 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "evidence" / "llm_benchmark.md")
     args = parser.parse_args()
 
-    settings = dataclasses.replace(LLMSettings.from_env(), max_attempts=1, reasoning_effort=None, timeout_s=300)
+    settings = dataclasses.replace(
+        LLMSettings.from_env(), max_attempts=1, reasoning_effort=None, timeout_s=300, max_tokens=1024
+    )
     client = LLMClient(settings)
     api = re.sub(r"/v1/?$", "", settings.base_url.rstrip("/"))
     now = dt.datetime.now(dt.UTC)

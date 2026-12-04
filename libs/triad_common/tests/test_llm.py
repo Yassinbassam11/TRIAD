@@ -30,18 +30,20 @@ SCHEMA = {
 class FakeOpenAI:
     """Returns the given answers in order and records every request."""
 
-    def __init__(self, answers: list[str]) -> None:
-        self.answers = list(answers)
+    def __init__(self, answers: list[str | tuple[str, str]]) -> None:
+        # an answer is "text" (finish_reason "stop") or ("text", "length") for a cut answer
+        self.answers = [a if isinstance(a, tuple) else (a, "stop") for a in answers]
         self.calls: list[dict[str, Any]] = []
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
 
     def _create(self, **kwargs: Any) -> SimpleNamespace:
         self.calls.append(kwargs)
-        msg = SimpleNamespace(content=self.answers.pop(0))
-        return SimpleNamespace(choices=[SimpleNamespace(message=msg)])
+        text, finish = self.answers.pop(0)
+        msg = SimpleNamespace(content=text)
+        return SimpleNamespace(choices=[SimpleNamespace(message=msg, finish_reason=finish)])
 
 
-def make(answers: list[str], **settings: Any) -> tuple[LLMClient, FakeOpenAI]:
+def make(answers: list[str | tuple[str, str]], **settings: Any) -> tuple[LLMClient, FakeOpenAI]:
     fake = FakeOpenAI(answers)
     base = {"models": {"triage": "test-model"}}
     return LLMClient(LLMSettings(**(base | settings)), client=fake), fake  # type: ignore[arg-type]
@@ -111,3 +113,14 @@ def test_from_env_hosted_without_key_fails(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.delenv("HOSTED_LLM_API_KEY", raising=False)
     with pytest.raises(LLMConfigError):
         LLMSettings.from_env()
+
+
+def test_cut_answer_is_retried_without_echoing_the_loop() -> None:
+    loop = ('{"action": "x' + "'--" * 20, "length")
+    client, fake = make([loop, '{"verdict": "benign"}'])
+    result = ask(client)
+    assert result.attempts == 2
+    assert fake.calls[0]["max_tokens"] == 512  # default loop guard
+    retry_messages = fake.calls[1]["messages"]
+    assert all("--'--" not in m["content"] for m in retry_messages)
+    assert "too long" in retry_messages[-1]["content"]

@@ -7,7 +7,10 @@ All Red, Blue and GRC LLM calls go through this module. It gives one OpenAI-comp
 
 Configuration comes only from environment variables (see .env.example):
 LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL_PLANNER, LLM_MODEL_TRIAGE, LLM_MODEL_GRC, EMBEDDING_MODEL,
-HOSTED_LLM_API_KEY, LLM_TIMEOUT_S, LLM_MAX_ATTEMPTS, LLM_REASONING_EFFORT.
+HOSTED_LLM_API_KEY, LLM_TIMEOUT_S, LLM_MAX_ATTEMPTS, LLM_MAX_TOKENS, LLM_REASONING_EFFORT.
+
+LLM_MAX_TOKENS (default 512) is a loop guard: a model stuck repeating text is cut early and the call is
+retried, instead of generating until the timeout.
 
 LLM_REASONING_EFFORT="none" turns off hidden "thinking" in models such as Qwen 3.5. In our test this cut a
 warm call from about 22 s to under 1 s (docs/evidence/llm_benchmark.md). Leave it empty for models
@@ -89,6 +92,7 @@ class LLMSettings:
     embedding_model: str = ""
     timeout_s: float = 120.0
     max_attempts: int = 3
+    max_tokens: int = 512  # loop guard; normal answers in the AI-01 benchmark were far shorter
     reasoning_effort: str | None = None  # "none" disables thinking; None = do not send the field
 
     @classmethod
@@ -107,6 +111,7 @@ class LLMSettings:
             embedding_model=os.getenv("EMBEDDING_MODEL", ""),
             timeout_s=float(os.getenv("LLM_TIMEOUT_S", "120")),
             max_attempts=int(os.getenv("LLM_MAX_ATTEMPTS", "3")),
+            max_tokens=int(os.getenv("LLM_MAX_TOKENS", "512")),
             reasoning_effort=os.getenv("LLM_REASONING_EFFORT") or None,
         )
 
@@ -161,7 +166,7 @@ class LLMClient:
         role: Role | None = None,
         model: str | None = None,
         temperature: float = 0.0,
-        max_tokens: int = 1024,
+        max_tokens: int | None = None,
         max_attempts: int | None = None,
         reasoning_effort: str | None = None,
         extra_body: dict[str, Any] | None = None,
@@ -194,7 +199,7 @@ class LLMClient:
                     messages=messages,  # type: ignore[arg-type]
                     response_format=response_format,  # type: ignore[arg-type]
                     temperature=temperature,
-                    max_tokens=max_tokens,
+                    max_tokens=max_tokens or self.settings.max_tokens,
                     extra_body=extra_body,
                     **optional,
                 )
@@ -207,7 +212,18 @@ class LLMClient:
                     continue
                 raise  # 4xx (bad model name, bad request) will not fix itself by retrying
             latency = time.perf_counter() - start
-            raw = resp.choices[0].message.content or ""
+            choice = resp.choices[0]
+            raw = choice.message.content or ""
+            if choice.finish_reason == "length":
+                # Cut at max_tokens: usually a repetition loop. Do not echo the loop back to the model.
+                last_problem = "answer too long, cut at max_tokens (possible repetition loop)"
+                messages = messages[:2] + [
+                    {
+                        "role": "user",
+                        "content": "Your last answer was too long and was cut. Reply with short JSON only.",
+                    }
+                ]
+                continue
             try:
                 data = parse_json_text(raw)
             except json.JSONDecodeError as exc:
