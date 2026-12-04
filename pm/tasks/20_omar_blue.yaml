@@ -1,0 +1,325 @@
+# TRIAD final 5-week plan - tasks for Omar. Edit status/issue/pr/evidence here, then run scripts/pm/generate.py
+
+- id: O-01
+  title: Blue side of the contracts + incident format
+  owner: Omar
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M1
+  week: W1
+  module: INTEGRATION
+  effort_h: 2
+  deps: []
+  req:
+  - 411-I3
+  - BONUS-3C
+  objective: Blue side of the contracts + incident format
+  what: Blue side of the contracts + incident format
+  why: 'Covers: 411-I3, BONUS-3C (see docs/REQUIREMENTS.md).'
+  steps:
+  - Join Y-02; confirm the incident fields (incident_id, exercise_run_id, target_asset, mitre_technique_id, mttd/mttc/mttr_sec,
+    containment_action, residual_status).
+  tools: []
+  learn: []
+  deliverable: Incident schema approved.
+  acceptance:
+  - Incident schema approved.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: O-02
+  title: Three multi-stage attack scripts (network, Windows/AD, Linux)
+  owner: Omar
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M3
+  week: W1-W3
+  module: BLUE
+  effort_h: 10
+  deps:
+  - H-03
+  req:
+  - 411-R4
+  - 411-Q-D
+  - 411-V1
+  objective: Three multi-stage attack scripts (network, Windows/AD, Linux)
+  what: Three multi-stage attack scripts (network, Windows/AD, Linux)
+  why: 'Covers: 411-R4, 411-Q-D, 411-V1 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Network: ARP spoofing (T1557.002) + DNS tunneling (T1071.004).'
+  - 'Windows/AD: password spraying (T1110.003) -> Kerberoasting (T1558.003).'
+  - 'Linux: cron/sudo privilege escalation (T1053 / T1548).'
+  - Each script runs from Kali, only inside the lab, and logs start/end times.
+  tools: []
+  learn: []
+  deliverable: Each scenario runs 5+ times and leaves logs in the pipeline.
+  acceptance:
+  - Each scenario runs 5+ times and leaves logs in the pipeline.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: O-03
+  title: Detection rules mapped to ATT&CK, severity weighted by GRC criticality
+  owner: Omar
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W2 Core engines 1
+  milestone: M3
+  week: W2-W3
+  module: BLUE
+  effort_h: 10
+  deps:
+  - H-06
+  req:
+  - 411-R2
+  - 411-I1
+  - 411-Q-B
+  objective: Detection rules mapped to ATT&CK, severity weighted by GRC criticality
+  what: Detection rules mapped to ATT&CK, severity weighted by GRC criticality
+  why: 'Covers: 411-R2, 411-I1, 411-Q-B (see docs/REQUIREMENTS.md).'
+  steps:
+  - Sigma-style YAML rules + a small Python matcher on the normalized logs.
+  - Each rule has an ATT&CK ID.
+  - Severity = rule severity x asset criticality_tier from GRC.
+  tools: []
+  learn: []
+  deliverable: All three scenarios raise the right alerts; same rules on benign runs give few alerts.
+  acceptance:
+  - All three scenarios raise the right alerts; same rules on benign runs give few alerts.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: O-04
+  title: LLM/RAG triage with evidence-ID check
+  owner: Omar
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M3
+  week: W3
+  module: BLUE
+  effort_h: 8
+  deps:
+  - O-03
+  - G-01
+  req:
+  - 411-R2
+  - 411-X1
+  - BONUS-5
+  objective: LLM/RAG triage with evidence-ID check
+  what: LLM/RAG triage with evidence-ID check
+  why: 'Covers: 411-R2, 411-X1, BONUS-5 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Send the alert + related log events to the local LLM (role='triage').
+  - Answer must cite event IDs; code rejects any ID that does not exist.
+  - RAG over ATT&CK technique notes.
+  tools: []
+  learn: []
+  deliverable: Triage for each scenario cites only real event IDs (test with a fake ID).
+  acceptance:
+  - Triage for each scenario cites only real event IDs (test with a fake ID).
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: O-05
+  title: Explanation object + human approval gate
+  owner: Omar
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M3
+  week: W3
+  module: BLUE
+  effort_h: 6
+  deps:
+  - O-04
+  req:
+  - 411-X1
+  - 411-X2
+  - 411-G3
+  - 411-Q-C
+  - BONUS-6
+  objective: Explanation object + human approval gate
+  what: Explanation object + human approval gate
+  why: 'Covers: 411-X1, 411-X2, 411-G3, 411-Q-C, BONUS-6 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Every detection carries: rule/ML reason, top features (from Ganna''s SHAP), evidence events.'
+  - Low-impact actions run automatically; account disable / host isolation need approval.
+  - Never-block list (DC, gateway, GRC server).
+  tools: []
+  learn: []
+  deliverable: High-impact action waits for approval; a never-block asset is refused (test).
+  acceptance:
+  - High-impact action waits for approval; a never-block asset is refused (test).
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: O-06
+  title: 'Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC'
+  owner: Omar
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M4
+  week: W3-W4
+  module: BLUE
+  effort_h: 6
+  deps:
+  - O-05
+  - A-02
+  req:
+  - 411-I2
+  - 411-I3
+  - 411-V4
+  - 419-I3
+  objective: 'Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC'
+  what: 'Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC'
+  why: 'Covers: 411-I2, 411-I3, 411-V4, 419-I3 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Blue endpoint that receives Red findings (incl. chains) and stores them for correlation.
+  - Group alerts into incidents using X-Exercise-Run-ID and time.
+  - Compute MTTD, MTTC, MTTR.
+  - POST the incident to GRC /api/v1/incidents.
+  tools: []
+  learn: []
+  deliverable: GRC receives an incident linked to the Red finding's run_id.
+  acceptance:
+  - GRC receives an incident linked to the Red finding's run_id.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: O-07
+  title: Virtual patch tested by replaying Red's PoC
+  owner: Omar
+  support: []
+  priority: P1
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: BLUE
+  effort_h: 4
+  deps:
+  - Y-06
+  - H-07
+  req:
+  - 411-I2
+  objective: Virtual patch tested by replaying Red's PoC
+  what: Virtual patch tested by replaying Red's PoC
+  why: 'Covers: 411-I2 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Turn one Red finding into a ModSecurity rule.
+  - 'Replay Red''s JSON PoC: before = success, after = blocked.'
+  tools: []
+  learn: []
+  deliverable: Before/after evidence saved.
+  acceptance:
+  - Before/after evidence saved.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: O-08
+  title: 'Blue console page: alerts, explanations, approval queue'
+  owner: Omar
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: UI
+  effort_h: 5
+  deps:
+  - O-05
+  req:
+  - 411-V2
+  - 411-V3
+  - BONUS-3D
+  objective: 'Blue console page: alerts, explanations, approval queue'
+  what: 'Blue console page: alerts, explanations, approval queue'
+  why: 'Covers: 411-V2, 411-V3, BONUS-3D (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Streamlit page: alert list, explanation panel, approve/reject buttons, containment log.'
+  tools: []
+  learn: []
+  deliverable: An analyst can approve an action and see why it was proposed.
+  acceptance:
+  - An analyst can approve an action and see why it was proposed.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: O-09
+  title: Harden Blue's LLM against prompt injection in logs
+  owner: Omar
+  support: []
+  priority: P1
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M4
+  week: W4
+  module: AI-ML
+  effort_h: 3
+  deps:
+  - O-04
+  req:
+  - BONUS-5
+  - BONUS-6
+  objective: Harden Blue's LLM against prompt injection in logs
+  what: Harden Blue's LLM against prompt injection in logs
+  why: 'Covers: BONUS-5, BONUS-6 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Put an injection string inside a log message; check triage does not obey it.
+  tools: []
+  learn: []
+  deliverable: Test passes and is described in the report.
+  acceptance:
+  - Test passes and is described in the report.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: O-10
+  title: CNC 411 report, video, README (lead, with Hamza and Ganna)
+  owner: Omar
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M5
+  week: W4-W5
+  module: DOCS
+  effort_h: 10
+  deps:
+  - O-06
+  req:
+  - 411-R5
+  - 411-V1
+  - 411-V2
+  - 411-V3
+  - 411-V4
+  - 411-Q-A
+  - 411-Q-B
+  - 411-Q-C
+  - 411-Q-D
+  objective: CNC 411 report, video, README (lead, with Hamza and Ganna)
+  what: CNC 411 report, video, README (lead, with Hamza and Ganna)
+  why: 'Covers: 411-R5, 411-V1, 411-V2, 411-V3, 411-V4, 411-Q-A, 411-Q-B, 411-Q-C, 411-Q-D (see docs/REQUIREMENTS.md).'
+  steps:
+  - Answer §4 A-D; put the explainability + confusion matrix in the main body.
+  - Add the deployment guide (.env, API examples) and the division of work.
+  - 'Video: topology, 3 attacks, explanation with each detection, containment, HITL, export to GRC.'
+  tools: []
+  learn: []
+  deliverable: All members reviewed; PDF within page limit.
+  acceptance:
+  - All members reviewed; PDF within page limit.
+  issue: ''
+  pr: ''
+  evidence: ''
