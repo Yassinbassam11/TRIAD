@@ -113,7 +113,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -142,7 +142,7 @@
   - Proxy logs show the run ID of each request.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: docs/evidence/red/2026-12-04_targets-status_healthcheck-1796381958.txt
 - id: Y-05
   title: 'Execution tools: HTTP, headless browser, API, chat client, proxy log'
   owner: Yassin

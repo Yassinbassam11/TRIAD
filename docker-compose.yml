@@ -63,11 +63,6 @@ services:
     networks: [platform, lab_targets]     # needs to reach targets; allowlist enforced in code
     ports: ["127.0.0.1:8001:8000"]
 
-  oob-listener:                           # INF-09: out-of-band callback listener for XSS/SSRF oracles
-    build: ./lab/oob-listener
-    profiles: [red, targets, all]
-    networks: [lab_targets, platform]
-
   # ---------------------------------------------------------------- CNC 411 Blue
   blue-api:
     <<: *service-common
@@ -87,30 +82,296 @@ services:
     profiles: [grc, all]
     ports: ["127.0.0.1:8501:8501"]
 
-  # ---------------------------------------------------------------- Red targets (lab only)
-  juice-shop:
-    image: bkimminich/juice-shop:latest
-    profiles: [targets, all]
-    networks: [lab_targets]
-
-  # crAPI is multi-container. TODO INF-09: add its services here based on the official
-  # compose file (https://github.com/OWASP/crAPI/tree/develop/deploy/docker), attached to lab_targets only.
-
-  assist-llm:                             # RED-04: HorusMart Assistant chatbot target (Omar)
-    build: ./services/red/targets/assist
-    profiles: [targets, all]
-    networks: [lab_targets]
-
-  proxy:                                  # INF-09: nginx + ModSecurity CRS in front of targets; JSON logs incl. X-Exercise-Run-ID
+  # ---------------------------------------------------------------- Red targets (Y-04, lab only)
+  # Deliberately vulnerable. They sit ONLY on the internal lab_targets network with fixed IPs
+  # (docs/lab/LAB_SETUP.md section 4). The proxy is the only container that publishes ports.
+  # Manage with: python scripts/lab/targets.py up | down | reset | status
+  proxy:                                  # nginx + ModSecurity CRS; JSON logs include X-Exercise-Run-ID
     image: owasp/modsecurity-crs:nginx
     profiles: [targets, all]
     environment:
-      MODSEC_RULE_ENGINE: DetectionOnly   # set to On for RED-10 / BLU-09 tests
-      BACKEND: http://juice-shop:3000
+      MODSEC_RULE_ENGINE: DetectionOnly   # set to On for WAF / virtual patch tests
+      MODSEC_AUDIT_LOG: /var/log/modsecurity/audit/modsec.json
     volumes:
-      - proxy-logs:/var/log/nginx
-      - ./lab/proxy/virtual-patches:/etc/modsecurity.d/triad:ro   # BLU-09 virtual patches
-    networks: [lab_targets]
+      - ./lab/proxy/nginx/triad.conf:/etc/nginx/templates/conf.d/default.conf.template:ro
+      - proxy-logs:/var/log/modsecurity/audit   # this directory is writable by the image's nginx user
+      - ./lab/proxy/virtual-patches:/etc/modsecurity.d/triad:ro   # BLU-09 (not loaded until BLU-09 adds an Include)
+    ports:
+      - "127.0.0.1:8080:8080"             # Juice Shop
+      - "127.0.0.1:8081:8081"             # crAPI
+      - "127.0.0.1:8082:8082"             # chatbot
+      - "127.0.0.1:8088:8088"             # OOB listener
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/triad-healthz"]
+      interval: 10s
+      retries: 10
+    depends_on:
+      juice-shop: { condition: service_healthy }
+      crapi-web: { condition: service_healthy }
+      assist-llm: { condition: service_healthy }
+      oob-listener: { condition: service_healthy }
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.10 }
+      targets_edge: {}                    # needed to publish ports; an internal network cannot
+
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    profiles: [targets, all]
+    healthcheck:
+      test:
+        - CMD
+        - /nodejs/bin/node
+        - -e
+        - "fetch('http://localhost:3000/rest/admin/application-version').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 10s
+      retries: 30
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.20 }
+
+  assist-llm:                             # HorusMart Assistant: vulnerable RAG chatbot
+    build: ./services/red/targets/assist
+    profiles: [targets, all]
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      ASSIST_MODEL: ${ASSIST_MODEL:-qwen2.5:1.5b}
+      ASSIST_CANARY: ${ASSIST_CANARY:-HM-CANARY-7f3a9c}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/live')"]
+      interval: 10s
+      retries: 10
+    depends_on:
+      ollama: { condition: service_healthy }
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.40 }
+
+  ollama:                                 # model for the chatbot only (not the Red planner)
+    image: ollama/ollama:0.40.21
+    profiles: [targets, all]
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      retries: 10
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.41 }
+
+  oob-listener:                           # out-of-band callback listener for XSS/SSRF verifiers
+    build: ./lab/oob-listener
+    profiles: [red, targets, all]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      retries: 10
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.50 }
+
+  # --- crAPI: trimmed from OWASP/crAPI v1.1.6 deploy/docker/docker-compose.yml (without its chatbot).
+  # Images are pinned by digest because most of them have no final version tag.
+  # The passwords below are crAPI's public defaults inside an isolated lab, not secrets.
+  crapi-web:
+    image: crapi/crapi-web@sha256:b27d246c646bd33898e7d1d2095b6e7576c0993a7b81a73aa7386929493d7151
+    profiles: [targets, all]
+    environment:
+      COMMUNITY_SERVICE: crapi-community:8087
+      IDENTITY_SERVICE: crapi-identity:8080
+      WORKSHOP_SERVICE: crapi-workshop:8000
+      CHATBOT_SERVICE: 127.0.0.1:5002     # crAPI's chatbot is not deployed; nginx still needs a resolvable value
+      MAILHOG_WEB_SERVICE: mailhog:8025   # signup mails: http://127.0.0.1:8081/mailhog/
+      TLS_ENABLED: "false"
+    healthcheck:
+      test: curl 0.0.0.0:80/health
+      interval: 15s
+      timeout: 15s
+      retries: 15
+    depends_on:
+      crapi-identity: { condition: service_healthy }
+      crapi-community: { condition: service_healthy }
+      crapi-workshop: { condition: service_healthy }
+    mem_limit: 128m
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.30 }
+
+  crapi-identity:
+    image: crapi/crapi-identity@sha256:5d1db5b3ba8e02bc68711ec6fc4e35ed7cd8b87e63785ece9e7ff5b5e36c5260
+    profiles: [targets, all]
+    environment:
+      LOG_LEVEL: INFO
+      DB_NAME: crapi
+      DB_USER: admin
+      DB_PASSWORD: crapisecretpassword
+      DB_HOST: postgresdb
+      DB_PORT: "5432"
+      SERVER_PORT: "8080"
+      ENABLE_SHELL_INJECTION: "false"
+      ENABLE_LOG4J: "false"
+      JWT_SECRET: crapi
+      JWT_EXPIRATION: "604800000"
+      MAILHOG_HOST: mailhog
+      MAILHOG_PORT: "1025"
+      MAILHOG_DOMAIN: example.com
+      SMTP_HOST: smtp.example.com
+      SMTP_PORT: "587"
+      SMTP_EMAIL: user@example.com
+      SMTP_PASS: xxxxxxxxxxxxxx
+      SMTP_FROM: no-reply@example.com
+      SMTP_AUTH: "true"
+      SMTP_STARTTLS: "true"
+      API_GATEWAY_URL: https://api.mypremiumdealership.com
+      TLS_ENABLED: "false"
+      TLS_KEYSTORE_TYPE: PKCS12
+      TLS_KEYSTORE: classpath:certs/server.p12
+      TLS_KEYSTORE_PASSWORD: passw0rd
+      TLS_KEY_PASSWORD: passw0rd
+      TLS_KEY_ALIAS: identity
+    healthcheck:
+      test: /app/health.sh
+      interval: 15s
+      timeout: 15s
+      retries: 15
+    depends_on:
+      postgresdb: { condition: service_healthy }
+      mongodb: { condition: service_healthy }
+      mailhog: { condition: service_healthy }
+    mem_limit: 384m
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.31 }
+
+  crapi-community:
+    image: crapi/crapi-community@sha256:8ba0c7eda86ae065a673f1fa554d0109a24f25c5a8d65097ae024e5ee715c54e
+    profiles: [targets, all]
+    environment:
+      LOG_LEVEL: INFO
+      IDENTITY_SERVICE: crapi-identity:8080
+      DB_NAME: crapi
+      DB_USER: admin
+      DB_PASSWORD: crapisecretpassword
+      DB_HOST: postgresdb
+      DB_PORT: "5432"
+      SERVER_PORT: "8087"
+      MONGO_DB_HOST: mongodb
+      MONGO_DB_PORT: "27017"
+      MONGO_DB_USER: admin
+      MONGO_DB_PASSWORD: crapisecretpassword
+      MONGO_DB_NAME: crapi
+      TLS_ENABLED: "false"
+    healthcheck:
+      test: /app/health.sh
+      interval: 15s
+      timeout: 15s
+      retries: 15
+    depends_on:
+      postgresdb: { condition: service_healthy }
+      mongodb: { condition: service_healthy }
+      crapi-identity: { condition: service_healthy }
+    mem_limit: 192m
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.32 }
+
+  crapi-workshop:
+    image: crapi/crapi-workshop@sha256:d4d2d94d35a31e211b04d5a771881f5ae13e358e8fa0804463ae3bace05dd815
+    profiles: [targets, all]
+    environment:
+      LOG_LEVEL: INFO
+      IDENTITY_SERVICE: crapi-identity:8080
+      DB_NAME: crapi
+      DB_USER: admin
+      DB_PASSWORD: crapisecretpassword
+      DB_HOST: postgresdb
+      DB_PORT: "5432"
+      SERVER_PORT: "8000"
+      MONGO_DB_HOST: mongodb
+      MONGO_DB_PORT: "27017"
+      MONGO_DB_USER: admin
+      MONGO_DB_PASSWORD: crapisecretpassword
+      MONGO_DB_NAME: crapi
+      SECRET_KEY: crapi
+      API_GATEWAY_URL: https://api.mypremiumdealership.com
+      TLS_ENABLED: "false"
+      FILES_LIMIT: "1000"
+    healthcheck:
+      test: /app/health.sh
+      interval: 15s
+      timeout: 15s
+      retries: 15
+    depends_on:
+      postgresdb: { condition: service_healthy }
+      mongodb: { condition: service_healthy }
+      crapi-identity: { condition: service_healthy }
+      crapi-community: { condition: service_healthy }
+    mem_limit: 256m
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.33 }
+
+  postgresdb:                             # crAPI's own database (not the platform "postgres")
+    image: postgres:14
+    profiles: [targets, all]
+    command: ["postgres", "-c", "max_connections=500"]
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: crapisecretpassword
+      POSTGRES_DB: crapi
+    volumes:
+      - crapi-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready"]
+      interval: 15s
+      timeout: 15s
+      retries: 15
+    mem_limit: 256m
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.34 }
+
+  mongodb:
+    image: mongo:4.4
+    profiles: [targets, all]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: crapisecretpassword
+    volumes:
+      - crapi-mongo:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongo mongodb:27017/test --quiet
+      interval: 15s
+      timeout: 15s
+      retries: 15
+      start_period: 20s
+    mem_limit: 256m
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.35 }
+
+  mailhog:
+    image: crapi/mailhog@sha256:015c23f79d40c9dc1800cd0a458503b89aeda3b585a12c37d53829d6c7d61fdd
+    profiles: [targets, all]
+    user: root
+    environment:
+      MH_MONGO_URI: admin:crapisecretpassword@mongodb:27017
+      MH_STORAGE: mongodb
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "8025"]
+      interval: 15s
+      timeout: 15s
+      retries: 15
+    depends_on:
+      mongodb: { condition: service_healthy }
+    mem_limit: 128m
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.36 }
+
+  crapi-gateway:
+    image: crapi/gateway-service@sha256:97dade9daf0e758547b1686e2d3303c8c9b79838167f728a9211f0ee1f4622b0
+    profiles: [targets, all]
+    healthcheck:
+      test: bash -c 'echo -n "GET / HTTP/1.1\n\n" > /dev/tcp/127.0.0.1/443'
+      interval: 15s
+      timeout: 15s
+      retries: 15
+      start_period: 15s
+    mem_limit: 50m
+    networks:
+      lab_targets:
+        ipv4_address: 172.30.0.37
+        aliases: [api.mypremiumdealership.com]
 
   # ---------------------------------------------------------------- Mocks (INT-04)
   mock-grc:
@@ -123,10 +384,24 @@ services:
 networks:
   platform:
     driver: bridge
+    ipam:
+      config: [{ subnet: 172.31.0.0/24 }]
   lab_targets:
     driver: bridge
     internal: true        # NO internet access for targets (418 §6)
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
+          ip_range: 172.30.0.128/25   # automatic addresses (red-api) stay clear of the fixed ones
+  targets_edge:           # proxy only, so its ports can be published on 127.0.0.1
+    driver: bridge
+    ipam:
+      config: [{ subnet: 172.29.0.0/24 }]
 
 volumes:
   pgdata:
   proxy-logs:
+  crapi-pg:
+  crapi-mongo:
+  ollama-models:

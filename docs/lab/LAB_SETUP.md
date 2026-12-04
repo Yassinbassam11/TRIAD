@@ -42,10 +42,43 @@ Integrated demo: laptops connect through an isolated switch or an offline hotspo
 | lab-internal | 10.10.20.0/24 | 10.10.20.1 | 10.10.20.10 DC01 (horusmart.lab), 10.10.20.21 WS01, 10.10.20.30 LNX-APP01 |
 | lab-attack | 10.10.30.0/24 | 10.10.30.1 | 10.10.30.50 Kali |
 | lab-mgmt | 10.10.99.0/24 | 10.10.99.1 | 10.10.99.10 collector/platform, 10.10.99.2 FortiGate mgmt, 10.10.99.3 optional Cisco ASA (H-04) |
-| docker lab_targets | 172.30.0.0/24 | — | juice-shop, crapi, assist-llm, oob-listener |
+| docker lab_targets | 172.30.0.0/24 (internal) | 172.30.0.1 | Red targets, fixed IPs below |
 | docker platform | 172.31.0.0/24 | — | postgres, apis |
+| docker targets_edge | 172.29.0.0/24 | — | proxy only (publishes its ports) |
 
 Red allowlist (Y-03): `127.0.0.0/8`, `::1/128`, `10.10.10.0/24`, `10.10.20.0/24`, `172.30.0.0/24`. Nothing else.
+
+### 4.1 Red targets (Y-04)
+
+| IP (lab_targets) | Service | From the host (through the proxy) | From a container on lab_targets |
+|---|---|---|---|
+| 172.30.0.10 | proxy (nginx + ModSecurity, DetectionOnly) | — | — |
+| 172.30.0.20 | juice-shop | http://127.0.0.1:8080 | http://proxy:8080 |
+| 172.30.0.30 | crapi-web | http://127.0.0.1:8081 (mail: `/mailhog/`) | http://proxy:8081 |
+| 172.30.0.40 | assist-llm (chatbot) | http://127.0.0.1:8082 | http://proxy:8082 |
+| 172.30.0.50 | oob-listener (port 8080) | http://127.0.0.1:8088 | http://proxy:8088 |
+| 172.30.0.31–.37 | crapi-identity, -community, -workshop, postgresdb, mongodb, mailhog, crapi-gateway | — | — |
+| 172.30.0.41 | ollama (chatbot model) | — | — |
+
+Red sends traffic to the proxy, not to the target IPs, so that every request is logged with its `X-Exercise-Run-ID`. Targets call the OOB listener directly at `http://172.30.0.50:8080/<token>`; read the result with `GET /hits?token=<token>`. Proxy logs are in the `proxy-logs` volume (`access.json`, `modsec.json`).
+
+**First time (needs internet):**
+
+1. Limit WSL2 memory: put the two lines `[wsl2]` and `memory=8GB` in `%UserProfile%\.wslconfig`, then run `wsl --shutdown`.
+2. Copy `.env.example` to `.env`.
+3. `python scripts/lab/targets.py pull-model`
+4. `python scripts/lab/targets.py up` (downloads and builds the images)
+
+**Every session** (`make targets-up` etc. do the same):
+
+| Command | What it does |
+|---|---|
+| `python scripts/lab/targets.py up` | Start all targets and wait until healthy |
+| `python scripts/lab/targets.py status` | PASS/FAIL per container, IP, URL, run-ID logging and isolation |
+| `python scripts/lab/targets.py down` | Stop, keep data |
+| `python scripts/lab/targets.py reset` | Fresh targets; keeps the platform DB, proxy logs and model |
+
+The targets are deliberately vulnerable. Never publish their ports on anything other than 127.0.0.1.
 
 ## 5. Windows domain (H-03)
 
