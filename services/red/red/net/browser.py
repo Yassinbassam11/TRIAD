@@ -15,7 +15,8 @@ from contextlib import asynccontextmanager
 from typing import Final
 
 import httpx
-from playwright.async_api import BrowserContext, Playwright, Request, Route, WebSocketRoute
+from playwright.async_api import BrowserContext, Playwright, Request, Route, WebSocketRoute, async_playwright
+from playwright.async_api import Error as BrowserError  # noqa: F401 - for callers outside red.net
 
 from red.net.http import AsyncScopedTransport
 from red.scope import ScopeGuard, ScopeViolation
@@ -29,8 +30,12 @@ BROWSER_ARGS: Final = (
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
 )
 _REDIRECTS: Final = frozenset({301, 302, 303, 307, 308})
-# The body we hand back is already decoded and complete.
-_DROP_RESPONSE_HEADERS: Final = frozenset({"content-encoding", "content-length", "transfer-encoding", "connection"})
+# Set only on the page that stands in for a navigation redirect, so a caller can wait past it.
+REDIRECT_MARKER: Final = "x-triad-redirect"
+# The body we hand back is already decoded and complete. A target cannot fake the marker.
+_DROP_RESPONSE_HEADERS: Final = frozenset(
+    {"content-encoding", "content-length", "transfer-encoding", "connection", REDIRECT_MARKER}
+)
 
 
 def _response_headers(response: httpx.Response) -> dict[str, str]:
@@ -55,7 +60,7 @@ async def _redirect(route: Route, request: Request, response: httpx.Response, tr
         return
 
     # Start a new navigation, which is intercepted and checked like any other.
-    headers = {"content-type": "text/html; charset=utf-8"}
+    headers = {"content-type": "text/html; charset=utf-8", REDIRECT_MARKER: "1"}
     cookies = _response_headers(response).get("set-cookie")
     if cookies:
         headers["set-cookie"] = cookies
@@ -90,10 +95,14 @@ async def _handle(route: Route, request: Request, transport: AsyncScopedTranspor
 
 @asynccontextmanager
 async def scoped_browser_context(
-    playwright: Playwright, run_id: str, *, guard: ScopeGuard | None = None
+    playwright: Playwright,
+    run_id: str,
+    *,
+    guard: ScopeGuard | None = None,
+    inner: httpx.AsyncBaseTransport | None = None,
 ) -> AsyncIterator[BrowserContext]:
     """The only way the Red agent opens a browser."""
-    transport = AsyncScopedTransport(run_id, guard)
+    transport = AsyncScopedTransport(run_id, guard, inner)
 
     async def handle(route: Route, request: Request) -> None:
         await _handle(route, request, transport)
@@ -113,3 +122,15 @@ async def scoped_browser_context(
     finally:
         await browser.close()
         await transport.aclose()
+
+
+@asynccontextmanager
+async def scoped_browser_session(
+    run_id: str, *, guard: ScopeGuard | None = None, inner: httpx.AsyncBaseTransport | None = None
+) -> AsyncIterator[BrowserContext]:
+    """scoped_browser_context() for code outside red.net, which may not import Playwright."""
+    async with (
+        async_playwright() as playwright,
+        scoped_browser_context(playwright, run_id, guard=guard, inner=inner) as context,
+    ):
+        yield context
