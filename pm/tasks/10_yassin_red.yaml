@@ -148,7 +148,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W1 Foundations
   milestone: M2
   week: W1-W2
@@ -174,7 +174,7 @@
   acceptance:
   - Each tool works against one target and its traffic appears in the proxy log.
   issue: ''
-  pr: ''
+  pr: '#5'
   evidence: docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.txt
 - id: Y-06
   title: Web & session attacks with verifiers
