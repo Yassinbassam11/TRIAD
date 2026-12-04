@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TASK_DIR = Path(__file__).resolve().parent / "tasks"
 DEFAULT_MODELS = ["qwen3.5:4b", "qwen3.5:9b", "gemma4:e4b-it-qat", "llama3.2:3b"]
 DEFAULT_EMBED = ["qwen3-embedding:0.6b", "nomic-embed-text"]
-TASKS = ["red", "blue", "grc"]
+TASKS = ["red", "red_v2", "blue", "grc"]  # red_v2 = same items, v2 prompt (see red.json)
 START, END = "<!-- BENCH:START -->", "<!-- BENCH:END -->"
 
 
@@ -69,6 +69,7 @@ def score_grc(item: dict[str, Any], out: dict[str, Any]) -> bool:
 
 SCORERS: dict[str, Callable[[dict[str, Any], dict[str, Any]], bool]] = {
     "red": score_red,
+    "red_v2": score_red,
     "blue": score_blue,
     "grc": score_grc,
 }
@@ -76,6 +77,9 @@ SCORERS: dict[str, Callable[[dict[str, Any], dict[str, Any]], bool]] = {
 
 # ---------- small helpers ----------
 def load_task(name: str) -> dict[str, Any]:
+    if name == "red_v2":  # same items and scoring as red, only the system prompt differs
+        task = load_task("red")
+        return task | {"task": "red_v2", "system": task["system_v2"]}
     return json.loads((TASK_DIR / f"{name}.json").read_text(encoding="utf-8"))
 
 

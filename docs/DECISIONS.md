@@ -68,7 +68,7 @@
 ## D-006 — Benchmark-based model choice
 
 - **Choice:** AI-01 compares 3–4 open-weight models on Red/Blue/GRC task sets (JSON validity, accuracy, latency, memory). Results recorded in `docs/evidence/llm_benchmark.md`.
-- **Status:** Proposed. **Outcome:** to be filled after AI-01.
+- **Status:** Proposed. **Outcome (AI-01, run 2026-12-04_llmbench_024733):** `qwen3.5:4b` for planner, triage and GRC (23/30 correct, 30/30 valid JSON, p50 1.93 s, fully in 6 GB VRAM), with `LLM_REASONING_EFFORT=none`; `nomic-embed-text` for embeddings (recall@1 0.80, MRR 0.900, 768 dims). Red planner accuracy is low for all models (best 5/10), so planner output must pass deterministic checks. Evidence: `docs/evidence/llm_benchmark.md`.
 
 ## D-007 — Fluent Bit as the only agent
 
