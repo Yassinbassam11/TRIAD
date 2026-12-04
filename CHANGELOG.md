@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-04 — feature — Red lab targets (Y-04)
+
+- `docker-compose.yml`: Juice Shop, crAPI, vulnerable chatbot with its own Ollama, OOB listener and a ModSecurity proxy, all with fixed IPs on the internal 172.30.0.0/24 network; ports on 127.0.0.1 only.
+- `scripts/lab/targets.py` (`up | down | reset | status | pull-model`). Usage and IP table: `docs/lab/LAB_SETUP.md` section 4.1.
+
 ### 2026-12-04 — plan — Final 5-week plan loaded (D-022)
 
 - Replaced the 8-week / 77-task registry with the final plan: 58 tasks + 5 team-wide items (T-01..T-05), 5 weeks (W1 = 6–12 Dec 2026), milestones M0..M5. Planned P0+P1 hours: Yassin 86, Ahmed 72, Hamza 68, Ganna 68, Omar 64.
