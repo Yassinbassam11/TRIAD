@@ -1,18 +1,19 @@
 # PROGRESS.md — Project Progress Dashboard
 
-> **Last updated:** 2026-11-30 (baseline + repository created)
+> **Last updated:** 2026-12-04 (final 5-week plan loaded)
 > **Updated by:** Yassin (with AI assistance)
-> **Current phase:** Phase 1 — Foundations (week W1 has not started yet)
-> **Next milestone:** M1 — Foundations ready (end of W1)
-> **Final deadline:** ❓ Unknown — confirm with instructor (PM-02). Plan uses relative weeks W1–W8.
+> **Current phase:** Before W1 (W1 starts 6 Dec 2026)
+> **Next milestone:** M1 — Foundations ready (end W1)
+> **Final deadline:** ❓ Unknown — confirm with the instructor (Y-01). Plan uses W1–W5.
 
 ## Baseline statement (confirmed facts only)
 
 - ✅ Confirmed: proposal, team contract and five individual backgrounds exist (dated 24 Nov 2026).
-- ❓ Not yet confirmed: that the Steps 1–3 package was submitted and the contract signed by all five (PM-00 is "In Review").
-- ✅ Confirmed: private repository https://github.com/Yassinbassam11/TRIAD created; planning package uploaded to `main` (INF-01 In Progress).
-- ⬜ No implementation work is recorded yet. All other implementation tasks are "Not Started".
-- All percentages below are computed by `scripts/pm/generate.py`. They are 0% because nothing is completed yet — this is correct, not a placeholder.
+- ❓ Not confirmed: that the proposal package was submitted and the contract signed by all five (T-02 is In Review).
+- ✅ Confirmed: private repository https://github.com/Yassinbassam11/TRIAD exists. GitHub setup is In Progress (H-01).
+- 🟨 G-01 (LLM benchmark) is In Review: branch `feature/int-llm-benchmark`, PR #1 open, not merged.
+- ⬜ Everything else is Not Started.
+- Percentages are computed by `scripts/pm/generate.py`. They are 0% because nothing is Completed yet.
 
 ## How progress is calculated
 
@@ -26,34 +27,32 @@
 | Milestone | Target | Exit criteria | Status |
 |---|---|---|---|
 | M0 Proposal package | Before W1 | Package submitted, contract signed | 🟨 Awaiting confirmation |
-| M1 Foundations ready | End W1 | Repo + CI, contracts v1 frozen, hardware plan, HorusMart assets, LLM serving | ⬜ |
-| M2 Walking skeleton | End W2 | Stub event flows GRC→Red→Blue→GRC in Docker; targets + lab VMs up; preflight passes | ⬜ |
-| M3 Standalone MVPs | End W4 | Red: verified findings in 2+ domains; Blue: 1 scenario detected+explained+contained; GRC: upload→mapping report, risk register updates from mocks | ⬜ |
-| M4 Integrated, feature-complete | End W6 | Purple run passes 3×; all P0 tasks completed | ⬜ |
-| M5 Evaluated & rehearsed | End W7 | Metrics, fault tests, drafts of 3 reports, rehearsal 1 done | ⬜ |
-| M6 Submitted & defended | W8 | All packages submitted with receipts; defenses done | ⬜ |
+| M1 Foundations ready | End W1 | Repo + CI, contracts v1 frozen, lab host decided, Red targets up, assets drafted, LLM client | ⬜ |
+| M2 Walking skeleton | End W2 | Stub event flows GRC→Red→Blue→GRC; lab VMs and logs up; first web attacks verified | ⬜ |
+| M3 Standalone MVPs | End W3 | Red: verified findings; Blue: one scenario detected, explained, contained; GRC: mapping + risk register | ⬜ |
+| M4 Integrated, feature-complete | End W4 | Purple run passes 3 times; all P0 tasks done; confusion matrix ready | ⬜ |
+| M5 Evaluated, rehearsed, submitted | End W5 | Reports, videos, repos submitted; rehearsals done | ⬜ |
 
 ## Recent achievements
 
-- 2026-11-30 — Planning package uploaded to the GitHub repository (INF-01 steps 1–2 done).
-- 2026-11-29 — Initial project plan, task registry and repository package prepared (not yet approved by the team).
+- 2026-12-04 — Final 5-week plan loaded into the task registry (63 tasks incl. team-wide items).
+- 2026-11-30 — Repository created and planning package uploaded.
 
 ## Current blockers
 
 | # | Blocker | Affects | Owner | Since | Action |
 |---|---|---|---|---|---|
-| B-1 | Final deadlines and defense date unknown | Whole roadmap | Yassin | 2026-11-29 | Ask instructor (PM-02) |
-| B-2 | Hardware capacity unknown (lab needs ~28–32 GB RAM total) | INF-05, INF-06, AI-01 | Hamza | 2026-11-29 | Hardware inventory (INF-03) |
+| B-1 | Final deadlines and defense date unknown | Whole roadmap | Yassin | 2026-11-29 | Ask instructor (Y-01) |
+| B-2 | Hamza's real specs not confirmed (16 GB RAM, 30+ GB free expected) | H-02 | Hamza | 2026-12-04 | Confirm in H-02 |
 
 ## Immediate next actions
 
-- [ ] Yassin — share this package with the team and schedule the kick-off (PM-01).
-- [ ] Everyone — read your own file in `pm/team/` and `docs/ARCHITECTURE.md` before the kick-off.
-- [ ] Everyone — post your hardware details (RAM, CPU, GPU, disk) for INF-03.
-- [ ] Yassin — send instructor questions (PM-02) right after the kick-off.
-- [ ] Yassin — move `setup/workflows/*.yml` to `.github/workflows/` and run the "PM generate" workflow (docs/GITHUB_SETUP.md §1).
-- [ ] Yassin — add the four teammates as collaborators (Write access).
-- [ ] Hamza — finish INF-01: labels, milestones, board, issues, branch protection.
+- [ ] Yassin — kick-off, approve `docs/PLAN.md`, send instructor questions (Y-01).
+- [ ] Yassin — move `setup/workflows/*.yml` to `.github/workflows/`, add collaborators, run the "PM generate" workflow.
+- [ ] Hamza — finish GitHub setup (H-01); confirm laptop specs (H-02).
+- [ ] Everyone — install your tools (T-01); fill GitHub usernames in `pm/github_users.yaml` and `.github/CODEOWNERS`.
+- [ ] Ganna and Yassin — review PR #1 and approve D-006. PR #1 must be rebased (see CHANGELOG).
+- [ ] Yassin — confirm the proposal package was submitted (T-02).
 
 <!-- AUTO:START - generated by scripts/pm/generate.py. Do not edit inside this block. -->
 _Generated content is added by the PM generate workflow._
