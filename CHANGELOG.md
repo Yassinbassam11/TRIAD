@@ -9,6 +9,16 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/lab/EVE_IMAGES.md`: EVE folder and disk names for OPNsense, Ubuntu, Kali, Windows Server and FortiGate (KVM build), upload from Omar's laptop, install-from-ISO and `qemu-img commit` steps.
 - `lab/eve/add_images.sh`: run on EVE as root; creates the empty install disks and runs `fixpermissions`.
+### 2026-12-05 — contract — Incident schema 0.2.0-draft from the Blue review (O-01, input to Y-02)
+
+- `incident.schema.json`: non-empty explanation arrays, UTC `Z` timestamps, approval needs approver + time, optional `approval.decision_id`, `gate`, `related_technique_ids`, and the `false_positive` status. All additions are optional (D-010).
+- Five new invalid examples; review notes and open questions in `docs/integration/reviews/O-01_blue_review.md`.
+### 2026-12-05 — feature — Mock peer services for standalone team runs (G-02)
+
+- `tests/mocks/mock_grc.py`: FastAPI mock of the GRC API. Serves the example asset profile; validates findings and incidents against `contracts/schemas` (envelope or bare payload), answers 202 accepted / 202 duplicate / 422 rejected, keeps a dead-letter list and logs every decision.
+- `tests/mocks/mock_red.py`, `mock_blue.py` (shared `emitter.py`): CLIs with `--scenario normal|duplicate|malformed|late` (+ `chain` for Red); the exit code says if the receiver answered as the contract says.
+- `docker-compose.yml`: `mock-grc` (profile `mocks`) builds from `tests/mocks` with `contracts/` as an extra context; port binds to `PLATFORM_BIND_IP`.
+- Open question: the `late` scenario (event_time 15 min old, must be accepted) is not defined in the contracts yet (Y-02).
 
 ### 2026-12-04 — infra — Services host base stack and preflight isolation check (H-02)
 
