@@ -201,7 +201,10 @@
   - XSS (reflected/stored) - verified by callback or browser alert hook.
   - SQLi - verified by boolean/time difference.
   - SSRF - verified by callback listener hit.
-  - CORS misconfig, clickjacking (missing frame headers), session fixation/hijacking checks.
+  - 'CORS misconfig, clickjacking (missing frame headers), session fixation/hijacking checks.
+    DONE: hijacking gap from the 2026-12-04 PR2 evidence closed -- red/verify/oracles/
+    session_hijack.py + session.run_hijack(), verified live on Juice Shop (a captured login
+    JWT is fully reusable from a second client that never logs in).'
   - A finding is only kept if its verifier passes.
   tools: []
   learn: []
@@ -211,7 +214,7 @@
   - A fake (unverified) finding is rejected in a test.
   issue: ''
   pr: ''
-  evidence: docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt
+  evidence: docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-20261205-6CF9C1.txt
 - id: Y-07
   title: Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
   owner: Yassin

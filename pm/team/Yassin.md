@@ -368,7 +368,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Depends on | [Y-05](../TASKS.md#y-05), [Y-04](../TASKS.md#y-04) |
 | Requirements | 418-D1, 418-Q-C, 418-R2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt |
+| Completion evidence | docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-20261205-6CF9C1.txt |
 
 **Objective.** Web & session attacks with verifiers
 
@@ -381,7 +381,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 - [ ] XSS (reflected/stored) - verified by callback or browser alert hook.
 - [ ] SQLi - verified by boolean/time difference.
 - [ ] SSRF - verified by callback listener hit.
-- [ ] CORS misconfig, clickjacking (missing frame headers), session fixation/hijacking checks.
+- [ ] CORS misconfig, clickjacking (missing frame headers), session fixation/hijacking checks. DONE: hijacking gap from the 2026-12-04 PR2 evidence closed -- red/verify/oracles/ session_hijack.py + session.run_hijack(), verified live on Juice Shop (a captured login JWT is fully reusable from a second client that never logs in).
 - [ ] A finding is only kept if its verifier passes.
 
 **Tools and knowledge.** —
