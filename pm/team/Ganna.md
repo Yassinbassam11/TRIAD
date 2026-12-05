@@ -43,7 +43,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | P0 | 🟨 In Review | W1 | 7 h | — | — |
-| [G-02](#g-02) | Mock peer services + example payloads | P0 | ⬜ Not Started | W1 | 4 h | Y-02 | — |
+| [G-02](#g-02) | Mock peer services + example payloads | P0 | 🟨 In Review | W1 | 4 h | Y-02 | — |
 | [G-03](#g-03) | Labelled dataset from the lab (split by run) | P0 | ⬜ Not Started | W2-W3 | 8 h | O-02, H-06 | — |
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | P0 | ⬜ Not Started | W2 | 6 h | G-01 | — |
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | P0 | ⬜ Not Started | W3 | 8 h | G-03 | — |
@@ -121,14 +121,14 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
 | Estimated effort | 4 h |
 | Depends on | [Y-02](../TASKS.md#y-02) |
 | Requirements | 418-R5, 411-R5, 419-R5, BONUS-3C (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), mock_red and mock_blue CLIs with scenarios normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live mock_grc (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27 passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker image build not yet verified. |
 
 **Objective.** Mock peer services + example payloads
 
