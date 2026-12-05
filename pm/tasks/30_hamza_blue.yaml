@@ -16,7 +16,9 @@
   - BONUS-2
   - ADMIN-02
   objective: Finish GitHub setup (labels, board, branch protection, CI workflows)
-  what: 'Repo created and package uploaded (evidence: GitHub repo Yassinbassam11/TRIAD).'
+  what: 'Progress: CI workflows active and green on PR #9 (lint, contracts, pm-check, secrets, tests); 22 labels
+    and milestones M0-M5 created; board https://github.com/users/33hamza33/projects/1 with Status columns and
+    Priority/Week/Course/Effort fields. Left: branch protection on main needs Yassin (Admin); Hamza has Write.'
   why: 'Covers: BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md).'
   steps:
   - Move setup/workflows/*.yml to .github/workflows/.
@@ -27,7 +29,7 @@
   acceptance:
   - CI runs on a PR; main needs 1 review.
   issue: ''
-  pr: ''
+  pr: '#9'
   evidence: ''
 - id: H-02
   title: Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
