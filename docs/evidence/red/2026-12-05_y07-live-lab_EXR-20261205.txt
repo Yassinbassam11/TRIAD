@@ -1,0 +1,59 @@
+script: TRIAD_LAB=1 pytest services/red/tests/test_y07_lab.py services/red/tests/test_web_lab.py -m lab
+date: 2026-12-05
+task: Y-07 (all four items), re-validating Y-06 together to confirm no regression
+
+Lab: python scripts/lab/targets.py up -> 22/22 checks passed (all 13 containers healthy,
+     lab_targets isolated, targets cannot reach the internet).
+
+Unit tests: python -m pytest services/red/tests -m "unit or contract" -q
+  -> 230 passed, 13 deselected (11 lab/slow Y-06 + 2 new Y-07 lab tests)
+Lint: python -m ruff check . -> All checks passed
+
+New file: services/red/tests/test_y07_lab.py (pattern copied from test_web_lab.py).
+
+Live run 1: run_id=EXR-20261205-548401 (test_bola_param_tampering_and_workflow_bypass_verify_on_juice_shop)
+  bola=verified
+    observed: victim_own: status=200 owner=35; attacker_own: status=200 owner=34; cross: status=200 owner=35
+  param_tampering=verified
+    observed: POST status=200 accepted=True; stored_quantity=-5 (sent -5); subtotal=-9.95 vs valid_subtotal=1.99
+  workflow_bypass=verified
+    observed: before: status=200 items=1; final_step: status=200 confirmation='11c5-ddd691cfda79a156'; after: status=200 items=0
+  flows: evidence/red/EXR-20261205-548401/flows.jsonl (local, not committed: holds credentials)
+
+Live run 2: run_id=EXR-20261205-BCCFF0 (test_token_checks_on_crapi)
+  CWE-347 (weak JWT, alg=none) = verified
+    observed: baseline(no token): status=404 claim=None;
+              forged(alg=none): status=200 claim='jwt-t51bb9d1f877307c2@horusmart.lab'
+  CWE-285 (exposed workshop management endpoint / BFLA) = verified
+    observed: status=200 record_count=15
+  CWE-598 (token in URL query string) = correctly NOT verified (negative control)
+    observed: baseline(no token): status=404 claim=None; query-string token: status=404 claim=None
+    crAPI's dashboard endpoint does not fall back to a query-string token at all, so the
+    engine's own baseline/attempt pair both return the same 404 -- the right outcome, not a bug.
+    The proxy access log still shows the raw token sitting in the request URI
+    (GET /identity/api/v2/user/dashboard?token=eyJhbGci...), which is the concrete evidence
+    for *why* this check exists even where this particular endpoint happens not to be
+    vulnerable to it: a token placed in a URL ends up in that log regardless.
+  flows: evidence/red/EXR-20261205-BCCFF0/flows.jsonl (local, not committed: holds credentials)
+
+Fix made during this live run (not caught by the mocked unit tests):
+  - crAPI's /identity/api/auth/signup requires each account's phone number to be globally
+    unique; a hard-coded number collided across the three token checks and across repeated
+    runs, which made every crAPI account registration fail with 403. Changed
+    red/domains/web/token_checks.py to generate a random 10-digit number per signup.
+  - crAPI's dashboard endpoint refuses an unauthenticated request with 404 ("Given Email is
+    not registered!"), not 401/403 as assumed. Changed AlgNoneJwtOracle and TokenInUrlOracle
+    (services/red/red/verify/oracles/token_checks.py) to judge the baseline by whether its
+    body already leaked the real account's claim, not by its status code -- a stricter and
+    more portable check than the original "baseline.status in (401, 403)".
+  - Confirmed real crAPI JWTs are RS256-signed (not HS256): the alg=none forgery path never
+    needed to know or crack a signing key, which is why it still worked unmodified.
+
+Confirmed no regression: Y-06's two existing lab tests (test_web_lab.py) still pass in the
+same session -- sqli/ssrf/xss verified on Juice Shop, crAPI clickjacking verified, Juice
+Shop CORS/framing/session-fixation correctly NOT verified (negative controls unchanged).
+
+Y-07 deliverable ("at least one verified finding per item on crAPI or Juice Shop, with
+request/response evidence") is now met for all four items with live evidence, not just unit
+tests against a mock. Status left at "In Progress" pending PR review, matching how Y-06 was
+left after its own live validation.

@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-05 — feature — Red business-logic & API attack engines (Y-07)
+
+- `red/domains/web/{bola,param_tampering,workflow_bypass}.py` + matching `red/verify/oracles/`: BOLA on Juice Shop's basket endpoint (cross-account read, owner-marker oracle), unvalidated negative basket quantity (subtotal-mismatch oracle), checkout that completes with the address/payment step skipped (before/after basket-state oracle).
+- `red/domains/web/token_checks.py` + `red/verify/oracles/token_checks.py`: three checks against crAPI — `alg: none` JWT forgery, token accepted from a URL query string, and an ordinary (non-admin) account reading the workshop management endpoint (BFLA). `run()` returns whichever the oracles verify.
+- All four verified live against the running lab (`services/red/tests/test_y07_lab.py`, `TRIAD_LAB=1`): BOLA, parameter tampering and workflow bypass on Juice Shop; weak JWT and the exposed management endpoint on crAPI. Token-in-URL correctly does not verify there (crAPI never falls back to a query-string token) — reported as a negative control, not a gap.
+- Unit tests only used mocked transports; the live run caught two real gaps the mocks could not: crAPI requires a unique phone number per signup, and its dashboard endpoint refuses an unauthenticated request with 404, not 401/403 (the two token-check oracles now judge the baseline by whether its body leaked the real claim, not by status code).
+- Evidence: `docs/evidence/red/2026-12-05_y07-bola_unit.txt`, `docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt`.
+
 ### 2026-12-05 — infra — EVE-NG image folders and upload steps (H-03, in progress)
 
 - `docs/lab/EVE_IMAGES.md`: EVE folder and disk names for OPNsense, Ubuntu, Kali, Windows Server and FortiGate (KVM build), upload from Omar's laptop, install-from-ISO and `qemu-img commit` steps.
