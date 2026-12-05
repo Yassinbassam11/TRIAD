@@ -72,7 +72,6 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ### What I am waiting for (dependencies owned by others)
 
-- Y-04 needs **H-02** (Hamza, In Progress)
 - Y-09 needs **G-01** (Ganna, In Review)
 - Y-08 needs **G-01** (Ganna, In Review)
 - T-03 needs **G-12** (Ganna, Not Started)
