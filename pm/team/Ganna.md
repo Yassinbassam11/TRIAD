@@ -128,7 +128,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Depends on | [Y-02](../TASKS.md#y-02) |
 | Requirements | 418-R5, 411-R5, 419-R5, BONUS-3C (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), mock_red and mock_blue CLIs with scenarios normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live mock_grc (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27 passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker image build not yet verified. |
+| Completion evidence | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), mock_red and mock_blue CLIs with scenarios normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live mock_grc (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27 passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker: compose profile mocks builds triad-mock-grc; in containers mock_red malformed -> 422 dead-lettered, duplicate -> 202 duplicate; runs as non-root user. |
 
 **Objective.** Mock peer services + example payloads
 

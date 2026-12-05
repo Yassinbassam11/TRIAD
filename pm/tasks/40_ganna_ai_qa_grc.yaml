@@ -104,7 +104,9 @@
   evidence: 'Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), mock_red and mock_blue CLIs with scenarios
     normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live
     mock_grc (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27
-    passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker image build not yet verified.'
+    passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker: compose profile mocks builds
+    triad-mock-grc; in containers mock_red malformed -> 422 dead-lettered, duplicate -> 202 duplicate; runs as
+    non-root user.'
 - id: G-03
   title: Labelled dataset from the lab (split by run)
   owner: Ganna
