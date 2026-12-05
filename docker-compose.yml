@@ -371,12 +371,16 @@ services:
         ipv4_address: 172.30.0.37
         aliases: [api.mypremiumdealership.com]
 
-  # ---------------------------------------------------------------- Mocks (INT-04)
+  # ---------------------------------------------------------------- Mocks (G-02)
+  # mock_red / mock_blue are CLIs in the same image, e.g.:
+  #   docker compose --profile mocks run --rm mock-grc python mock_red.py --scenario malformed --url http://mock-grc:8000
   mock-grc:
-    build: ./tests/mocks
-    command: ["uvicorn", "mock_grc:app", "--host", "0.0.0.0", "--port", "8000"]
+    build:
+      context: ./tests/mocks
+      additional_contexts:
+        contracts: ./contracts
     profiles: [mocks]
-    ports: ["127.0.0.1:8013:8000"]
+    ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:8013:8000"]
     networks: [platform]
 
 networks:
