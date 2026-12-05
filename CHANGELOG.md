@@ -12,6 +12,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `scripts/preflight.py` (`make preflight`): PASS/FAIL/SKIP checks for internal networks, container egress, port bindings, SOAR hosts in lab ranges, `.env` not tracked, DB roles and pgvector; `--exercise` proves the host is offline. Unit tests in `tests/infra/`.
 - `.gitattributes`: `.sh`, `.sql` and `.conf` keep LF so container scripts work after a Windows checkout.
 - Evidence from the services host: `docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt` and `docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt` (10 passed, 0 failed).
+### 2026-12-04 — infra — GitHub setup: CI active, labels, milestones, board (H-01)
+
+- CI workflows moved to `.github/workflows/`; `ci.yml` runs on every PR. The gitleaks job now has `pull-requests: read` (it failed with 403 without it). `pm-generate.yml` is manual only because `main` will be protected.
+- 22 labels from `scripts/github/labels.json`; milestones M0–M5 with end-of-week due dates from `docs/PLAN.md`.
+- Board "TRIAD" (https://github.com/users/33hamza33/projects/1): Status Backlog/Ready/In Progress/In Review/Blocked/Done; fields Priority, Week, Course, Effort (h).
+- Still open: branch protection on `main` (needs the repo owner).
 
 ### 2026-12-04 — feature — Red CORS, clickjacking and session-fixation checks, PR2 (Y-06)
 

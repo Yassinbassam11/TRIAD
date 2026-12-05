@@ -86,12 +86,12 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 3 h |
 | Depends on | None |
 | Requirements | BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #9 |
 | Completion evidence | — |
 
 **Objective.** Finish GitHub setup (labels, board, branch protection, CI workflows)
 
-**What needs to be done.** Repo created and package uploaded (evidence: GitHub repo Yassinbassam11/TRIAD).
+**What needs to be done.** Progress: CI workflows active and green on PR #9 (lint, contracts, pm-check, secrets, tests); 22 labels and milestones M0-M5 created; board https://github.com/users/33hamza33/projects/1 with Status columns and Priority/Week/Course/Effort fields. Left: branch protection on main needs Yassin (Admin); Hamza has Write.
 
 **Why it is necessary.** Covers: BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md).
 
