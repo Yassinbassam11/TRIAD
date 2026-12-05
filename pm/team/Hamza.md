@@ -123,12 +123,12 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 6 h |
 | Depends on | None |
 | Requirements | 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #10 |
 | Completion evidence | — |
 
 **Objective.** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
 
-**What needs to be done.** Progress: hardware recorded (docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt). Base stack runs on the services host and preflight passes 10/0/2 skipped (docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt). Branch feature/infra-compose-base; PR still to open.
+**What needs to be done.** Progress: hardware recorded (docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt). Base stack runs on the services host and preflight passes 10/0/2 skipped (docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt). PR #10.
 
 **Why it is necessary.** Covers: 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md).
 

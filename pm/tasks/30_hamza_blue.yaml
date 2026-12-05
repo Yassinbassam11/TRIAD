@@ -48,7 +48,7 @@
   objective: Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
   what: 'Progress: hardware recorded (docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt). Base stack
     runs on the services host and preflight passes 10/0/2 skipped (docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt).
-    Branch feature/infra-compose-base; PR still to open.'
+    PR #10.'
   why: 'Covers: 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md).'
   steps:
   - 'Hosts are decided: EVE on Omar''s laptop, services on Hamza''s laptop. Confirm your own specs with the same
@@ -62,7 +62,7 @@
   acceptance:
   - '`docker compose up` starts the base stack; the isolation check passes.'
   issue: ''
-  pr: ''
+  pr: '#10'
   evidence: ''
 - id: H-03
   title: 'Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali'
