@@ -49,7 +49,9 @@ def test_web_attacks_verify_on_juice_shop():
 
 
 def test_header_and_session_checks_on_the_lab():
-    """Juice Shop is the negative control; crAPI's front page is the live clickjacking positive."""
+    """Juice Shop is the negative control for CORS/framing/fixation; crAPI's front page is the
+    live clickjacking positive; Juice Shop's own JWT is the live session-hijacking positive --
+    its login token is fully reusable from a second client that never logs in."""
     run_id = _run_id()
     flows = FlowLog(REPO_ROOT / "evidence" / "red")
 
@@ -61,10 +63,13 @@ def test_header_and_session_checks_on_the_lab():
         juice_framing = clickjacking.run(http)
         crapi_framing = clickjacking.run(http, base_url=CRAPI)
     juice_fixation = session.run(new_http)
+    juice_hijack = session.run_hijack(new_http)
 
     assert juice_cors is None, "Juice Shop sends '*' without credentials: must not verify"
     assert juice_framing is None, "Juice Shop sends X-Frame-Options SAMEORIGIN: must not verify"
     assert juice_fixation is None, "Juice Shop sets no pre-login session cookie: must not verify"
     assert crapi_framing is not None, "crAPI front page has no framing headers: should verify"
+    assert juice_hijack is not None, "Juice Shop's own JWT should be fully reusable from another client"
     print(f"\nrun_id={run_id} crapi_clickjacking={crapi_framing.verdict.value} flows={flows.path(run_id)}")
     print(f"observed: {crapi_framing.proof.observed}")
+    print(f"juice_hijack={juice_hijack.verdict.value} observed: {juice_hijack.proof.observed}")

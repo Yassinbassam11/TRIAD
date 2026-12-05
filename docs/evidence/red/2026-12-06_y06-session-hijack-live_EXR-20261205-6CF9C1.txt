@@ -1,0 +1,46 @@
+script: TRIAD_LAB=1 pytest services/red/tests/test_web_lab.py services/red/tests/test_y07_lab.py -m lab
+date: 2026-12-06
+task: Y-06 (closes the session-hijacking gap carried forward from
+      docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt)
+
+New code (unit-tested separately, see test_session_hijack.py):
+  - red/verify/oracles/session_hijack.py: SessionHijackOracle. Verifies only when a second,
+    independent client with no token of its own does NOT already see the victim's data
+    (baseline) but DOES the moment it replays the victim's exact captured token.
+  - red/domains/web/session.py: run_hijack(). Victim logs in for real (capturing the live
+    token its own login issues), confirms that token grants the victim their own access, then
+    a second HttpTool session -- which never logs in -- sends a baseline (no token) and a
+    replay (the captured token) to the same protected endpoint.
+
+Lab: python scripts/lab/targets.py status -> 22/22 passed (already up from the Y-07 session).
+
+Unit tests: python -m pytest services/red/tests -m "unit or contract" -q
+  -> 236 passed, 13 deselected
+Lint: python -m ruff check . -> All checks passed
+
+Change to test_web_lab.py: test_header_and_session_checks_on_the_lab now also calls
+session.run_hijack(new_http) and asserts it verifies on Juice Shop.
+
+Live run: run_id=EXR-20261205-6CF9C1 (test_header_and_session_checks_on_the_lab)
+  juice_hijack=verified
+    observed: baseline(no token): status=200 access=False; replay(captured token): status=200 access=True
+  (same run also reconfirmed: juice_cors=None, juice_framing=None, juice_fixation=None/
+  inconclusive, crapi_framing=verified -- all unchanged from the 2026-12-04 PR2 evidence)
+
+Manual probe behind this result (GET /rest/user/whoami on Juice Shop):
+  - with the victim's own just-issued token: 200 {"user":{"id":39,"email":"hijacktest1@...",...}}
+  - with no token at all:                    200 {"user":{}}                (no email -> no access)
+  - a second client replaying the identical token: 200 {"user":{"id":39,"email":"hijacktest1@...",...}}
+  i.e. Juice Shop's login JWT is a bare bearer credential with no binding to the client that
+  obtained it -- anyone who captures it (XSS, a leaked log, a MITM'd connection, etc.) can use
+  it exactly as the victim, with no detectable difference server-side. This is the textbook
+  session-hijacking / token-theft weakness that fixation alone does not test for.
+
+Also re-ran in the same session to confirm no regression from the Y-07 work:
+  test_bola_param_tampering_and_workflow_bypass_verify_on_juice_shop -> all verified
+  test_token_checks_on_crapi -> CWE-347 and CWE-285 verified, CWE-598 correctly not verified
+  test_web_attacks_verify_on_juice_shop -> sqli/ssrf/xss all verified
+
+Y-06's "session fixation/hijacking checks" step (docs/PLAN.md step list) now has a live
+positive for hijacking on top of fixation's existing negative control on Juice Shop. Status
+left at "In Progress" pending review, as before.
