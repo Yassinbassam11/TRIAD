@@ -46,7 +46,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
-| [O-01](#o-01) | Blue side of the contracts + incident format | P0 | 🟦 In Progress | W1 | 2 h | — | — |
+| [O-01](#o-01) | Blue side of the contracts + incident format | P0 | 🟨 In Review | W1 | 2 h | — | — |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | ⬜ Not Started | W1-W3 | 10 h | H-03 | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | ⬜ Not Started | W2-W3 | 10 h | H-06 | — |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | ⬜ Not Started | W3 | 8 h | O-03, G-01 | — |
@@ -83,13 +83,13 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
 | Estimated effort | 2 h |
 | Depends on | None |
 | Requirements | 411-I3, BONUS-3C (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #14 |
 | Completion evidence | — |
 
 **Objective.** Blue side of the contracts + incident format
