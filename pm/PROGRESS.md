@@ -58,12 +58,12 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): █░░░░░░░░░░░░░░░░░░░ 3%**  
-Completed effort: 9 h of 358 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): █░░░░░░░░░░░░░░░░░░░ 4%**  
+Completed effort: 16 h of 358 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 63 | 2 | 2 | 4 | 0 | 55 |
+| 63 | 3 | 2 | 3 | 0 | 55 |
 
 ## Progress per team member
 
@@ -71,7 +71,7 @@ Completed effort: 9 h of 358 h.
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 86 h | 0 h | ░░░░░░░░░░ 0% | 19 | 0 | 2 | 3 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 64 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 0 | 0 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 68 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 1 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 68 h | 7 h | █░░░░░░░░░ 10% | 12 | 1 | 0 | 0 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 68 h | 9 h | █░░░░░░░░░ 13% | 10 | 2 | 0 | 0 | 0 | 0 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 72 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 0 | 0 | 3 h |
 
@@ -87,7 +87,7 @@ Completed effort: 9 h of 358 h.
 | RED | 9 | 62 h | 0 h | ░░░░░░░░░░ 0% |
 | BLUE | 9 | 70 h | 0 h | ░░░░░░░░░░ 0% |
 | GRC | 11 | 68 h | 0 h | ░░░░░░░░░░ 0% |
-| AI-ML | 4 | 26 h | 0 h | ░░░░░░░░░░ 0% |
+| AI-ML | 4 | 26 h | 7 h | ███░░░░░░░ 27% |
 | QA | 3 | 16 h | 0 h | ░░░░░░░░░░ 0% |
 | UI | 3 | 14 h | 0 h | ░░░░░░░░░░ 0% |
 | DOCS | 6 | 45 h | 0 h | ░░░░░░░░░░ 0% |
@@ -97,7 +97,7 @@ Completed effort: 9 h of 358 h.
 | Milestone | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
-| M1 — Foundations ready (end W1) | 10 | 39 h | 9 h | ██░░░░░░░░ 23% |
+| M1 — Foundations ready (end W1) | 10 | 39 h | 16 h | ████░░░░░░ 41% |
 | M2 — Walking skeleton end-to-end (end W2) | 8 | 62 h | 0 h | ░░░░░░░░░░ 0% |
 | M3 — Standalone MVPs per course (end W3) | 16 | 123 h | 0 h | ░░░░░░░░░░ 0% |
 | M4 — Integrated and feature-complete (end W4) | 16 | 83 h | 0 h | ░░░░░░░░░░ 0% |
@@ -107,7 +107,7 @@ Completed effort: 9 h of 358 h.
 
 | Phase | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
-| W1 Foundations | 16 | 81 h | 9 h | █░░░░░░░░░ 11% |
+| W1 Foundations | 16 | 81 h | 16 h | ██░░░░░░░░ 20% |
 | W2 Core engines 1 | 11 | 93 h | 0 h | ░░░░░░░░░░ 0% |
 | W3 Core engines 2 | 13 | 83 h | 0 h | ░░░░░░░░░░ 0% |
 | W4 Integration + evaluation | 17 | 92 h | 0 h | ░░░░░░░░░░ 0% |
@@ -122,7 +122,6 @@ Completed effort: 9 h of 358 h.
 | Task | Owner | Status | Week | Blocks (other owners) |
 |---|---|---|---|---|
 | Y-02 Freeze the shared JSON contracts (with Omar and Ahmed) | Yassin | ⬜ Not Started | W1 | H-06 (Hamza), H-08 (Hamza), G-02 (Ganna), A-02 (Ahmed) |
-| G-01 Local LLM serving (Ollama) + model benchmark | Ganna | 🟨 In Review | W1 | Y-08 (Yassin), Y-09 (Yassin), O-04 (Omar) |
 | O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | ⬜ Not Started | W1-W3 | G-03 (Ganna) |
 | H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | ⬜ Not Started | W1-W2 | O-02 (Omar) |
 | A-02 GRC API: asset profile, findings, incidents | Ahmed | ⬜ Not Started | W1-W2 | O-06 (Omar) |
@@ -148,6 +147,7 @@ Completed effort: 9 h of 358 h.
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
 - [ ] **Y-02** Freeze the shared JSON contracts (with Omar and Ahmed) — Yassin (P0, W1)
+- [ ] **G-06** GRC: standards knowledge base + RAG retrieval (licence-safe) — Ganna (P0, W2)
 - [ ] **T-05** Closed-loop evasion round (Red adapts to Blue) - stretch — Yassin (P2, W5)
 
 ## In progress / in review
@@ -157,6 +157,5 @@ Completed effort: 9 h of 358 h.
 - 🟨 **Y-05** Execution tools: HTTP, headless browser, API, chat client, proxy log — Yassin — In Review
 - 🟦 **Y-06** Web & session attacks with verifiers — Yassin — In Progress
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
-- 🟨 **G-01** Local LLM serving (Ollama) + model benchmark — Ganna — In Review
 
 <!-- AUTO:END -->

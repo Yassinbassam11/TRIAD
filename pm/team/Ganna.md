@@ -38,11 +38,11 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 68 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 0 h
+**Planned effort (P0+P1): 68 h** · Completed: 7 h · Progress: █░░░░░░░░░ 10% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
-| [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | P0 | 🟨 In Review | W1 | 7 h | — | — |
+| [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | P0 | ✅ Completed | W1 | 7 h | — | — |
 | [G-02](#g-02) | Mock peer services + example payloads | P0 | ⬜ Not Started | W1 | 4 h | Y-02 | — |
 | [G-03](#g-03) | Labelled dataset from the lab (split by run) | P0 | ⬜ Not Started | W2-W3 | 8 h | O-02, H-06 | — |
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | P0 | ⬜ Not Started | W2 | 6 h | G-01 | — |
@@ -57,7 +57,6 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 ### ⚠️ Teammates waiting for my work
 
-- **G-01** → blocks Y-08 (Yassin), Y-09 (Yassin), O-04 (Omar)
 - **G-06** → blocks A-04 (Ahmed)
 - **G-12** → blocks T-03 (Yassin)
 
@@ -84,14 +83,14 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | AI-ML |
 | Estimated effort | 7 h |
 | Depends on | None |
 | Requirements | 411-R2, BONUS-5, 418-R5 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #1 |
-| Completion evidence | Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py: 10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against local Ollama). |
+| Completion evidence | PR #1 merged to main. Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py: 10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against local Ollama). |
 
 **Objective.** Local LLM serving (Ollama) + model benchmark
 
