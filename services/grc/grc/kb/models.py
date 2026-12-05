@@ -16,11 +16,11 @@ Standard = Literal[
     "EG_PDPL_151_2020",
     "ISO_27001_2022",
     "ISO_42001_2023",
-    "PCI_DSS_4_0",
+    "PCI_DSS_4_0_1",
 ]
 
 # Licensed standards: only ID, title and our own summary may be stored (D-015).
-LICENSED: frozenset[str] = frozenset({"ISO_27001_2022", "ISO_42001_2023", "PCI_DSS_4_0"})
+LICENSED: frozenset[str] = frozenset({"ISO_27001_2022", "ISO_42001_2023", "PCI_DSS_4_0_1"})
 
 TextType = Literal["official", "summary", "unofficial_translation"]
 

@@ -1,0 +1,183 @@
+# ISO/IEC 27001:2022 Annex A, a selection of 20 controls.
+# D-015: control ID, title and a TEAM-WRITTEN summary only. Never paste ISO text here.
+# IDs and titles verified against ISO/IEC 27001:2022 Annex A by Ganna and Claude on 2026-12-06.
+- clause_id: ISO27001-A.5.1
+  standard: ISO_27001_2022
+  ref: A.5.1
+  title: Policies for information security
+  title_status: verified
+  text: Leadership approves a security policy and topic policies, shares them with staff, and reviews them on a schedule.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.5.9
+  standard: ISO_27001_2022
+  ref: A.5.9
+  title: Inventory of information and other associated assets
+  title_status: verified
+  text: Keep an up-to-date list of information assets and the systems that hold them, each with a named owner.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.5.15
+  standard: ISO_27001_2022
+  ref: A.5.15
+  title: Access control
+  title_status: verified
+  text: Define rules for who may reach which information and systems, based on business and security needs.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.5.17
+  standard: ISO_27001_2022
+  ref: A.5.17
+  title: Authentication information
+  title_status: verified
+  text: Passwords, keys and other secrets are issued, stored and changed in a controlled way, and users are told how to protect them.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.5.23
+  standard: ISO_27001_2022
+  ref: A.5.23
+  title: Information security for use of cloud services
+  title_status: verified
+  text: Set security requirements for choosing, using, managing and leaving cloud providers.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.5.24
+  standard: ISO_27001_2022
+  ref: A.5.24
+  title: Information security incident management planning and preparation
+  title_status: verified
+  text: Prepare an incident process in advance, with roles, contact paths and procedures, before an incident happens.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.5.26
+  standard: ISO_27001_2022
+  ref: A.5.26
+  title: Response to information security incidents
+  title_status: verified
+  text: Handle real incidents by following the documented procedures to contain, fix and recover.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.5.29
+  standard: ISO_27001_2022
+  ref: A.5.29
+  title: Information security during disruption
+  title_status: verified
+  text: Plan how security is kept at the right level while the organisation is in a crisis or outage.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.5.30
+  standard: ISO_27001_2022
+  ref: A.5.30
+  title: ICT readiness for business continuity
+  title_status: verified
+  text: IT services are planned, tested and kept ready so the business can meet its continuity targets.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.5.34
+  standard: ISO_27001_2022
+  ref: A.5.34
+  title: Privacy and protection of personal identifiable information (PII)
+  title_status: verified
+  text: Find which privacy laws and contracts apply to personal data and meet them.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.6.3
+  standard: ISO_27001_2022
+  ref: A.6.3
+  title: Information security awareness, education and training
+  title_status: verified
+  text: Staff get regular security awareness and training that fits their role, and policy updates are shared with them.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.8.2
+  standard: ISO_27001_2022
+  ref: A.8.2
+  title: Privileged access rights
+  title_status: verified
+  text: Admin and other high-power accounts are limited, approved and checked more strictly than normal accounts.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.8.5
+  standard: ISO_27001_2022
+  ref: A.8.5
+  title: Secure authentication
+  title_status: verified
+  text: Log-in methods match the risk of the system, for example multi-factor sign-in for sensitive access.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.8.7
+  standard: ISO_27001_2022
+  ref: A.8.7
+  title: Protection against malware
+  title_status: verified
+  text: Use anti-malware tools together with user awareness to stop and detect malicious software.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.8.8
+  standard: ISO_27001_2022
+  ref: A.8.8
+  title: Management of technical vulnerabilities
+  title_status: verified
+  text: Learn about weaknesses in systems in use, judge the exposure, and patch or reduce them in time.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.8.13
+  standard: ISO_27001_2022
+  ref: A.8.13
+  title: Information backup
+  title_status: verified
+  text: Take backups of data and systems as the backup policy says, and test that they can be restored.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.8.15
+  standard: ISO_27001_2022
+  ref: A.8.15
+  title: Logging
+  title_status: verified
+  text: Record security-relevant events, protect the logs from change, and review them.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.8.16
+  standard: ISO_27001_2022
+  ref: A.8.16
+  title: Monitoring activities
+  title_status: verified
+  text: Watch networks and systems for unusual behaviour and act on possible incidents.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.8.20
+  standard: ISO_27001_2022
+  ref: A.8.20
+  title: Networks security
+  title_status: verified
+  text: Secure and manage networks and network devices so that data on connected systems stays protected.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO27001-A.8.24
+  standard: ISO_27001_2022
+  ref: A.8.24
+  title: Use of cryptography
+  title_status: verified
+  text: Set rules for using encryption and for managing encryption keys over their whole life.
+  text_type: summary
+  source_url: https://www.iso.org/standard/27001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
