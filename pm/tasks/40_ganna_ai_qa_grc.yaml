@@ -39,7 +39,7 @@
   owner: Ganna
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -65,7 +65,7 @@
   - Benchmark report + tests merged.
   issue: ''
   pr: '#1'
-  evidence: 'Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models
+  evidence: 'PR #1 merged to main. Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models
     x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written
     (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py:
     10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against

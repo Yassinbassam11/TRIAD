@@ -82,7 +82,7 @@ Rules:
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | Ahmed | — | P2 | ⬜ Not Started | W5 | M5 | 3 h | A-06 | — | — |
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | Ganna | — | P0 | ⬜ Not Started | W2 | M2 | 6 h | G-01 | — | — |
 | [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | Ganna | — | P0 | ⬜ Not Started | W3 | M3 | 5 h | A-05 | — | — |
-| [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | Ganna | — | P0 | 🟨 In Review | W1 | M1 | 7 h | — | — | Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_l |
+| [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | Ganna | — | P0 | ✅ Completed | W1 | M1 | 7 h | — | — | PR #1 merged to main. Branch feature/int-llm-benchmark. Benc |
 | [G-03](#g-03) | Labelled dataset from the lab (split by run) | Ganna | — | P0 | ⬜ Not Started | W2-W3 | M3 | 8 h | O-02, H-06 | — | — |
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | Ganna | — | P0 | ⬜ Not Started | W3 | M3 | 8 h | G-03 | — | — |
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 3 h | O-04 | — | — |
@@ -1911,14 +1911,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | AI-ML |
 | Estimated effort | 7 h |
 | Depends on | None |
 | Requirements | 411-R2, BONUS-5, 418-R5 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #1 |
-| Completion evidence | Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py: 10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against local Ollama). |
+| Completion evidence | PR #1 merged to main. Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py: 10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against local Ollama). |
 
 **Objective.** Local LLM serving (Ollama) + model benchmark
 
