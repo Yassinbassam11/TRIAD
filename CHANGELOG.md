@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-06 — feature — GRC knowledge base: ISO, PCI and Egypt PDPL clause files (D-015)
+
+- `data/standards/iso27001.yaml`: 20 Annex A IDs and titles verified against ISO/IEC 27001:2022 (A.5.34 title corrected). Team summaries only.
+- `data/standards/iso42001.yaml`: 6 main clauses (titles verified from the official preview's contents page) and 3 Annex A controls (unverified). Team summaries only.
+- `data/standards/pci_dss.yaml`: standard renamed to `PCI_DSS_4_0_1`; 12 requirement titles verified against PCI DSS v4.0.1. Team summaries only.
+- `data/standards/eg_pdpl.yaml`: Law 151/2020, all 7 issuing-law and 49 law articles (116 paragraph-level records). Arabic text (`text_ar`) is the source; English is our own unofficial translation.
+
 ### 2026-12-05 — feature — Red business-logic & API attack engines (Y-07)
 
 - `red/domains/web/{bola,param_tampering,workflow_bypass}.py` + matching `red/verify/oracles/`: BOLA on Juice Shop's basket endpoint (cross-account read, owner-marker oracle), unvalidated negative basket quantity (subtotal-mismatch oracle), checkout that completes with the address/payment step skipped (before/after basket-state oracle).
