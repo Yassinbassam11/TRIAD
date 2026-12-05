@@ -98,6 +98,8 @@ Red sends traffic to the proxy, not to the target IPs, so that every request is 
 
 The targets are deliberately vulnerable. Never publish their ports on anything other than 127.0.0.1.
 
+EVE-NG image folders, upload and install steps: [EVE_IMAGES.md](EVE_IMAGES.md).
+
 ## 5. Windows domain (H-03)
 
 - Domain `horusmart.lab`, DC `DC01`.
