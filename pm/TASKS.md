@@ -42,7 +42,7 @@ Rules:
 | [T-05](#t-05) | Closed-loop evasion round (Red adapts to Blue) - stretch | Yassin | — | P2 | ⬜ Not Started | W5 | M5 | 0 h | — | — | — |
 | [Y-01](#y-01) | Kick-off, instructor questions, weekly sync | Yassin | — | P0 | ⬜ Not Started | W1-W5 | M5 | 6 h | — | — | — |
 | [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | Hamza | — | P0 | 🟦 In Progress | W1 | M1 | 3 h | — | — | — |
-| [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | Hamza | — | P0 | ⬜ Not Started | W1 | M1 | 6 h | — | — | — |
+| [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | Hamza | — | P0 | 🟦 In Progress | W1 | M1 | 6 h | — | — | — |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | — | P0 | ⬜ Not Started | W1-W2 | M2 | 12 h | H-02 | — | — |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | — | P1 | ⬜ Not Started | W2 | M2 | 6 h | H-03 | — | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | H-07 | — | — |
@@ -372,18 +372,18 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INFRA |
 | Estimated effort | 6 h |
 | Depends on | None |
 | Requirements | 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #10 |
 | Completion evidence | — |
 
 **Objective.** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
 
-**What needs to be done.** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
+**What needs to be done.** Progress: hardware recorded (docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt). Base stack runs on the services host and preflight passes 10/0/2 skipped (docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt). PR #10.
 
 **Why it is necessary.** Covers: 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md).
 

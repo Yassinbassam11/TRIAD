@@ -1,0 +1,36 @@
+# H-02 evidence - services host base stack + preflight isolation check
+# Date (UTC): 2026-12-04T14:25:54Z
+# Host: Hamza's laptop (see 2026-12-04_h02-hardware_hamza-laptop.txt)
+# Code: branch feature/infra-compose-base, base commit 4831c90 + uncommitted H-02 changes
+# Docker: engine 29.10.1 | Docker Compose version v5.8.1
+
+## docker compose --profile base ps
+SERVICE    IMAGE                    STATUS                    PORTS
+postgres   pgvector/pgvector:pg16   Up 58 seconds (healthy)   127.0.0.1:5432->5432/tcp
+
+## python scripts/preflight.py
+PASS  .env is not tracked by git: not tracked
+PASS  PLATFORM_BIND_IP is loopback or lab-mgmt (10.10.99.0/24): 127.0.0.1
+PASS  OPNSENSE_URL is a lab address: https://10.10.99.1
+PASS  FORTIGATE_URL is a lab address: https://10.10.99.2
+PASS  CISCO_ASA_HOST is a lab address: 10.10.99.3
+PASS  WINRM_HOST is a lab address: 10.10.20.10
+PASS  LINUX_SSH_HOST is a lab address: 10.10.20.30
+SKIP  triad_lab_targets is internal: network not on this host
+PASS  ports of postgres not on all interfaces: ok
+PASS  each service role uses only its own schema (D-004): red_svc, blue_svc, grc_svc ok
+PASS  pgvector extension installed: 0.8.7
+SKIP  this host is offline: run with --exercise when connected to the lab switch only
+
+10 passed, 0 failed, 2 skipped
+exit code: 0
+
+## Login as each service role (D-004): own schema allowed, other schemas denied
+  blue_svc  CREATE TABLE blue.h02_probe(id int)           -> CREATE TABLE
+  blue_svc  DROP TABLE blue.h02_probe                     -> DROP TABLE
+  blue_svc  CREATE TABLE red.h02_probe(id int)            -> ERROR:  permission denied for schema red
+  red_svc   CREATE TABLE grc.h02_probe(id int)            -> ERROR:  permission denied for schema grc
+  grc_svc   SELECT count(*) FROM pg_tables WHERE schemaname='blue' -> 0
+  grc_svc   SELECT '[1,2,3]'::vector(3)                   -> [1,2,3]
+
+Note: '.env' uses example SOAR addresses; the lab-network checks (--exercise) run once the laptop is on the lab switch.

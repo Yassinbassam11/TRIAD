@@ -1,0 +1,23 @@
+# H-02 hardware inventory - Hamza's laptop (services host)
+# Collected: 2026-12-04T13:43:07Z with Win32_* CIM queries, nvidia-smi and Get-PSDrive
+
+CPU:            AMD Ryzen 5 7535HS with Radeon Graphics - 6 cores / 12 threads
+Virtualization: firmware enabled = True
+RAM:            15.2 GB usable
+GPU (NVIDIA):   NVIDIA GeForce RTX 4050 Laptop GPU, 6141 MiB, 621.47
+GPU (other):    AMD Radeon(TM) Graphics
+OS:             Microsoft Windows 11 Home Single Language build 26300
+
+Disks (free / total):
+  C:  98 GB free of 300 GB
+  D:  8 GB free of 50 GB
+  E:  252 GB free of 931 GB
+
+Tools at collection time:
+  git     installed
+  python  installed
+  docker  NOT installed
+  wsl     installed
+  code    installed
+  psql    NOT installed
+  python  Python 3.11.9

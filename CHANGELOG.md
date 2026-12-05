@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-04 — infra — Services host base stack and preflight isolation check (H-02)
+
+- `docker-compose.yml`: new `base` profile (Postgres 16 + pgvector alone); Redis removed (D-022); platform ports bind to `PLATFORM_BIND_IP` (127.0.0.1 by default, lab-mgmt 10.10.99.10 for integrated runs).
+- `lab/postgres-init/02_roles.sh`: login roles `red_svc`, `blue_svc`, `grc_svc`, each limited to its own schema plus `common` (D-004). New `.env` settings: `*_DB_PASSWORD`, `*_DATABASE_URL`, `PLATFORM_BIND_IP`, `PREFLIGHT_BLOCKED_HOSTS`; `REDIS_URL` removed.
+- `scripts/preflight.py` (`make preflight`): PASS/FAIL/SKIP checks for internal networks, container egress, port bindings, SOAR hosts in lab ranges, `.env` not tracked, DB roles and pgvector; `--exercise` proves the host is offline. Unit tests in `tests/infra/`.
+- `.gitattributes`: `.sh`, `.sql` and `.conf` keep LF so container scripts work after a Windows checkout.
+- Evidence from the services host: `docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt` and `docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt` (10 passed, 0 failed).
 ### 2026-12-04 — infra — GitHub setup: CI active, labels, milestones, board (H-01)
 
 - CI workflows moved to `.github/workflows/`; `ci.yml` runs on every PR. The gitleaks job now has `pull-requests: read` (it failed with 403 without it). `pm-generate.yml` is manual only because `main` will be protected.
