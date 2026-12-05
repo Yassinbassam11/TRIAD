@@ -36,7 +36,9 @@
     "approved_by": "analyst.omar",
     "approved_at": "2026-12-15T10:04:10.000Z",
     "decision": "approved",
-    "comment": "Tier 2 asset; virtual patch is reversible."
+    "comment": "Tier 2 asset; virtual patch is reversible.",
+    "decision_id": "DEC-EXR-20261215-001-01",
+    "proposed_action": "virtual_patch"
   },
   "narrative": {
     "text": "An authenticated user enumerated other users' vehicle records over 60 seconds. A targeted WAF rule now blocks the pattern; the underlying authorization flaw is not fixed yet.",
@@ -48,5 +50,12 @@
     "evidence_refs": [
       "evidence/EXR-20261215-001/VP-01/replay.txt"
     ]
+  },
+  "gate": {
+    "decision": "approval",
+    "reason": "virtual_patch on tier 2 asset requires approval (ARCHITECTURE 7.2)",
+    "asset_tier": 2,
+    "stale_context": false,
+    "profile_version": "2026-12-15.1"
   }
 }

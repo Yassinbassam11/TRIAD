@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-05 — contract — Incident schema 0.2.0-draft from the Blue review (O-01, input to Y-02)
+
+- `incident.schema.json`: non-empty explanation arrays, UTC `Z` timestamps, approval needs approver + time, optional `approval.decision_id`, `gate`, `related_technique_ids`, and the `false_positive` status. All additions are optional (D-010).
+- Five new invalid examples; review notes and open questions in `docs/integration/reviews/O-01_blue_review.md`.
+
 ### 2026-12-04 — infra — Services host base stack and preflight isolation check (H-02)
 
 - `docker-compose.yml`: new `base` profile (Postgres 16 + pgvector alone); Redis removed (D-022); platform ports bind to `PLATFORM_BIND_IP` (127.0.0.1 by default, lab-mgmt 10.10.99.10 for integrated runs).

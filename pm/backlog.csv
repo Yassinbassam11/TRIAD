@@ -33,7 +33,7 @@ H-07,SOAR containment adapters with rollback,Hamza,,P0,Not Started,M4,W3-W4,BLUE
 H-08,"Reliable delivery: retries, duplicates, bad events, GRC down",Hamza,,P0,Not Started,M3,W3,INTEGRATION,5,Y-02,priority:P0;module:integration;week:W3
 H-09,Reproducible setup guide + isolation check,Hamza,,P1,Not Started,M4,W4,INFRA,4,H-07,priority:P1;module:infra;week:W4
 H-10,"CNC 411 report and video sections (lab, logs, SOAR)",Hamza,,P0,Not Started,M5,W4-W5,DOCS,6,H-07,priority:P0;module:docs;week:W4-W5
-O-01,Blue side of the contracts + incident format,Omar,,P0,Not Started,M1,W1,INTEGRATION,2,,priority:P0;module:integration;week:W1
+O-01,Blue side of the contracts + incident format,Omar,,P0,In Progress,M1,W1,INTEGRATION,2,,priority:P0;module:integration;week:W1
 O-02,"Three multi-stage attack scripts (network, Windows/AD, Linux)",Omar,,P0,Not Started,M3,W1-W3,BLUE,10,H-03,priority:P0;module:blue;week:W1-W3
 O-03,"Detection rules mapped to ATT&CK, severity weighted by GRC criticality",Omar,,P0,Not Started,M3,W2-W3,BLUE,10,H-06,priority:P0;module:blue;week:W2-W3
 O-04,LLM/RAG triage with evidence-ID check,Omar,,P0,Not Started,M3,W3,BLUE,8,O-03;G-01,priority:P0;module:blue;week:W3
