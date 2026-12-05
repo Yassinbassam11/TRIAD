@@ -181,7 +181,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: In Progress
+  status: In Review
   phase: W2 Core engines 1
   milestone: M2
   week: W2
@@ -213,7 +213,7 @@
   - Each attack has a working verifier on Juice Shop.
   - A fake (unverified) finding is rejected in a test.
   issue: ''
-  pr: ''
+  pr: '17'
   evidence: docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-20261205-6CF9C1.txt
 - id: Y-07
   title: Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)

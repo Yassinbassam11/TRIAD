@@ -63,13 +63,13 @@ Completed effort: 16 h of 358 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 63 | 3 | 2 | 6 | 0 | 52 |
+| 63 | 3 | 1 | 7 | 0 | 52 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yassin Bassam](team/Yassin.md) | 86 h | 0 h | ░░░░░░░░░░ 0% | 19 | 0 | 2 | 4 | 0 | 4 h |
+| [Yassin Bassam](team/Yassin.md) | 86 h | 0 h | ░░░░░░░░░░ 0% | 19 | 0 | 1 | 5 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 64 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 0 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 68 h | 7 h | █░░░░░░░░░ 10% | 12 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 68 h | 9 h | █░░░░░░░░░ 13% | 10 | 2 | 0 | 0 | 0 | 0 h |
@@ -126,7 +126,7 @@ Completed effort: 16 h of 358 h.
 | H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | ⬜ Not Started | W1-W2 | O-02 (Omar) |
 | A-02 GRC API: asset profile, findings, incidents | Ahmed | ⬜ Not Started | W1-W2 | O-06 (Omar) |
 | H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | ⬜ Not Started | W2-W3 | O-03 (Omar), G-03 (Ganna) |
-| Y-06 Web & session attacks with verifiers | Yassin | 🟦 In Progress | W2 | O-07 (Omar) |
+| Y-06 Web & session attacks with verifiers | Yassin | 🟨 In Review | W2 | O-07 (Omar) |
 | O-03 Detection rules mapped to ATT&CK, severity weighted by  | Omar | ⬜ Not Started | W2-W3 | G-05 (Ganna) |
 | G-06 GRC: standards knowledge base + RAG retrieval (licence- | Ganna | ⬜ Not Started | W2 | A-04 (Ahmed) |
 | A-04 Cross-framework mapping, gaps and conflicts | Ahmed | ⬜ Not Started | W2-W3 | G-08 (Ganna) |
@@ -154,7 +154,7 @@ Completed effort: 16 h of 358 h.
 - 🟦 **Y-03** Scope guard: hard-coded target allowlist + run ID tag — Yassin — In Progress
 - 🟨 **Y-04** Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) — Yassin — In Review
 - 🟨 **Y-05** Execution tools: HTTP, headless browser, API, chat client, proxy log — Yassin — In Review
-- 🟦 **Y-06** Web & session attacks with verifiers — Yassin — In Progress
+- 🟨 **Y-06** Web & session attacks with verifiers — Yassin — In Review
 - 🟨 **Y-07** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) — Yassin — In Review
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
 - 🟨 **O-01** Blue side of the contracts + incident format — Omar — In Review
