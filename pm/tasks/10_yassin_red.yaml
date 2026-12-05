@@ -217,7 +217,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: In Progress
+  status: In Review
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -252,7 +252,7 @@
   acceptance:
   - At least one verified finding per item on crAPI or Juice Shop, with request/response evidence.
   issue: ''
-  pr: ''
+  pr: '16'
   evidence: docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt
 - id: Y-08
   title: LLM attacks on the chatbot target

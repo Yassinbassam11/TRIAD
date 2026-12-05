@@ -55,7 +55,7 @@ Rules:
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | Yassin | — | P0 | 🟨 In Review | W1 | M1 | 4 h | H-02 | — | docs/evidence/red/2026-12-04_targets-status_healthcheck-1796 |
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | Yassin | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-03 | — | docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.t |
 | [Y-06](#y-06) | Web & session attacks with verifiers | Yassin | — | P0 | 🟦 In Progress | W2 | M2 | 10 h | Y-05, Y-04 | — | docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF |
-| [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | Yassin | — | P0 | 🟦 In Progress | W2-W3 | M3 | 9 h | Y-05, Y-04 | — | docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt |
+| [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | Yassin | — | P0 | 🟨 In Review | W2-W3 | M3 | 9 h | Y-05, Y-04 | — | docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt |
 | [Y-08](#y-08) | LLM attacks on the chatbot target | Yassin | — | P0 | ⬜ Not Started | W3 | M3 | 6 h | Y-05, Y-04, G-01 | — | — |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | Yassin | — | P0 | ⬜ Not Started | W2-W3 | M3 | 10 h | Y-05, G-01 | — | — |
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | — | P0 | ⬜ Not Started | W3 | M3 | 5 h | Y-02, Y-06 | — | — |
@@ -879,13 +879,13 @@ Rules:
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | RED |
 | Estimated effort | 9 h |
 | Depends on | [Y-05](#y-05), [Y-04](#y-04) |
 | Requirements | 418-D2, 418-D4, 418-Q-C (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 16 |
 | Completion evidence | docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt |
 
 **Objective.** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
