@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://triad.local/contracts/incident.schema.json",
   "title": "Incident record (Blue -> GRC)",
-  "version": "0.1.0-draft",
+  "version": "0.2.0-draft",
   "description": "Required fields are the handout list. mttc_sec/mttr_sec are null until containment/recovery.",
   "type": "object",
   "additionalProperties": true,
@@ -89,7 +89,8 @@
         "triaged",
         "contained",
         "recovered",
-        "closed"
+        "closed",
+        "false_positive"
       ]
     },
     "severity": {
@@ -105,22 +106,26 @@
     "first_attack_event_at": {
       "type": "string",
       "format": "date-time",
-      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
     },
     "detected_at": {
       "type": "string",
       "format": "date-time",
-      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
     },
     "contained_at": {
       "type": "string",
       "format": "date-time",
-      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
     },
     "recovered_at": {
       "type": "string",
       "format": "date-time",
-      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
     },
     "related_finding_ids": {
       "type": "array",
@@ -144,7 +149,8 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         },
         "rule_id": {
@@ -168,13 +174,16 @@
                 "type": "number"
               }
             }
-          }
+          },
+          "minItems": 1
         },
         "indicators": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 3
+          },
+          "minItems": 1
         },
         "model_confidence": {
           "type": [
@@ -211,7 +220,7 @@
           ]
         }
       ],
-      "description": "Evidence-backed explanation. A confidence score alone is not accepted (411 §3)."
+      "description": "Evidence-backed explanation. A confidence score alone is not accepted (411 \u00a73)."
     },
     "approval": {
       "type": "object",
@@ -228,7 +237,8 @@
         "approved_at": {
           "type": "string",
           "format": "date-time",
-          "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+          "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
         },
         "decision": {
           "type": "string",
@@ -240,8 +250,64 @@
         },
         "comment": {
           "type": "string"
+        },
+        "decision_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ID used by POST /api/v1/approvals/{decision_id}"
+        },
+        "proposed_action": {
+          "type": "string",
+          "description": "The containment action the human approved or rejected (same values as containment_action)",
+          "enum": [
+            "none",
+            "block_ip",
+            "isolate_host",
+            "disable_account",
+            "kill_process",
+            "virtual_patch",
+            "rate_limit",
+            "other"
+          ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              }
+            },
+            "required": [
+              "decision"
+            ]
+          },
+          "then": {
+            "required": [
+              "approved_by",
+              "approved_at"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "required": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "decision"
+            ]
+          }
+        }
+      ]
     },
     "narrative": {
       "type": "object",
@@ -275,6 +341,46 @@
             "type": "string"
           }
         }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "description": "Policy-gate decision for the proposed response (O-05). Optional for peers; always sent by TRIAD Blue.",
+      "required": [
+        "decision"
+      ],
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "approval",
+            "deny"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "asset_tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "stale_context": {
+          "type": "boolean",
+          "description": "True if the asset profile was cached/expired when the gate decided (H-08)"
+        },
+        "profile_version": {
+          "type": "string"
+        }
+      }
+    },
+    "related_technique_ids": {
+      "type": "array",
+      "description": "Other techniques in the same incident (e.g. spraying then Kerberoasting)",
+      "items": {
+        "type": "string",
+        "pattern": "^(T[0-9]{4}(\\.[0-9]{3})?|AML\\.T[0-9]{4}(\\.[0-9]{3})?)$"
       }
     }
   }

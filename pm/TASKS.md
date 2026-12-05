@@ -49,7 +49,7 @@ Rules:
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | 🟨 In Review | W1 | M1 | 4 h | Y-02 | — | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), m |
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | ⬜ Not Started | W3 | M3 | 5 h | Y-02 | — | — |
-| [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ⬜ Not Started | W1 | M1 | 2 h | — | — | — |
+| [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | 🟨 In Review | W1 | M1 | 2 h | — | — | — |
 | [Y-02](#y-02) | Freeze the shared JSON contracts (with Omar and Ahmed) | Yassin | — | P0 | ⬜ Not Started | W1 | M1 | 4 h | — | — | — |
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | Yassin | — | P0 | 🟦 In Progress | W1 | M1 | 4 h | Y-02 | — | — |
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | Yassin | — | P0 | 🟨 In Review | W1 | M1 | 4 h | H-02 | — | docs/evidence/red/2026-12-04_targets-status_healthcheck-1796 |
@@ -639,13 +639,13 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
 | Estimated effort | 2 h |
 | Depends on | None |
 | Requirements | 411-I3, BONUS-3C (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #14 |
 | Completion evidence | — |
 
 **Objective.** Blue side of the contracts + incident format
