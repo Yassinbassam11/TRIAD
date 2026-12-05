@@ -46,7 +46,7 @@ Rules:
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | — | P0 | ⬜ Not Started | W1-W2 | M2 | 12 h | H-02 | — | — |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | — | P1 | ⬜ Not Started | W2 | M2 | 6 h | H-03 | — | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | H-07 | — | — |
-| [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ⬜ Not Started | W1 | M1 | 4 h | Y-02 | — | — |
+| [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | 🟨 In Review | W1 | M1 | 4 h | Y-02 | — | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), m |
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | ⬜ Not Started | W3 | M3 | 5 h | Y-02 | — | — |
 | [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ⬜ Not Started | W1 | M1 | 2 h | — | — | — |
@@ -527,14 +527,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
 | Estimated effort | 4 h |
 | Depends on | [Y-02](#y-02) |
 | Requirements | 418-R5, 411-R5, 419-R5, BONUS-3C (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), mock_red and mock_blue CLIs with scenarios normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live mock_grc (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27 passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker: compose profile mocks builds triad-mock-grc; in containers mock_red malformed -> 422 dead-lettered, duplicate -> 202 duplicate; runs as non-root user. |
 
 **Objective.** Mock peer services + example payloads
 
