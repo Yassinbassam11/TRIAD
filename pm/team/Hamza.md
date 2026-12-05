@@ -42,12 +42,12 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 68 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 0 h
+**Planned effort (P0+P1): 68 h** · Completed: 9 h · Progress: █░░░░░░░░░ 13% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
-| [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | P0 | 🟦 In Progress | W1 | 3 h | — | — |
-| [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | P0 | 🟦 In Progress | W1 | 6 h | — | — |
+| [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | P0 | ✅ Completed | W1 | 3 h | — | — |
+| [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | P0 | ✅ Completed | W1 | 6 h | — | — |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | P0 | ⬜ Not Started | W1-W2 | 12 h | H-02 | — |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | ⬜ Not Started | W2 | 6 h | H-03 | — |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | ⬜ Not Started | W2 | 6 h | H-03 | — |
@@ -59,7 +59,6 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ### ⚠️ Teammates waiting for my work
 
-- **H-02** → blocks Y-04 (Yassin)
 - **H-03** → blocks O-02 (Omar)
 - **H-06** → blocks O-03 (Omar), G-03 (Ganna)
 - **H-07** → blocks O-07 (Omar)
@@ -80,18 +79,18 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INFRA |
 | Estimated effort | 3 h |
 | Depends on | None |
 | Requirements | BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #9 |
-| Completion evidence | — |
+| Completion evidence | PR #9 merged 2026-12-05 with all 5 CI checks green; CI also green on main after the merge (addeac6); main is protected and PR #10 showed review required before merge. |
 
 **Objective.** Finish GitHub setup (labels, board, branch protection, CI workflows)
 
-**What needs to be done.** Progress: CI workflows active and green on PR #9 (lint, contracts, pm-check, secrets, tests); 22 labels and milestones M0-M5 created; board https://github.com/users/33hamza33/projects/1 with Status columns and Priority/Week/Course/Effort fields. Left: branch protection on main needs Yassin (Admin); Hamza has Write.
+**What needs to be done.** Progress: CI workflows active and green on PR #9 (lint, contracts, pm-check, secrets, tests); 22 labels and milestones M0-M5 created; board https://github.com/users/33hamza33/projects/1 with Status columns and Priority/Week/Course/Effort fields. main protected by Yassin (Admin) on 5 Dec.
 
 **Why it is necessary.** Covers: BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md).
 
@@ -117,14 +116,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INFRA |
 | Estimated effort | 6 h |
 | Depends on | None |
 | Requirements | 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #10 |
-| Completion evidence | — |
+| Completion evidence | PR #10 merged 2026-12-05, CI green on main (bda25d2). docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt; docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt (docker compose --profile base healthy, preflight 10 passed / 0 failed, per-role schema access tested). |
 
 **Objective.** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
 

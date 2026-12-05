@@ -5,7 +5,7 @@
   owner: Hamza
   support: []
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -18,7 +18,7 @@
   objective: Finish GitHub setup (labels, board, branch protection, CI workflows)
   what: 'Progress: CI workflows active and green on PR #9 (lint, contracts, pm-check, secrets, tests); 22 labels
     and milestones M0-M5 created; board https://github.com/users/33hamza33/projects/1 with Status columns and
-    Priority/Week/Course/Effort fields. Left: branch protection on main needs Yassin (Admin); Hamza has Write.'
+    Priority/Week/Course/Effort fields. main protected by Yassin (Admin) on 5 Dec.'
   why: 'Covers: BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md).'
   steps:
   - Move setup/workflows/*.yml to .github/workflows/.
@@ -30,13 +30,14 @@
   - CI runs on a PR; main needs 1 review.
   issue: ''
   pr: '#9'
-  evidence: ''
+  evidence: 'PR #9 merged 2026-12-05 with all 5 CI checks green; CI also green on main after the merge (addeac6);
+    main is protected and PR #10 showed review required before merge.'
 - id: H-02
   title: Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
   owner: Hamza
   support: []
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -65,7 +66,9 @@
   - '`docker compose up` starts the base stack; the isolation check passes.'
   issue: ''
   pr: '#10'
-  evidence: ''
+  evidence: 'PR #10 merged 2026-12-05, CI green on main (bda25d2). docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt;
+    docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt (docker compose --profile base healthy, preflight
+    10 passed / 0 failed, per-role schema access tested).'
 - id: H-03
   title: 'Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali'
   owner: Hamza
