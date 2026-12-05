@@ -17,7 +17,7 @@
 |---|---|---|---|---|---|
 | Omar | i7 13th gen | 40 GB | RTX 4060 8 GB | 100 GB | **EVE-NG host** (VMware Workstation) + Ollama for Blue |
 | Yassin | Dell G15 5530, i7-13650HX | 16 GB | RTX 4060 8 GB | 100 GB (after cleanup) | Red stack in Docker Desktop + Ollama for Red |
-| Hamza | (record in H-02) | 16 GB | 6 GB VRAM | 200 GB | Services host (Postgres, GRC, Blue, Fluent Bit, Streamlit) |
+| Hamza | Ryzen 5 7535HS, 6 cores / 12 threads (measured 4 Dec, H-02) | 15.2 GB usable | RTX 4050 Laptop 6 GB | C: 98 GB, E: 252 GB | Services host (Postgres, GRC, Blue, Fluent Bit, Streamlit) |
 | Ganna | (to confirm) | — | — | — | Ollama for GRC and ML work |
 | Ahmed | — | 7 GB | 6 GB | — | Development only (no Docker, no LLM) |
 
@@ -33,6 +33,24 @@ Rule: nobody adds or buys hardware. Docker Desktop must not run on the EVE host 
 | Ganna's laptop | Ollama for GRC and ML work |
 
 Integrated demo: laptops connect through an isolated switch or an offline hotspot (no uplink). Run preflight (H-09) on each host.
+
+### 3.1 Services host base stack (H-02)
+
+Postgres 16 + pgvector with schemas `red`, `blue`, `grc`, `common` and one login role per service (D-004):
+`red_svc`, `blue_svc`, `grc_svc`. Each role can use only its own schema plus `common` and `public` (pgvector).
+
+**First time** (Docker Desktop with WSL2 installed; `[wsl2]` + `memory=8GB` in `%UserProfile%\.wslconfig`):
+
+1. Copy `.env.example` to `.env` and replace every `change-me*` password (and the matching `*_DATABASE_URL`).
+2. `docker compose --profile base up -d --wait`
+3. `python scripts/preflight.py` must end with `0 failed`.
+
+The init scripts in `lab/postgres-init/` run only when the `pgdata` volume is empty. After changing a database
+password in `.env`, recreate it: `docker compose --profile base down -v` (this deletes all platform data).
+
+**Integrated runs:** set `PLATFORM_BIND_IP=10.10.99.10` (this laptop's static address on the lab switch) so teammates
+can reach Postgres (`10.10.99.10:5432`) and the APIs. Never use `0.0.0.0`: it also exposes them on any other network
+the laptop is on, and preflight fails.
 
 ## 4. Proposed IP plan
 
@@ -111,7 +129,13 @@ Apply with `sudo augenrules --load`; check with `sudo auditctl -l`.
 | Cisco ASA | syslog | 5516 |
 | Fluent Bit agents → blue-api | HTTP(S) `/ingest/raw` | 8090 |
 
-## 8. Preflight checks (H-09)
+## 8. Preflight checks (H-02, final re-run in H-09)
+
+`python scripts/preflight.py` (or `make preflight`) runs P1, P2, P5, P6 and P8 plus the D-004 role and pgvector checks.
+`python scripts/preflight.py --exercise` also checks that this host cannot reach the internet (`1.1.1.1:443`,
+`8.8.8.8:53`) or any `host:port` listed in `PREFLIGHT_BLOCKED_HOSTS` (for example a university server); run it once the
+laptop is on the lab switch only. A check that does not apply on a host is shown as SKIP. P3, P4 and P7 are not
+automated yet (P4 is covered by Y-03's scope tests).
 
 | # | Check | Pass when |
 |---|---|---|

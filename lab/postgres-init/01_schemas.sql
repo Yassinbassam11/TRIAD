@@ -1,7 +1,7 @@
--- Created on first Postgres start (docker-entrypoint-initdb.d). INF-04 owner: Hamza.
+-- Created on first Postgres start (docker-entrypoint-initdb.d). Owner: Hamza (H-02).
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE SCHEMA IF NOT EXISTS common;
 CREATE SCHEMA IF NOT EXISTS red;
 CREATE SCHEMA IF NOT EXISTS blue;
 CREATE SCHEMA IF NOT EXISTS grc;
--- TODO INF-04: create one login role per service limited to its schema (D-004).
+-- Login roles per service (D-004): 02_roles.sh.

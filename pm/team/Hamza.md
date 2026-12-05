@@ -47,7 +47,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | P0 | 🟦 In Progress | W1 | 3 h | — | — |
-| [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | P0 | ⬜ Not Started | W1 | 6 h | — | — |
+| [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | P0 | 🟦 In Progress | W1 | 6 h | — | — |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | P0 | ⬜ Not Started | W1-W2 | 12 h | H-02 | — |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | ⬜ Not Started | W2 | 6 h | H-03 | — |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | ⬜ Not Started | W2 | 6 h | H-03 | — |
@@ -117,7 +117,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INFRA |
 | Estimated effort | 6 h |
@@ -128,7 +128,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 **Objective.** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
 
-**What needs to be done.** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
+**What needs to be done.** Progress: hardware recorded (docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt). Base stack runs on the services host and preflight passes 10/0/2 skipped (docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt). Branch feature/infra-compose-base; PR still to open.
 
 **Why it is necessary.** Covers: 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md).
 

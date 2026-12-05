@@ -63,7 +63,7 @@ Completed effort: 0 h of 358 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 63 | 0 | 3 | 4 | 0 | 56 |
+| 63 | 0 | 4 | 4 | 0 | 55 |
 
 ## Progress per team member
 
@@ -72,7 +72,7 @@ Completed effort: 0 h of 358 h.
 | [Yassin Bassam](team/Yassin.md) | 86 h | 0 h | ░░░░░░░░░░ 0% | 19 | 0 | 2 | 3 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 64 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 0 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 68 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 68 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 1 | 0 | 0 | 0 h |
+| [Hamza Ahmed](team/Hamza.md) | 68 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 2 | 0 | 0 | 0 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 72 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 0 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 72 h).
@@ -124,7 +124,7 @@ Completed effort: 0 h of 358 h.
 | Y-02 Freeze the shared JSON contracts (with Omar and Ahmed) | Yassin | ⬜ Not Started | W1 | H-06 (Hamza), H-08 (Hamza), G-02 (Ganna), A-02 (Ahmed) |
 | G-01 Local LLM serving (Ollama) + model benchmark | Ganna | 🟨 In Review | W1 | Y-08 (Yassin), Y-09 (Yassin), O-04 (Omar) |
 | O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | ⬜ Not Started | W1-W3 | G-03 (Ganna) |
-| H-02 Hardware inventory + Docker Compose base (Postgres+pgve | Hamza | ⬜ Not Started | W1 | Y-04 (Yassin) |
+| H-02 Hardware inventory + Docker Compose base (Postgres+pgve | Hamza | 🟦 In Progress | W1 | Y-04 (Yassin) |
 | H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | ⬜ Not Started | W1-W2 | O-02 (Omar) |
 | A-02 GRC API: asset profile, findings, incidents | Ahmed | ⬜ Not Started | W1-W2 | O-06 (Omar) |
 | H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | ⬜ Not Started | W2-W3 | O-03 (Omar), G-03 (Ganna) |
@@ -144,7 +144,6 @@ Completed effort: 0 h of 358 h.
 ## ▶️ Ready to start now (all dependencies Completed, not started yet)
 
 - [ ] **A-01** HorusMart synthetic enterprise (assets = real lab machines) — Ahmed (P0, W1)
-- [ ] **H-02** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) — Hamza (P0, W1)
 - [ ] **O-01** Blue side of the contracts + incident format — Omar (P0, W1)
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
@@ -159,6 +158,7 @@ Completed effort: 0 h of 358 h.
 - 🟦 **Y-06** Web & session attacks with verifiers — Yassin — In Progress
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
 - 🟦 **H-01** Finish GitHub setup (labels, board, branch protection, CI workflows) — Hamza — In Progress
+- 🟦 **H-02** Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) — Hamza — In Progress
 - 🟨 **G-01** Local LLM serving (Ollama) + model benchmark — Ganna — In Review
 
 <!-- AUTO:END -->

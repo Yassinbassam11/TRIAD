@@ -34,7 +34,7 @@
   owner: Hamza
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -46,7 +46,9 @@
   - 411-G3
   - BONUS-6
   objective: Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
-  what: Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)
+  what: 'Progress: hardware recorded (docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt). Base stack
+    runs on the services host and preflight passes 10/0/2 skipped (docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt).
+    Branch feature/infra-compose-base; PR still to open.'
   why: 'Covers: 418-R4, 411-G3, BONUS-6 (see docs/REQUIREMENTS.md).'
   steps:
   - 'Hosts are decided: EVE on Omar''s laptop, services on Hamza''s laptop. Confirm your own specs with the same
