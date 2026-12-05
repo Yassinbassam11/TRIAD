@@ -97,3 +97,4 @@ Normalized events use Elastic Common Schema names. Minimum fields:
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0-draft | 2026-11-29 | Initial draft for INT-01 review |
+| 0.2.0-draft | 2026-11-30 | Incident: non-empty explanation arrays, UTC timestamp pattern, approval rules + `decision_id`, optional `gate` and `related_technique_ids`, `false_positive` status (Blue review for Y-02 / O-01, see `reviews/O-01_blue_review.md`) |

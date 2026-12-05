@@ -63,15 +63,15 @@ Completed effort: 16 h of 358 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 63 | 3 | 2 | 3 | 0 | 55 |
+| 63 | 3 | 2 | 6 | 0 | 52 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yassin Bassam](team/Yassin.md) | 86 h | 0 h | ░░░░░░░░░░ 0% | 19 | 0 | 2 | 3 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 64 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 0 | 0 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 68 h | 7 h | █░░░░░░░░░ 10% | 12 | 1 | 0 | 0 | 0 | 0 h |
+| [Yassin Bassam](team/Yassin.md) | 86 h | 0 h | ░░░░░░░░░░ 0% | 19 | 0 | 2 | 4 | 0 | 4 h |
+| [Omar Sameh](team/Omar.md) | 64 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 0 | 1 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 68 h | 7 h | █░░░░░░░░░ 10% | 12 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 68 h | 9 h | █░░░░░░░░░ 13% | 10 | 2 | 0 | 0 | 0 | 0 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 72 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 0 | 0 | 3 h |
 
@@ -143,7 +143,6 @@ Completed effort: 16 h of 358 h.
 
 - [ ] **A-01** HorusMart synthetic enterprise (assets = real lab machines) — Ahmed (P0, W1)
 - [ ] **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza (P0, W1-W2)
-- [ ] **O-01** Blue side of the contracts + incident format — Omar (P0, W1)
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
 - [ ] **Y-02** Freeze the shared JSON contracts (with Omar and Ahmed) — Yassin (P0, W1)
@@ -156,6 +155,9 @@ Completed effort: 16 h of 358 h.
 - 🟨 **Y-04** Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) — Yassin — In Review
 - 🟨 **Y-05** Execution tools: HTTP, headless browser, API, chat client, proxy log — Yassin — In Review
 - 🟦 **Y-06** Web & session attacks with verifiers — Yassin — In Progress
+- 🟨 **Y-07** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) — Yassin — In Review
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
+- 🟨 **O-01** Blue side of the contracts + incident format — Omar — In Review
+- 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
 
 <!-- AUTO:END -->

@@ -5,6 +5,29 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-05 — feature — Red business-logic & API attack engines (Y-07)
+
+- `red/domains/web/{bola,param_tampering,workflow_bypass}.py` + matching `red/verify/oracles/`: BOLA on Juice Shop's basket endpoint (cross-account read, owner-marker oracle), unvalidated negative basket quantity (subtotal-mismatch oracle), checkout that completes with the address/payment step skipped (before/after basket-state oracle).
+- `red/domains/web/token_checks.py` + `red/verify/oracles/token_checks.py`: three checks against crAPI — `alg: none` JWT forgery, token accepted from a URL query string, and an ordinary (non-admin) account reading the workshop management endpoint (BFLA). `run()` returns whichever the oracles verify.
+- All four verified live against the running lab (`services/red/tests/test_y07_lab.py`, `TRIAD_LAB=1`): BOLA, parameter tampering and workflow bypass on Juice Shop; weak JWT and the exposed management endpoint on crAPI. Token-in-URL correctly does not verify there (crAPI never falls back to a query-string token) — reported as a negative control, not a gap.
+- Unit tests only used mocked transports; the live run caught two real gaps the mocks could not: crAPI requires a unique phone number per signup, and its dashboard endpoint refuses an unauthenticated request with 404, not 401/403 (the two token-check oracles now judge the baseline by whether its body leaked the real claim, not by status code).
+- Evidence: `docs/evidence/red/2026-12-05_y07-bola_unit.txt`, `docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt`.
+
+### 2026-12-05 — infra — EVE-NG image folders and upload steps (H-03, in progress)
+
+- `docs/lab/EVE_IMAGES.md`: EVE folder and disk names for OPNsense, Ubuntu, Kali, Windows Server and FortiGate (KVM build), upload from Omar's laptop, install-from-ISO and `qemu-img commit` steps.
+- `lab/eve/add_images.sh`: run on EVE as root; creates the empty install disks and runs `fixpermissions`.
+### 2026-12-05 — contract — Incident schema 0.2.0-draft from the Blue review (O-01, input to Y-02)
+
+- `incident.schema.json`: non-empty explanation arrays, UTC `Z` timestamps, approval needs approver + time, optional `approval.decision_id`, `gate`, `related_technique_ids`, and the `false_positive` status. All additions are optional (D-010).
+- Five new invalid examples; review notes and open questions in `docs/integration/reviews/O-01_blue_review.md`.
+### 2026-12-05 — feature — Mock peer services for standalone team runs (G-02)
+
+- `tests/mocks/mock_grc.py`: FastAPI mock of the GRC API. Serves the example asset profile; validates findings and incidents against `contracts/schemas` (envelope or bare payload), answers 202 accepted / 202 duplicate / 422 rejected, keeps a dead-letter list and logs every decision.
+- `tests/mocks/mock_red.py`, `mock_blue.py` (shared `emitter.py`): CLIs with `--scenario normal|duplicate|malformed|late` (+ `chain` for Red); the exit code says if the receiver answered as the contract says.
+- `docker-compose.yml`: `mock-grc` (profile `mocks`) builds from `tests/mocks` with `contracts/` as an extra context; port binds to `PLATFORM_BIND_IP`.
+- Open question: the `late` scenario (event_time 15 min old, must be accepted) is not defined in the contracts yet (Y-02).
+
 ### 2026-12-04 — infra — Services host base stack and preflight isolation check (H-02)
 
 - `docker-compose.yml`: new `base` profile (Postgres 16 + pgvector alone); Redis removed (D-022); platform ports bind to `PLATFORM_BIND_IP` (127.0.0.1 by default, lab-mgmt 10.10.99.10 for integrated runs).

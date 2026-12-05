@@ -1,0 +1,49 @@
+{
+  "incident_id": "INC-EXR-20261215-001-01",
+  "exercise_run_id": "EXR-20261215-001",
+  "target_asset": "AST-MOBILE-API",
+  "mitre_technique_id": "T1190",
+  "mttd_sec": 47.2,
+  "mttc_sec": 95.0,
+  "mttr_sec": null,
+  "containment_action": "virtual_patch",
+  "residual_status": "monitoring",
+  "status": "contained",
+  "severity": "high",
+  "first_attack_event_at": "2026-12-15T10:02:03.120Z",
+  "detected_at": "2026-12-15T10:02:50.320Z",
+  "contained_at": "2026-12-15T10:04:25.320Z",
+  "related_finding_ids": [
+    "FND-EXR-20261215-001-001"
+  ],
+  "explanation": {
+    "summary": "Rule WEB-BOLA-001 matched: one session requested 14 vehicle IDs owned by other users within 60 seconds.",
+    "evidence_event_ids": [
+      "EVT-9f2c1",
+      "EVT-9f2c4",
+      "EVT-9f2d0"
+    ],
+    "rule_id": "WEB-BOLA-001",
+    "indicators": [
+      "14 distinct foreign object IDs from one session in 60 s",
+      "Requests carry X-Exercise-Run-ID EXR-20261215-001"
+    ],
+    "model_confidence": null,
+    "provenance": "deterministic"
+  },
+  "approval": {
+    "required": true,
+    "decision": "approved"
+  },
+  "narrative": {
+    "text": "An authenticated user enumerated other users' vehicle records over 60 seconds. A targeted WAF rule now blocks the pattern; the underlying authorization flaw is not fixed yet.",
+    "provenance": "ai_generated"
+  },
+  "virtual_patch_validation": {
+    "finding_id": "FND-EXR-20261215-001-001",
+    "poc_blocked": true,
+    "evidence_refs": [
+      "evidence/EXR-20261215-001/VP-01/replay.txt"
+    ]
+  }
+}

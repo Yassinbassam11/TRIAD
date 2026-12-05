@@ -5,7 +5,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -27,7 +27,7 @@
   acceptance:
   - Incident schema approved.
   issue: ''
-  pr: ''
+  pr: '#14'
   evidence: ''
 - id: O-02
   title: Three multi-stage attack scripts (network, Windows/AD, Linux)

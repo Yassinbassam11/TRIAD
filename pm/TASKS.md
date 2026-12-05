@@ -46,16 +46,16 @@ Rules:
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | — | P0 | ⬜ Not Started | W1-W2 | M2 | 12 h | H-02 | — | — |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | — | P1 | ⬜ Not Started | W2 | M2 | 6 h | H-03 | — | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | H-07 | — | — |
-| [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ⬜ Not Started | W1 | M1 | 4 h | Y-02 | — | — |
+| [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | 🟨 In Review | W1 | M1 | 4 h | Y-02 | — | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), m |
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | ⬜ Not Started | W3 | M3 | 5 h | Y-02 | — | — |
-| [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ⬜ Not Started | W1 | M1 | 2 h | — | — | — |
+| [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | 🟨 In Review | W1 | M1 | 2 h | — | — | — |
 | [Y-02](#y-02) | Freeze the shared JSON contracts (with Omar and Ahmed) | Yassin | — | P0 | ⬜ Not Started | W1 | M1 | 4 h | — | — | — |
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | Yassin | — | P0 | 🟦 In Progress | W1 | M1 | 4 h | Y-02 | — | — |
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | Yassin | — | P0 | 🟨 In Review | W1 | M1 | 4 h | H-02 | — | docs/evidence/red/2026-12-04_targets-status_healthcheck-1796 |
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | Yassin | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-03 | — | docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.t |
 | [Y-06](#y-06) | Web & session attacks with verifiers | Yassin | — | P0 | 🟦 In Progress | W2 | M2 | 10 h | Y-05, Y-04 | — | docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF |
-| [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | Yassin | — | P0 | ⬜ Not Started | W2-W3 | M3 | 9 h | Y-05, Y-04 | — | — |
+| [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | Yassin | — | P0 | 🟨 In Review | W2-W3 | M3 | 9 h | Y-05, Y-04 | — | docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt |
 | [Y-08](#y-08) | LLM attacks on the chatbot target | Yassin | — | P0 | ⬜ Not Started | W3 | M3 | 6 h | Y-05, Y-04, G-01 | — | — |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | Yassin | — | P0 | ⬜ Not Started | W2-W3 | M3 | 10 h | Y-05, G-01 | — | — |
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | — | P0 | ⬜ Not Started | W3 | M3 | 5 h | Y-02, Y-06 | — | — |
@@ -527,14 +527,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
 | Estimated effort | 4 h |
 | Depends on | [Y-02](#y-02) |
 | Requirements | 418-R5, 411-R5, 419-R5, BONUS-3C (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), mock_red and mock_blue CLIs with scenarios normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live mock_grc (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27 passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker: compose profile mocks builds triad-mock-grc; in containers mock_red malformed -> 422 dead-lettered, duplicate -> 202 duplicate; runs as non-root user. |
 
 **Objective.** Mock peer services + example payloads
 
@@ -639,13 +639,13 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
 | Estimated effort | 2 h |
 | Depends on | None |
 | Requirements | 411-I3, BONUS-3C (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #14 |
 | Completion evidence | — |
 
 **Objective.** Blue side of the contracts + incident format
@@ -879,14 +879,14 @@ Rules:
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | RED |
 | Estimated effort | 9 h |
 | Depends on | [Y-05](#y-05), [Y-04](#y-04) |
 | Requirements | 418-D2, 418-D4, 418-Q-C (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / 16 |
+| Completion evidence | docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt |
 
 **Objective.** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
 
@@ -896,10 +896,10 @@ Rules:
 
 **Step-by-step approach**
 
-- [ ] Two-account test: user A reads/edits user B's object (BOLA/IDOR).
-- [ ] Parameter tampering (price, role, quantity).
-- [ ] Workflow bypass (skip a step) and privilege escalation.
-- [ ] Token checks: weak JWT, token in URL, exposed backend endpoints on crAPI.
+- [ ] Two-account test: user A reads/edits user B's object (BOLA/IDOR). DONE: red/domains/web/ bola.py + red/verify/oracles/bola.py, verified live on Juice Shop (not just mocked).
+- [ ] Parameter tampering (price, role, quantity). DONE: red/domains/web/param_tampering.py + red/verify/oracles/param_tampering.py, verified live on Juice Shop (negative basket quantity).
+- [ ] Workflow bypass (skip a step) and privilege escalation. DONE: red/domains/web/ workflow_bypass.py + red/verify/oracles/workflow_bypass.py, verified live on Juice Shop (checkout completes with no address/payment step).
+- [ ] Token checks: weak JWT, token in URL, exposed backend endpoints on crAPI. DONE: red/domains/web/token_checks.py + red/verify/oracles/token_checks.py, run live on crAPI. Weak JWT (alg=none) and exposed management endpoint (BFLA) verified; token-in-URL is correctly NOT verified there (crAPI does not accept a query-string token on this endpoint) -- a negative control, not a gap.
 
 **Tools and knowledge.** —
 
