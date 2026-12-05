@@ -1,0 +1,32 @@
+script: python -m pytest services/red/tests -m unit -q
+git commit: d669ddb (new work uncommitted at capture time)
+date: 2026-12-05
+task: Y-07 (item 1 of 4: "Two-account test: user A reads/edits user B's object (BOLA/IDOR)")
+
+What this covers:
+  - services/red/red/verify/oracles/bola.py: BolaOracle. Verifies a BOLA/IDOR leak only when
+    a cross-account read's owner marker matches the victim's own baseline marker and differs
+    from the attacker's own -- a matching HTTP status alone is rejected.
+  - services/red/red/domains/web/bola.py: registers two throwaway Juice Shop accounts via
+    juice_auth.register, logs both in (parsing authentication.bid, which juice_auth.login
+    does not expose), then has the attacker request the victim's basket by ID
+    (GET /rest/basket/:id) and lets BolaOracle judge Basket.UserId as the owner marker.
+  - services/red/tests/test_oracle_bola.py (5 tests): pure oracle logic -- verified leak,
+    403-on-enforced-ownership rejected, cross-marker-matches-attacker's-own rejected,
+    identical-baseline-markers rejected, unparseable body rejected.
+  - services/red/tests/test_bola.py (6 tests): fake Juice Shop transport -- verified
+    cross-account leak, enforced-ownership config produces no finding, login failure is
+    INCONCLUSIVE (not a finding, logged), default auto-generated accounts are unique per run,
+    out-of-scope base_url raises ScopeViolation, module reuses juice_auth.LAB_PASSWORD.
+
+Unit tests: python -m pytest services/red/tests -m unit -q -> 182 passed, 11 deselected
+Lint: python -m ruff check . -> All checks passed
+
+Not yet done for Y-07 (do not mark Completed until these are addressed or descoped):
+  - No live run against the lab yet (docker compose --profile red up -d / TRIAD_LAB=1 pytest
+    -m lab) -- everything above is unit-level only, against a mocked httpx transport, not a
+    real Juice Shop container. Need one live verified BOLA finding with real flow-log evidence
+    per the task's acceptance criterion.
+  - Remaining Y-07 steps not started: parameter tampering (price/role/quantity), workflow
+    bypass / privilege escalation, and token checks (weak JWT, token in URL, exposed backend
+    endpoints on crAPI).

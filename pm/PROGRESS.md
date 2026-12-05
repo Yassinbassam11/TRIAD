@@ -63,13 +63,13 @@ Completed effort: 16 h of 358 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 63 | 3 | 2 | 5 | 0 | 53 |
+| 63 | 3 | 2 | 6 | 0 | 52 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yassin Bassam](team/Yassin.md) | 86 h | 0 h | ░░░░░░░░░░ 0% | 19 | 0 | 2 | 3 | 0 | 4 h |
+| [Yassin Bassam](team/Yassin.md) | 86 h | 0 h | ░░░░░░░░░░ 0% | 19 | 0 | 2 | 4 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 64 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 0 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 68 h | 7 h | █░░░░░░░░░ 10% | 12 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 68 h | 9 h | █░░░░░░░░░ 13% | 10 | 2 | 0 | 0 | 0 | 0 h |
@@ -155,6 +155,7 @@ Completed effort: 16 h of 358 h.
 - 🟨 **Y-04** Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) — Yassin — In Review
 - 🟨 **Y-05** Execution tools: HTTP, headless browser, API, chat client, proxy log — Yassin — In Review
 - 🟦 **Y-06** Web & session attacks with verifiers — Yassin — In Progress
+- 🟨 **Y-07** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) — Yassin — In Review
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
 - 🟨 **O-01** Blue side of the contracts + incident format — Omar — In Review
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
