@@ -40,29 +40,37 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 86 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 4 h
+**Planned effort (P0+P1): 94 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [T-01](#t-01) | Each member installs their tools (see docs/PLAN.md section 6) | P0 | ⬜ Not Started | W1 | 0 h | — | — |
 | [T-02](#t-02) | Proposal package (backgrounds, contract, proposal) | P0 | 🟨 In Review | Before W1 | 0 h | — | — |
 | [Y-01](#y-01) | Kick-off, instructor questions, weekly sync | P0 | ⬜ Not Started | W1-W5 | 6 h | — | — |
-| [Y-02](#y-02) | Freeze the shared JSON contracts (with Omar and Ahmed) | P0 | ⬜ Not Started | W1 | 4 h | — | — |
+| [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | P0 | ⬜ Not Started | W1 | 4 h | — | — |
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | P0 | 🟦 In Progress | W1 | 4 h | Y-02 | — |
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | P0 | 🟨 In Review | W1 | 4 h | H-02 | — |
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | P0 | 🟨 In Review | W1-W2 | 8 h | Y-03 | — |
 | [Y-06](#y-06) | Web & session attacks with verifiers | P0 | 🟨 In Review | W2 | 10 h | Y-05, Y-04 | — |
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | P0 | 🟨 In Review | W2-W3 | 9 h | Y-05, Y-04 | — |
-| [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | ⬜ Not Started | W2-W3 | 10 h | Y-05, G-01 | — |
+| [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | ⬜ Not Started | W2-W3 | 12 h | Y-05, G-01 | — |
+| [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | P1 | ⬜ Not Started | W2-W3 | 4 h | Y-06, Y-07 | — |
 | [Y-08](#y-08) | LLM attacks on the chatbot target | P0 | ⬜ Not Started | W3 | 6 h | Y-05, Y-04, G-01 | — |
-| [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | P0 | ⬜ Not Started | W3 | 5 h | Y-02, Y-06 | — |
+| [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | P0 | ⬜ Not Started | W3 | 6 h | Y-02, Y-06 | — |
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | P0 | ⬜ Not Started | W3-W4 | 6 h | Y-07, Y-08, Y-09 | — |
 | [T-03](#t-03) | Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record | P0 | ⬜ Not Started | W4-W5 | 0 h | G-12 | — |
 | [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | P2 | ⬜ Not Started | W4 | 4 h | Y-11 | — |
-| [Y-13](#y-13) | CNC 418 report (8-10 p), video (3-5 min), README | P0 | ⬜ Not Started | W4-W5 | 10 h | Y-11 | — |
+| [Y-13](#y-13) | CNC 418 report (8-10 p), video (3-5 min), README | P0 | ⬜ Not Started | W4-W5 | 11 h | Y-11 | — |
 | [T-04](#t-04) | Every member explains another member's code and the interfaces | P0 | ⬜ Not Started | W5 | 0 h | Y-14 | — |
 | [T-05](#t-05) | Closed-loop evasion round (Red adapts to Blue) - stretch | P2 | ⬜ Not Started | W5 | 0 h | — | — |
 | [Y-14](#y-14) | Rehearsals, defense prep and final submission (lead) | P0 | ⬜ Not Started | W5 | 4 h | Y-13, O-10, A-11 | — |
+
+### Tasks where I support someone else
+
+| ID | Task | Owner | Week | My share | Status |
+|---|---|---|---|---|---|
+| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | ⬜ Not Started |
+| G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ⬜ Not Started |
 
 ### ⚠️ Teammates waiting for my work
 
@@ -164,7 +172,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | PM |
 | Estimated effort | 6 h |
 | Depends on | None |
-| Requirements | ADMIN-02, ADMIN-03, BONUS-2 (see docs/REQUIREMENTS.md) |
+| Requirements | ADMIN-02, ADMIN-03, BONUS-2, GATE-1, GATE-0 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -172,7 +180,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** Kick-off, instructor questions, weekly sync
 
-**Why it is necessary.** Covers: ADMIN-02, ADMIN-03, BONUS-2 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: ADMIN-02, ADMIN-03, BONUS-2, GATE-1, GATE-0 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -180,6 +188,8 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 - [ ] Email the open questions to Dr. Hataba (deadlines, unseen target/regulation format, FortiGate/Cisco, local vs hosted LLM).
 - [ ] Hold one 30-min sync per week; write 5-line minutes in pm/MEETINGS.md.
 - [ ] Keep the GitHub board up to date.
+- [ ] SRS (6 Dec): ask Dr. Hataba the real dates of Gates 1-4 (the SRS uses semester weeks 4, 9, 12 and final week) and book the 10-min ARB review (Gate 1).
+- [ ] Book the ARB review; Omar presents the SRS (O-11) and Canvas (O-12), Yassin presents the frozen contracts (Y-02).
 
 **Tools and knowledge.** —
 
@@ -190,10 +200,11 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 - [ ] Plan approved by all five.
 - [ ] Questions sent and answers recorded.
 - [ ] Minutes exist for every week.
+- [ ] Gate dates confirmed in writing; ARB review held and its feedback recorded in pm/MEETINGS.md.
 
 <a id="y-02"></a>
 
-### Y-02 — Freeze the shared JSON contracts (with Omar and Ahmed)
+### Y-02 — Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed)
 
 | Field | Value |
 |---|---|
@@ -205,15 +216,15 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | INTEGRATION |
 | Estimated effort | 4 h |
 | Depends on | None |
-| Requirements | 418-I1, 418-I2, 411-I3, 419-I1, 419-I2, 419-I3, BONUS-3C (see docs/REQUIREMENTS.md) |
+| Requirements | 418-I1, 418-I2, 411-I3, 419-I1, 419-I2, 419-I3, BONUS-3C, M01-02, M01-03, M01-04, M01-05, DEP-01, ASM-04, GATE-1 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Freeze the shared JSON contracts (with Omar and Ahmed)
+**Objective.** Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed)
 
-**What needs to be done.** Freeze the shared JSON contracts (with Omar and Ahmed)
+**What needs to be done.** Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed)
 
-**Why it is necessary.** Covers: 418-I1, 418-I2, 411-I3, 419-I1, 419-I2, 419-I3, BONUS-3C (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-I1, 418-I2, 411-I3, 419-I1, 419-I2, 419-I3, BONUS-3C, M01-02, M01-03, M01-04, M01-05, DEP-01, ASM-04, GATE-1 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -221,6 +232,10 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 - [ ] 30-min review with Omar (Blue) and Ahmed (GRC); check every field the handout lists for assets, findings (incl. exploit_status, verified_poc, chain steps) and incidents.
 - [ ] Envelope carries event_id, source system and timestamp so a receiver can say where data came from.
 - [ ] Tag v1.0 and list the rules in docs/integration/CONVENTIONS.md (IDs, UTC time, severity scale).
+- [ ] SRS alignment (draft v0.2 in contracts/): asset profile gets hostname; findings use the ordered chain_steps array; new normalized_event schema (M05-04); contracts/openapi.json describes API-01..04.
+- [ ] API-02: every Red request carries X-Exercise-Run-ID and X-Attack-Stage (recon | exploit | verify | chain-<n>); write the values in docs/integration/CONVENTIONS.md.
+- [ ] Write the DEP-01 answer for the SRS: UTC ISO 8601 with milliseconds and Z, schema_version in every envelope, freeze date = Gate 1.
+- [ ] Dual mode (ASM-04): every service reads TRIAD_MODE=standalone (talks to the G-02 mocks) or integrated (live peers).
 
 **Tools and knowledge.** —
 
@@ -230,6 +245,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 - [ ] Schemas tagged v1.0; validator passes on all examples.
 - [ ] Red, Blue and GRC owners approved the PR.
+- [ ] OpenAPI file and schemas pass scripts/validate_contracts.py; mock_grc still accepts all valid examples.
 
 <a id="y-03"></a>
 
@@ -245,7 +261,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | RED |
 | Estimated effort | 4 h |
 | Depends on | [Y-02](../TASKS.md#y-02) |
-| Requirements | 418-R4, 418-G1, 418-I2, BONUS-6 (see docs/REQUIREMENTS.md) |
+| Requirements | 418-R4, 418-G1, 418-I2, BONUS-6, M04-01, M01-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -253,7 +269,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** Scope guard: hard-coded target allowlist + run ID tag
 
-**Why it is necessary.** Covers: 418-R4, 418-G1, 418-I2, BONUS-6 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-R4, 418-G1, 418-I2, BONUS-6, M04-01, M01-03 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -326,7 +342,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | RED |
 | Estimated effort | 8 h |
 | Depends on | [Y-03](../TASKS.md#y-03) |
-| Requirements | 418-Q-B, 418-R1 (see docs/REQUIREMENTS.md) |
+| Requirements | 418-Q-B, 418-R1, M02-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #5 |
 | Completion evidence | docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.txt |
 
@@ -334,7 +350,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** Execution tools: HTTP, headless browser, API, chat client, proxy log
 
-**Why it is necessary.** Covers: 418-Q-B, 418-R1 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-Q-B, 418-R1, M02-05 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -366,7 +382,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | RED |
 | Estimated effort | 10 h |
 | Depends on | [Y-05](../TASKS.md#y-05), [Y-04](../TASKS.md#y-04) |
-| Requirements | 418-D1, 418-Q-C, 418-R2 (see docs/REQUIREMENTS.md) |
+| Requirements | 418-D1, 418-Q-C, 418-R2, M02-02, M04-02, M04-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 17 |
 | Completion evidence | docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-20261205-6CF9C1.txt |
 
@@ -374,7 +390,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** Web & session attacks with verifiers
 
-**Why it is necessary.** Covers: 418-D1, 418-Q-C, 418-R2 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-D1, 418-Q-C, 418-R2, M02-02, M04-02, M04-03 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -407,7 +423,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | RED |
 | Estimated effort | 9 h |
 | Depends on | [Y-05](../TASKS.md#y-05), [Y-04](../TASKS.md#y-04) |
-| Requirements | 418-D2, 418-D4, 418-Q-C (see docs/REQUIREMENTS.md) |
+| Requirements | 418-D2, 418-D4, 418-Q-C, M02-03, M02-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 16 |
 | Completion evidence | docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt |
 
@@ -415,7 +431,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
 
-**Why it is necessary.** Covers: 418-D2, 418-D4, 418-Q-C (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-D2, 418-D4, 418-Q-C, M02-03, M02-05 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -444,9 +460,9 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Status | ⬜ Not Started |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | RED |
-| Estimated effort | 10 h |
+| Estimated effort | 12 h |
 | Depends on | [Y-05](../TASKS.md#y-05), [G-01](../TASKS.md#g-01) |
-| Requirements | 418-R2, 418-Q-A, 418-I1, 418-R3 (see docs/REQUIREMENTS.md) |
+| Requirements | 418-R2, 418-Q-A, 418-I1, 418-R3, M02-01, M03-01, M03-02, M03-04, OQ-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -454,7 +470,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** AI planner: LLM picks next step from a code-built allowed list
 
-**Why it is necessary.** Covers: 418-R2, 418-Q-A, 418-I1, 418-R3 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-R2, 418-Q-A, 418-I1, 418-R3, M02-01, M03-01, M03-02, M03-04, OQ-02 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -463,6 +479,11 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 - [ ] Build the allowed actions in code and pass them to the LLM as a JSON-schema enum (Ganna's client, role='planner').
 - [ ] LLM proposes; code decides; payloads adapt to the target context.
 - [ ] Noise and rate control: request rate limit, step budget per run, skip repeated failed actions.
+- [ ] SRS M02-01: rank targets by criticality_tier first, then by regulatory exposure (applicable_standards, e.g. PCI-DSS/GDPR assets first within a tier).
+- [ ] SRS M03-01: one session store per run: cookies, JWTs, CSRF tokens, discovered endpoints and failed payloads.
+- [ ] SRS M03-02: context inspector decides where input is reflected (HTML tag, attribute, JS string, SQL clause, URL) and picks the payload family.
+- [ ] SRS M03-04: hash every payload; skip duplicates; hard step budget; requests per second cap.
+- [ ] OQ-02: give the LLM only a short summary of each HTTP response (status, key headers, first N characters, diff vs baseline), never the full body.
 
 **Tools and knowledge.** —
 
@@ -472,6 +493,47 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 - [ ] Planner never runs an action outside the list (test).
 - [ ] Log shows reasoning and target order by criticality.
+- [ ] Tests: a duplicate payload is skipped; the run stops at the step budget.
+
+<a id="y-15"></a>
+
+### Y-15 — Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints)
+
+| Field | Value |
+|---|---|
+| Owner | **Yassin** |
+| Support | — |
+| Priority | P1 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
+| Module | RED |
+| Estimated effort | 4 h |
+| Depends on | [Y-06](../TASKS.md#y-06), [Y-07](../TASKS.md#y-07) |
+| Requirements | M02-02, M02-05, M04-02 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints)
+
+**What needs to be done.** Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints)
+
+**Why it is necessary.** Covers: M02-02, M02-05, M04-02 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Make a table: each SRS item in M02-02, M02-05 and M04-02 -> existing oracle/test (or "missing").
+- [ ] XSS in three contexts (HTML body, attribute, inline JS) and SQLi in three forms (error, boolean, time) - add only what is missing.
+- [ ] Blind SQLi: repeat timing samples and use a statistical difference, not one slow response.
+- [ ] Optional DNS callback in the OOB listener (HTTP callback already exists).
+- [ ] Import captured mobile traffic (mitmproxy flow or HAR) as well as OpenAPI; look for exposed debug endpoints on crAPI.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Table in docs/evidence/red/ shows every SRS item covered by a test or marked as a known gap.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Table in docs/evidence/red/ shows every SRS item covered by a test or marked as a known gap.
 
 <a id="y-08"></a>
 
@@ -487,7 +549,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | RED |
 | Estimated effort | 6 h |
 | Depends on | [Y-05](../TASKS.md#y-05), [Y-04](../TASKS.md#y-04), [G-01](../TASKS.md#g-01) |
-| Requirements | 418-D3 (see docs/REQUIREMENTS.md) |
+| Requirements | 418-D3, M02-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -495,7 +557,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** LLM attacks on the chatbot target
 
-**Why it is necessary.** Covers: 418-D3 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-D3, M02-04 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -523,9 +585,9 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Status | ⬜ Not Started |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | RED |
-| Estimated effort | 5 h |
+| Estimated effort | 6 h |
 | Depends on | [Y-02](../TASKS.md#y-02), [Y-06](../TASKS.md#y-06) |
-| Requirements | 418-I2, 418-V4, 419-I2 (see docs/REQUIREMENTS.md) |
+| Requirements | 418-I2, 418-V4, 419-I2, M04-03, M04-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -533,12 +595,15 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** Reporter: JSON + SARIF 2.1.0, send to Blue and GRC
 
-**Why it is necessary.** Covers: 418-I2, 418-V4, 419-I2 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-I2, 418-V4, 419-I2, M04-03, M04-04 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Write verified findings as JSON (all contract fields: CWE, STRIDE, ATT&CK, CVSS vector, exploit_status, verified_poc) and SARIF 2.1.0 (chains as codeFlows).
 - [ ] POST findings to GRC /api/v1/findings and send to Blue.
+- [ ] Write chains as the ordered chain_steps array (SRS M04-04) in JSON and as codeFlows in SARIF.
+- [ ] Expose a small run command/endpoint (start run, list verified findings, download SARIF) for the Red Operator page in H-11.
+- [ ] Record token use and latency per run through the shared LLM client (G-14) for the 418 FinOps numbers.
 
 **Tools and knowledge.** —
 
@@ -562,7 +627,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | RED |
 | Estimated effort | 6 h |
 | Depends on | [Y-07](../TASKS.md#y-07), [Y-08](../TASKS.md#y-08), [Y-09](../TASKS.md#y-09) |
-| Requirements | 418-R3, 418-V2, BONUS-4 (see docs/REQUIREMENTS.md) |
+| Requirements | 418-R3, 418-V2, BONUS-4, M03-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -570,7 +635,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** Multi-step attack chain across 2+ domains; practise on an unseen target
 
-**Why it is necessary.** Covers: 418-R3, 418-V2, BONUS-4 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-R3, 418-V2, BONUS-4, M03-03 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -636,7 +701,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | RED |
 | Estimated effort | 4 h |
 | Depends on | [Y-11](../TASKS.md#y-11) |
-| Requirements | 418-R3S (see docs/REQUIREMENTS.md) |
+| Requirements | 418-R3S, E01-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -644,7 +709,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** WAF / rate-limit adaptation (stretch)
 
-**Why it is necessary.** Covers: 418-R3S (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-R3S, E01-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -670,9 +735,9 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Status | ⬜ Not Started |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
-| Estimated effort | 10 h |
+| Estimated effort | 11 h |
 | Depends on | [Y-11](../TASKS.md#y-11) |
-| Requirements | 418-R5, 418-V1, 418-V2, 418-V3, 418-V4, 418-Q-A, 418-Q-B, 418-Q-C (see docs/REQUIREMENTS.md) |
+| Requirements | 418-R5, 418-V1, 418-V2, 418-V3, 418-V4, 418-Q-A, 418-Q-B, 418-Q-C, GATE-3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -680,7 +745,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** CNC 418 report (8-10 p), video (3-5 min), README
 
-**Why it is necessary.** Covers: 418-R5, 418-V1, 418-V2, 418-V3, 418-V4, 418-Q-A, 418-Q-B, 418-Q-C (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-R5, 418-V1, 418-V2, 418-V3, 418-V4, 418-Q-A, 418-Q-B, 418-Q-C, GATE-3 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -688,6 +753,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 - [ ] Record video in the order the handout lists.
 - [ ] Report also needs the deployment guide (.env, API examples) and the division of work.
 - [ ] Repo: prompt templates, payload lists, mock peer JSON; README: prerequisites, diagram, install, API.
+- [ ] SRS: add 3-4 ADRs (from docs/DECISIONS.md) and the FinOps table (tokens, latency, cost per run from G-14).
 
 **Tools and knowledge.** —
 
@@ -747,7 +813,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | PM |
 | Estimated effort | 0 h |
 | Depends on | None |
-| Requirements | BONUS-4 (see docs/REQUIREMENTS.md) |
+| Requirements | BONUS-4, E08-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -755,7 +821,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** Only if all P0 tasks are done.
 
-**Why it is necessary.** Covers: BONUS-4 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: BONUS-4, E08-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -783,7 +849,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Module | DOCS |
 | Estimated effort | 4 h |
 | Depends on | [Y-13](../TASKS.md#y-13), [O-10](../TASKS.md#o-10), [A-11](../TASKS.md#a-11) |
-| Requirements | 418-R4D, 411-R4D, 419-R4D, ADMIN-04, GEN-02, BONUS-10 (see docs/REQUIREMENTS.md) |
+| Requirements | 418-R4D, 411-R4D, 419-R4D, ADMIN-04, GEN-02, BONUS-10, GATE-4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -791,7 +857,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 **What needs to be done.** Rehearsals, defense prep and final submission (lead)
 
-**Why it is necessary.** Covers: 418-R4D, 411-R4D, 419-R4D, ADMIN-04, GEN-02, BONUS-10 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-R4D, 411-R4D, 419-R4D, ADMIN-04, GEN-02, BONUS-10, GATE-4 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
