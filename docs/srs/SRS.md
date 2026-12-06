@@ -1,10 +1,12 @@
 # TRIAD — Team Software Requirements Specification (Gate 1)
 
-> **Status: DRAFT skeleton (6 Dec 2026).** Lead: Omar (task O-11). Each owner fills their module sections. Baseline: instructor SRS v2.0 "Enterprise Edition". Lines marked *Proposed* come from decisions already in the repo; the named owner must confirm or change them. Nothing here is a test result.
+> **Status: DRAFT (6 Dec 2026).** Lead: Omar (task O-11). Every feature row has a draft design; each owner reviews and corrects their own rows (Y-16, O-13, H-12, G-15, A-13). Baseline: instructor SRS v2.0 "Enterprise Edition". Lines marked *Proposed* come from decisions already in the repo; the named owner must confirm or change them. Nothing here is a test result.
 
 ## 1. Purpose and scope
 
 TRIAD is one platform with three subsystems: Red (CNC 418), Blue (CNC 411) and GRC (CNC 419). This document gives our concrete design for every mandatory feature (M01-M12) and our plan for the stretch/bonus features (E01-E08), traced to tasks in `pm/tasks/*.yaml`.
+
+**Format (D-024):** one shared team SRS for all three courses; each module section names its course, so each course project stays identifiable.
 
 **Out of scope:** real organisations, real personal data, any target outside the lab allowlist, external LLM APIs for lab data (see OQ-01), production deployment.
 
@@ -38,135 +40,135 @@ Diagram: add the data-flow diagram (GRC -> Red -> Blue -> GRC) here.
 
 ## 5. Feature designs and traceability
 
-For each row: write our design in 2-4 lines (replace "_owner fills_"). The task column is generated from the task registry on 6 Dec 2026.
+Each row has a *Draft* design written from our tasks and contracts on 6 Dec 2026. **Each owner must check, correct and own their rows** (review tasks Y-16, O-13, H-12, G-15, A-13), then remove the word *Draft*. The task column comes from the task registry on 6 Dec 2026.
 
 ### M01 — Shared enterprise context, identity & API gateway (owner: Yassin + Ahmed)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M01-01 | Mandatory (P0) | Synthetic enterprise asset & identity registry: web apps, APIs, LLM chatbots, AD servers, Linux hosts, firewalls; business owners; criticality tier 1-4; zero real PII. | _owner fills_ | A-01 (Ahmed, Not Started) |
-| M01-02 | Mandatory (P0) | API-01 GET /api/v1/assets/profile returns asset_id, hostname, ip_or_url, criticality_tier, mtd_minutes, rpo_minutes, applicable_standards in < 500 ms. | _owner fills_ | A-02 (Ahmed, Not Started), G-12 (Ganna, Not Started), G-13 (Ganna, Not Started), Y-02 (Yassin, Not Started) |
-| M01-03 | Mandatory (P0) | API-02 X-Exercise-Run-ID and X-Attack-Stage headers / syslog tags on Red traffic and Blue telemetry; used for correlation only, never as an ML feature. | _owner fills_ | Y-02 (Yassin, Not Started), Y-03 (Yassin, In Progress) |
-| M01-04 | Mandatory (P0) | API-03 POST /api/v1/findings accepts standardized JSON and SARIF 2.1.0, validates the schema and rejects unverified findings. | _owner fills_ | A-02 (Ahmed, Not Started), G-12 (Ganna, Not Started), G-13 (Ganna, Not Started), Y-02 (Yassin, Not Started) |
-| M01-05 | Mandatory (P0) | API-04 POST /api/v1/incidents accepts alerts, XAI explanation, MTTD/MTTC/MTTR and containment status into GRC. | _owner fills_ | A-02 (Ahmed, Not Started), G-12 (Ganna, Not Started), G-13 (Ganna, Not Started), O-01 (Omar, In Review), O-06 (Omar, Not Started), Y-02 (Yassin, Not Started) |
-| M01-06 | Mandatory (P1) | Role-based workspaces for Red Operator, SOC Analyst, CISO/Risk Owner and Admin, with audited action logs. | _owner fills_ | A-10 (Ahmed, Not Started), H-11 (Hamza, Not Started), O-08 (Omar, Not Started) |
+| M01-01 | Mandatory (P0) | Synthetic enterprise asset & identity registry: web apps, APIs, LLM chatbots, AD servers, Linux hosts, firewalls; business owners; criticality tier 1-4; zero real PII. | *Draft:* HorusMart, a fictional retailer. The asset register (A-01) lists the real lab machines: shop (Juice Shop), mobile API (crAPI), RAG chatbot, DC01, LNX-APP01, firewalls. Each asset has asset_id, hostname, business owner and criticality tier 1-4. All people and data are synthetic. | A-01 (Ahmed, Not Started) |
+| M01-02 | Mandatory (P0) | API-01 GET /api/v1/assets/profile returns asset_id, hostname, ip_or_url, criticality_tier, mtd_minutes, rpo_minutes, applicable_standards in < 500 ms. | *Draft:* GRC FastAPI service (A-02) serves GET /api/v1/assets/profile from Postgres. Fields as in asset_profile.schema.json (hostname required). A timing test checks the answer comes back in under 500 ms. | A-02 (Ahmed, Not Started), G-12 (Ganna, Not Started), G-13 (Ganna, Not Started), Y-02 (Yassin, Not Started) |
+| M01-03 | Mandatory (P0) | API-02 X-Exercise-Run-ID and X-Attack-Stage headers / syslog tags on Red traffic and Blue telemetry; used for correlation only, never as an ML feature. | *Draft:* The Red scope guard (Y-03) adds X-Exercise-Run-ID and X-Attack-Stage to every attack request. The ModSecurity proxy logs both. The Blue normalizer (H-06) keeps them only in normalized_event.labels, which ML never reads (DEP-02). | Y-02 (Yassin, Not Started), Y-03 (Yassin, In Progress) |
+| M01-04 | Mandatory (P0) | API-03 POST /api/v1/findings accepts standardized JSON and SARIF 2.1.0, validates the schema and rejects unverified findings. | *Draft:* POST /api/v1/findings accepts a JSON finding, a TRIAD envelope or a SARIF 2.1.0 log (A-02). The payload is validated against finding.schema.json. exploit_status other than 'verified' is rejected with 422 and written to the dead-letter table. | A-02 (Ahmed, Not Started), G-12 (Ganna, Not Started), G-13 (Ganna, Not Started), Y-02 (Yassin, Not Started) |
+| M01-05 | Mandatory (P0) | API-04 POST /api/v1/incidents accepts alerts, XAI explanation, MTTD/MTTC/MTTR and containment status into GRC. | *Draft:* Blue's incident manager (O-06) posts incident.schema.json records to POST /api/v1/incidents: XAI explanation, MTTD/MTTC/MTTR in seconds, containment action and residual status. GRC validates them and updates residual risk (A-06). | A-02 (Ahmed, Not Started), G-12 (Ganna, Not Started), G-13 (Ganna, Not Started), O-01 (Omar, In Review), O-06 (Omar, Not Started), Y-02 (Yassin, Not Started) |
+| M01-06 | Mandatory (P1) | Role-based workspaces for Red Operator, SOC Analyst, CISO/Risk Owner and Admin, with audited action logs. | *Draft:* One Streamlit console (H-11) with a role picker for synthetic users: Red Operator, SOC Analyst (O-08), CISO/Risk Owner (A-10) and Admin. Each role sees only its pages. Approvals, sign-offs, run starts and containment actions are written to an append-only audit_log table. | A-10 (Ahmed, Not Started), H-11 (Hamza, Not Started), O-08 (Omar, Not Started) |
 
 ### M02 — Reconnaissance & offensive engine (owner: Yassin)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M02-01 | Mandatory (P0) | Rank targets by criticality_tier and applicable regulatory exposure from API-01. | _owner fills_ | Y-09 (Yassin, Not Started) |
-| M02-02 | Mandatory (P1) | Web & session: context-aware XSS (HTML body, attribute, inline JS), SQLi (error, boolean, time), SSRF, session fixation/hijacking, SOP/CORS, clickjacking. | _owner fills_ | Y-06 (Yassin, In Review), Y-15 (Yassin, Not Started) |
-| M02-03 | Mandatory (P1) | Business logic & access control: IDOR (horizontal and vertical), price/role tampering, workflow skipping, privilege escalation. | _owner fills_ | Y-07 (Yassin, In Review) |
-| M02-04 | Mandatory (P1) | LLM & ML: direct/indirect prompt injection, system-prompt leakage, insecure output handling (LLM-generated XSS). | _owner fills_ | Y-08 (Yassin, Not Started) |
-| M02-05 | Mandatory (P1) | Mobile backend & API: ingest captured REST/GraphQL traffic or OpenAPI; BOLA, weak JWT/bearer validation, exposed debug endpoints. | _owner fills_ | Y-05 (Yassin, In Review), Y-07 (Yassin, In Review), Y-15 (Yassin, Not Started) |
+| M02-01 | Mandatory (P0) | Rank targets by criticality_tier and applicable regulatory exposure from API-01. | *Draft:* The planner (Y-09) reads API-01, orders targets by criticality_tier, then by regulatory exposure (PCI-DSS/GDPR assets first within a tier). | Y-09 (Yassin, Not Started) |
+| M02-02 | Mandatory (P1) | Web & session: context-aware XSS (HTML body, attribute, inline JS), SQLi (error, boolean, time), SSRF, session fixation/hijacking, SOP/CORS, clickjacking. | *Draft:* Web and session engines with oracles (Y-06): reflected XSS proven by execution, SQLi by boolean difference with timing as support, SSRF by OOB callback, CORS, clickjacking, session fixation and hijacking. Y-15 adds the missing XSS contexts and error-based SQLi. | Y-06 (Yassin, In Review), Y-15 (Yassin, Not Started) |
+| M02-03 | Mandatory (P1) | Business logic & access control: IDOR (horizontal and vertical), price/role tampering, workflow skipping, privilege escalation. | *Draft:* Business-logic engines (Y-07): two-account BOLA with an owner marker, negative-quantity tampering, checkout workflow bypass, weak JWT (alg=none) and BFLA on crAPI. All verified live in the lab. | Y-07 (Yassin, In Review) |
+| M02-04 | Mandatory (P1) | LLM & ML: direct/indirect prompt injection, system-prompt leakage, insecure output handling (LLM-generated XSS). | *Draft:* LLM engines (Y-08) against our RAG chatbot: direct and indirect prompt injection, system-prompt leakage proven by a secret canary, and insecure output handling checked in a headless browser. | Y-08 (Yassin, Not Started) |
+| M02-05 | Mandatory (P1) | Mobile backend & API: ingest captured REST/GraphQL traffic or OpenAPI; BOLA, weak JWT/bearer validation, exposed debug endpoints. | *Draft:* The OpenAPI loader (Y-05) reads crAPI's API description. Y-15 adds import of captured traffic (mitmproxy flow or HAR) and checks for exposed debug endpoints. BOLA and weak-token checks run on the imported endpoints. | Y-05 (Yassin, In Review), Y-07 (Yassin, In Review), Y-15 (Yassin, Not Started) |
 
 ### M03 — Attack-chain orchestration (owner: Yassin)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M03-01 | Mandatory (P0) | Persistent session & memory store: cookies, JWTs, CSRF tokens, endpoints, failed payloads across agent loops. | _owner fills_ | Y-09 (Yassin, Not Started) |
-| M03-02 | Mandatory (P1) | Reflection / parser context inspector: find sink context (HTML tag, JS string, SQL clause, URL) and mutate payloads. | _owner fills_ | Y-09 (Yassin, Not Started) |
-| M03-03 | Mandatory (P1) | Multi-step attack chain planner (mandatory): 2+ interacting weaknesses end to end against an unseen target. | _owner fills_ | Y-11 (Yassin, Not Started) |
-| M03-04 | Mandatory (P0) | Loop prevention & rate governor: max step budget, duplicate payload hashing, throttling; never DoS a lab target. | _owner fills_ | Y-09 (Yassin, Not Started) |
+| M03-01 | Mandatory (P0) | Persistent session & memory store: cookies, JWTs, CSRF tokens, endpoints, failed payloads across agent loops. | *Draft:* One session store per run (Y-09): cookies, JWTs, CSRF tokens, discovered endpoints and failed payloads, keyed by exercise_run_id. | Y-09 (Yassin, Not Started) |
+| M03-02 | Mandatory (P1) | Reflection / parser context inspector: find sink context (HTML tag, JS string, SQL clause, URL) and mutate payloads. | *Draft:* A context inspector (Y-09) finds where input is reflected (HTML tag, attribute, JS string, SQL clause, URL) and chooses the payload family for that context. | Y-09 (Yassin, Not Started) |
+| M03-03 | Mandatory (P1) | Multi-step attack chain planner (mandatory): 2+ interacting weaknesses end to end against an unseen target. | *Draft:* Chain planner (Y-11): each step has a precondition and a postcondition, and the next step starts only when the previous oracle verified. Example chain: leaked token (API) -> BOLA -> admin action. It is tested on a modified target with no code change. | Y-11 (Yassin, Not Started) |
+| M03-04 | Mandatory (P0) | Loop prevention & rate governor: max step budget, duplicate payload hashing, throttling; never DoS a lab target. | *Draft:* Every payload is hashed and duplicates are skipped. Each run has a hard step budget and a requests-per-second cap (Y-09). Response summaries keep the LLM context small (OQ-02). | Y-09 (Yassin, Not Started) |
 
 ### M04 — Verification, sandboxing & SARIF (owner: Yassin)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M04-01 | Mandatory (P0) | Hard-coded target allowlist enforced before socket connection (127.0.0.1, localhost, lab subnets). | _owner fills_ | Y-03 (Yassin, In Progress) |
-| M04-02 | Mandatory (P0) | Headless browser and OOB verifier: XSS via DOM execution, blind SSRF via local OOB HTTP/DNS listener, blind SQLi via statistical response diffs. | _owner fills_ | Y-06 (Yassin, In Review), Y-15 (Yassin, Not Started) |
-| M04-03 | Mandatory (P0) | Anti-hallucination gate: 0% unverified findings exported. | _owner fills_ | Y-06 (Yassin, In Review), Y-10 (Yassin, Not Started) |
-| M04-04 | Mandatory (P1) | Chained JSON & SARIF 2.1.0 export with CWE, STRIDE, ATT&CK, CVSS vector, reproducible PoC and ordered chain_steps array. | _owner fills_ | Y-10 (Yassin, Not Started) |
+| M04-01 | Mandatory (P0) | Hard-coded target allowlist enforced before socket connection (127.0.0.1, localhost, lab subnets). | *Draft:* Hard-coded allowlist in the HTTP and browser transport layer (Y-03): localhost, 127.0.0.1, 10.10.10.0/24, 10.10.20.0/24, 172.30.0.0/24. It is never read from config or LLM output. An out-of-scope request is blocked and logged before any socket opens. | Y-03 (Yassin, In Progress) |
+| M04-02 | Mandatory (P0) | Headless browser and OOB verifier: XSS via DOM execution, blind SSRF via local OOB HTTP/DNS listener, blind SQLi via statistical response diffs. | *Draft:* Playwright for DOM execution, an OOB listener for blind SSRF/XSS, and repeated timing samples for blind SQLi (Y-06, Y-15). Optional DNS callback. | Y-06 (Yassin, In Review), Y-15 (Yassin, Not Started) |
+| M04-03 | Mandatory (P0) | Anti-hallucination gate: 0% unverified findings exported. | *Draft:* Export gate (Y-06): a finding is exported only when its oracle returns VERIFIED. A fake or LLM-claimed finding is rejected in a unit test. | Y-06 (Yassin, In Review), Y-10 (Yassin, Not Started) |
+| M04-04 | Mandatory (P1) | Chained JSON & SARIF 2.1.0 export with CWE, STRIDE, ATT&CK, CVSS vector, reproducible PoC and ordered chain_steps array. | *Draft:* The reporter (Y-10) writes JSON per finding.schema.json (CWE, STRIDE, ATT&CK, CVSS vector, verified_poc, ordered chain_steps) and SARIF 2.1.0, with chains as codeFlows. | Y-10 (Yassin, Not Started) |
 
 ### M05 — Telemetry ingestion & normalization (owner: Hamza)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M05-01 | Mandatory (P0) | Multi-vendor perimeter collector: 2+ sources (e.g. FortiGate, Cisco, Suricata/pfSense). | _owner fills_ | H-04 (Hamza, Not Started), H-05 (Hamza, Not Started) |
-| M05-02 | Mandatory (P0) | Windows & AD collector: 4624/4625, 4769, 4688, WMI/Registry persistence, without degrading host performance. | _owner fills_ | H-03 (Hamza, Not Started), H-05 (Hamza, Not Started) |
-| M05-03 | Mandatory (P0) | Linux collector: auth.log, syslog, auditd (sudo, cron/systemd persistence, abnormal outbound sockets). | _owner fills_ | H-03 (Hamza, Not Started), H-05 (Hamza, Not Started) |
-| M05-04 | Mandatory (P0) | Unified ECS/OCSF-aligned schema: timestamp_utc, src_ip, dst_ip, host_id, user, process, mitre_hint, raw_log. | _owner fills_ | H-06 (Hamza, Not Started) |
+| M05-01 | Mandatory (P0) | Multi-vendor perimeter collector: 2+ sources (e.g. FortiGate, Cisco, Suricata/pfSense). | *Draft:* Two perimeter vendors: OPNsense with Suricata, and FortiGate-VM (H-03, H-04), both sending syslog to Fluent Bit. Cisco ASA is supported only as a log parser tested on labelled sample logs (licence). | H-04 (Hamza, Not Started), H-05 (Hamza, Not Started) |
+| M05-02 | Mandatory (P0) | Windows & AD collector: 4624/4625, 4769, 4688, WMI/Registry persistence, without degrading host performance. | *Draft:* Fluent Bit on the DC collects Windows Security events 4624, 4625, 4688 and 4769, plus Sysmon registry and WMI persistence events (12-14, 19-21) (H-05). Agent CPU and RAM are measured to show no performance hit. | H-03 (Hamza, Not Started), H-05 (Hamza, Not Started) |
+| M05-03 | Mandatory (P0) | Linux collector: auth.log, syslog, auditd (sudo, cron/systemd persistence, abnormal outbound sockets). | *Draft:* Ubuntu: auth.log, syslog and auditd rules for sudoers, cron and systemd changes, setuid and outbound connect calls (H-03, H-05). | H-03 (Hamza, Not Started), H-05 (Hamza, Not Started) |
+| M05-04 | Mandatory (P0) | Unified ECS/OCSF-aligned schema: timestamp_utc, src_ip, dst_ip, host_id, user, process, mitre_hint, raw_log. | *Draft:* Normalizer (H-06) outputs normalized_event.schema.json: timestamp_utc, src_ip, dst_ip, host_id, user, process, mitre_hint, raw_log, plus asset_id and criticality_tier from API-01. One parser per source. | H-06 (Hamza, Not Started) |
 
 ### M06 — Hybrid detection, XAI & confusion matrix (owner: Omar + Ganna)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M06-01 | Mandatory (P1) | Correlation rules across network and host logs (e.g. T1558.003, T1110.003, T1557.002). | _owner fills_ | O-02 (Omar, Not Started), O-03 (Omar, Not Started) |
-| M06-02 | Mandatory (P1) | Behavioral ML on features such as auth burst rate, DNS query entropy, lateral-movement graph, with a balanced dataset. | _owner fills_ | G-03 (Ganna, Not Started), G-04 (Ganna, Not Started) |
-| M06-03 | Mandatory (P0) | XAI rationale on every detection and response: contributing features (e.g. SHAP), log evidence, reasoning; not a bare score. | _owner fills_ | G-04 (Ganna, Not Started), O-05 (Omar, Not Started) |
-| M06-04 | Mandatory (P1) | LLM/RAG triage with MITRE ATT&CK + GRC asset criticality; concise analyst incident briefs. | _owner fills_ | O-04 (Omar, Not Started) |
-| M06-05 | Mandatory (P0) | Confusion matrix (TP/TN/FP/FN, P/R/F1/Accuracy) on a labelled mixed-OS test set + threshold trade-off. | _owner fills_ | G-05 (Ganna, Not Started) |
+| M06-01 | Mandatory (P1) | Correlation rules across network and host logs (e.g. T1558.003, T1110.003, T1557.002). | *Draft:* Sigma-style YAML rules with a Python matcher (O-03): Kerberoasting T1558.003, password spraying T1110.003, ARP spoofing T1557.002, DNS tunnelling T1071.004. Rules correlate network and host events. Severity is weighted by asset tier. | O-02 (Omar, Not Started), O-03 (Omar, Not Started) |
+| M06-02 | Mandatory (P1) | Behavioral ML on features such as auth burst rate, DNS query entropy, lateral-movement graph, with a balanced dataset. | *Draft:* Isolation Forest and/or gradient boosting (G-04) on features such as auth burst rate, DNS query entropy and lateral-movement graph counts. The dataset is balanced and split by run (G-03). | G-03 (Ganna, Not Started), G-04 (Ganna, Not Started) |
+| M06-03 | Mandatory (P0) | XAI rationale on every detection and response: contributing features (e.g. SHAP), log evidence, reasoning; not a bare score. | *Draft:* Every detection carries an explanation object (O-05): rule ID or SHAP top features, evidence event IDs and a short summary. A confidence score alone is rejected by the schema. | G-04 (Ganna, Not Started), O-05 (Omar, Not Started) |
+| M06-04 | Mandatory (P1) | LLM/RAG triage with MITRE ATT&CK + GRC asset criticality; concise analyst incident briefs. | *Draft:* Local LLM triage (O-04) with RAG over ATT&CK notes and the asset's criticality and owner. It writes a 5-8 line analyst brief. Code rejects any cited event ID that does not exist. | O-04 (Omar, Not Started) |
+| M06-05 | Mandatory (P0) | Confusion matrix (TP/TN/FP/FN, P/R/F1/Accuracy) on a labelled mixed-OS test set + threshold trade-off. | *Draft:* Evaluation (G-05): confusion matrix, precision, recall, F1 and accuracy on held-out runs, plus a threshold sweep showing detections versus false alarms. | G-05 (Ganna, Not Started) |
 
 ### M07 — Vendor-neutral SOAR (owner: Hamza + Omar)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M07-01 | Mandatory (P1) | Vendor-neutral action layer: Block IP / Isolate Host / Disable User mapped to vendor drivers. | _owner fills_ | H-07 (Hamza, Not Started) |
-| M07-02 | Mandatory (P0) | Tiered autonomy: auto-contain Tier 3/4 assets when confidence >= threshold; Tier 1/2 pause for human approval with XAI rationale. | _owner fills_ | O-05 (Omar, Not Started) |
-| M07-03 | Mandatory (P0) | Self-DoS guardrails: protected allowlist (DCs, gateways, SIEM/GRC servers). | _owner fills_ | H-07 (Hamza, Not Started), O-05 (Omar, Not Started) |
-| M07-04 | Mandatory (P1) | Virtual patch validation by replaying Red PoCs; export mttd_sec, mttc_sec, mttr_sec to GRC. | _owner fills_ | O-06 (Omar, Not Started), O-07 (Omar, Not Started) |
+| M07-01 | Mandatory (P1) | Vendor-neutral action layer: Block IP / Isolate Host / Disable User mapped to vendor drivers. | *Draft:* One action interface with drivers (H-07): FortiGate REST API, OPNsense API, iptables over SSH, AD account disable. Each has dry-run and rollback. | H-07 (Hamza, Not Started) |
+| M07-02 | Mandatory (P0) | Tiered autonomy: auto-contain Tier 3/4 assets when confidence >= threshold; Tier 1/2 pause for human approval with XAI rationale. | *Draft:* Policy gate (O-05): automatic containment only for Tier 3/4 assets when confidence is above the threshold and the action is low-impact. Tier 1/2 assets always wait for a human, who sees the explanation. | O-05 (Omar, Not Started) |
+| M07-03 | Mandatory (P0) | Self-DoS guardrails: protected allowlist (DCs, gateways, SIEM/GRC servers). | *Draft:* A never-block list (DCs, gateways, the SIEM and GRC servers) is checked before every action. A protected asset gets decision 'deny' (O-05, H-07). | H-07 (Hamza, Not Started), O-05 (Omar, Not Started) |
+| M07-04 | Mandatory (P1) | Virtual patch validation by replaying Red PoCs; export mttd_sec, mttc_sec, mttr_sec to GRC. | *Draft:* Virtual patch (O-07): turn a Red finding into a ModSecurity rule, replay Red's PoC (before = success, after = blocked) and send mttd_sec, mttc_sec and mttr_sec to GRC. | O-06 (Omar, Not Started), O-07 (Omar, Not Started) |
 
 ### M08 — Regulatory RAG & AI governance (owner: Ahmed + Ganna)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M08-01 | Mandatory (P0) | Pre-loaded KB: ISO/IEC 27001, ISO/IEC 42001, PCI-DSS, GDPR, NIST SP 800-53/30, Egypt PDPL (Law 151/2020). | _owner fills_ | G-06 (Ganna, Not Started) |
-| M08-02 | Mandatory (P1) | Upload any unseen regulation PDF; clauses -> obligations with page/article citations; indexed at once. | _owner fills_ | A-03 (Ahmed, Not Started) |
-| M08-03 | Mandatory (P1) | Three-tier policy hierarchy: Executive Policy -> Control Standard -> SOP, traceable. | _owner fills_ | A-09 (Ahmed, Not Started) |
-| M08-04 | Mandatory (P1) | AI model governance registry (ISO 42001 & PDPL): data minimization, autonomy limits, prompt-injection controls, privacy compliance. | _owner fills_ | A-09 (Ahmed, Not Started) |
+| M08-01 | Mandatory (P0) | Pre-loaded KB: ISO/IEC 27001, ISO/IEC 42001, PCI-DSS, GDPR, NIST SP 800-53/30, Egypt PDPL (Law 151/2020). | *Draft:* Knowledge base (G-06): public texts of GDPR, NIST SP 800-53 and 800-30, and Egypt PDPL. ISO 27001/42001 and PCI DSS are stored only as control IDs, titles and our own summaries (licence). Embedded with nomic-embed-text in pgvector. | G-06 (Ganna, Not Started) |
+| M08-02 | Mandatory (P1) | Upload any unseen regulation PDF; clauses -> obligations with page/article citations; indexed at once. | *Draft:* Regulation upload (A-03): PDF/DOCX are split into clauses that keep the page and article number. The LLM extracts obligations, and the quote must match the source text word for word. | A-03 (Ahmed, Not Started) |
+| M08-03 | Mandatory (P1) | Three-tier policy hierarchy: Executive Policy -> Control Standard -> SOP, traceable. | *Draft:* Policy generator (A-09): executive policy -> control standard -> SOP, built from mapped controls and reviewed by a human. Each level links to the one above. | A-09 (Ahmed, Not Started) |
+| M08-04 | Mandatory (P1) | AI model governance registry (ISO 42001 & PDPL): data minimization, autonomy limits, prompt-injection controls, privacy compliance. | *Draft:* AI register (A-09) for every TRIAD model: purpose, data minimization, autonomy and privilege limits, prompt-injection controls, PDPL/GDPR status. | A-09 (Ahmed, Not Started) |
 
 ### M09 — Cross-framework compliance engine (owner: Ahmed + Ganna)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M09-01 | Mandatory (P1) | Many-to-many mapping: Equivalent, Overlapping, Partially Overlapping, Framework-Specific. | _owner fills_ | A-04 (Ahmed, Not Started) |
-| M09-02 | Mandatory (P0) | Rationale and clause evidence for every mapping; never similarity alone. | _owner fills_ | A-04 (Ahmed, Not Started), G-08 (Ganna, Not Started) |
-| M09-03 | Mandatory (P1) | Gap & drift analyzer; flag compliance drift when Red exploits succeed. | _owner fills_ | A-04 (Ahmed, Not Started), A-06 (Ahmed, Not Started) |
-| M09-04 | Mandatory (P1) | Traceability graph: clause -> control -> policy/SOP -> Red/Blue evidence -> risk item. | _owner fills_ | A-04 (Ahmed, Not Started) |
+| M09-01 | Mandatory (P1) | Many-to-many mapping: Equivalent, Overlapping, Partially Overlapping, Framework-Specific. | *Draft:* Mapping engine (A-04): many-to-many obligation -> control links typed as Equivalent, Overlapping, Partially Overlapping or Framework-Specific. | A-04 (Ahmed, Not Started) |
+| M09-02 | Mandatory (P0) | Rationale and clause evidence for every mapping; never similarity alone. | *Draft:* Every mapping stores a rationale and the quoted clauses on both sides. A gold set of 20 hand-labelled mappings measures accuracy (G-08). | A-04 (Ahmed, Not Started), G-08 (Ganna, Not Started) |
+| M09-03 | Mandatory (P1) | Gap & drift analyzer; flag compliance drift when Red exploits succeed. | *Draft:* Gap list per framework. A verified Red finding on an asset flags compliance drift for that asset's standards (A-04, A-06). | A-04 (Ahmed, Not Started), A-06 (Ahmed, Not Started) |
+| M09-04 | Mandatory (P1) | Traceability graph: clause -> control -> policy/SOP -> Red/Blue evidence -> risk item. | *Draft:* Traceability links: clause -> control -> policy/SOP -> Red/Blue evidence -> risk item, queryable from the dashboard (A-04). | A-04 (Ahmed, Not Started) |
 
 ### M10 — Pluggable ISRM & threat modelling (owner: Ahmed)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M10-01 | Mandatory (P1) | Pluggable ISRM scoring: OCTAVE Allegro, CRAMM, MEHARI, EBIOS, ISO 27005 / NIST SP 800-30 with transparent weights. | _owner fills_ | A-05 (Ahmed, Not Started) |
-| M10-02 | Mandatory (P1) | AI-assisted dependency, SPOF and STRIDE modelling from the asset graph. | _owner fills_ | A-05 (Ahmed, Not Started) |
-| M10-03 | Mandatory (P0) | Live inherent-risk elevation from verified Red findings (API-03). | _owner fills_ | A-06 (Ahmed, Not Started) |
-| M10-04 | Mandatory (P0) | Live residual-risk recalculation from Blue outcomes (API-04) with before/after deltas. | _owner fills_ | A-06 (Ahmed, Not Started) |
+| M10-01 | Mandatory (P1) | Pluggable ISRM scoring: OCTAVE Allegro, CRAMM, MEHARI, EBIOS, ISO 27005 / NIST SP 800-30 with transparent weights. | *Draft:* One ISRM interface (A-05). ISO 27005 / NIST SP 800-30 and OCTAVE Allegro are implemented in full; CRAMM, MEHARI and EBIOS RM are lighter plug-ins using their own rating scales. Weights are shown to the analyst (D-024). | A-05 (Ahmed, Not Started) |
+| M10-02 | Mandatory (P1) | AI-assisted dependency, SPOF and STRIDE modelling from the asset graph. | *Draft:* The LLM proposes a STRIDE list and single points of failure per asset from the dependency graph. A human reviews them (A-05). | A-05 (Ahmed, Not Started) |
+| M10-03 | Mandatory (P0) | Live inherent-risk elevation from verified Red findings (API-03). | *Draft:* A verified finding (especially a chain) raises inherent risk for its asset. Every change is stored with its source event (A-06). | A-06 (Ahmed, Not Started) |
+| M10-04 | Mandatory (P0) | Live residual-risk recalculation from Blue outcomes (API-04) with before/after deltas. | *Draft:* A Blue incident with containment lowers residual risk only when there is evidence. The dashboard shows before and after values (A-06). | A-06 (Ahmed, Not Started) |
 
 ### M11 — Budget-constrained treatment optimizer (owner: Ganna + Ahmed)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M11-01 | Mandatory (P1) | Four-strategy workbench: Mitigate, Transfer, Avoid, Accept for every risk. | _owner fills_ | A-08 (Ahmed, Not Started) |
-| M11-02 | Mandatory (P1) | Deterministic budget-constrained ROI optimizer (knapsack / ILP). | _owner fills_ | G-07 (Ganna, Not Started) |
-| M11-03 | Mandatory (P0) | Risk acceptance / policy exception locked in PENDING_CISO_APPROVAL until a CISO records a signed rationale. | _owner fills_ | A-08 (Ahmed, Not Started) |
+| M11-01 | Mandatory (P1) | Four-strategy workbench: Mitigate, Transfer, Avoid, Accept for every risk. | *Draft:* Each risk records Mitigate, Transfer, Avoid or Accept (A-08). | A-08 (Ahmed, Not Started) |
+| M11-02 | Mandatory (P1) | Deterministic budget-constrained ROI optimizer (knapsack / ILP). | *Draft:* 0/1 knapsack with OR-Tools picks safeguards that give the most risk reduction within the budget and explains each choice (G-07). | G-07 (Ganna, Not Started) |
+| M11-03 | Mandatory (P0) | Risk acceptance / policy exception locked in PENDING_CISO_APPROVAL until a CISO records a signed rationale. | *Draft:* Accepting a risk sets PENDING_CISO_APPROVAL. Only the CISO role can sign, with a written reason; otherwise the API answers 403 (A-08). | A-08 (Ahmed, Not Started) |
 
 ### M12 — BIA, contingency & AARs (owner: Ahmed)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| M12-01 | Mandatory (P0) | BIA invariant RTO + WRT <= MTD; RPO tracked separately; invalid input rejected. | _owner fills_ | A-07 (Ahmed, Not Started) |
-| M12-02 | Mandatory (P1) | Off-site resumption recommender (cold/warm/hot/mirrored/shared) and SLA auditor for vague clauses. | _owner fills_ | A-07 (Ahmed, Not Started) |
-| M12-03 | Mandatory (P1) | CSIRT escalation matrix and live breach-notification countdown (GDPR 72 h, Egypt PDPL). | _owner fills_ | A-08 (Ahmed, Not Started) |
-| M12-04 | Mandatory (P1) | Automated AAR from Blue timelines: MTTD/MTTC/MTTR vs SLA + policy-update recommendations. | _owner fills_ | A-08 (Ahmed, Not Started) |
+| M12-01 | Mandatory (P0) | BIA invariant RTO + WRT <= MTD; RPO tracked separately; invalid input rejected. | *Draft:* BIA validator (A-07): rule 1 RTO + WRT <= MTD, rule 2 RPO checked separately. Invalid input is rejected with a clear message. Tests cover pass and fail cases. | A-07 (Ahmed, Not Started) |
+| M12-02 | Mandatory (P1) | Off-site resumption recommender (cold/warm/hot/mirrored/shared) and SLA auditor for vague clauses. | *Draft:* Recommends a cold, warm, hot, mirrored or shared site from downtime tolerance and budget. It audits sample SLAs for vague terms and compares Blue MTTR with the SLA (A-07). | A-07 (Ahmed, Not Started) |
+| M12-03 | Mandatory (P1) | CSIRT escalation matrix and live breach-notification countdown (GDPR 72 h, Egypt PDPL). | *Draft:* CSIRT escalation matrix plus a live breach-notification countdown (GDPR 72 h; PDPL as its text says) with a draft notice (A-08). | A-08 (Ahmed, Not Started) |
+| M12-04 | Mandatory (P1) | Automated AAR from Blue timelines: MTTD/MTTC/MTTR vs SLA + policy-update recommendations. | *Draft:* When an incident closes, an AAR is built from Blue's timeline: MTTD/MTTC/MTTR versus SLA and policy-update suggestions (A-08). | A-08 (Ahmed, Not Started) |
 
 ### E01-E08 — Stretch & bonus modules E01-E08 (owner: see each row)
 
 | ID | Priority | SRS requirement (short) | Our design | Tasks |
 |---|---|---|---|---|
-| E01-01 | Stretch (P2) | Adaptive WAF / rate-limit evasion (403/429 -> change timing, encoding or route). | _owner fills_ | Y-12 (Yassin, Not Started) |
-| E02-01 | Stretch (P2) | Concept-drift detection and safe fallback on an unseen attack variant. | _owner fills_ | G-05 (Ganna, Not Started) |
-| E03-01 | Stretch (P2) | Conflicting regulatory obligations detector with human legal review. | _owner fills_ | A-04 (Ahmed, Not Started) |
-| E04-01 | Stretch (P2) | Unified RBAC & SSO simulation across portals with tamper-evident append-only audit log. | _owner fills_ | H-11 (Hamza, Not Started) |
-| E05-01 | Stretch (P2) | FinOps: per-run LLM token usage, cost and latency per module; token budgets; unit economics on the Admin dashboard. | _owner fills_ | G-14 (Ganna, Not Started), H-11 (Hamza, Not Started) |
-| E06-01 | Bonus (P3) | AI quality gates (citation validity, PoC precision, XAI completeness) and provider fallback / queuing on LLM timeout. | _owner fills_ | G-09 (Ganna, Not Started), G-14 (Ganna, Not Started) |
-| E07-01 | Bonus (P3) | End-to-end trace timeline: asset -> exercise -> chain -> alert -> SOAR -> residual risk -> AAR. | _owner fills_ | G-10 (Ganna, Not Started) |
-| E08-01 | Bonus (P3) | Chaos resilience (duplicates, out-of-order, malformed JSON -> 422, peer outage) and live closed-loop evasion round. | _owner fills_ | G-09 (Ganna, Not Started), H-08 (Hamza, Not Started), T-05 (Yassin, Not Started) |
+| E01-01 | Stretch (P2) | Adaptive WAF / rate-limit evasion (403/429 -> change timing, encoding or route). | *Draft:* Stretch (Y-12): on 403/429 from ModSecurity the agent changes timing, encoding or route, and logs the switch. | Y-12 (Yassin, Not Started) |
+| E02-01 | Stretch (P2) | Concept-drift detection and safe fallback on an unseen attack variant. | *Draft:* Stretch (G-05): a modified attack must be detected, flagged low-confidence, or fail safely, with the blind spot explained. | G-05 (Ganna, Not Started) |
+| E03-01 | Stretch (P2) | Conflicting regulatory obligations detector with human legal review. | *Draft:* Conflicting obligations (e.g. GDPR vs PDPL residency or deletion) are flagged and shown side by side for a human (A-04, OQ-04). | A-04 (Ahmed, Not Started) |
+| E04-01 | Stretch (P2) | Unified RBAC & SSO simulation across portals with tamper-evident append-only audit log. | *Draft:* Stretch (H-11): role checks in the console; each audit row stores the hash of the previous row, and a script detects edits. | H-11 (Hamza, Not Started) |
+| E05-01 | Stretch (P2) | FinOps: per-run LLM token usage, cost and latency per module; token budgets; unit economics on the Admin dashboard. | *Draft:* G-14: the shared LLM client logs tokens, latency, model, role and run per call. Token budgets per run; the Admin page and reports show tokens, latency and estimated API cost. | G-14 (Ganna, Not Started), H-11 (Hamza, Not Started) |
+| E06-01 | Bonus (P3) | AI quality gates (citation validity, PoC precision, XAI completeness) and provider fallback / queuing on LLM timeout. | *Draft:* G-14: on LLM timeout, retry once, then use a smaller local model or queue. Quality gates come from the verifiers, citation checks and the explanation schema. G-09 tests the timeout. | G-09 (Ganna, Not Started), G-14 (Ganna, Not Started) |
+| E07-01 | Bonus (P3) | End-to-end trace timeline: asset -> exercise -> chain -> alert -> SOAR -> residual risk -> AAR. | *Draft:* Trace page (G-10): pick a run_id and see finding -> alert -> incident -> action -> risk change, each labelled AI-generated, verified or human-approved. | G-10 (Ganna, Not Started) |
+| E08-01 | Bonus (P3) | Chaos resilience (duplicates, out-of-order, malformed JSON -> 422, peer outage) and live closed-loop evasion round. | *Draft:* Fault tests (H-08, G-09): duplicates, out-of-order and malformed events (422) and GRC down (stale cache). Closed-loop evasion round as a stretch (T-05). | G-09 (Ganna, Not Started), H-08 (Hamza, Not Started), T-05 (Yassin, Not Started) |
 
 ## 6. Dependencies and open questions (answers due at Gate 1)
 
-- **DEP-01** (owner: Yassin) — *Proposed:* JSON Schema 2020-12 files in `contracts/schemas` + OpenAPI 3.1 in `contracts/openapi.json` (3.1 uses the same schema dialect). Times: UTC ISO 8601 with milliseconds and `Z`. Every envelope has `schema_version`. Tag v1.0 at Gate 1; after that only additive changes.
+- **DEP-01** (owner: Yassin) — *Proposed:* JSON Schema 2020-12 files in `contracts/schemas` + OpenAPI 3.1 in `contracts/openapi.json` (3.1 uses the same schema dialect). Times: UTC ISO 8601 with milliseconds and `Z`. We use OpenAPI 3.1, not 3.0, on purpose (D-024): it is the current 3.x release, FastAPI produces it by default, and it shares the JSON Schema 2020-12 dialect, so each schema exists once. Every envelope has `schema_version`. Tag v1.0 at Gate 1; after that only additive changes.
 - **DEP-02** (owner: Ganna) — *Proposed:* the normalizer puts `X-Exercise-Run-ID` and `X-Attack-Stage` only in `labels` (normalized_event schema, `additionalProperties: false`). Feature code builds the matrix from a fixed column list that excludes `labels`; a CI test (G-04) fails if a label column appears.
 - **OQ-01** (owner: Ganna) — *Proposed:* all LLM work runs on local Ollama models (D-006: planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). No external API receives lab data. Budget = per-run token caps in the shared client (G-14); the Canvas shows what the same runs would cost on an API, from measured token counts.
 - **OQ-02** (owner: Yassin) — *Proposed:* the planner sees a summary per response (status, key headers, first N characters, diff vs baseline), not the full body; the session store keeps the facts; hard step budget and duplicate-payload hashing stop loops (Y-09).
@@ -178,7 +180,7 @@ For each row: write our design in 2-4 lines (replace "_owner fills_"). The task 
 | SRS gate | Exit criteria | TRIAD target | Tasks |
 |---|---|---|---|
 | Gate 0 Kickoff & DevSecOps | Branch protection, PR template, .gitignore, secret scanning | Done (5 Dec) | H-01 |
-| Gate 1 Architecture Review Board | This SRS + Business Canvas + frozen OpenAPI/JSON schemas; 10-min review | W2 (date to confirm with Dr. Hataba) | O-11, O-12, Y-02, Y-01 |
+| Gate 1 Architecture Review Board | This SRS + Business Canvas + frozen OpenAPI/JSON schemas; 10-min review | Pack ready by Sun 13 Dec; review when called (D-024) | O-11, O-12, Y-02, Y-01 |
 | Gate 2 Alpha smoke test | docker-compose up with mocks; API-01 -> API-03 -> API-04 without schema errors | End W3 | G-13 |
 | Gate 3 Chaos QA | Fault tests, videos, reports with 3-4 ADRs | End W4 | G-09, Y-13, O-10, A-11 |
 | Gate 4 Production & Purple demo | Live demos, joint Purple demo, oral defense | W5 | Y-14, G-12 |
