@@ -42,11 +42,11 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 73 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 0 h
+**Planned effort (P0+P1): 73 h** · Completed: 2 h · Progress: ░░░░░░░░░░ 3% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
-| [O-01](#o-01) | Blue side of the contracts + incident format | P0 | 🟨 In Review | W1 | 2 h | — | — |
+| [O-01](#o-01) | Blue side of the contracts + incident format | P0 | ✅ Completed | W1 | 2 h | — | — |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | ⬜ Not Started | W1-W3 | 10 h | H-03 | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | ⬜ Not Started | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | ⬜ Not Started | W1-W2 | 3 h | — | — |
@@ -76,7 +76,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 ### What I am waiting for (dependencies owned by others)
 
-- O-02 needs **H-03** (Hamza, Not Started)
+- O-02 needs **H-03** (Hamza, In Progress)
 - O-11 needs **Y-16** (Yassin, In Review)
 - O-11 needs **H-12** (Hamza, Not Started)
 - O-11 needs **G-15** (Ganna, Not Started)
@@ -97,14 +97,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
 | Estimated effort | 2 h |
 | Depends on | None |
 | Requirements | 411-I3, BONUS-3C, M01-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #14 |
-| Completion evidence | — |
+| Completion evidence | PR #14 merged 2026-12-06 (approved by Yassin). Incident schema 0.2.0-draft; scripts/validate_contracts.py: 0 problems. |
 
 **Objective.** Blue side of the contracts + incident format
 
