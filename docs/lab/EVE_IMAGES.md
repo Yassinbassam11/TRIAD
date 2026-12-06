@@ -47,7 +47,9 @@ build (`FGT_VM64`, `.ovf` + `.vmdk`) is made for VMware/ESXi; keep it only as a 
 
 3. Delete the test node, then build the real lab from the image.
 
-Windows Server needs the drivers EVE's Windows how-to lists; follow that guide for the install step.
+Windows Server: with the disk named `hda.qcow2` (IDE), Setup finds the disk without extra drivers (tested
+2026-12-06, Server 2022). EVE's how-to uses `virtioa`, which needs the VirtIO drivers. Choose
+**Standard Evaluation (Desktop Experience)**. Getting files into a Windows node: `lab/windows/README.md` §0.1.
 
 ## 4. Before any exercise
 

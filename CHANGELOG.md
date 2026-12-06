@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-06 — infra — Windows AD kit + EVE-NG host and DC01 progress (H-03, Windows part by Omar)
+
+- `lab/windows/`: seven PowerShell scripts + README that build `horusmart.lab` (DC01, optional WS01). Script 01 tested on EVE; 02–07 not run yet.
+- EVE-NG CE 6.2.0-4 running on Omar's laptop; Windows Server 2022 image in EVE; DC01 promoted. Steps and problems in `docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md`.
+
 ### 2026-12-06 — decision — Team decisions on the open SRS points (D-024) and draft SRS rows
 
 - Dr. Hataba will not give more information, so the team decided the four open points and recorded the reasons in `docs/PLAN.md` section 10.5: Gate 1 pack (SRS, Canvas, frozen contracts) ready by Sun 13 Dec, then Gate 2 = end W3, Gate 3 = end W4, Gate 4 = W5; keep OpenAPI 3.1; all five ISRM methods (two in full, three lighter); one shared team SRS with a section per course.
