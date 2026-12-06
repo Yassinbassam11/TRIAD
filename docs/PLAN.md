@@ -1,6 +1,6 @@
 # TRIAD — Final 5-Week Plan
 
-> Source of truth for tasks is `pm/tasks/*.yaml` (generated views: `pm/TASKS.md`, `pm/team/*.md`). This file keeps the roles, timeline, hardware and install plan. Per-task steps live in the task files. Requirement coverage: `docs/REQUIREMENTS.md`.
+> **Updated 6 Dec 2026 for the instructor's Enterprise SRS v2.0 — see section 10.** Source of truth for tasks is `pm/tasks/*.yaml` (generated views: `pm/TASKS.md`, `pm/team/*.md`). This file keeps the roles, timeline, hardware and install plan. Per-task steps live in the task files. Requirement coverage: `docs/REQUIREMENTS.md`.
 
 ## 1. What changed from the first plan
 
@@ -10,18 +10,19 @@
 - Removed or simplified: Redis Streams and the outbox pattern (plain REST + retry + duplicate check), one of the three risk methods (two plug-ins remain: ISO 27005 / NIST SP 800-30 and OCTAVE Allegro), the separate trace ledger, a mandatory Cisco ASAv, and most of the stretch features.
 - Fitted to real hardware: Omar's laptop (40 GB RAM) hosts the EVE-NG lab and the Blue LLM, Yassin's runs Red + its LLM, Ganna's runs the GRC LLM and ML.
 - Every requirement in the handout is still covered by at least one task (checked automatically against all 90 requirement IDs in docs/requirements.yaml).
+- 6 Dec 2026: aligned with the instructor's Enterprise SRS v2.0 (feature IDs M01-M12, E01-E08, Gates 0-4). 73 SRS IDs added to docs/requirements.yaml; 6 new tasks; 163 requirement IDs now covered. Details in section 10.
 
 ## 2. Roles
 
 | Member | Role | Own tasks | Planned hours (P0+P1) |
 |---|---|---|---|
-| **Yassin Bassam** | Team Leader & Red Team (CNC 418) | 14 | 86 h |
-| **Omar Sameh** | Blue Team - detection, AI triage, response (CNC 411) | 10 | 64 h |
-| **Hamza Ahmed** | Blue Team - lab, logs, containment (CNC 411) | 10 | 68 h |
-| **Ganna Mokhtar** | AI/ML, Data & QA Lead + GRC support | 12 | 68 h |
-| **Ahmed Mohammed** | GRC Lead (CNC 419) | 12 | 72 h |
+| **Yassin Bassam** | Team Leader & Red Team (CNC 418) | 15 | 94 h |
+| **Omar Sameh** | Blue Team - detection, AI triage, response (CNC 411) + team SRS lead | 12 | 73 h |
+| **Hamza Ahmed** | Blue Team - lab, logs, containment (CNC 411) + shared console | 11 | 75 h |
+| **Ganna Mokhtar** | AI/ML, Data & QA Lead + GRC support | 14 | 74 h |
+| **Ahmed Mohammed** | GRC Lead (CNC 419) | 12 | 77 h |
 
-Red is a one-person subsystem, so Yassin's load is higher. To balance it, the Purple scenario runner (G-12) moved to Ganna.
+Red is a one-person subsystem, so Yassin's load is higher. To balance it, the Purple scenario runner (G-12) moved to Ganna, and the team SRS and Business Canvas (Gate 1) went to Omar. About 35 of Yassin's hours (Y-03 to Y-07) were already in progress or in review on 6 Dec.
 
 ## 3. Simple architecture
 
@@ -34,25 +35,25 @@ Data flow: **GRC** publishes asset profiles → **Red** attacks by criticality a
 
 ## 4. Timeline
 
-| Week | Dates | Goal | End-of-week checkpoint |
+| Week | Dates | Goal | End-of-week checkpoint (SRS gate) |
 |---|---|---|---|
-| W1 | 06 Dec - 12 Dec | Foundations | Contracts frozen; lab and Compose base up; Red targets running; asset register + GRC API stub; LLM client ready. |
-| W2 | 13 Dec - 19 Dec | Core engines (part 1) | Red tools + web attacks; logs flowing and normalized; regulation upload; standards KB; attack scripts started. |
-| W3 | 20 Dec - 26 Dec | Core engines (part 2) + first link-up | Planner, logic/API/LLM attacks, SARIF; detection, triage, approval gate, SOAR; mapping, risk engine, BIA; first finding reaches Blue and GRC. |
-| W4 | 27 Dec - 02 Jan | Integration + evaluation | Purple scenario end to end; confusion matrix; fault tests; dashboards; report drafts. |
-| W5 | 03 Jan - 09 Jan | Finish + defend | Videos, final reports, rehearsals with surprise inject, submission. |
+| W1 | 06 Dec - 12 Dec | Foundations | Gate 0 done (5 Dec). SRS + Canvas drafts; contract draft v0.2 reviewed; lab and Compose base up; Red targets running; asset register + GRC API stub; LLM client ready. |
+| W2 | 13 Dec - 19 Dec | Core engines (part 1) | **Gate 1 ARB**: SRS + Canvas + frozen contracts sent and reviewed (date to confirm). Red tools + web attacks; logs flowing and normalized; regulation upload; standards KB; attack scripts started. |
+| W3 | 20 Dec - 26 Dec | Core engines (part 2) + first link-up | Planner, logic/API/LLM attacks, SARIF; detection, triage, approval gate, SOAR; mapping, risk engine, BIA; first finding reaches Blue and GRC. **Gate 2** smoke test (G-13). |
+| W4 | 27 Dec - 02 Jan | Integration + evaluation | Purple scenario end to end; confusion matrix; **Gate 3** chaos tests; shared console; report drafts with ADRs. |
+| W5 | 03 Jan - 09 Jan | Finish + defend | **Gate 4**: videos, final reports, rehearsals with surprise inject, submission. |
 
 ### What each person does each week
 
 | Member | W1 | W2 | W3 | W4 | W5 |
 |---|---|---|---|---|---|
-| Yassin | Y-01, Y-02, Y-03, Y-04, Y-05 | Y-01, Y-05, Y-06, Y-07, Y-09 | Y-01, Y-07, Y-08, Y-09, Y-10, Y-11 | Y-01, Y-11, Y-12, Y-13 | Y-01, Y-13, Y-14 |
-| Omar | O-01, O-02 | O-02, O-03 | O-02, O-03, O-04, O-05, O-06 | O-06, O-07, O-08, O-09, O-10 | O-10 |
-| Hamza | H-01, H-02, H-03 | H-03, H-04, H-05, H-06 | H-06, H-07, H-08 | H-07, H-09, H-10 | H-10 |
-| Ganna | G-01, G-02 | G-03, G-06 | G-03, G-04, G-07 | G-05, G-08, G-09, G-10, G-12 | G-11 |
+| Yassin | Y-01, Y-02, Y-03, Y-04, Y-05 | Y-01, Y-05, Y-06, Y-07, Y-09, Y-15 | Y-01, Y-07, Y-08, Y-09, Y-10, Y-11, Y-15 | Y-01, Y-11, Y-12, Y-13 | Y-01, Y-13, Y-14 |
+| Omar | O-01, O-02, O-11, O-12 | O-02, O-03, O-11, O-12 | O-02, O-03, O-04, O-05, O-06 | O-06, O-07, O-08, O-09, O-10 | O-10 |
+| Hamza | H-01, H-02, H-03 | H-03, H-04, H-05, H-06 | H-06, H-07, H-08, H-11 | H-07, H-09, H-10, H-11 | H-10 |
+| Ganna | G-01, G-02 | G-03, G-06 | G-03, G-04, G-07, G-13, G-14 | G-05, G-08, G-09, G-10, G-12 | G-11 |
 | Ahmed | A-01, A-02 | A-02, A-03, A-04 | A-04, A-05, A-06, A-07 | A-06, A-08, A-09, A-10, A-11 | A-11, A-12 |
 
-**Priority:** P0 = must do · P1 = needed for full marks · P2 = stretch (not in planned hours).  
+**Priority:** P0 = must do · P1 = needed for full marks · P2 = stretch (not in planned hours). SRS P0/P1 = our P0/P1; SRS P2/P3 = our P2, except E05-01 FinOps and E07-01 trace view, planned as P1.  
 **Status:** Not Started · In Progress · In Review · Blocked · Completed.
 
 
@@ -181,7 +182,7 @@ Do the steps in order. Each member also needs a GitHub account (Yassin adds you 
 | 2 | BIOS virtualization | BIOS/UEFI: Intel VT-x / Virtualization ON | Check in Task Manager > Performance > CPU: Virtualization = Enabled. |
 | 3 | VMware Workstation Pro (free) | VMware / Broadcom download page (linked from eve-ng.net/index.php/download) | A free Broadcom account may be needed. |
 | 4 | EVE-NG Community Edition (OVA) | eve-ng.net/index.php/download > Free EVE Community Edition | Import: VMware > File > Open the OVA. Set 8 vCPU, 16-20 GB RAM, enable 'Virtualize Intel VT-x/EPT', network NAT at first (updates, FortiGate activation); switch to host-only for exercises. |
-| 5 | EVE-NG client pack | From the EVE web page (new EVE versions offer it from the server) | Gives telnet / VNC / Wireshark links from the browser. |
+| 5 | EVE-NG client pack | From the EVE web page (new EVE versions offer it from the server)  | Gives telnet / VNC / Wireshark links from the browser. |
 | 6 | Lab images (Hamza downloads, you upload) | See table 'EVE-NG images' above; upload with WinSCP | Then run fixpermissions (see 'Watch out'). |
 | 7 | Ollama + models | ollama.com; then: ollama pull qwen3.5:4b ; ollama pull nomic-embed-text | Update the NVIDIA driver first. Check: ollama list. |
 | 8 | Dev tools | Git, Python 3.12, VS Code, Postman or Bruno | Python packages: pandas, scikit-learn, shap, ldap3, paramiko + the 'All services' set. |
@@ -308,3 +309,50 @@ Do the steps in order. Each member also needs a GitHub account (Yassin adds you 
 | UI-03 | A-10 | DOC-03 | A-11 (+ G-11) |
 | UI-04 | Y-10 (Red run page dropped) | DOC-04 | T-03 |
 | DOC-05, DOC-06 | Y-14, T-04 | | |
+
+## 10. Alignment with the instructor's Enterprise SRS v2.0 (6 Dec 2026)
+
+Dr. Hataba sent `CNC_418_411_419_Enterprise_SRS.docx` with the announcement "For Those Who Treated the First Project Handout Like Terms & Conditions". It restates the same capstone as a software-house specification: 12 mandatory modules (M01-M12), 8 stretch/bonus modules (E01-E08), P0-P3 priorities, assumptions, open questions, a Business Model Canvas and release gates. Every feature ID is mapped to the 100-point rubrics. **The scope is mostly the same as the handout. What is new is the paperwork, a few named features and some exact field names.**
+
+### 10.1 What is new and what we changed
+
+| SRS item | What it asks | Change in TRIAD |
+|---|---|---|
+| Gate 1 (ARB) | Team SRS for M01-M12/E01-E08, 1-page Business Canvas, frozen OpenAPI/JSON schemas, 10-min review with Dr. Hataba before scaling code | New tasks **O-11** (SRS, lead Omar, every owner writes their modules) and **O-12** (Canvas). Skeletons in `docs/srs/`. Y-01 books the review; Y-02 freezes the contracts. |
+| M01-02 API-01 | Asset profile returns `hostname`; answers in < 500 ms | `hostname` is now required in `asset_profile.schema.json`; A-01/A-02 updated; latency test in A-02. |
+| M01-03 API-02 | `X-Attack-Stage` header next to `X-Exercise-Run-ID` | Added to Y-02/Y-03 and the OpenAPI file; Blue keeps both only in `labels`. |
+| M01-04 API-03 | Findings API accepts JSON **and SARIF 2.1.0**; rejects unverified findings | A-02: SARIF input + 422 for `exploit_status != verified`. |
+| M04-04 | Ordered `chain_steps` array | New top-level `chain_steps` in `finding.schema.json`; `chain` keeps `chain_id`/`goal`; old `chain.steps` accepted until the v1.0 freeze. |
+| M05-04 | Unified schema with `timestamp_utc, src_ip, dst_ip, host_id, user, process, mitre_hint, raw_log` | New `normalized_event.schema.json`; H-06 uses it. |
+| DEP-01 | Frozen OpenAPI 3.0 / JSON Schema contract | New `contracts/openapi.json` (OpenAPI 3.1, same schema dialect as our JSON Schemas); checked by `scripts/validate_contracts.py`. |
+| DEP-02 | Prove the run ID never becomes an ML feature | `labels` object in the normalized event (no extra keys allowed) + a CI test in G-04. |
+| M01-06 | Role workspaces (Red Operator, SOC, CISO, Admin) with audited action logs | New task **H-11** (shared console, audit log, Red Operator and Admin pages). The Red run page that was dropped in D-022 is back here. |
+| M07-02 | Autonomy depends on asset tier: auto only on Tier 3/4 above a confidence threshold; Tier 1/2 always need approval | O-05 changed. |
+| M10-01 | Pluggable ISRM with OCTAVE Allegro, CRAMM, MEHARI, EBIOS and ISO 27005 / NIST 800-30 | A-05 now implements all five (two in full, three lighter plug-ins); 8 h -> 11 h. This reverses part of D-022. |
+| M11-03 | State name `PENDING_CISO_APPROVAL` | A-08 updated. |
+| M12-03 | Live breach-notification countdown | A-08 updated. |
+| E05-01 / report rubric | FinOps: tokens, cost, latency per run; token budgets | New task **G-14** (metering, budgets, fallback in the shared LLM client); numbers feed the Canvas and the reports. |
+| Gate 2 | Each subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | New task **G-13** (smoke test, end W3). |
+| Gate 3 / reports | 3-4 ADRs in each report; FinOps metrics (418), confusion matrix (411), BIA proofs (419) | Y-13, O-10, A-11 updated. |
+| M02-M04 details | XSS contexts, error-based SQLi, statistical blind SQLi, OOB DNS, imported mobile traffic, debug endpoints | New task **Y-15** checks the existing Red code against the SRS and adds only what is missing. |
+| Smaller items | Session memory, context inspector, payload hashing, response compression (OQ-02); SOAR driver list (OQ-03); conflict screen with both citations (OQ-04); page/article citations; Sysmon persistence events; auditd outbound sockets | Steps added to Y-09, H-07, A-04, A-03, H-05, H-03. |
+
+Every SRS feature ID, gate and open question is now a requirement ID in `docs/requirements.yaml` (course "SRS"), so `docs/REQUIREMENTS.md` shows which task covers it. Result: **163 requirement IDs, 0 uncovered** (3 stretch-only, as before).
+
+### 10.2 Gates and our calendar
+
+The SRS uses semester weeks (Gate 1 = week 4, Gate 2 = week 9, Gate 3 = week 12, Gate 4 = final week). Our plan runs 6 Dec - 9 Jan, so we map the gates onto our weeks: Gate 0 = done (H-01, 5 Dec), Gate 1 = W2, Gate 2 = end W3, Gate 3 = end W4, Gate 4 = W5. **Yassin must confirm the real Gate 1 date and the ARB slot with Dr. Hataba (Y-01).** If Gate 1 is earlier than W2, O-11 and O-12 move to the front of everyone's W1 work.
+
+### 10.3 Questions for Dr. Hataba (add to Y-01)
+
+1. Real dates for Gates 1-4 and the ARB review slot.
+2. Is OpenAPI 3.1 acceptable, or must the frozen contract be OpenAPI 3.0.x?
+3. M10-01 lists five ISRM methods. Is a lighter plug-in for CRAMM, MEHARI and EBIOS enough, or are all five expected in full?
+4. Format and length of the team SRS document (one shared SRS, or one per course?).
+
+### 10.4 Decision D-023 - Adopt the Enterprise SRS as the engineering baseline
+
+- **Date / author:** 2026-12-06, Yassin (with AI assistance). **Status:** Proposed - approve at the next sync.
+- **Context:** The instructor asked every team to adopt SRS v2.0 as its baseline and to trace every feature ID to the rubric.
+- **Choice:** Keep the D-022 plan and roles. Add the SRS IDs to the requirement registry; add tasks O-11, O-12, H-11, G-13, G-14, Y-15; update contracts to v0.2 (hostname, chain_steps, normalized event, OpenAPI); implement all five ISRM methods (reverses the "two plug-ins" part of D-022); bring back a Red Operator page inside the shared console.
+- **Consequences:** Planned hours rise from 358 h to 393 h. Contract changes are additive except `hostname`, which is now required (examples and mocks updated). Y-02 freezes v1.0 at Gate 1.

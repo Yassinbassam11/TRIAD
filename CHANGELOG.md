@@ -5,6 +5,17 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-06 â€” plan â€” Plan aligned with the instructor's Enterprise SRS v2.0 (D-023, proposed)
+
+- The instructor sent `CNC_418_411_419_Enterprise_SRS.docx` (feature IDs M01â€“M12, E01â€“E08, Gates 0â€“4). Same scope as the handout, plus Gate 1 paperwork, exact field names and a few named features.
+- `docs/requirements.yaml`: 73 SRS IDs added (course "SRS"); 163 requirement IDs, 0 uncovered (3 stretch-only). `scripts/pm/generate.py`: "SRS" group in REQUIREMENTS.md; milestones M2â€“M5 now name Gates 1â€“4.
+- New tasks: O-11 team SRS (Gate 1), O-12 Business Model Canvas, H-11 shared console (role workspaces, audit log, Red Operator and Admin pages), G-13 Gate 2 smoke test, G-14 LLM metering / token budgets / fallback (FinOps), Y-15 Red check against SRS M02â€“M04.
+- Changed tasks: Y-01, Y-02, Y-09, Y-10, Y-13, O-03, O-04, O-05 (tiered autonomy by asset tier), O-08, O-10, H-03, H-05, H-06, H-07, G-03, G-04, G-06, A-01, A-02, A-03, A-04, A-05 (five ISRM methods; reverses the "two plug-ins" part of D-022), A-07, A-08, A-09, A-10, A-11; SRS IDs linked to all tasks. No status changed.
+- Planned P0+P1 hours: 358 h â†’ 393 h (Yassin 94, Ahmed 77, Hamza 75, Ganna 74, Omar 73).
+- New: `docs/srs/SRS.md` (team SRS skeleton, proposed answers to DEP-01/02 and OQ-01..04 for owners to confirm), `docs/srs/BUSINESS_CANVAS.md` (empty Canvas). `docs/PLAN.md` section 10 (SRS alignment, gate mapping, questions for Dr. Hataba, D-023). `AI_CONTEXT.md` updated.
+- Contracts draft v0.2 (hostname, chain_steps, normalized_event, OpenAPI) are in the separate `contract-change` PR #18 (Y-02).
+- Defaults taken (team can still object in review): all five ISRM methods; `hostname` required now; Omar leads the SRS and Canvas; gates mapped to W2 / end W3 / end W4 / W5 until Dr. Hataba confirms the dates.
+
 ### 2026-12-06 — feature — Red session hijacking check, verified live (Y-06)
 
 - `red/verify/oracles/session_hijack.py` (`SessionHijackOracle`) + `session.run_hijack()`: closes the session-hijacking gap carried forward from the 2026-12-04 Y-06 PR2 evidence. The victim logs in for real and the live token their own login issues is captured, then replayed from a second, independent client that never logs in. Verified only when that second client does not already see the victim's data with no token (baseline) but does the moment it replays the captured token — reuses `session_fixation.has_access` rather than duplicating it.

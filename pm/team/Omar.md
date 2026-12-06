@@ -30,7 +30,7 @@ Do the steps in order. Each member also needs a GitHub account (Yassin adds you 
 
 ## First steps (Week 1)
 
-O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up) · install VMware Workstation and EVE-NG (with Hamza, H-03).
+O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up) · install VMware Workstation and EVE-NG (with Hamza, H-03) · O-11 team SRS and O-12 Business Canvas for Gate 1.
 
 ## Rules
 
@@ -42,12 +42,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 64 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 0 h
+**Planned effort (P0+P1): 73 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [O-01](#o-01) | Blue side of the contracts + incident format | P0 | 🟨 In Review | W1 | 2 h | — | — |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | ⬜ Not Started | W1-W3 | 10 h | H-03 | — |
+| [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | ⬜ Not Started | W1-W2 | 6 h | — | — |
+| [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | ⬜ Not Started | W1-W2 | 3 h | — | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | ⬜ Not Started | W2-W3 | 10 h | H-06 | — |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | ⬜ Not Started | W3 | 8 h | O-03, G-01 | — |
 | [O-05](#o-05) | Explanation object + human approval gate | P0 | ⬜ Not Started | W3 | 6 h | O-04 | — |
@@ -56,6 +58,13 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | ⬜ Not Started | W4 | 5 h | O-05 | — |
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | P1 | ⬜ Not Started | W4 | 3 h | O-04 | — |
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | P0 | ⬜ Not Started | W4-W5 | 10 h | O-06 | — |
+
+### Tasks where I support someone else
+
+| ID | Task | Owner | Week | My share | Status |
+|---|---|---|---|---|---|
+| G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ⬜ Not Started |
+| H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | ⬜ Not Started |
 
 ### ⚠️ Teammates waiting for my work
 
@@ -88,7 +97,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Module | INTEGRATION |
 | Estimated effort | 2 h |
 | Depends on | None |
-| Requirements | 411-I3, BONUS-3C (see docs/REQUIREMENTS.md) |
+| Requirements | 411-I3, BONUS-3C, M01-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #14 |
 | Completion evidence | — |
 
@@ -96,7 +105,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 **What needs to be done.** Blue side of the contracts + incident format
 
-**Why it is necessary.** Covers: 411-I3, BONUS-3C (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-I3, BONUS-3C, M01-05 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -124,7 +133,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-03](../TASKS.md#h-03) |
-| Requirements | 411-R4, 411-Q-D, 411-V1 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-R4, 411-Q-D, 411-V1, M06-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -132,7 +141,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 **What needs to be done.** Three multi-stage attack scripts (network, Windows/AD, Linux)
 
-**Why it is necessary.** Covers: 411-R4, 411-Q-D, 411-V1 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-R4, 411-Q-D, 411-V1, M06-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -149,6 +158,85 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 - [ ] Each scenario runs 5+ times and leaves logs in the pipeline.
 
+<a id="o-11"></a>
+
+### O-11 — Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions
+
+| Field | Value |
+|---|---|
+| Owner | **Omar** |
+| Support | Yassin, Hamza, Ganna, Ahmed |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
+| Module | DOCS |
+| Estimated effort | 6 h |
+| Depends on | None |
+| Requirements | SRS-DOC, GATE-1, DEP-01, DEP-02, OQ-01, OQ-02, OQ-03, OQ-04, ASM-04 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions
+
+**What needs to be done.** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions
+
+**Why it is necessary.** Covers: SRS-DOC, GATE-1, DEP-01, DEP-02, OQ-01, OQ-02, OQ-03, OQ-04, ASM-04 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Start from docs/srs/SRS.md (skeleton in the repo): 5-layer architecture, actors, scope M01-M12 / E01-E08, assumptions A-01..A-04.
+- [ ] For every feature ID: our design in 2-4 lines + the task that builds it (docs/REQUIREMENTS.md lists the links).
+- [ ] Each owner writes their own modules (about 1-2 h each): Yassin M02-M04, Omar + Hamza M05-M07, Ahmed + Ganna M08-M12, Ganna E02/E05/E06.
+- [ ] Answers: DEP-01 (Yassin), DEP-02 (Ganna), OQ-01 (Ganna), OQ-02 (Yassin), OQ-03 (Hamza), OQ-04 (Ahmed). Proposed answers are in the skeleton; owners confirm.
+- [ ] All five review; export a PDF; send with the Canvas (O-12) and the frozen contracts (Y-02) before the ARB review.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** SRS PDF reviewed by all five and sent before the ARB review.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] SRS PDF reviewed by all five and sent before the ARB review.
+- [ ] Every M/E feature ID has a design line and a task ID.
+
+<a id="o-12"></a>
+
+### O-12 — Business Model Canvas (one page) with AI FinOps costs for Gate 1
+
+| Field | Value |
+|---|---|
+| Owner | **Omar** |
+| Support | Ganna, Ahmed |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
+| Module | DOCS |
+| Estimated effort | 3 h |
+| Depends on | None |
+| Requirements | CANVAS-1, GATE-1, OQ-01 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Business Model Canvas (one page) with AI FinOps costs for Gate 1
+
+**What needs to be done.** Business Model Canvas (one page) with AI FinOps costs for Gate 1
+
+**Why it is necessary.** Covers: CANVAS-1, GATE-1, OQ-01 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Fill the 8 blocks of SRS section 5 (problem, segments, UVP, solution, metrics, cost, revenue, AI governance); skeleton in docs/srs/BUSINESS_CANVAS.md.
+- [ ] Ahmed writes the buyers, governance and compliance blocks; Ganna gives the token and GPU numbers.
+- [ ] Cost numbers come from our own measurements (G-01 benchmark, G-14 metering), not from the SRS examples. Label every estimate as an estimate.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** One-page Canvas PDF reviewed by the team.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] One-page Canvas PDF reviewed by the team.
+
 <a id="o-03"></a>
 
 ### O-03 — Detection rules mapped to ATT&CK, severity weighted by GRC criticality
@@ -163,7 +251,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-06](../TASKS.md#h-06) |
-| Requirements | 411-R2, 411-I1, 411-Q-B (see docs/REQUIREMENTS.md) |
+| Requirements | 411-R2, 411-I1, 411-Q-B, M06-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -171,13 +259,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 **What needs to be done.** Detection rules mapped to ATT&CK, severity weighted by GRC criticality
 
-**Why it is necessary.** Covers: 411-R2, 411-I1, 411-Q-B (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-R2, 411-I1, 411-Q-B, M06-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Sigma-style YAML rules + a small Python matcher on the normalized logs.
 - [ ] Each rule has an ATT&CK ID.
 - [ ] Severity = rule severity x asset criticality_tier from GRC.
+- [ ] Rules correlate network and host events for multi-stage patterns (spraying -> Kerberoasting; ARP spoof -> DNS tunnel).
 
 **Tools and knowledge.** —
 
@@ -201,7 +290,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Module | BLUE |
 | Estimated effort | 8 h |
 | Depends on | [O-03](../TASKS.md#o-03), [G-01](../TASKS.md#g-01) |
-| Requirements | 411-R2, 411-X1, BONUS-5 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-R2, 411-X1, BONUS-5, M06-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -209,13 +298,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 **What needs to be done.** LLM/RAG triage with evidence-ID check
 
-**Why it is necessary.** Covers: 411-R2, 411-X1, BONUS-5 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-R2, 411-X1, BONUS-5, M06-04 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Send the alert + related log events to the local LLM (role='triage').
 - [ ] Answer must cite event IDs; code rejects any ID that does not exist.
 - [ ] RAG over ATT&CK technique notes.
+- [ ] Add the GRC asset criticality and owner to the RAG context; output a short analyst incident brief (5-8 lines).
 
 **Tools and knowledge.** —
 
@@ -239,7 +329,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [O-04](../TASKS.md#o-04) |
-| Requirements | 411-X1, 411-X2, 411-G3, 411-Q-C, BONUS-6 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-X1, 411-X2, 411-G3, 411-Q-C, BONUS-6, M06-03, M07-02, M07-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -247,12 +337,12 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 **What needs to be done.** Explanation object + human approval gate
 
-**Why it is necessary.** Covers: 411-X1, 411-X2, 411-G3, 411-Q-C, BONUS-6 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-X1, 411-X2, 411-G3, 411-Q-C, BONUS-6, M06-03, M07-02, M07-03 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Every detection carries: rule/ML reason, top features (from Ganna's SHAP), evidence events.
-- [ ] Low-impact actions run automatically; account disable / host isolation need approval.
+- [ ] Tiered autonomy (SRS M07-02): auto-contain only Tier 3/4 assets when confidence >= a set threshold and the action is low-impact; Tier 1/2 assets always wait for human approval with the explanation shown.
 - [ ] Never-block list (DC, gateway, GRC server).
 
 **Tools and knowledge.** —
@@ -262,6 +352,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 **Acceptance criteria (how to verify)**
 
 - [ ] High-impact action waits for approval; a never-block asset is refused (test).
+- [ ] Tests: Tier 4 + high confidence -> auto; Tier 1 -> approval; protected asset -> deny.
 
 <a id="o-06"></a>
 
@@ -277,7 +368,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [O-05](../TASKS.md#o-05), [A-02](../TASKS.md#a-02) |
-| Requirements | 411-I2, 411-I3, 411-V4, 419-I3 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-I2, 411-I3, 411-V4, 419-I3, M01-05, M07-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -285,7 +376,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 **What needs to be done.** Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC
 
-**Why it is necessary.** Covers: 411-I2, 411-I3, 411-V4, 419-I3 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-I2, 411-I3, 411-V4, 419-I3, M01-05, M07-04 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -316,7 +407,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [Y-06](../TASKS.md#y-06), [H-07](../TASKS.md#h-07) |
-| Requirements | 411-I2 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-I2, M07-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -324,7 +415,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 **What needs to be done.** Virtual patch tested by replaying Red's PoC
 
-**Why it is necessary.** Covers: 411-I2 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-I2, M07-04 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -353,7 +444,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Module | UI |
 | Estimated effort | 5 h |
 | Depends on | [O-05](../TASKS.md#o-05) |
-| Requirements | 411-V2, 411-V3, BONUS-3D (see docs/REQUIREMENTS.md) |
+| Requirements | 411-V2, 411-V3, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -361,11 +452,12 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 **What needs to be done.** Blue console page: alerts, explanations, approval queue
 
-**Why it is necessary.** Covers: 411-V2, 411-V3, BONUS-3D (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-V2, 411-V3, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Streamlit page: alert list, explanation panel, approve/reject buttons, containment log.
+- [ ] Build it as the SOC Analyst workspace of the shared console (H-11); every approve/reject is written to the audit log.
 
 **Tools and knowledge.** —
 
@@ -425,7 +517,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Module | DOCS |
 | Estimated effort | 10 h |
 | Depends on | [O-06](../TASKS.md#o-06) |
-| Requirements | 411-R5, 411-V1, 411-V2, 411-V3, 411-V4, 411-Q-A, 411-Q-B, 411-Q-C, 411-Q-D (see docs/REQUIREMENTS.md) |
+| Requirements | 411-R5, 411-V1, 411-V2, 411-V3, 411-V4, 411-Q-A, 411-Q-B, 411-Q-C, 411-Q-D, GATE-3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -433,13 +525,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 **What needs to be done.** CNC 411 report, video, README (lead, with Hamza and Ganna)
 
-**Why it is necessary.** Covers: 411-R5, 411-V1, 411-V2, 411-V3, 411-V4, 411-Q-A, 411-Q-B, 411-Q-C, 411-Q-D (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-R5, 411-V1, 411-V2, 411-V3, 411-V4, 411-Q-A, 411-Q-B, 411-Q-C, 411-Q-D, GATE-3 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Answer §4 A-D; put the explainability + confusion matrix in the main body.
 - [ ] Add the deployment guide (.env, API examples) and the division of work.
 - [ ] Video: topology, 3 attacks, explanation with each detection, containment, HITL, export to GRC.
+- [ ] SRS: add 3-4 ADRs and keep the confusion matrix in the main body.
 
 **Tools and knowledge.** —
 
