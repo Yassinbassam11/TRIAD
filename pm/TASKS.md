@@ -431,7 +431,7 @@ Rules:
 | Estimated effort | 12 h |
 | Depends on | [H-02](#h-02) |
 | Requirements | 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #23 |
 | Completion evidence | — |
 
 **Objective.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali

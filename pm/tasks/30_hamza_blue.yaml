@@ -107,7 +107,7 @@
   acceptance:
   - Omar can run all three attack scripts; logs are produced on each host.
   issue: ''
-  pr: ''
+  pr: '#23'
   evidence: ''
 - id: H-04
   title: FortiGate-VM (Cisco ASAv only if hardware allows)
