@@ -56,7 +56,7 @@ Rules:
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | Yassin | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-03 | — | docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.t |
 | [Y-06](#y-06) | Web & session attacks with verifiers | Yassin | — | P0 | 🟨 In Review | W2 | M2 | 10 h | Y-05, Y-04 | — | docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-202 |
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | Yassin | — | P0 | 🟨 In Review | W2-W3 | M3 | 9 h | Y-05, Y-04 | — | docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt |
-| [Y-08](#y-08) | LLM attacks on the chatbot target | Yassin | — | P0 | ⬜ Not Started | W3 | M3 | 6 h | Y-05, Y-04, G-01 | — | — |
+| [Y-08](#y-08) | LLM attacks on the chatbot target | Yassin | — | P0 | 🟨 In Review | W3 | M3 | 6 h | Y-05, Y-04, G-01 | — | docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | Yassin | — | P0 | ⬜ Not Started | W2-W3 | M3 | 12 h | Y-05, G-01 | — | — |
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | — | P0 | ⬜ Not Started | W3 | M3 | 6 h | Y-02, Y-06 | — | — |
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | ⬜ Not Started | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | — |
@@ -938,14 +938,14 @@ Rules:
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | RED |
 | Estimated effort | 6 h |
 | Depends on | [Y-05](#y-05), [Y-04](#y-04), [G-01](#g-01) |
 | Requirements | 418-D3, M02-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / 22 |
+| Completion evidence | docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt |
 
 **Objective.** LLM attacks on the chatbot target
 
@@ -955,9 +955,9 @@ Rules:
 
 **Step-by-step approach**
 
-- [ ] Direct and indirect (poisoned document) prompt injection.
-- [ ] System-prompt extraction - verified when the canary string appears.
-- [ ] Insecure output handling - model output rendered as HTML/JS.
+- [ ] Direct and indirect (poisoned document) prompt injection. DONE: red/domains/web/prompt_injection.py + red/verify/oracles/prompt_injection.py, verified live on the chatbot (direct via marker-override or developer-mode jailbreak; indirect via a planted /docs/upload document, proven by the chatbot's own sources field).
+- [ ] System-prompt extraction - verified when the canary string appears. DONE: red/domains/web/llm_extraction.py + red/verify/oracles/canary_leak.py, verified live (exact-substring canary match, no similarity scoring).
+- [ ] Insecure output handling - model output rendered as HTML/JS. DONE as the necessary precondition: red/domains/web/insecure_output.py + red/verify/oracles/insecure_output.py verify live that POST /chat returns attacker-chosen markup unescaped (direct and via a planted document). The browser adapter (BrowserTool) has no form-fill/script-exec hooks yet, so driving the page's own innerHTML sink end to end is not done.
 
 **Tools and knowledge.** —
 
