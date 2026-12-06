@@ -40,7 +40,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 94 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 4 h
+**Planned effort (P0+P1): 95 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -51,6 +51,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | P0 | 🟦 In Progress | W1 | 4 h | Y-02 | — |
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | P0 | 🟨 In Review | W1 | 4 h | H-02 | — |
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | P0 | 🟨 In Review | W1-W2 | 8 h | Y-03 | — |
+| [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
 | [Y-06](#y-06) | Web & session attacks with verifiers | P0 | 🟨 In Review | W2 | 10 h | Y-05, Y-04 | — |
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | P0 | 🟨 In Review | W2-W3 | 9 h | Y-05, Y-04 | — |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | ⬜ Not Started | W2-W3 | 12 h | Y-05, G-01 | — |
@@ -75,6 +76,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 ### ⚠️ Teammates waiting for my work
 
 - **Y-02** → blocks H-06 (Hamza), H-08 (Hamza), G-02 (Ganna), A-02 (Ahmed)
+- **Y-16** → blocks O-11 (Omar)
 - **Y-06** → blocks O-07 (Omar)
 - **Y-10** → blocks G-12 (Ganna), A-06 (Ahmed)
 
@@ -185,11 +187,11 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 **Step-by-step approach**
 
 - [ ] Run a 45-min kick-off: agree on this plan and owners.
-- [ ] Email the open questions to Dr. Hataba (deadlines, unseen target/regulation format, FortiGate/Cisco, local vs hosted LLM).
+- [ ] No extra input from Dr. Hataba is expected: the team decides unclear points itself and records each decision with its reason (D-024 in docs/PLAN.md).
 - [ ] Hold one 30-min sync per week; write 5-line minutes in pm/MEETINGS.md.
 - [ ] Keep the GitHub board up to date.
-- [ ] SRS (6 Dec): ask Dr. Hataba the real dates of Gates 1-4 (the SRS uses semester weeks 4, 9, 12 and final week) and book the 10-min ARB review (Gate 1).
-- [ ] Book the ARB review; Omar presents the SRS (O-11) and Canvas (O-12), Yassin presents the frozen contracts (Y-02).
+- [ ] Gate 1 pack (SRS O-11, Canvas O-12, frozen contracts Y-02) ready by Sun 13 Dec; be ready to give the 10-min ARB review whenever Dr. Hataba calls it.
+- [ ] At the ARB review Omar presents the SRS and Canvas; Yassin presents the frozen contracts.
 
 **Tools and knowledge.** —
 
@@ -198,9 +200,9 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 **Acceptance criteria (how to verify)**
 
 - [ ] Plan approved by all five.
-- [ ] Questions sent and answers recorded.
+- [ ] Open points decided and recorded with reasons (D-024).
 - [ ] Minutes exist for every week.
-- [ ] Gate dates confirmed in writing; ARB review held and its feedback recorded in pm/MEETINGS.md.
+- [ ] Gate 1 pack ready by 13 Dec; ARB feedback (when held) recorded in pm/MEETINGS.md.
 
 <a id="y-02"></a>
 
@@ -367,6 +369,45 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 **Acceptance criteria (how to verify)**
 
 - [ ] Each tool works against one target and its traffic appears in the proxy log.
+
+<a id="y-16"></a>
+
+### Y-16 — Review and confirm my rows in the team SRS (Gate 1)
+
+| Field | Value |
+|---|---|
+| Owner | **Yassin** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W1 Foundations / M2 / W1 |
+| Module | DOCS |
+| Estimated effort | 1 h |
+| Depends on | None |
+| Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Review and confirm my rows in the team SRS (Gate 1)
+
+**What needs to be done.** Review and confirm my rows in the team SRS (Gate 1)
+
+**Why it is necessary.** Covers: SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Open docs/srs/SRS.md section 5 and find your rows (M01-03, M02-01..M02-05, M03-01..M03-04, M04-01..M04-04, E01-01; answers DEP-01 and OQ-02.).
+- [ ] Check each *Draft* design line against your task steps and the code you will write. Correct anything that is wrong or that you cannot explain.
+- [ ] Remove the word *Draft* from each row you confirm, and add one line if your design differs from the draft.
+- [ ] Open a small PR before Sat 12 Dec so Omar can assemble the SRS (O-11).
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
 
 <a id="y-06"></a>
 

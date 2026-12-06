@@ -38,12 +38,13 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 74 h** · Completed: 7 h · Progress: █░░░░░░░░░ 9% · P2 stretch: 0 h
+**Planned effort (P0+P1): 75 h** · Completed: 7 h · Progress: █░░░░░░░░░ 9% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | P0 | ✅ Completed | W1 | 7 h | — | — |
 | [G-02](#g-02) | Mock peer services + example payloads | P0 | 🟨 In Review | W1 | 4 h | Y-02 | — |
+| [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
 | [G-03](#g-03) | Labelled dataset from the lab (split by run) | P0 | ⬜ Not Started | W2-W3 | 8 h | O-02, H-06 | — |
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | P0 | ⬜ Not Started | W2 | 6 h | G-01 | — |
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | P0 | ⬜ Not Started | W3 | 8 h | G-03 | — |
@@ -68,6 +69,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 ### ⚠️ Teammates waiting for my work
 
 - **G-02** → blocks H-11 (Hamza)
+- **G-15** → blocks O-11 (Omar)
 - **G-06** → blocks A-04 (Ahmed)
 - **G-12** → blocks T-03 (Yassin)
 
@@ -159,6 +161,45 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 **Acceptance criteria (how to verify)**
 
 - [ ] Each team can run its service alone against the mocks.
+
+<a id="g-15"></a>
+
+### G-15 — Review and confirm my rows in the team SRS (Gate 1)
+
+| Field | Value |
+|---|---|
+| Owner | **Ganna** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W1 Foundations / M2 / W1 |
+| Module | DOCS |
+| Estimated effort | 1 h |
+| Depends on | None |
+| Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Review and confirm my rows in the team SRS (Gate 1)
+
+**What needs to be done.** Review and confirm my rows in the team SRS (Gate 1)
+
+**Why it is necessary.** Covers: SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Open docs/srs/SRS.md section 5 and find your rows (M06-02, M06-05, M08-01, M09-02, M11-02, E02-01, E05-01, E06-01, E07-01; answers DEP-02 and OQ-01.).
+- [ ] Check each *Draft* design line against your task steps and the code you will write. Correct anything that is wrong or that you cannot explain.
+- [ ] Remove the word *Draft* from each row you confirm, and add one line if your design differs from the draft.
+- [ ] Open a small PR before Sat 12 Dec so Omar can assemble the SRS (O-11).
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
 
 <a id="g-03"></a>
 

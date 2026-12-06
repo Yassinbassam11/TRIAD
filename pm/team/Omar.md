@@ -48,8 +48,9 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 |---|---|---|---|---|---|---|---|
 | [O-01](#o-01) | Blue side of the contracts + incident format | P0 | 🟨 In Review | W1 | 2 h | — | — |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | ⬜ Not Started | W1-W3 | 10 h | H-03 | — |
-| [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | ⬜ Not Started | W1-W2 | 6 h | — | — |
+| [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | ⬜ Not Started | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | ⬜ Not Started | W1-W2 | 3 h | — | — |
+| [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | ⬜ Not Started | W2-W3 | 10 h | H-06 | — |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | ⬜ Not Started | W3 | 8 h | O-03, G-01 | — |
 | [O-05](#o-05) | Explanation object + human approval gate | P0 | ⬜ Not Started | W3 | 6 h | O-04 | — |
@@ -76,6 +77,10 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 ### What I am waiting for (dependencies owned by others)
 
 - O-02 needs **H-03** (Hamza, Not Started)
+- O-11 needs **Y-16** (Yassin, Not Started)
+- O-11 needs **H-12** (Hamza, Not Started)
+- O-11 needs **G-15** (Ganna, Not Started)
+- O-11 needs **A-13** (Ahmed, Not Started)
 - O-03 needs **H-06** (Hamza, Not Started)
 - O-06 needs **A-02** (Ahmed, Not Started)
 - O-07 needs **Y-06** (Yassin, In Review)
@@ -170,8 +175,8 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Status | ⬜ Not Started |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | DOCS |
-| Estimated effort | 6 h |
-| Depends on | None |
+| Estimated effort | 5 h |
+| Depends on | [Y-16](../TASKS.md#y-16), [O-13](../TASKS.md#o-13), [H-12](../TASKS.md#h-12), [G-15](../TASKS.md#g-15), [A-13](../TASKS.md#a-13) |
 | Requirements | SRS-DOC, GATE-1, DEP-01, DEP-02, OQ-01, OQ-02, OQ-03, OQ-04, ASM-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
@@ -186,8 +191,8 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 - [ ] Start from docs/srs/SRS.md (skeleton in the repo): 5-layer architecture, actors, scope M01-M12 / E01-E08, assumptions A-01..A-04.
 - [ ] For every feature ID: our design in 2-4 lines + the task that builds it (docs/REQUIREMENTS.md lists the links).
-- [ ] Each owner writes their own modules (about 1-2 h each): Yassin M02-M04, Omar + Hamza M05-M07, Ahmed + Ganna M08-M12, Ganna E02/E05/E06.
-- [ ] Answers: DEP-01 (Yassin), DEP-02 (Ganna), OQ-01 (Ganna), OQ-02 (Yassin), OQ-03 (Hamza), OQ-04 (Ahmed). Proposed answers are in the skeleton; owners confirm.
+- [ ] Every feature row already has a draft design (6 Dec). Each owner reviews and corrects their rows in their review task (Y-16, O-13, H-12, G-15, A-13) by Sat 12 Dec.
+- [ ] Answers: DEP-01 (Yassin), DEP-02 (Ganna), OQ-01 (Ganna), OQ-02 (Yassin), OQ-03 (Hamza), OQ-04 (Ahmed). Proposed answers are in the draft; owners confirm them in their review task.
 - [ ] All five review; export a PDF; send with the Canvas (O-12) and the frozen contracts (Y-02) before the ARB review.
 
 **Tools and knowledge.** —
@@ -236,6 +241,45 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 **Acceptance criteria (how to verify)**
 
 - [ ] One-page Canvas PDF reviewed by the team.
+
+<a id="o-13"></a>
+
+### O-13 — Review and confirm my rows in the team SRS (Gate 1)
+
+| Field | Value |
+|---|---|
+| Owner | **Omar** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W1 Foundations / M2 / W1 |
+| Module | DOCS |
+| Estimated effort | 1 h |
+| Depends on | None |
+| Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Review and confirm my rows in the team SRS (Gate 1)
+
+**What needs to be done.** Review and confirm my rows in the team SRS (Gate 1)
+
+**Why it is necessary.** Covers: SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Open docs/srs/SRS.md section 5 and find your rows (M01-05, M06-01, M06-03, M06-04, M07-02..M07-04.).
+- [ ] Check each *Draft* design line against your task steps and the code you will write. Correct anything that is wrong or that you cannot explain.
+- [ ] Remove the word *Draft* from each row you confirm, and add one line if your design differs from the draft.
+- [ ] Open a small PR before Sat 12 Dec so Omar can assemble the SRS (O-11).
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
 
 <a id="o-03"></a>
 

@@ -42,13 +42,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 75 h** · Completed: 9 h · Progress: █░░░░░░░░░ 12% · P2 stretch: 0 h
+**Planned effort (P0+P1): 76 h** · Completed: 9 h · Progress: █░░░░░░░░░ 12% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | P0 | ✅ Completed | W1 | 3 h | — | — |
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | P0 | ✅ Completed | W1 | 6 h | — | — |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | P0 | ⬜ Not Started | W1-W2 | 12 h | H-02 | — |
+| [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | ⬜ Not Started | W2 | 6 h | H-03 | — |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | ⬜ Not Started | W2 | 6 h | H-03 | — |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | ⬜ Not Started | W2-W3 | 10 h | H-05, Y-02 | — |
@@ -67,6 +68,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 ### ⚠️ Teammates waiting for my work
 
 - **H-03** → blocks O-02 (Omar)
+- **H-12** → blocks O-11 (Omar)
 - **H-06** → blocks O-03 (Omar), G-03 (Ganna)
 - **H-07** → blocks O-07 (Omar)
 
@@ -194,6 +196,45 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 **Acceptance criteria (how to verify)**
 
 - [ ] Omar can run all three attack scripts; logs are produced on each host.
+
+<a id="h-12"></a>
+
+### H-12 — Review and confirm my rows in the team SRS (Gate 1)
+
+| Field | Value |
+|---|---|
+| Owner | **Hamza** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W1 Foundations / M2 / W1 |
+| Module | DOCS |
+| Estimated effort | 1 h |
+| Depends on | None |
+| Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Review and confirm my rows in the team SRS (Gate 1)
+
+**What needs to be done.** Review and confirm my rows in the team SRS (Gate 1)
+
+**Why it is necessary.** Covers: SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Open docs/srs/SRS.md section 5 and find your rows (M01-06, M05-01..M05-04, M07-01, E04-01, E08-01; answer OQ-03.).
+- [ ] Check each *Draft* design line against your task steps and the code you will write. Correct anything that is wrong or that you cannot explain.
+- [ ] Remove the word *Draft* from each row you confirm, and add one line if your design differs from the draft.
+- [ ] Open a small PR before Sat 12 Dec so Omar can assemble the SRS (O-11).
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
 
 <a id="h-04"></a>
 

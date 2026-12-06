@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-06 — decision — Team decisions on the open SRS points (D-024) and draft SRS rows
+
+- Dr. Hataba will not give more information, so the team decided the four open points and recorded the reasons in `docs/PLAN.md` section 10.5: Gate 1 pack (SRS, Canvas, frozen contracts) ready by Sun 13 Dec, then Gate 2 = end W3, Gate 3 = end W4, Gate 4 = W5; keep OpenAPI 3.1; all five ISRM methods (two in full, three lighter); one shared team SRS with a section per course.
+- `docs/srs/SRS.md`: every feature row (M01-M12, E01-E08) now has a *Draft* design written from our tasks and contracts; Gate 1 target, OpenAPI 3.1 reason (DEP-01) and the format line added.
+- New review tasks (1 h each, due Sat 12 Dec): Y-16, O-13, H-12, G-15, A-13 — each owner checks, corrects and owns their SRS rows. O-11 now depends on them and drops from 6 h to 5 h. Y-01 no longer waits for instructor answers. Planned hours 393 h -> 397 h.
+- `AI_CONTEXT.md`: task ID ranges, blockers, timeline and next steps updated.
+
 ### 2026-12-06 â€” plan â€” Plan aligned with the instructor's Enterprise SRS v2.0 (D-023, proposed)
 
 - The instructor sent `CNC_418_411_419_Enterprise_SRS.docx` (feature IDs M01â€“M12, E01â€“E08, Gates 0â€“4). Same scope as the handout, plus Gate 1 paperwork, exact field names and a few named features.
