@@ -1,0 +1,43 @@
+{
+  "finding_id": "FND-EXR-20261215-001-002",
+  "exercise_run_id": "EXR-20261215-001",
+  "target_asset": "AST-MOBILE-API",
+  "title": "Chain: BOLA -> token leak -> SSRF to internal service",
+  "domain": "mobile_api",
+  "cwe_id": "CWE-918",
+  "stride_category": "Elevation of Privilege",
+  "mitre_technique_id": "T1190",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N",
+  "exploit_status": "verified",
+  "severity": "critical",
+  "discovered_at": "2026-12-15T10:02:03.120Z",
+  "verified_at": "2026-12-15T10:02:05.480Z",
+  "provenance": "verified",
+  "verified_poc": {
+    "oracle": "chain_all_steps_verified",
+    "requests": [
+      {
+        "identity": "user_a",
+        "method": "GET",
+        "url": "http://api.lab.horusmart:8888/identity/api/v2/vehicle/{vehicle_id_of_user_b}/location",
+        "headers": {
+          "X-Exercise-Run-ID": "EXR-20261215-001"
+        }
+      }
+    ],
+    "expected": "Response contains marker planted by user_b",
+    "observed": "Marker MK-7f3a found in response body for user_a",
+    "artifact_sha256": [
+      "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+    ],
+    "replay_command": "python -m red.replay FND-EXR-20261215-001-001"
+  },
+  "evidence_refs": [
+    "evidence/EXR-20261215-001/FND-001/request.txt",
+    "evidence/EXR-20261215-001/FND-001/response.txt"
+  ],
+  "chain": {
+    "chain_id": "CHN-EXR-20261215-001-01",
+    "goal": "Reach an internal-only service from a normal user account"
+  }
+}
