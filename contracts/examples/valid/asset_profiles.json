@@ -5,6 +5,7 @@
   "profiles": [
     {
       "asset_id": "AST-SHOP-WEB",
+      "hostname": "shop.lab.horusmart",
       "name": "HorusMart online shop (Juice Shop)",
       "ip_or_url": "http://shop.lab.horusmart:3000",
       "asset_type": "web_app",
@@ -33,6 +34,7 @@
     },
     {
       "asset_id": "AST-MOBILE-API",
+      "hostname": "api.lab.horusmart",
       "name": "HorusMart mobile backend (crAPI)",
       "ip_or_url": "http://api.lab.horusmart:8888",
       "asset_type": "api",
@@ -58,6 +60,7 @@
     },
     {
       "asset_id": "AST-ASSIST-LLM",
+      "hostname": "assist.lab.horusmart",
       "name": "HorusMart Assistant (RAG chatbot)",
       "ip_or_url": "http://assist.lab.horusmart:8081",
       "asset_type": "llm_app",
@@ -84,6 +87,7 @@
     },
     {
       "asset_id": "AST-DC01",
+      "hostname": "DC01",
       "name": "Domain controller horusmart.lab",
       "ip_or_url": "10.10.20.10",
       "asset_type": "domain_controller",
@@ -107,6 +111,7 @@
     },
     {
       "asset_id": "AST-LNX-APP01",
+      "hostname": "LNX-APP01",
       "name": "Ubuntu application server",
       "ip_or_url": "10.10.20.30",
       "asset_type": "server",

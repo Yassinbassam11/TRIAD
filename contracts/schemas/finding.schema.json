@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://triad.local/contracts/finding.schema.json",
   "title": "Verified finding (Red -> GRC, Blue)",
-  "version": "0.1.0-draft",
-  "description": "Required fields are the handout list. 'chain' represents multi-step findings explicitly.",
+  "version": "0.2.0-draft",
+  "description": "Required fields are the handout list. Multi-step findings use the ordered top-level chain_steps array (SRS M04-04); 'chain' keeps chain_id and goal. chain.steps is the old form, accepted until the v1.0 freeze.",
   "type": "object",
   "additionalProperties": true,
   "$defs": {
@@ -15,6 +15,69 @@
         "llm_ml",
         "mobile_api"
       ]
+    },
+    "chain_step": {
+      "type": "object",
+      "required": [
+        "step_index",
+        "domain",
+        "action",
+        "oracle",
+        "verdict"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "step_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "domain": {
+          "$ref": "#/$defs/domain"
+        },
+        "action": {
+          "type": "string"
+        },
+        "target_asset": {
+          "type": "string"
+        },
+        "oracle": {
+          "type": "string"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "rejected",
+            "inconclusive"
+          ]
+        },
+        "precondition": {
+          "type": "string"
+        },
+        "postcondition": {
+          "type": "string"
+        },
+        "cwe_id": {
+          "type": "string",
+          "pattern": "^CWE-[0-9]+$"
+        },
+        "mitre_technique_id": {
+          "type": "string",
+          "pattern": "^(T[0-9]{4}(\\.[0-9]{3})?|AML\\.T[0-9]{4}(\\.[0-9]{3})?)$",
+          "description": "MITRE ATT&CK (T1558.003) or ATLAS (AML.T0051) technique ID"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+        }
+      }
     }
   },
   "required": [
@@ -171,8 +234,7 @@
     "chain": {
       "type": "object",
       "required": [
-        "chain_id",
-        "steps"
+        "chain_id"
       ],
       "additionalProperties": true,
       "properties": {
@@ -186,70 +248,46 @@
           "type": "array",
           "minItems": 2,
           "items": {
-            "type": "object",
+            "$ref": "#/$defs/chain_step"
+          },
+          "description": "Deprecated: use top-level chain_steps."
+        }
+      }
+    },
+    "chain_steps": {
+      "type": "array",
+      "minItems": 2,
+      "description": "Ordered steps of a multi-step chain (SRS M04-04), step_index 1..n.",
+      "items": {
+        "$ref": "#/$defs/chain_step"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "chain"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
             "required": [
-              "step_index",
-              "domain",
-              "action",
-              "oracle",
-              "verdict"
-            ],
-            "additionalProperties": true,
+              "chain_steps"
+            ]
+          },
+          {
             "properties": {
-              "step_index": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "domain": {
-                "$ref": "#/$defs/domain"
-              },
-              "action": {
-                "type": "string"
-              },
-              "target_asset": {
-                "type": "string"
-              },
-              "oracle": {
-                "type": "string"
-              },
-              "verdict": {
-                "type": "string",
-                "enum": [
-                  "verified",
-                  "rejected",
-                  "inconclusive"
+              "chain": {
+                "required": [
+                  "steps"
                 ]
-              },
-              "precondition": {
-                "type": "string"
-              },
-              "postcondition": {
-                "type": "string"
-              },
-              "cwe_id": {
-                "type": "string",
-                "pattern": "^CWE-[0-9]+$"
-              },
-              "mitre_technique_id": {
-                "type": "string",
-                "pattern": "^(T[0-9]{4}(\\.[0-9]{3})?|AML\\.T[0-9]{4}(\\.[0-9]{3})?)$",
-                "description": "MITRE ATT&CK (T1558.003) or ATLAS (AML.T0051) technique ID"
-              },
-              "evidence_refs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "timestamp": {
-                "type": "string",
-                "format": "date-time",
-                "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
               }
             }
           }
-        }
+        ]
       }
     }
-  }
+  ]
 }

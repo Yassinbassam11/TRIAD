@@ -38,55 +38,55 @@
   ],
   "chain": {
     "chain_id": "CHN-EXR-20261215-001-01",
-    "goal": "Reach an internal-only service from a normal user account",
-    "steps": [
-      {
-        "step_index": 1,
-        "domain": "mobile_api",
-        "action": "Read another user's vehicle record via BOLA",
-        "target_asset": "AST-MOBILE-API",
-        "oracle": "bola_two_account_marker",
-        "verdict": "verified",
-        "postcondition": "has_vehicle_id_of_other_user",
-        "cwe_id": "CWE-639",
-        "mitre_technique_id": "T1190",
-        "evidence_refs": [
-          "evidence/EXR-20261215-001/CHN-01/s1.txt"
-        ],
-        "timestamp": "2026-12-15T10:02:05.480Z"
-      },
-      {
-        "step_index": 2,
-        "domain": "business_logic",
-        "action": "Abuse mechanic-report workflow to obtain a privileged token",
-        "target_asset": "AST-MOBILE-API",
-        "oracle": "privileged_action_replay",
-        "verdict": "verified",
-        "precondition": "has_vehicle_id_of_other_user",
-        "postcondition": "has_mechanic_token",
-        "cwe_id": "CWE-840",
-        "mitre_technique_id": "T1078",
-        "evidence_refs": [
-          "evidence/EXR-20261215-001/CHN-01/s2.txt"
-        ],
-        "timestamp": "2026-12-15T10:04:11.002Z"
-      },
-      {
-        "step_index": 3,
-        "domain": "web_session",
-        "action": "SSRF via contact-mechanic URL parameter to internal endpoint",
-        "target_asset": "AST-MOBILE-API",
-        "oracle": "oob_callback_token",
-        "verdict": "verified",
-        "precondition": "has_mechanic_token",
-        "postcondition": "internal_network_reachable",
-        "cwe_id": "CWE-918",
-        "mitre_technique_id": "T1190",
-        "evidence_refs": [
-          "evidence/EXR-20261215-001/CHN-01/s3-oob.json"
-        ],
-        "timestamp": "2026-12-15T10:06:40.310Z"
-      }
-    ]
-  }
+    "goal": "Reach an internal-only service from a normal user account"
+  },
+  "chain_steps": [
+    {
+      "step_index": 1,
+      "domain": "mobile_api",
+      "action": "Read another user's vehicle record via BOLA",
+      "target_asset": "AST-MOBILE-API",
+      "oracle": "bola_two_account_marker",
+      "verdict": "verified",
+      "postcondition": "has_vehicle_id_of_other_user",
+      "cwe_id": "CWE-639",
+      "mitre_technique_id": "T1190",
+      "evidence_refs": [
+        "evidence/EXR-20261215-001/CHN-01/s1.txt"
+      ],
+      "timestamp": "2026-12-15T10:02:05.480Z"
+    },
+    {
+      "step_index": 2,
+      "domain": "business_logic",
+      "action": "Abuse mechanic-report workflow to obtain a privileged token",
+      "target_asset": "AST-MOBILE-API",
+      "oracle": "privileged_action_replay",
+      "verdict": "verified",
+      "precondition": "has_vehicle_id_of_other_user",
+      "postcondition": "has_mechanic_token",
+      "cwe_id": "CWE-840",
+      "mitre_technique_id": "T1078",
+      "evidence_refs": [
+        "evidence/EXR-20261215-001/CHN-01/s2.txt"
+      ],
+      "timestamp": "2026-12-15T10:04:11.002Z"
+    },
+    {
+      "step_index": 3,
+      "domain": "web_session",
+      "action": "SSRF via contact-mechanic URL parameter to internal endpoint",
+      "target_asset": "AST-MOBILE-API",
+      "oracle": "oob_callback_token",
+      "verdict": "verified",
+      "precondition": "has_mechanic_token",
+      "postcondition": "internal_network_reachable",
+      "cwe_id": "CWE-918",
+      "mitre_technique_id": "T1190",
+      "evidence_refs": [
+        "evidence/EXR-20261215-001/CHN-01/s3-oob.json"
+      ],
+      "timestamp": "2026-12-15T10:06:40.310Z"
+    }
+  ]
 }

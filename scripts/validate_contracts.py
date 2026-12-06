@@ -37,6 +37,7 @@ PREFIX = {
     "finding": "finding.schema.json",
     "incident": "incident.schema.json",
     "envelope": "envelope.schema.json",
+    "normalized_event": "normalized_event.schema.json",
 }
 
 
@@ -66,6 +67,41 @@ def schema_for(path: Path) -> str | None:
     return None
 
 
+def check_openapi() -> int:
+    """contracts/openapi.json: every $ref to ./schemas/... must exist; required top-level parts present."""
+    path = ROOT / "contracts" / "openapi.json"
+    if not path.exists():
+        print("FAIL openapi.json: missing")
+        return 1
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    problems = 0
+    for key in ("openapi", "info", "paths", "components"):
+        if key not in doc:
+            print(f"FAIL openapi.json: no '{key}'")
+            problems += 1
+    for needed in ("/api/v1/assets/profile", "/api/v1/findings", "/api/v1/incidents"):
+        if needed not in doc.get("paths", {}):
+            print(f"FAIL openapi.json: path {needed} missing")
+            problems += 1
+
+    def walk(node):
+        nonlocal problems
+        if isinstance(node, dict):
+            ref = node.get("$ref")
+            if isinstance(ref, str) and ref.startswith("./schemas/") and not (path.parent / ref[2:]).exists():
+                print(f"FAIL openapi.json: $ref {ref} not found")
+                problems += 1
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    walk(doc)
+    print(f"{'PASS' if not problems else 'FAIL'} openapi.json ({len(doc.get('paths', {}))} paths)")
+    return problems
+
+
 def main() -> int:
     try:
         registry, schemas = load_registry()
@@ -90,6 +126,7 @@ def main() -> int:
                 detail = "  (was ACCEPTED but should be rejected)"
             print(f"{status} {kind}/{path.name}{detail}")
             problems += 0 if ok else 1
+    problems += check_openapi()
     print(f"\n{len(schemas)} schemas checked. Problems: {problems}")
     return 1 if problems else 0
 

@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://triad.local/contracts/normalized_event.schema.json",
+  "title": "Normalized security event (Blue normalizer output)",
+  "version": "0.1.0-draft",
+  "description": "ECS/OCSF-aligned common schema (SRS M05-04). One record per raw log line. 'labels' holds exercise tags for correlation and scoring only; ML feature code must never read it (DEP-02).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "timestamp_utc",
+    "source",
+    "host_id",
+    "raw_log"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique ID, e.g. EVT-<hash>; cited by explanations"
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$",
+      "description": "Event time in UTC ISO 8601 with Z"
+    },
+    "ingested_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Time the collector received it (UTC)"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "fortigate",
+        "opnsense",
+        "suricata",
+        "cisco_asa",
+        "windows_security",
+        "sysmon",
+        "linux_auth",
+        "linux_syslog",
+        "auditd",
+        "web_proxy",
+        "other"
+      ]
+    },
+    "host_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Host that produced the event (hostname from the asset register when known)"
+    },
+    "asset_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "asset_id from GRC (API-01) after enrichment"
+    },
+    "criticality_tier": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 4
+    },
+    "src_ip": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dst_ip": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "src_port": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "dst_port": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "user": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "process": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Process image or command"
+    },
+    "event_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Vendor event ID, e.g. 4769, Sysmon 13, auditd key"
+    },
+    "action": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "e.g. allow, deny, logon_failure, process_start"
+    },
+    "mitre_hint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(T[0-9]{4}(\\.[0-9]{3})?)$",
+      "description": "Parser hint only; detections decide the final technique"
+    },
+    "raw_log": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Original line, unchanged"
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Correlation tags only. NEVER an ML feature (DEP-02).",
+      "properties": {
+        "exercise_run_id": {
+          "type": "string",
+          "pattern": "^EXR-[0-9]{8}-[A-Z0-9]{3,8}$"
+        },
+        "attack_stage": {
+          "type": "string",
+          "pattern": "^(recon|exploit|verify|cleanup|chain-[0-9]+)$"
+        }
+      }
+    }
+  }
+}
