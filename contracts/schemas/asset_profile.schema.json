@@ -2,12 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://triad.local/contracts/asset_profile.schema.json",
   "title": "Asset profile (GRC -> Red, Blue)",
-  "version": "0.1.0-draft",
-  "description": "Required fields are exactly the handout list. Other fields are optional TRIAD extensions.",
+  "version": "0.2.0-draft",
+  "description": "Required fields = handout list + hostname (SRS M01-02). Other fields are optional TRIAD extensions.",
   "type": "object",
   "additionalProperties": true,
   "required": [
     "asset_id",
+    "hostname",
     "ip_or_url",
     "criticality_tier",
     "mtd_minutes",
@@ -19,6 +20,11 @@
       "type": "string",
       "minLength": 1,
       "description": "Recommended format AST-<NAME>, e.g. AST-SHOP-WEB"
+    },
+    "hostname": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short host name, e.g. shop.lab.horusmart or DC01 (SRS M01-02)"
     },
     "ip_or_url": {
       "type": "string",

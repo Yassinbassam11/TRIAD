@@ -1,0 +1,23 @@
+{
+  "event_id": "EVT-9f2c1",
+  "timestamp_utc": "2026-12-15 12:02:04+02:00",
+  "ingested_at": "2026-12-15T10:02:04.900Z",
+  "source": "windows_security",
+  "host_id": "DC01",
+  "asset_id": "AST-DC01",
+  "criticality_tier": 1,
+  "src_ip": "10.10.30.50",
+  "dst_ip": "10.10.20.10",
+  "src_port": null,
+  "dst_port": 88,
+  "user": "helpdesk01",
+  "process": null,
+  "event_code": "4769",
+  "action": "kerberos_service_ticket",
+  "mitre_hint": "T1558.003",
+  "raw_log": "<synthetic> EventID=4769 Account=helpdesk01 Service=svc_sql TicketEncryptionType=0x17 ClientAddress=10.10.30.50",
+  "labels": {
+    "exercise_run_id": "EXR-20261215-001",
+    "attack_stage": "exploit"
+  }
+}
