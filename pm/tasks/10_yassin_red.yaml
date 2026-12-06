@@ -23,21 +23,21 @@
   why: 'Covers: ADMIN-02, ADMIN-03, BONUS-2, GATE-1, GATE-0 (see docs/REQUIREMENTS.md).'
   steps:
   - 'Run a 45-min kick-off: agree on this plan and owners.'
-  - Email the open questions to Dr. Hataba (deadlines, unseen target/regulation format, FortiGate/Cisco, local vs
-    hosted LLM).
+  - 'No extra input from Dr. Hataba is expected: the team decides unclear points itself and records each decision
+    with its reason (D-024 in docs/PLAN.md).'
   - Hold one 30-min sync per week; write 5-line minutes in pm/MEETINGS.md.
   - Keep the GitHub board up to date.
-  - 'SRS (6 Dec): ask Dr. Hataba the real dates of Gates 1-4 (the SRS uses semester weeks 4, 9, 12 and final week)
-    and book the 10-min ARB review (Gate 1).'
-  - Book the ARB review; Omar presents the SRS (O-11) and Canvas (O-12), Yassin presents the frozen contracts (Y-02).
+  - Gate 1 pack (SRS O-11, Canvas O-12, frozen contracts Y-02) ready by Sun 13 Dec; be ready to give the 10-min
+    ARB review whenever Dr. Hataba calls it.
+  - At the ARB review Omar presents the SRS and Canvas; Yassin presents the frozen contracts.
   tools: []
   learn: []
   deliverable: Plan approved by all five.
   acceptance:
   - Plan approved by all five.
-  - Questions sent and answers recorded.
+  - Open points decided and recorded with reasons (D-024).
   - Minutes exist for every week.
-  - Gate dates confirmed in writing; ARB review held and its feedback recorded in pm/MEETINGS.md.
+  - Gate 1 pack ready by 13 Dec; ARB feedback (when held) recorded in pm/MEETINGS.md.
   issue: ''
   pr: ''
   evidence: ''
@@ -587,6 +587,39 @@
   deliverable: Table in docs/evidence/red/ shows every SRS item covered by a test or marked as a known gap.
   acceptance:
   - Table in docs/evidence/red/ shows every SRS item covered by a test or marked as a known gap.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-16
+  title: Review and confirm my rows in the team SRS (Gate 1)
+  owner: Yassin
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M2
+  week: W1
+  module: DOCS
+  effort_h: 1
+  deps: []
+  req:
+  - SRS-DOC
+  - GATE-1
+  objective: Review and confirm my rows in the team SRS (Gate 1)
+  what: Review and confirm my rows in the team SRS (Gate 1)
+  why: 'Covers: SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Open docs/srs/SRS.md section 5 and find your rows (M01-03, M02-01..M02-05, M03-01..M03-04, M04-01..M04-04, E01-01;
+    answers DEP-01 and OQ-02.).
+  - Check each *Draft* design line against your task steps and the code you will write. Correct anything that is
+    wrong or that you cannot explain.
+  - Remove the word *Draft* from each row you confirm, and add one line if your design differs from the draft.
+  - Open a small PR before Sat 12 Dec so Omar can assemble the SRS (O-11).
+  tools: []
+  learn: []
+  deliverable: Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
+  acceptance:
+  - Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
   issue: ''
   pr: ''
   evidence: ''
