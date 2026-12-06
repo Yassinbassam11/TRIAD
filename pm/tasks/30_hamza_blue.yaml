@@ -392,3 +392,35 @@
   issue: ''
   pr: ''
   evidence: ''
+- id: H-12
+  title: Review and confirm my rows in the team SRS (Gate 1)
+  owner: Hamza
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M2
+  week: W1
+  module: DOCS
+  effort_h: 1
+  deps: []
+  req:
+  - SRS-DOC
+  - GATE-1
+  objective: Review and confirm my rows in the team SRS (Gate 1)
+  what: Review and confirm my rows in the team SRS (Gate 1)
+  why: 'Covers: SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Open docs/srs/SRS.md section 5 and find your rows (M01-06, M05-01..M05-04, M07-01, E04-01, E08-01; answer OQ-03.).
+  - Check each *Draft* design line against your task steps and the code you will write. Correct anything that is
+    wrong or that you cannot explain.
+  - Remove the word *Draft* from each row you confirm, and add one line if your design differs from the draft.
+  - Open a small PR before Sat 12 Dec so Omar can assemble the SRS (O-11).
+  tools: []
+  learn: []
+  deliverable: Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
+  acceptance:
+  - Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
+  issue: ''
+  pr: ''
+  evidence: ''
