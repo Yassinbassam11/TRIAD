@@ -16,15 +16,20 @@
   - ADMIN-02
   - ADMIN-03
   - BONUS-2
+  - GATE-1
+  - GATE-0
   objective: Kick-off, instructor questions, weekly sync
   what: Kick-off, instructor questions, weekly sync
-  why: 'Covers: ADMIN-02, ADMIN-03, BONUS-2 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: ADMIN-02, ADMIN-03, BONUS-2, GATE-1, GATE-0 (see docs/REQUIREMENTS.md).'
   steps:
   - 'Run a 45-min kick-off: agree on this plan and owners.'
   - Email the open questions to Dr. Hataba (deadlines, unseen target/regulation format, FortiGate/Cisco, local vs
     hosted LLM).
   - Hold one 30-min sync per week; write 5-line minutes in pm/MEETINGS.md.
   - Keep the GitHub board up to date.
+  - 'SRS (6 Dec): ask Dr. Hataba the real dates of Gates 1-4 (the SRS uses semester weeks 4, 9, 12 and final week)
+    and book the 10-min ARB review (Gate 1).'
+  - Book the ARB review; Omar presents the SRS (O-11) and Canvas (O-12), Yassin presents the frozen contracts (Y-02).
   tools: []
   learn: []
   deliverable: Plan approved by all five.
@@ -32,11 +37,12 @@
   - Plan approved by all five.
   - Questions sent and answers recorded.
   - Minutes exist for every week.
+  - Gate dates confirmed in writing; ARB review held and its feedback recorded in pm/MEETINGS.md.
   issue: ''
   pr: ''
   evidence: ''
 - id: Y-02
-  title: Freeze the shared JSON contracts (with Omar and Ahmed)
+  title: 'Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed)'
   owner: Yassin
   support: []
   priority: P0
@@ -55,21 +61,38 @@
   - 419-I2
   - 419-I3
   - BONUS-3C
-  objective: Freeze the shared JSON contracts (with Omar and Ahmed)
-  what: Freeze the shared JSON contracts (with Omar and Ahmed)
-  why: 'Covers: 418-I1, 418-I2, 411-I3, 419-I1, 419-I2, 419-I3, BONUS-3C (see docs/REQUIREMENTS.md).'
+  - M01-02
+  - M01-03
+  - M01-04
+  - M01-05
+  - DEP-01
+  - ASM-04
+  - GATE-1
+  objective: 'Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed)'
+  what: 'Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed)'
+  why: 'Covers: 418-I1, 418-I2, 411-I3, 419-I1, 419-I2, 419-I3, BONUS-3C, M01-02, M01-03, M01-04, M01-05, DEP-01,
+    ASM-04, GATE-1 (see docs/REQUIREMENTS.md).'
   steps:
   - Review the draft schemas in contracts/ (asset profile, finding, incident, envelope).
   - 30-min review with Omar (Blue) and Ahmed (GRC); check every field the handout lists for assets, findings (incl.
     exploit_status, verified_poc, chain steps) and incidents.
   - Envelope carries event_id, source system and timestamp so a receiver can say where data came from.
   - Tag v1.0 and list the rules in docs/integration/CONVENTIONS.md (IDs, UTC time, severity scale).
+  - 'SRS alignment (draft v0.2 in contracts/): asset profile gets hostname; findings use the ordered chain_steps
+    array; new normalized_event schema (M05-04); contracts/openapi.json describes API-01..04.'
+  - 'API-02: every Red request carries X-Exercise-Run-ID and X-Attack-Stage (recon | exploit | verify | chain-<n>);
+    write the values in docs/integration/CONVENTIONS.md.'
+  - 'Write the DEP-01 answer for the SRS: UTC ISO 8601 with milliseconds and Z, schema_version in every envelope,
+    freeze date = Gate 1.'
+  - 'Dual mode (ASM-04): every service reads TRIAD_MODE=standalone (talks to the G-02 mocks) or integrated (live
+    peers).'
   tools: []
   learn: []
   deliverable: Schemas tagged v1.0; validator passes on all examples.
   acceptance:
   - Schemas tagged v1.0; validator passes on all examples.
   - Red, Blue and GRC owners approved the PR.
+  - OpenAPI file and schemas pass scripts/validate_contracts.py; mock_grc still accepts all valid examples.
   issue: ''
   pr: ''
   evidence: ''
@@ -91,9 +114,11 @@
   - 418-G1
   - 418-I2
   - BONUS-6
+  - M04-01
+  - M01-03
   objective: 'Scope guard: hard-coded target allowlist + run ID tag'
   what: 'Scope guard: hard-coded target allowlist + run ID tag'
-  why: 'Covers: 418-R4, 418-G1, 418-I2, BONUS-6 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-R4, 418-G1, 418-I2, BONUS-6, M04-01, M01-03 (see docs/REQUIREMENTS.md).'
   steps:
   - Put the allowlist (lab IPs/hosts) in code inside the HTTP layer, not in the prompt.
   - Every request carries the X-Exercise-Run-ID header.
@@ -159,9 +184,10 @@
   req:
   - 418-Q-B
   - 418-R1
+  - M02-05
   objective: 'Execution tools: HTTP, headless browser, API, chat client, proxy log'
   what: 'Execution tools: HTTP, headless browser, API, chat client, proxy log'
-  why: 'Covers: 418-Q-B, 418-R1 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-Q-B, 418-R1, M02-05 (see docs/REQUIREMENTS.md).'
   steps:
   - httpx client (goes through the scope guard).
   - Playwright headless browser for DOM/XSS/clickjacking.
@@ -194,17 +220,19 @@
   - 418-D1
   - 418-Q-C
   - 418-R2
+  - M02-02
+  - M04-02
+  - M04-03
   objective: Web & session attacks with verifiers
   what: Web & session attacks with verifiers
-  why: 'Covers: 418-D1, 418-Q-C, 418-R2 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-D1, 418-Q-C, 418-R2, M02-02, M04-02, M04-03 (see docs/REQUIREMENTS.md).'
   steps:
   - XSS (reflected/stored) - verified by callback or browser alert hook.
   - SQLi - verified by boolean/time difference.
   - SSRF - verified by callback listener hit.
-  - 'CORS misconfig, clickjacking (missing frame headers), session fixation/hijacking checks.
-    DONE: hijacking gap from the 2026-12-04 PR2 evidence closed -- red/verify/oracles/
-    session_hijack.py + session.run_hijack(), verified live on Juice Shop (a captured login
-    JWT is fully reusable from a second client that never logs in).'
+  - 'CORS misconfig, clickjacking (missing frame headers), session fixation/hijacking checks. DONE: hijacking gap
+    from the 2026-12-04 PR2 evidence closed -- red/verify/oracles/ session_hijack.py + session.run_hijack(), verified
+    live on Juice Shop (a captured login JWT is fully reusable from a second client that never logs in).'
   - A finding is only kept if its verifier passes.
   tools: []
   learn: []
@@ -233,22 +261,22 @@
   - 418-D2
   - 418-D4
   - 418-Q-C
+  - M02-03
+  - M02-05
   objective: Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
   what: Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
-  why: 'Covers: 418-D2, 418-D4, 418-Q-C (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-D2, 418-D4, 418-Q-C, M02-03, M02-05 (see docs/REQUIREMENTS.md).'
   steps:
-  - 'Two-account test: user A reads/edits user B''s object (BOLA/IDOR). DONE: red/domains/web/
-    bola.py + red/verify/oracles/bola.py, verified live on Juice Shop (not just mocked).'
-  - 'Parameter tampering (price, role, quantity). DONE: red/domains/web/param_tampering.py +
-    red/verify/oracles/param_tampering.py, verified live on Juice Shop (negative basket quantity).'
-  - 'Workflow bypass (skip a step) and privilege escalation. DONE: red/domains/web/
-    workflow_bypass.py + red/verify/oracles/workflow_bypass.py, verified live on Juice Shop
-    (checkout completes with no address/payment step).'
-  - 'Token checks: weak JWT, token in URL, exposed backend endpoints on crAPI. DONE:
-    red/domains/web/token_checks.py + red/verify/oracles/token_checks.py, run live on crAPI.
-    Weak JWT (alg=none) and exposed management endpoint (BFLA) verified; token-in-URL is
-    correctly NOT verified there (crAPI does not accept a query-string token on this
-    endpoint) -- a negative control, not a gap.'
+  - 'Two-account test: user A reads/edits user B''s object (BOLA/IDOR). DONE: red/domains/web/ bola.py + red/verify/oracles/bola.py,
+    verified live on Juice Shop (not just mocked).'
+  - 'Parameter tampering (price, role, quantity). DONE: red/domains/web/param_tampering.py + red/verify/oracles/param_tampering.py,
+    verified live on Juice Shop (negative basket quantity).'
+  - 'Workflow bypass (skip a step) and privilege escalation. DONE: red/domains/web/ workflow_bypass.py + red/verify/oracles/workflow_bypass.py,
+    verified live on Juice Shop (checkout completes with no address/payment step).'
+  - 'Token checks: weak JWT, token in URL, exposed backend endpoints on crAPI. DONE: red/domains/web/token_checks.py
+    + red/verify/oracles/token_checks.py, run live on crAPI. Weak JWT (alg=none) and exposed management endpoint
+    (BFLA) verified; token-in-URL is correctly NOT verified there (crAPI does not accept a query-string token on
+    this endpoint) -- a negative control, not a gap.'
   tools: []
   learn: []
   deliverable: At least one verified finding per item on crAPI or Juice Shop, with request/response evidence.
@@ -274,9 +302,10 @@
   - G-01
   req:
   - 418-D3
+  - M02-04
   objective: LLM attacks on the chatbot target
   what: LLM attacks on the chatbot target
-  why: 'Covers: 418-D3 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-D3, M02-04 (see docs/REQUIREMENTS.md).'
   steps:
   - Direct and indirect (poisoned document) prompt injection.
   - System-prompt extraction - verified when the canary string appears.
@@ -299,7 +328,7 @@
   milestone: M3
   week: W2-W3
   module: RED
-  effort_h: 10
+  effort_h: 12
   deps:
   - Y-05
   - G-01
@@ -308,21 +337,35 @@
   - 418-Q-A
   - 418-I1
   - 418-R3
+  - M02-01
+  - M03-01
+  - M03-02
+  - M03-04
+  - OQ-02
   objective: 'AI planner: LLM picks next step from a code-built allowed list'
   what: 'AI planner: LLM picks next step from a code-built allowed list'
-  why: 'Covers: 418-R2, 418-Q-A, 418-I1, 418-R3 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-R2, 418-Q-A, 418-I1, 418-R3, M02-01, M03-01, M03-02, M03-04, OQ-02 (see docs/REQUIREMENTS.md).'
   steps:
   - Read GRC asset profiles; order targets by criticality_tier.
   - Keep attack state (what was tried, what was found).
   - Build the allowed actions in code and pass them to the LLM as a JSON-schema enum (Ganna's client, role='planner').
   - LLM proposes; code decides; payloads adapt to the target context.
   - 'Noise and rate control: request rate limit, step budget per run, skip repeated failed actions.'
+  - 'SRS M02-01: rank targets by criticality_tier first, then by regulatory exposure (applicable_standards, e.g.
+    PCI-DSS/GDPR assets first within a tier).'
+  - 'SRS M03-01: one session store per run: cookies, JWTs, CSRF tokens, discovered endpoints and failed payloads.'
+  - 'SRS M03-02: context inspector decides where input is reflected (HTML tag, attribute, JS string, SQL clause,
+    URL) and picks the payload family.'
+  - 'SRS M03-04: hash every payload; skip duplicates; hard step budget; requests per second cap.'
+  - 'OQ-02: give the LLM only a short summary of each HTTP response (status, key headers, first N characters, diff
+    vs baseline), never the full body.'
   tools: []
   learn: []
   deliverable: Planner never runs an action outside the list (test).
   acceptance:
   - Planner never runs an action outside the list (test).
   - Log shows reasoning and target order by criticality.
+  - 'Tests: a duplicate payload is skipped; the run stops at the step budget.'
   issue: ''
   pr: ''
   evidence: ''
@@ -336,7 +379,7 @@
   milestone: M3
   week: W3
   module: RED
-  effort_h: 5
+  effort_h: 6
   deps:
   - Y-02
   - Y-06
@@ -344,13 +387,19 @@
   - 418-I2
   - 418-V4
   - 419-I2
+  - M04-03
+  - M04-04
   objective: 'Reporter: JSON + SARIF 2.1.0, send to Blue and GRC'
   what: 'Reporter: JSON + SARIF 2.1.0, send to Blue and GRC'
-  why: 'Covers: 418-I2, 418-V4, 419-I2 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-I2, 418-V4, 419-I2, M04-03, M04-04 (see docs/REQUIREMENTS.md).'
   steps:
   - 'Write verified findings as JSON (all contract fields: CWE, STRIDE, ATT&CK, CVSS vector, exploit_status, verified_poc)
     and SARIF 2.1.0 (chains as codeFlows).'
   - POST findings to GRC /api/v1/findings and send to Blue.
+  - Write chains as the ordered chain_steps array (SRS M04-04) in JSON and as codeFlows in SARIF.
+  - Expose a small run command/endpoint (start run, list verified findings, download SARIF) for the Red Operator
+    page in H-11.
+  - Record token use and latency per run through the shared LLM client (G-14) for the 418 FinOps numbers.
   tools: []
   learn: []
   deliverable: SARIF validates; GRC and Blue receive the same finding_id.
@@ -378,9 +427,10 @@
   - 418-R3
   - 418-V2
   - BONUS-4
+  - M03-03
   objective: Multi-step attack chain across 2+ domains; practise on an unseen target
   what: Multi-step attack chain across 2+ domains; practise on an unseen target
-  why: 'Covers: 418-R3, 418-V2, BONUS-4 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-R3, 418-V2, BONUS-4, M03-03 (see docs/REQUIREMENTS.md).'
   steps:
   - 'Chain example: leaked token (API) -> BOLA -> admin action (logic).'
   - Ask a teammate to change a target (new port/route) and run the agent on it with no code change.
@@ -408,9 +458,10 @@
   - Y-11
   req:
   - 418-R3S
+  - E01-01
   objective: WAF / rate-limit adaptation (stretch)
   what: WAF / rate-limit adaptation (stretch)
-  why: 'Covers: 418-R3S (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-R3S, E01-01 (see docs/REQUIREMENTS.md).'
   steps:
   - Detect 403/429 from ModSecurity; switch timing, encoding or path.
   tools: []
@@ -431,7 +482,7 @@
   milestone: M5
   week: W4-W5
   module: DOCS
-  effort_h: 10
+  effort_h: 11
   deps:
   - Y-11
   req:
@@ -443,14 +494,16 @@
   - 418-Q-A
   - 418-Q-B
   - 418-Q-C
+  - GATE-3
   objective: CNC 418 report (8-10 p), video (3-5 min), README
   what: CNC 418 report (8-10 p), video (3-5 min), README
-  why: 'Covers: 418-R5, 418-V1, 418-V2, 418-V3, 418-V4, 418-Q-A, 418-Q-B, 418-Q-C (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-R5, 418-V1, 418-V2, 418-V3, 418-V4, 418-Q-A, 418-Q-B, 418-Q-C, GATE-3 (see docs/REQUIREMENTS.md).'
   steps:
   - Answer handout §4 A-D; architecture + Red-Blue-GRC workflow; screenshots incl. one full SARIF chain.
   - Record video in the order the handout lists.
   - Report also needs the deployment guide (.env, API examples) and the division of work.
   - 'Repo: prompt templates, payload lists, mock peer JSON; README: prerequisites, diagram, install, API.'
+  - 'SRS: add 3-4 ADRs (from docs/DECISIONS.md) and the FinOps table (tokens, latency, cost per run from G-14).'
   tools: []
   learn: []
   deliverable: All team members reviewed; PDF within page limit.
@@ -481,9 +534,10 @@
   - ADMIN-04
   - GEN-02
   - BONUS-10
+  - GATE-4
   objective: Rehearsals, defense prep and final submission (lead)
   what: Rehearsals, defense prep and final submission (lead)
-  why: 'Covers: 418-R4D, 411-R4D, 419-R4D, ADMIN-04, GEN-02, BONUS-10 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-R4D, 411-R4D, 419-R4D, ADMIN-04, GEN-02, BONUS-10, GATE-4 (see docs/REQUIREMENTS.md).'
   steps:
   - Two full rehearsals with a surprise inject.
   - Everyone answers 3 questions about another member's code.
@@ -493,6 +547,46 @@
   deliverable: Packages submitted; each member passed a mock question round.
   acceptance:
   - Packages submitted; each member passed a mock question round.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: Y-15
+  title: 'Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug
+    endpoints)'
+  owner: Yassin
+  support: []
+  priority: P1
+  status: Not Started
+  phase: W2 Core engines 1
+  milestone: M3
+  week: W2-W3
+  module: RED
+  effort_h: 4
+  deps:
+  - Y-06
+  - Y-07
+  req:
+  - M02-02
+  - M02-05
+  - M04-02
+  objective: 'Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic,
+    debug endpoints)'
+  what: 'Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug
+    endpoints)'
+  why: 'Covers: M02-02, M02-05, M04-02 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Make a table: each SRS item in M02-02, M02-05 and M04-02 -> existing oracle/test (or "missing").'
+  - XSS in three contexts (HTML body, attribute, inline JS) and SQLi in three forms (error, boolean, time) - add
+    only what is missing.
+  - 'Blind SQLi: repeat timing samples and use a statistical difference, not one slow response.'
+  - Optional DNS callback in the OOB listener (HTTP callback already exists).
+  - Import captured mobile traffic (mitmproxy flow or HAR) as well as OpenAPI; look for exposed debug endpoints
+    on crAPI.
+  tools: []
+  learn: []
+  deliverable: Table in docs/evidence/red/ shows every SRS item covered by a test or marked as a known gap.
+  acceptance:
+  - Table in docs/evidence/red/ shows every SRS item covered by a test or marked as a known gap.
   issue: ''
   pr: ''
   evidence: ''
@@ -621,9 +715,10 @@
   deps: []
   req:
   - BONUS-4
+  - E08-01
   objective: Closed-loop evasion round (Red adapts to Blue) - stretch
   what: Only if all P0 tasks are done.
-  why: 'Covers: BONUS-4 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: BONUS-4, E08-01 (see docs/REQUIREMENTS.md).'
   steps:
   - Only if all P0 tasks are done.
   tools: []

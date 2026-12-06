@@ -15,11 +15,12 @@
   req:
   - BONUS-2
   - ADMIN-02
+  - GATE-0
   objective: Finish GitHub setup (labels, board, branch protection, CI workflows)
   what: 'Progress: CI workflows active and green on PR #9 (lint, contracts, pm-check, secrets, tests); 22 labels
-    and milestones M0-M5 created; board https://github.com/users/33hamza33/projects/1 with Status columns and
-    Priority/Week/Course/Effort fields. main protected by Yassin (Admin) on 5 Dec.'
-  why: 'Covers: BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md).'
+    and milestones M0-M5 created; board https://github.com/users/33hamza33/projects/1 with Status columns and Priority/Week/Course/Effort
+    fields. main protected by Yassin (Admin) on 5 Dec.'
+  why: 'Covers: BONUS-2, ADMIN-02, GATE-0 (see docs/REQUIREMENTS.md).'
   steps:
   - Move setup/workflows/*.yml to .github/workflows/.
   - Yassin (repo owner) adds collaborators; Hamza sets labels, board and branch protection on main.
@@ -86,9 +87,11 @@
   - 411-R1
   - 411-R4
   - 411-G1
+  - M05-02
+  - M05-03
   objective: 'Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali'
   what: 'Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali'
-  why: 'Covers: 411-R1, 411-R4, 411-G1 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md).'
   steps:
   - Install EVE-NG Community in VMware Workstation on Omar's laptop (40 GB RAM) together with Omar, and add the
     images from the 'EVE-NG images' table.
@@ -97,6 +100,7 @@
     if Omar still has 30+ GB free disk).
   - Ubuntu server (auditd) and Kali attacker.
   - Suricata IDS on OPNsense and DNS query logging, so the network scenario is visible.
+  - auditd rules also cover systemd persistence and outbound connections (connect syscall), as SRS M05-03 asks.
   tools: []
   learn: []
   deliverable: Omar can run all three attack scripts; logs are produced on each host.
@@ -121,9 +125,10 @@
   req:
   - 411-G1
   - 411-R3
+  - M05-01
   objective: FortiGate-VM (Cisco ASAv only if hardware allows)
   what: FortiGate-VM (Cisco ASAv only if hardware allows)
-  why: 'Covers: 411-G1, 411-R3 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 411-G1, 411-R3, M05-01 (see docs/REQUIREMENTS.md).'
   steps:
   - Add the FortiGate-VM KVM image to EVE-NG; activate the permanent trial with a FortiCloud account before isolating
     the lab; send syslog to the pipeline.
@@ -153,14 +158,19 @@
   req:
   - 411-R1
   - 411-Q-A
+  - M05-01
+  - M05-02
+  - M05-03
   objective: Log collection with Fluent Bit (Windows, Linux, firewalls)
   what: Log collection with Fluent Bit (Windows, Linux, firewalls)
-  why: 'Covers: 411-R1, 411-Q-A (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 411-R1, 411-Q-A, M05-01, M05-02, M05-03 (see docs/REQUIREMENTS.md).'
   steps:
   - Fluent Bit on Windows (event log incl. Sysmon) and Linux (auditd, auth).
   - Syslog input for OPNsense/Suricata and FortiGate.
   - 'Web proxy logs from Y-04 (with X-Exercise-Run-ID): a Fluent Bit container on Yassin''s laptop forwards them
     to the services host.'
+  - 'Windows: keep 4624/4625, 4688, 4769 and Sysmon registry/WMI persistence events (IDs 12-14, 19-21); measure
+    Fluent Bit CPU and RAM on the DC (no performance hit).'
   tools: []
   learn: []
   deliverable: Events from every host type land in Postgres within seconds.
@@ -187,12 +197,17 @@
   - 411-R1
   - 411-Q-A
   - 411-I1
+  - M05-04
+  - DEP-02
   objective: 'Normalizer: one common schema + GRC asset enrichment'
   what: 'Normalizer: one common schema + GRC asset enrichment'
-  why: 'Covers: 411-R1, 411-Q-A, 411-I1 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 411-R1, 411-Q-A, 411-I1, M05-04, DEP-02 (see docs/REQUIREMENTS.md).'
   steps:
-  - One parser per source -> common fields (time UTC, host, user, src/dst, action, event_id).
+  - 'Output follows contracts/schemas/normalized_event.schema.json (SRS M05-04): timestamp_utc, src_ip, dst_ip,
+    host_id, user, process, mitre_hint, raw_log, plus event_id and source.'
+  - One parser per source (FortiGate, OPNsense/Suricata, Windows/Sysmon, auditd/auth.log, web proxy).
   - Add asset_id and criticality_tier from the GRC profile API.
+  - X-Exercise-Run-ID and X-Attack-Stage go only into the labels object; ML code never reads labels (DEP-02).
   tools: []
   learn: []
   deliverable: Parser tests pass for every source; each event has asset_id.
@@ -219,14 +234,19 @@
   - 411-V3
   - 411-Q-C
   - 411-G3
+  - M07-01
+  - M07-03
+  - OQ-03
   objective: SOAR containment adapters with rollback
   what: SOAR containment adapters with rollback
-  why: 'Covers: 411-R3, 411-V3, 411-Q-C, 411-G3 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md).'
   steps:
   - 'One interface, three adapters: firewall block (OPNsense/FortiGate API), AD account disable, Linux host isolation
     (iptables over SSH).'
   - Dry-run mode and rollback for each.
   - Every action is logged with who/what/why.
+  - 'Driver list for OQ-03: FortiGate REST API, OPNsense API, iptables over SSH, AD account disable (LDAP/PowerShell).
+    Windows Firewall only if time allows.'
   tools: []
   learn: []
   deliverable: Each adapter blocks and then rolls back in the lab; never-block list is respected.
@@ -252,9 +272,10 @@
   - BONUS-3C
   - BONUS-8
   - 411-I3
+  - E08-01
   objective: 'Reliable delivery: retries, duplicates, bad events, GRC down'
   what: 'Reliable delivery: retries, duplicates, bad events, GRC down'
-  why: 'Covers: BONUS-3C, BONUS-8, 411-I3 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: BONUS-3C, BONUS-8, 411-I3, E08-01 (see docs/REQUIREMENTS.md).'
   steps:
   - 'Shared helper: retry with backoff, reject duplicate event_id, store invalid events in a dead-letter table.'
   - Use the last cached asset profile if GRC is down (mark it 'stale').
@@ -326,6 +347,48 @@
   deliverable: Sections merged into Omar's report.
   acceptance:
   - Sections merged into Omar's report.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: H-11
+  title: 'Shared console: role workspaces, audited action log, Red Operator and Admin pages'
+  owner: Hamza
+  support:
+  - Omar
+  - Ahmed
+  - Ganna
+  priority: P1
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M4
+  week: W3-W4
+  module: UI
+  effort_h: 7
+  deps:
+  - H-02
+  - G-02
+  req:
+  - M01-06
+  - E04-01
+  - E05-01
+  objective: 'Shared console: role workspaces, audited action log, Red Operator and Admin pages'
+  what: 'Shared console: role workspaces, audited action log, Red Operator and Admin pages'
+  why: 'Covers: M01-06, E04-01, E05-01 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'One Streamlit app with a role picker for synthetic users: Red Operator, SOC Analyst, CISO/Risk Owner, Admin.
+    Each role sees only its pages.'
+  - 'Red Operator page: lab scope, start a run (Y-10 command), verified findings, SARIF download.'
+  - 'Admin page: asset inventory (API-01), LLM routing (local models per role), token budgets and usage (G-14),
+    audit trail.'
+  - 'Append-only audit_log table: who, role, action, target, time, reason - written by approve, sign-off, run start
+    and containment.'
+  - Blue page (O-08) and GRC pages (A-10) plug into the same app.
+  - 'Stretch (E04-01): each audit row stores the hash of the previous row; a check script detects edits.'
+  tools: []
+  learn: []
+  deliverable: Switching role changes the visible pages; every approval and sign-off appears in the audit log.
+  acceptance:
+  - Switching role changes the visible pages; every approval and sign-off appears in the audit log.
   issue: ''
   pr: ''
   evidence: ''

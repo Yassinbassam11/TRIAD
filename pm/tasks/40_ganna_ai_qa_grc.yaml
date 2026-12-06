@@ -20,9 +20,12 @@
   - BONUS-1
   - BONUS-3B
   - BONUS-7
+  - M01-02
+  - M01-04
+  - M01-05
   objective: 'Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC'
   what: 'Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC'
-  why: 'Covers: BONUS-1, BONUS-3B, BONUS-7 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: BONUS-1, BONUS-3B, BONUS-7, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md).'
   steps:
   - Script that starts a run_id, runs Red, waits for Blue incident, checks GRC risk update.
   - Each owner provides their step; Ganna joins them and checks the result (feeds G-09).
@@ -50,11 +53,12 @@
   - 411-R2
   - BONUS-5
   - 418-R5
+  - OQ-01
   objective: Local LLM serving (Ollama) + model benchmark
   what: 'Branch feature/int-llm-benchmark pushed; report docs/evidence/llm_benchmark.md; waiting for PR review.
     Follow-up in W1: re-run the Red benchmark on Yassin''s RTX 4060 (8 GB) to check speed and whether both models
     fit in VRAM.'
-  why: 'Covers: 411-R2, BONUS-5, 418-R5 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 411-R2, BONUS-5, 418-R5, OQ-01 (see docs/REQUIREMENTS.md).'
   steps:
   - Shared LLM client with JSON-schema output, retries, timeouts.
   - Benchmark models on Red/Blue/GRC tasks; record the choice (D-006).
@@ -65,9 +69,9 @@
   - Benchmark report + tests merged.
   issue: ''
   pr: '#1'
-  evidence: 'PR #1 merged to main. Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models
-    x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written
-    (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py:
+  evidence: 'PR #1 merged to main. Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit
+    9b97db8): 4 models x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006
+    outcome written (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py:
     10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against
     local Ollama).'
 - id: G-02
@@ -88,9 +92,11 @@
   - 411-R5
   - 419-R5
   - BONUS-3C
+  - ASM-04
+  - GATE-2
   objective: Mock peer services + example payloads
   what: Mock peer services + example payloads
-  why: 'Covers: 418-R5, 411-R5, 419-R5, BONUS-3C (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 418-R5, 411-R5, 419-R5, BONUS-3C, ASM-04, GATE-2 (see docs/REQUIREMENTS.md).'
   steps:
   - mock_grc, mock_red, mock_blue (FastAPI) serving contracts/examples.
   - 'Scenarios: normal, duplicate, malformed, late.'
@@ -102,11 +108,10 @@
   issue: ''
   pr: ''
   evidence: 'Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), mock_red and mock_blue CLIs with scenarios
-    normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live
-    mock_grc (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27
-    passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker: compose profile mocks builds
-    triad-mock-grc; in containers mock_red malformed -> 422 dead-lettered, duplicate -> 202 duplicate; runs as
-    non-root user.'
+    normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live mock_grc
+    (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27 passed,
+    2 skipped (13 schema tests also run without fastapi, as in CI). Docker: compose profile mocks builds triad-mock-grc;
+    in containers mock_red malformed -> 422 dead-lettered, duplicate -> 202 duplicate; runs as non-root user.'
 - id: G-03
   title: Labelled dataset from the lab (split by run)
   owner: Ganna
@@ -124,13 +129,16 @@
   req:
   - 411-X3
   - 411-Q-B
+  - M06-02
   objective: Labelled dataset from the lab (split by run)
   what: Labelled dataset from the lab (split by run)
-  why: 'Covers: 411-X3, 411-Q-B (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 411-X3, 411-Q-B, M06-02 (see docs/REQUIREMENTS.md).'
   steps:
   - Collect normalized logs from Omar's attack runs and normal activity.
   - Label by the logged attack start/end times.
   - Split train/test by run (no leakage); write a short datasheet.
+  - Balanced benign / malicious windows; features such as auth burst rate, DNS query entropy and lateral-movement
+    graph counts (SRS M06-02).
   tools: []
   learn: []
   deliverable: Dataset + datasheet in data/; split script reproducible.
@@ -156,17 +164,23 @@
   - 411-R2
   - 411-X1
   - 411-Q-B
+  - M06-02
+  - M06-03
+  - DEP-02
   objective: ML anomaly detector with SHAP explanations
   what: ML anomaly detector with SHAP explanations
-  why: 'Covers: 411-R2, 411-X1, 411-Q-B (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 411-R2, 411-X1, 411-Q-B, M06-02, M06-03, DEP-02 (see docs/REQUIREMENTS.md).'
   steps:
   - Isolation Forest (unsupervised) and/or gradient boosting (supervised).
   - SHAP top features returned with each detection (feeds O-05).
+  - 'DEP-02 test: exercise_run_id and attack_stage never reach the feature matrix (the test fails if a labels column
+    is present).'
   tools: []
   learn: []
   deliverable: Detector serves predictions + explanation to Blue.
   acceptance:
   - Detector serves predictions + explanation to Blue.
+  - DEP-02 test passes in CI.
   issue: ''
   pr: ''
   evidence: ''
@@ -189,9 +203,11 @@
   - 411-X4
   - 411-X5
   - GEN-01
+  - M06-05
+  - E02-01
   objective: 'Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant'
   what: 'Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant'
-  why: 'Covers: 411-X3, 411-X4, 411-X5, GEN-01 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 411-X3, 411-X4, 411-X5, GEN-01, M06-05, E02-01 (see docs/REQUIREMENTS.md).'
   steps:
   - Confusion matrix on the test runs; Precision, Recall, F1, Accuracy.
   - 'Threshold sweep: detections vs false alarms.'
@@ -222,11 +238,12 @@
   req:
   - 419-P1
   - 419-C1
+  - M08-01
   objective: 'GRC: standards knowledge base + RAG retrieval (licence-safe)'
   what: 'GRC: standards knowledge base + RAG retrieval (licence-safe)'
-  why: 'Covers: 419-P1, 419-C1 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 419-P1, 419-C1, M08-01 (see docs/REQUIREMENTS.md).'
   steps:
-  - 'Load public texts: GDPR, NIST SP 800 family (e.g. 800-53), Egypt PDPL (Law 151/2020; label any unofficial translation).'
+  - 'Load public texts: GDPR, NIST SP 800-53 and 800-30, Egypt PDPL (Law 151/2020; label any unofficial translation).'
   - 'ISO 27001/42001 and PCI DSS: only control IDs, titles and our own summaries.'
   - Embed with nomic-embed-text into pgvector; retrieval function for Ahmed.
   tools: []
@@ -254,9 +271,10 @@
   - 419-P3
   - 419-A1
   - 419-V5
+  - M11-02
   objective: 'GRC: budget-constrained risk-treatment optimizer'
   what: 'GRC: budget-constrained risk-treatment optimizer'
-  why: 'Covers: 419-P3, 419-A1, 419-V5 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 419-P3, 419-A1, 419-V5, M11-02 (see docs/REQUIREMENTS.md).'
   steps:
   - 'Inputs: risks, safeguards (cost, risk reduction), budget.'
   - 0/1 knapsack (OR-Tools or simple DP) picks the highest risk reduction per budget (ROI).
@@ -285,9 +303,10 @@
   req:
   - 419-C3
   - 419-V2
+  - M09-02
   objective: 'GRC: mapping quality check (gold set)'
   what: 'GRC: mapping quality check (gold set)'
-  why: 'Covers: 419-C3, 419-V2 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: 419-C3, 419-V2, M09-02 (see docs/REQUIREMENTS.md).'
   steps:
   - 20 hand-labelled requirement->control mappings incl. 1 conflict.
   - Measure how many Ahmed's engine gets right.
@@ -317,9 +336,12 @@
   - BONUS-3C
   - BONUS-9
   - GEN-01
+  - E08-01
+  - E06-01
+  - GATE-3
   objective: 'QA: end-to-end and fault-injection tests'
   what: 'QA: end-to-end and fault-injection tests'
-  why: 'Covers: BONUS-8, BONUS-3C, BONUS-9, GEN-01 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: BONUS-8, BONUS-3C, BONUS-9, GEN-01, E08-01, E06-01, GATE-3 (see docs/REQUIREMENTS.md).'
   steps:
   - Run the Purple scenario; check one run_id links all records.
   - 'Inject: duplicate, malformed, late event; GRC stopped; LLM timeout.'
@@ -349,9 +371,10 @@
   - BONUS-3D
   - BONUS-5
   - BONUS-9
+  - E07-01
   objective: Trace view + AI model cards
   what: Trace view + AI model cards
-  why: 'Covers: BONUS-3D, BONUS-5, BONUS-9 (see docs/REQUIREMENTS.md).'
+  why: 'Covers: BONUS-3D, BONUS-5, BONUS-9, E07-01 (see docs/REQUIREMENTS.md).'
   steps:
   - 'Small page: pick a run_id -> finding, alert, incident, action, risk change.'
   - 'Label each item: AI-generated / verified / human-approved.'
@@ -391,6 +414,80 @@
   deliverable: Sections merged into the course reports.
   acceptance:
   - Sections merged into the course reports.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-13
+  title: 'Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors'
+  owner: Ganna
+  support:
+  - Yassin
+  - Omar
+  - Ahmed
+  priority: P0
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M3
+  week: W3
+  module: QA
+  effort_h: 2
+  deps:
+  - G-02
+  - A-02
+  req:
+  - GATE-2
+  - ASM-04
+  - M01-02
+  - M01-04
+  - M01-05
+  objective: 'Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors'
+  what: 'Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors'
+  why: 'Covers: GATE-2, ASM-04, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'For Red, Blue and GRC: docker compose up in standalone mode against the mocks.'
+  - 'Script: GET asset profiles -> POST a finding -> POST an incident; all answers 2xx; one malformed payload gets
+    422.'
+  - Save the log as evidence for Gate 2.
+  tools: []
+  learn: []
+  deliverable: Smoke-test log in docs/evidence/ shows all three calls pass and the 422 case.
+  acceptance:
+  - Smoke-test log in docs/evidence/ shows all three calls pass and the 422 case.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: G-14
+  title: LLM metering, token budgets and fallback in the shared client (FinOps)
+  owner: Ganna
+  support: []
+  priority: P1
+  status: Not Started
+  phase: W3 Core engines 2
+  milestone: M4
+  week: W3
+  module: AI-ML
+  effort_h: 4
+  deps:
+  - G-01
+  req:
+  - E05-01
+  - E06-01
+  - OQ-01
+  objective: LLM metering, token budgets and fallback in the shared client (FinOps)
+  what: LLM metering, token budgets and fallback in the shared client (FinOps)
+  why: 'Covers: E05-01, E06-01, OQ-01 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'In libs/triad_common/llm.py log per call: run_id, role, model, prompt and output tokens (Ollama eval counts),
+    latency.'
+  - Token budget per run and role in config; when it is used up, stop or queue and say so in the log.
+  - 'Fallback on timeout: retry once, then a smaller local model or queue (E06-01).'
+  - 'Report table: tokens, latency and an estimated API cost per Red run, Blue triage and GRC document (for the
+    Canvas and the reports).'
+  tools: []
+  learn: []
+  deliverable: Unit tests for metering, budget stop and fallback pass; the Admin page (H-11) shows the numbers.
+  acceptance:
+  - Unit tests for metering, budget stop and fallback pass; the Admin page (H-11) shows the numbers.
   issue: ''
   pr: ''
   evidence: ''

@@ -38,15 +38,15 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 72 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 3 h
+**Planned effort (P0+P1): 77 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 3 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | P0 | ⬜ Not Started | W1 | 5 h | — | — |
-| [A-02](#a-02) | GRC API: asset profile, findings, incidents | P0 | ⬜ Not Started | W1-W2 | 6 h | Y-02, A-01 | — |
+| [A-02](#a-02) | GRC API: asset profile, findings, incidents | P0 | ⬜ Not Started | W1-W2 | 8 h | Y-02, A-01 | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | ⬜ Not Started | W2 | 8 h | A-02 | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | P0 | ⬜ Not Started | W2-W3 | 10 h | A-03, G-06 | — |
-| [A-05](#a-05) | Risk engine: 2 pluggable methods + STRIDE / single points of failure | P0 | ⬜ Not Started | W3 | 8 h | A-01 | — |
+| [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | ⬜ Not Started | W3 | 11 h | A-01 | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | P0 | ⬜ Not Started | W3-W4 | 5 h | A-05, Y-10, O-06 | — |
 | [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | ⬜ Not Started | W3 | 5 h | A-01 | — |
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | ⬜ Not Started | W4 | 6 h | A-05 | — |
@@ -55,9 +55,18 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | P0 | ⬜ Not Started | W4-W5 | 10 h | A-08 | — |
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | P2 | ⬜ Not Started | W5 | 3 h | A-06 | — |
 
+### Tasks where I support someone else
+
+| ID | Task | Owner | Week | My share | Status |
+|---|---|---|---|---|---|
+| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | ⬜ Not Started |
+| O-12 | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | W1-W2 | review / help | ⬜ Not Started |
+| G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ⬜ Not Started |
+| H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | ⬜ Not Started |
+
 ### ⚠️ Teammates waiting for my work
 
-- **A-02** → blocks O-06 (Omar)
+- **A-02** → blocks O-06 (Omar), G-13 (Ganna)
 - **A-04** → blocks G-08 (Ganna)
 - **A-05** → blocks G-07 (Ganna)
 - **A-06** → blocks G-12 (Ganna)
@@ -86,7 +95,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | None |
-| Requirements | 419-I1, 419-G3, BONUS-3A (see docs/REQUIREMENTS.md) |
+| Requirements | 419-I1, 419-G3, BONUS-3A, M01-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -94,13 +103,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 **What needs to be done.** HorusMart synthetic enterprise (assets = real lab machines)
 
-**Why it is necessary.** Covers: 419-I1, 419-G3, BONUS-3A (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-I1, 419-G3, BONUS-3A, M01-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Asset register: asset_id, ip_or_url, criticality_tier, mtd_minutes, rpo_minutes, applicable_standards.
 - [ ] Use the real lab hosts (Juice Shop, crAPI, DC, Ubuntu...).
 - [ ] Synthetic data only - no real personal data.
+- [ ] Each asset also has hostname and a business owner (SRS M01-01, M01-02).
 
 **Tools and knowledge.** —
 
@@ -122,9 +132,9 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Status | ⬜ Not Started |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | GRC |
-| Estimated effort | 6 h |
+| Estimated effort | 8 h |
 | Depends on | [Y-02](../TASKS.md#y-02), [A-01](../TASKS.md#a-01) |
-| Requirements | 419-I1, 419-I2, 419-I3 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-I1, 419-I2, 419-I3, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -132,12 +142,16 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 **What needs to be done.** GRC API: asset profile, findings, incidents
 
-**Why it is necessary.** Covers: 419-I1, 419-I2, 419-I3 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-I1, 419-I2, 419-I3, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] FastAPI: GET /api/v1/assets/profile, POST /api/v1/findings, POST /api/v1/incidents.
 - [ ] Validate against the frozen contracts; store in Postgres.
+- [ ] GET /api/v1/assets/profile answers in under 500 ms (add a timing test).
+- [ ] POST /api/v1/findings accepts JSON and SARIF 2.1.0 (Content-Type application/sarif+json; convert each result to a finding).
+- [ ] Reject findings whose exploit_status is not verified with 422 (SRS M01-04).
+- [ ] Serve the OpenAPI document; it must match contracts/openapi.json.
 
 **Tools and knowledge.** —
 
@@ -146,6 +160,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 **Acceptance criteria (how to verify)**
 
 - [ ] Red and Blue can call the API; bad payload = 422.
+- [ ] Tests: SARIF accepted; unverified finding -> 422; profile call < 500 ms.
 
 <a id="a-03"></a>
 
@@ -161,7 +176,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Module | GRC |
 | Estimated effort | 8 h |
 | Depends on | [A-02](../TASKS.md#a-02) |
-| Requirements | 419-P1, 419-V1, 419-C4 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-P1, 419-V1, 419-C4, M08-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -169,13 +184,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 **What needs to be done.** Regulation upload: clauses -> obligations (LLM) with quote check
 
-**Why it is necessary.** Covers: 419-P1, 419-V1, 419-C4 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-P1, 419-V1, 419-C4, M08-02 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Upload PDF/DOCX, split into clauses.
 - [ ] LLM (role='grc') extracts obligations; the quote must match the text word for word.
 - [ ] Keep sample regulatory documents in the repo; test on 1 regulation the engine has not seen.
+- [ ] Keep the page number and article/clause number with every obligation.
 
 **Tools and knowledge.** —
 
@@ -199,7 +215,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Module | GRC |
 | Estimated effort | 10 h |
 | Depends on | [A-03](../TASKS.md#a-03), [G-06](../TASKS.md#g-06) |
-| Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -207,7 +223,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 **What needs to be done.** Cross-framework mapping, gaps and conflicts
 
-**Why it is necessary.** Covers: 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -215,6 +231,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 - [ ] Type: equivalent / overlapping / partial / framework-specific, with rationale and quoted evidence (not keyword similarity only).
 - [ ] Keep traceability: requirement -> control -> policy -> evidence -> risk.
 - [ ] List gaps; flag conflicting obligations (e.g. GDPR vs PDPL data residency/deletion) for a human.
+- [ ] OQ-04: a conflict screen shows both legal citations side by side (quote, page, article) with the reviewer decision.
 
 **Tools and knowledge.** —
 
@@ -226,7 +243,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 <a id="a-05"></a>
 
-### A-05 — Risk engine: 2 pluggable methods + STRIDE / single points of failure
+### A-05 — ISRM engine: 5 pluggable methods + STRIDE / single points of failure
 
 | Field | Value |
 |---|---|
@@ -236,31 +253,32 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Status | ⬜ Not Started |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | GRC |
-| Estimated effort | 8 h |
+| Estimated effort | 11 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
-| Requirements | 419-P2, 419-V3 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-P2, 419-V3, M10-01, M10-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
-**Objective.** Risk engine: 2 pluggable methods + STRIDE / single points of failure
+**Objective.** ISRM engine: 5 pluggable methods + STRIDE / single points of failure
 
-**What needs to be done.** Risk engine: 2 pluggable methods + STRIDE / single points of failure
+**What needs to be done.** ISRM engine: 5 pluggable methods + STRIDE / single points of failure
 
-**Why it is necessary.** Covers: 419-P2, 419-V3 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-P2, 419-V3, M10-01, M10-02 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] One interface, two plug-ins: ISO 27005 / NIST SP 800-30 (likelihood x impact) and OCTAVE Allegro (impact areas -> relative risk score); analyst can pick and adjust weights.
-- [ ] In the report, explain how CRAMM, MEHARI or EBIOS would fit the same interface.
-- [ ] LLM-assisted STRIDE list and SPOF list per asset, reviewed by a human.
+- [ ] One interface for all methods; the analyst picks a method and sees the weights.
+- [ ] Full plug-ins: ISO 27005 / NIST SP 800-30 (likelihood x impact) and OCTAVE Allegro (impact areas -> relative risk score).
+- [ ] Lighter plug-ins (SRS M10-01 names them): CRAMM, MEHARI and EBIOS RM, each using its own published rating scales; cite the method source in the report.
+- [ ] LLM-assisted STRIDE list and SPOF list per asset from the dependency graph, reviewed by a human.
 
 **Tools and knowledge.** —
 
-**Expected deliverable.** Same asset scored by both methods; switching method is a config change.
+**Expected deliverable.** Same asset scored by all five methods; switching method is a config change.
 
 **Acceptance criteria (how to verify)**
 
-- [ ] Same asset scored by both methods; switching method is a config change.
+- [ ] Same asset scored by all five methods; switching method is a config change.
 
 <a id="a-06"></a>
 
@@ -276,7 +294,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | [A-05](../TASKS.md#a-05), [Y-10](../TASKS.md#y-10), [O-06](../TASKS.md#o-06) |
-| Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B (see docs/REQUIREMENTS.md) |
+| Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B, M10-03, M10-04, M09-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -284,7 +302,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 **What needs to be done.** Live risk updates from Red findings and Blue incidents
 
-**Why it is necessary.** Covers: 419-P2, 419-I2, 419-I3, BONUS-3B (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-P2, 419-I2, 419-I3, BONUS-3B, M10-03, M10-04, M09-03 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -314,7 +332,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
-| Requirements | 419-P4, 419-A1, 419-V4 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -322,13 +340,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 **What needs to be done.** BIA validator, recovery strategy, SLA audit
 
-**Why it is necessary.** Covers: 419-P4, 419-A1, 419-V4 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Rule 1: RTO + WRT <= MTD. Rule 2: RPO checked separately.
 - [ ] Recommend a resumption site (cold, warm, hot, mirrored or shared) from downtime tolerance and budget.
 - [ ] Audit sample third-party SLAs for vague or unenforceable terms, and compare Blue MTTR to the SLA.
+- [ ] Reject invalid input (negative minutes, missing values) with a clear message.
 
 **Tools and knowledge.** —
 
@@ -352,7 +371,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Module | GRC |
 | Estimated effort | 6 h |
 | Depends on | [A-05](../TASKS.md#a-05) |
-| Requirements | 419-P3, 419-P4, 419-A2, 419-A3, 419-G2 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-P3, 419-P4, 419-A2, 419-A3, 419-G2, M11-01, M11-03, M12-03, M12-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -360,7 +379,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 **What needs to be done.** CISO sign-off, after-action review, breach-notification timeline
 
-**Why it is necessary.** Covers: 419-P3, 419-P4, 419-A2, 419-A3, 419-G2 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-P3, 419-P4, 419-A2, 419-A3, 419-G2, M11-01, M11-03, M12-03, M12-04 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -369,6 +388,9 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 - [ ] Auto AAR from the Blue incident timeline, with policy-update suggestions.
 - [ ] Breach-notification timeline + draft notice (GDPR 72 h; check the PDPL text), CSIRT roles and escalation matrix.
 - [ ] Append-only audit log of decisions.
+- [ ] Use the state PENDING_CISO_APPROVAL until a CISO records a signed rationale (SRS M11-03).
+- [ ] Breach-notification clock shows a live countdown (GDPR 72 h; PDPL as the law text says).
+- [ ] AAR compares MTTD/MTTC/MTTR with the SLA targets.
 
 **Tools and knowledge.** —
 
@@ -392,7 +414,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Module | GRC |
 | Estimated effort | 4 h |
 | Depends on | [A-03](../TASKS.md#a-03) |
-| Requirements | 419-P1 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-P1, M08-03, M08-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -400,12 +422,13 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 **What needs to be done.** Policy hierarchy + AI model governance register
 
-**Why it is necessary.** Covers: 419-P1 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-P1, M08-03, M08-04 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Generate policy -> standard -> procedure from mapped controls (human-reviewed).
 - [ ] Register TRIAD's own AI models (ISO 42001 style).
+- [ ] AI register fields per model: purpose, data minimization, autonomy/privilege limits, prompt-injection controls, PDPL/GDPR status.
 
 **Tools and knowledge.** —
 
@@ -429,7 +452,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Module | UI |
 | Estimated effort | 5 h |
 | Depends on | [A-04](../TASKS.md#a-04), [A-05](../TASKS.md#a-05) |
-| Requirements | 419-R4D, 419-R5, BONUS-3D (see docs/REQUIREMENTS.md) |
+| Requirements | 419-R4D, 419-R5, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -437,11 +460,12 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 **What needs to be done.** GRC dashboard (Streamlit)
 
-**Why it is necessary.** Covers: 419-R4D, 419-R5, BONUS-3D (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-R4D, 419-R5, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Pages: assets, mapping report, risk register (live), BIA, optimizer, sign-off queue.
+- [ ] Build the pages as the CISO / Risk Owner workspace of the shared console (H-11).
 
 **Tools and knowledge.** —
 
@@ -465,7 +489,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Module | DOCS |
 | Estimated effort | 10 h |
 | Depends on | [A-08](../TASKS.md#a-08) |
-| Requirements | 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5, GATE-3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -473,13 +497,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 **What needs to be done.** CNC 419 report, video, README (lead, with Ganna)
 
-**Why it is necessary.** Covers: 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5, GATE-3 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Pillars I-IV decisions; BIA with both rules; HITL; screenshots incl. one flagged conflict and AAR/notification drafts.
 - [ ] Add the deployment guide (.env, API docs) and the division of work.
 - [ ] Video in the order the handout lists.
+- [ ] SRS: add 3-4 ADRs and the BIA proofs (both rules with worked numbers).
 
 **Tools and knowledge.** —
 

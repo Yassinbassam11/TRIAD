@@ -59,23 +59,23 @@
 ## Overall
 
 **Overall completion (P0+P1, effort-weighted, Completed only): █░░░░░░░░░░░░░░░░░░░ 4%**  
-Completed effort: 16 h of 358 h.
+Completed effort: 16 h of 393 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 63 | 3 | 1 | 7 | 0 | 52 |
+| 69 | 3 | 1 | 7 | 0 | 58 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yassin Bassam](team/Yassin.md) | 86 h | 0 h | ░░░░░░░░░░ 0% | 19 | 0 | 1 | 5 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 64 h | 0 h | ░░░░░░░░░░ 0% | 10 | 0 | 0 | 1 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 68 h | 7 h | █░░░░░░░░░ 10% | 12 | 1 | 0 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 68 h | 9 h | █░░░░░░░░░ 13% | 10 | 2 | 0 | 0 | 0 | 0 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 72 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 0 | 0 | 3 h |
+| [Yassin Bassam](team/Yassin.md) | 94 h | 0 h | ░░░░░░░░░░ 0% | 20 | 0 | 1 | 5 | 0 | 4 h |
+| [Omar Sameh](team/Omar.md) | 73 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 1 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 74 h | 7 h | █░░░░░░░░░ 9% | 14 | 1 | 0 | 1 | 0 | 0 h |
+| [Hamza Ahmed](team/Hamza.md) | 75 h | 9 h | █░░░░░░░░░ 12% | 11 | 2 | 0 | 0 | 0 | 0 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 77 h | 0 h | ░░░░░░░░░░ 0% | 12 | 0 | 0 | 0 | 0 | 3 h |
 
-> Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 72 h).
+> Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 79 h).
 
 ## Progress per module
 
@@ -84,13 +84,13 @@ Completed effort: 16 h of 358 h.
 | PM | 5 | 6 h | 0 h | ░░░░░░░░░░ 0% |
 | INFRA | 5 | 31 h | 9 h | ███░░░░░░░ 29% |
 | INTEGRATION | 5 | 20 h | 0 h | ░░░░░░░░░░ 0% |
-| RED | 9 | 62 h | 0 h | ░░░░░░░░░░ 0% |
+| RED | 10 | 69 h | 0 h | ░░░░░░░░░░ 0% |
 | BLUE | 9 | 70 h | 0 h | ░░░░░░░░░░ 0% |
-| GRC | 11 | 68 h | 0 h | ░░░░░░░░░░ 0% |
-| AI-ML | 4 | 26 h | 7 h | ███░░░░░░░ 27% |
-| QA | 3 | 16 h | 0 h | ░░░░░░░░░░ 0% |
-| UI | 3 | 14 h | 0 h | ░░░░░░░░░░ 0% |
-| DOCS | 6 | 45 h | 0 h | ░░░░░░░░░░ 0% |
+| GRC | 11 | 73 h | 0 h | ░░░░░░░░░░ 0% |
+| AI-ML | 5 | 30 h | 7 h | ██░░░░░░░░ 23% |
+| QA | 4 | 18 h | 0 h | ░░░░░░░░░░ 0% |
+| UI | 4 | 21 h | 0 h | ░░░░░░░░░░ 0% |
+| DOCS | 8 | 55 h | 0 h | ░░░░░░░░░░ 0% |
 
 ## Progress per milestone
 
@@ -98,19 +98,19 @@ Completed effort: 16 h of 358 h.
 |---|---|---|---|---|
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
 | M1 — Foundations ready (end W1) | 10 | 39 h | 16 h | ████░░░░░░ 41% |
-| M2 — Walking skeleton end-to-end (end W2) | 8 | 62 h | 0 h | ░░░░░░░░░░ 0% |
-| M3 — Standalone MVPs per course (end W3) | 16 | 123 h | 0 h | ░░░░░░░░░░ 0% |
-| M4 — Integrated and feature-complete (end W4) | 16 | 83 h | 0 h | ░░░░░░░░░░ 0% |
-| M5 — Evaluated, rehearsed, submitted (end W5) | 9 | 51 h | 0 h | ░░░░░░░░░░ 0% |
+| M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 10 | 73 h | 0 h | ░░░░░░░░░░ 0% |
+| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 18 | 135 h | 0 h | ░░░░░░░░░░ 0% |
+| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 94 h | 0 h | ░░░░░░░░░░ 0% |
+| M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 0 h | ░░░░░░░░░░ 0% |
 
 ## Progress per phase
 
 | Phase | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
-| W1 Foundations | 16 | 81 h | 16 h | ██░░░░░░░░ 20% |
-| W2 Core engines 1 | 11 | 93 h | 0 h | ░░░░░░░░░░ 0% |
-| W3 Core engines 2 | 13 | 83 h | 0 h | ░░░░░░░░░░ 0% |
-| W4 Integration + evaluation | 17 | 92 h | 0 h | ░░░░░░░░░░ 0% |
+| W1 Foundations | 18 | 92 h | 16 h | ██░░░░░░░░ 17% |
+| W2 Core engines 1 | 12 | 99 h | 0 h | ░░░░░░░░░░ 0% |
+| W3 Core engines 2 | 16 | 100 h | 0 h | ░░░░░░░░░░ 0% |
+| W4 Integration + evaluation | 17 | 93 h | 0 h | ░░░░░░░░░░ 0% |
 | W5 Finish + defend | 3 | 9 h | 0 h | ░░░░░░░░░░ 0% |
 
 ## 🟥 Blocked tasks
@@ -121,10 +121,11 @@ Completed effort: 16 h of 358 h.
 
 | Task | Owner | Status | Week | Blocks (other owners) |
 |---|---|---|---|---|
-| Y-02 Freeze the shared JSON contracts (with Omar and Ahmed) | Yassin | ⬜ Not Started | W1 | H-06 (Hamza), H-08 (Hamza), G-02 (Ganna), A-02 (Ahmed) |
+| Y-02 Freeze the shared contracts: JSON Schemas + OpenAPI (wi | Yassin | ⬜ Not Started | W1 | H-06 (Hamza), H-08 (Hamza), G-02 (Ganna), A-02 (Ahmed) |
+| A-02 GRC API: asset profile, findings, incidents | Ahmed | ⬜ Not Started | W1-W2 | O-06 (Omar), G-13 (Ganna) |
 | O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | ⬜ Not Started | W1-W3 | G-03 (Ganna) |
 | H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | ⬜ Not Started | W1-W2 | O-02 (Omar) |
-| A-02 GRC API: asset profile, findings, incidents | Ahmed | ⬜ Not Started | W1-W2 | O-06 (Omar) |
+| G-02 Mock peer services + example payloads | Ganna | 🟨 In Review | W1 | H-11 (Hamza) |
 | H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | ⬜ Not Started | W2-W3 | O-03 (Omar), G-03 (Ganna) |
 | Y-06 Web & session attacks with verifiers | Yassin | 🟨 In Review | W2 | O-07 (Omar) |
 | O-03 Detection rules mapped to ATT&CK, severity weighted by  | Omar | ⬜ Not Started | W2-W3 | G-05 (Ganna) |
@@ -133,7 +134,7 @@ Completed effort: 16 h of 358 h.
 | Y-10 Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | ⬜ Not Started | W3 | G-12 (Ganna), A-06 (Ahmed) |
 | O-06 Incident manager: correlate Red run, MTTD/MTTC/MTTR, se | Omar | ⬜ Not Started | W3-W4 | G-12 (Ganna), A-06 (Ahmed) |
 | H-07 SOAR containment adapters with rollback | Hamza | ⬜ Not Started | W3-W4 | O-07 (Omar) |
-| A-05 Risk engine: 2 pluggable methods + STRIDE / single poin | Ahmed | ⬜ Not Started | W3 | G-07 (Ganna) |
+| A-05 ISRM engine: 5 pluggable methods + STRIDE / single poin | Ahmed | ⬜ Not Started | W3 | G-07 (Ganna) |
 | A-06 Live risk updates from Red findings and Blue incidents | Ahmed | ⬜ Not Started | W3-W4 | G-12 (Ganna) |
 | O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
 | G-12 Purple Team scenario runner: one command GRC -> Red ->  | Ganna | ⬜ Not Started | W4 | T-03 (Yassin) |
@@ -143,10 +144,13 @@ Completed effort: 16 h of 358 h.
 
 - [ ] **A-01** HorusMart synthetic enterprise (assets = real lab machines) — Ahmed (P0, W1)
 - [ ] **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza (P0, W1-W2)
+- [ ] **O-11** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions — Omar (P0, W1-W2)
+- [ ] **O-12** Business Model Canvas (one page) with AI FinOps costs for Gate 1 — Omar (P0, W1-W2)
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
-- [ ] **Y-02** Freeze the shared JSON contracts (with Omar and Ahmed) — Yassin (P0, W1)
+- [ ] **Y-02** Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) — Yassin (P0, W1)
 - [ ] **G-06** GRC: standards knowledge base + RAG retrieval (licence-safe) — Ganna (P0, W2)
+- [ ] **G-14** LLM metering, token budgets and fallback in the shared client (FinOps) — Ganna (P1, W3)
 - [ ] **T-05** Closed-loop evasion round (Red adapts to Blue) - stretch — Yassin (P2, W5)
 
 ## In progress / in review

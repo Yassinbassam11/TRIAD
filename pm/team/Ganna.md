@@ -38,7 +38,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 68 h** · Completed: 7 h · Progress: █░░░░░░░░░ 10% · P2 stretch: 0 h
+**Planned effort (P0+P1): 74 h** · Completed: 7 h · Progress: █░░░░░░░░░ 9% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -48,6 +48,8 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | P0 | ⬜ Not Started | W2 | 6 h | G-01 | — |
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | P0 | ⬜ Not Started | W3 | 8 h | G-03 | — |
 | [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | P0 | ⬜ Not Started | W3 | 5 h | A-05 | — |
+| [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | P0 | ⬜ Not Started | W3 | 2 h | G-02, A-02 | — |
+| [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | P1 | ⬜ Not Started | W3 | 4 h | G-01 | — |
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | P0 | ⬜ Not Started | W4 | 6 h | G-04, O-03 | — |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | P1 | ⬜ Not Started | W4 | 4 h | A-04 | — |
 | [G-09](#g-09) | QA: end-to-end and fault-injection tests | P0 | ⬜ Not Started | W4 | 6 h | G-12 | — |
@@ -55,8 +57,17 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | P0 | ⬜ Not Started | W4 | 5 h | Y-10, O-06, A-06, G-02 | — |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | P0 | ⬜ Not Started | W5 | 5 h | G-05, G-07 | — |
 
+### Tasks where I support someone else
+
+| ID | Task | Owner | Week | My share | Status |
+|---|---|---|---|---|---|
+| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | ⬜ Not Started |
+| O-12 | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | W1-W2 | review / help | ⬜ Not Started |
+| H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | ⬜ Not Started |
+
 ### ⚠️ Teammates waiting for my work
 
+- **G-02** → blocks H-11 (Hamza)
 - **G-06** → blocks A-04 (Ahmed)
 - **G-12** → blocks T-03 (Yassin)
 
@@ -66,6 +77,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 - G-03 needs **O-02** (Omar, Not Started)
 - G-03 needs **H-06** (Hamza, Not Started)
 - G-07 needs **A-05** (Ahmed, Not Started)
+- G-13 needs **A-02** (Ahmed, Not Started)
 - G-05 needs **O-03** (Omar, Not Started)
 - G-08 needs **A-04** (Ahmed, Not Started)
 - G-12 needs **Y-10** (Yassin, Not Started)
@@ -88,7 +100,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | AI-ML |
 | Estimated effort | 7 h |
 | Depends on | None |
-| Requirements | 411-R2, BONUS-5, 418-R5 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-R2, BONUS-5, 418-R5, OQ-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #1 |
 | Completion evidence | PR #1 merged to main. Branch feature/int-llm-benchmark. Benchmark run 2026-12-04_llmbench_030928 (commit 9b97db8): 4 models x 4 tasks + 2 embedding models, real measurements in docs/evidence/llm_benchmark.md. D-006 outcome written (planner gemma4:e4b-it-qat, triage/GRC qwen3.5:4b, embeddings nomic-embed-text). Client libs/triad_common/llm.py: 10 unit tests pass; tests/integration/test_llm_roles.py: 4 passed (Red, Blue, GRC roles + embeddings against local Ollama). |
 
@@ -96,7 +108,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** Branch feature/int-llm-benchmark pushed; report docs/evidence/llm_benchmark.md; waiting for PR review. Follow-up in W1: re-run the Red benchmark on Yassin's RTX 4060 (8 GB) to check speed and whether both models fit in VRAM.
 
-**Why it is necessary.** Covers: 411-R2, BONUS-5, 418-R5 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-R2, BONUS-5, 418-R5, OQ-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -125,7 +137,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | INTEGRATION |
 | Estimated effort | 4 h |
 | Depends on | [Y-02](../TASKS.md#y-02) |
-| Requirements | 418-R5, 411-R5, 419-R5, BONUS-3C (see docs/REQUIREMENTS.md) |
+| Requirements | 418-R5, 411-R5, 419-R5, BONUS-3C, ASM-04, GATE-2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), mock_red and mock_blue CLIs with scenarios normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live mock_grc (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27 passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker: compose profile mocks builds triad-mock-grc; in containers mock_red malformed -> 422 dead-lettered, duplicate -> 202 duplicate; runs as non-root user. |
 
@@ -133,7 +145,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** Mock peer services + example payloads
 
-**Why it is necessary.** Covers: 418-R5, 411-R5, 419-R5, BONUS-3C (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 418-R5, 411-R5, 419-R5, BONUS-3C, ASM-04, GATE-2 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -162,7 +174,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | AI-ML |
 | Estimated effort | 8 h |
 | Depends on | [O-02](../TASKS.md#o-02), [H-06](../TASKS.md#h-06) |
-| Requirements | 411-X3, 411-Q-B (see docs/REQUIREMENTS.md) |
+| Requirements | 411-X3, 411-Q-B, M06-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -170,13 +182,14 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** Labelled dataset from the lab (split by run)
 
-**Why it is necessary.** Covers: 411-X3, 411-Q-B (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-X3, 411-Q-B, M06-02 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Collect normalized logs from Omar's attack runs and normal activity.
 - [ ] Label by the logged attack start/end times.
 - [ ] Split train/test by run (no leakage); write a short datasheet.
+- [ ] Balanced benign / malicious windows; features such as auth burst rate, DNS query entropy and lateral-movement graph counts (SRS M06-02).
 
 **Tools and knowledge.** —
 
@@ -200,7 +213,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | GRC |
 | Estimated effort | 6 h |
 | Depends on | [G-01](../TASKS.md#g-01) |
-| Requirements | 419-P1, 419-C1 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-P1, 419-C1, M08-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -208,11 +221,11 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** GRC: standards knowledge base + RAG retrieval (licence-safe)
 
-**Why it is necessary.** Covers: 419-P1, 419-C1 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-P1, 419-C1, M08-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Load public texts: GDPR, NIST SP 800 family (e.g. 800-53), Egypt PDPL (Law 151/2020; label any unofficial translation).
+- [ ] Load public texts: GDPR, NIST SP 800-53 and 800-30, Egypt PDPL (Law 151/2020; label any unofficial translation).
 - [ ] ISO 27001/42001 and PCI DSS: only control IDs, titles and our own summaries.
 - [ ] Embed with nomic-embed-text into pgvector; retrieval function for Ahmed.
 
@@ -238,7 +251,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | AI-ML |
 | Estimated effort | 8 h |
 | Depends on | [G-03](../TASKS.md#g-03) |
-| Requirements | 411-R2, 411-X1, 411-Q-B (see docs/REQUIREMENTS.md) |
+| Requirements | 411-R2, 411-X1, 411-Q-B, M06-02, M06-03, DEP-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -246,12 +259,13 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** ML anomaly detector with SHAP explanations
 
-**Why it is necessary.** Covers: 411-R2, 411-X1, 411-Q-B (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-R2, 411-X1, 411-Q-B, M06-02, M06-03, DEP-02 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Isolation Forest (unsupervised) and/or gradient boosting (supervised).
 - [ ] SHAP top features returned with each detection (feeds O-05).
+- [ ] DEP-02 test: exercise_run_id and attack_stage never reach the feature matrix (the test fails if a labels column is present).
 
 **Tools and knowledge.** —
 
@@ -260,6 +274,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 **Acceptance criteria (how to verify)**
 
 - [ ] Detector serves predictions + explanation to Blue.
+- [ ] DEP-02 test passes in CI.
 
 <a id="g-07"></a>
 
@@ -275,7 +290,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | [A-05](../TASKS.md#a-05) |
-| Requirements | 419-P3, 419-A1, 419-V5 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-P3, 419-A1, 419-V5, M11-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -283,7 +298,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** GRC: budget-constrained risk-treatment optimizer
 
-**Why it is necessary.** Covers: 419-P3, 419-A1, 419-V5 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-P3, 419-A1, 419-V5, M11-02 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -299,6 +314,83 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 - [ ] Changing the budget changes the chosen set (demo-ready).
 
+<a id="g-13"></a>
+
+### G-13 — Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors
+
+| Field | Value |
+|---|---|
+| Owner | **Ganna** |
+| Support | Yassin, Omar, Ahmed |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
+| Module | QA |
+| Estimated effort | 2 h |
+| Depends on | [G-02](../TASKS.md#g-02), [A-02](../TASKS.md#a-02) |
+| Requirements | GATE-2, ASM-04, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors
+
+**What needs to be done.** Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors
+
+**Why it is necessary.** Covers: GATE-2, ASM-04, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] For Red, Blue and GRC: docker compose up in standalone mode against the mocks.
+- [ ] Script: GET asset profiles -> POST a finding -> POST an incident; all answers 2xx; one malformed payload gets 422.
+- [ ] Save the log as evidence for Gate 2.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Smoke-test log in docs/evidence/ shows all three calls pass and the 422 case.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Smoke-test log in docs/evidence/ shows all three calls pass and the 422 case.
+
+<a id="g-14"></a>
+
+### G-14 — LLM metering, token budgets and fallback in the shared client (FinOps)
+
+| Field | Value |
+|---|---|
+| Owner | **Ganna** |
+| Support | — |
+| Priority | P1 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W3 Core engines 2 / M4 / W3 |
+| Module | AI-ML |
+| Estimated effort | 4 h |
+| Depends on | [G-01](../TASKS.md#g-01) |
+| Requirements | E05-01, E06-01, OQ-01 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** LLM metering, token budgets and fallback in the shared client (FinOps)
+
+**What needs to be done.** LLM metering, token budgets and fallback in the shared client (FinOps)
+
+**Why it is necessary.** Covers: E05-01, E06-01, OQ-01 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] In libs/triad_common/llm.py log per call: run_id, role, model, prompt and output tokens (Ollama eval counts), latency.
+- [ ] Token budget per run and role in config; when it is used up, stop or queue and say so in the log.
+- [ ] Fallback on timeout: retry once, then a smaller local model or queue (E06-01).
+- [ ] Report table: tokens, latency and an estimated API cost per Red run, Blue triage and GRC document (for the Canvas and the reports).
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Unit tests for metering, budget stop and fallback pass; the Admin page (H-11) shows the numbers.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Unit tests for metering, budget stop and fallback pass; the Admin page (H-11) shows the numbers.
+
 <a id="g-05"></a>
 
 ### G-05 — Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant
@@ -313,7 +405,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | QA |
 | Estimated effort | 6 h |
 | Depends on | [G-04](../TASKS.md#g-04), [O-03](../TASKS.md#o-03) |
-| Requirements | 411-X3, 411-X4, 411-X5, GEN-01 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-X3, 411-X4, 411-X5, GEN-01, M06-05, E02-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -321,7 +413,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant
 
-**Why it is necessary.** Covers: 411-X3, 411-X4, 411-X5, GEN-01 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-X3, 411-X4, 411-X5, GEN-01, M06-05, E02-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -352,7 +444,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | QA |
 | Estimated effort | 4 h |
 | Depends on | [A-04](../TASKS.md#a-04) |
-| Requirements | 419-C3, 419-V2 (see docs/REQUIREMENTS.md) |
+| Requirements | 419-C3, 419-V2, M09-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -360,7 +452,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** GRC: mapping quality check (gold set)
 
-**Why it is necessary.** Covers: 419-C3, 419-V2 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 419-C3, 419-V2, M09-02 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -389,7 +481,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | QA |
 | Estimated effort | 6 h |
 | Depends on | [G-12](../TASKS.md#g-12) |
-| Requirements | BONUS-8, BONUS-3C, BONUS-9, GEN-01 (see docs/REQUIREMENTS.md) |
+| Requirements | BONUS-8, BONUS-3C, BONUS-9, GEN-01, E08-01, E06-01, GATE-3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -397,7 +489,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** QA: end-to-end and fault-injection tests
 
-**Why it is necessary.** Covers: BONUS-8, BONUS-3C, BONUS-9, GEN-01 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: BONUS-8, BONUS-3C, BONUS-9, GEN-01, E08-01, E06-01, GATE-3 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -427,7 +519,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | UI |
 | Estimated effort | 4 h |
 | Depends on | [G-12](../TASKS.md#g-12) |
-| Requirements | BONUS-3D, BONUS-5, BONUS-9 (see docs/REQUIREMENTS.md) |
+| Requirements | BONUS-3D, BONUS-5, BONUS-9, E07-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -435,7 +527,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** Trace view + AI model cards
 
-**Why it is necessary.** Covers: BONUS-3D, BONUS-5, BONUS-9 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: BONUS-3D, BONUS-5, BONUS-9, E07-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -465,7 +557,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Module | INTEGRATION |
 | Estimated effort | 5 h |
 | Depends on | [Y-10](../TASKS.md#y-10), [O-06](../TASKS.md#o-06), [A-06](../TASKS.md#a-06), [G-02](../TASKS.md#g-02) |
-| Requirements | BONUS-1, BONUS-3B, BONUS-7 (see docs/REQUIREMENTS.md) |
+| Requirements | BONUS-1, BONUS-3B, BONUS-7, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -473,7 +565,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 **What needs to be done.** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC
 
-**Why it is necessary.** Covers: BONUS-1, BONUS-3B, BONUS-7 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: BONUS-1, BONUS-3B, BONUS-7, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 

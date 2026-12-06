@@ -42,7 +42,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 68 h** · Completed: 9 h · Progress: █░░░░░░░░░ 13% · P2 stretch: 0 h
+**Planned effort (P0+P1): 75 h** · Completed: 9 h · Progress: █░░░░░░░░░ 12% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -54,8 +54,15 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | ⬜ Not Started | W2-W3 | 10 h | H-05, Y-02 | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | P0 | ⬜ Not Started | W3-W4 | 10 h | H-06 | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | ⬜ Not Started | W3 | 5 h | Y-02 | — |
+| [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | ⬜ Not Started | W3-W4 | 7 h | H-02, G-02 | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | ⬜ Not Started | W4 | 4 h | H-07 | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | ⬜ Not Started | W4-W5 | 6 h | H-07 | — |
+
+### Tasks where I support someone else
+
+| ID | Task | Owner | Week | My share | Status |
+|---|---|---|---|---|---|
+| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | ⬜ Not Started |
 
 ### ⚠️ Teammates waiting for my work
 
@@ -67,6 +74,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 - H-06 needs **Y-02** (Yassin, Not Started)
 - H-08 needs **Y-02** (Yassin, Not Started)
+- H-11 needs **G-02** (Ganna, In Review)
 
 ## Task details
 
@@ -84,7 +92,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Module | INFRA |
 | Estimated effort | 3 h |
 | Depends on | None |
-| Requirements | BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md) |
+| Requirements | BONUS-2, ADMIN-02, GATE-0 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #9 |
 | Completion evidence | PR #9 merged 2026-12-05 with all 5 CI checks green; CI also green on main after the merge (addeac6); main is protected and PR #10 showed review required before merge. |
 
@@ -92,7 +100,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 **What needs to be done.** Progress: CI workflows active and green on PR #9 (lint, contracts, pm-check, secrets, tests); 22 labels and milestones M0-M5 created; board https://github.com/users/33hamza33/projects/1 with Status columns and Priority/Week/Course/Effort fields. main protected by Yassin (Admin) on 5 Dec.
 
-**Why it is necessary.** Covers: BONUS-2, ADMIN-02 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: BONUS-2, ADMIN-02, GATE-0 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -160,7 +168,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Module | INFRA |
 | Estimated effort | 12 h |
 | Depends on | [H-02](../TASKS.md#h-02) |
-| Requirements | 411-R1, 411-R4, 411-G1 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -168,7 +176,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 **What needs to be done.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 
-**Why it is necessary.** Covers: 411-R1, 411-R4, 411-G1 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -177,6 +185,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 - [ ] Windows Server DC with Sysmon + audit policy (the AD attacks target the DC; add a Windows client later only if Omar still has 30+ GB free disk).
 - [ ] Ubuntu server (auditd) and Kali attacker.
 - [ ] Suricata IDS on OPNsense and DNS query logging, so the network scenario is visible.
+- [ ] auditd rules also cover systemd persistence and outbound connections (connect syscall), as SRS M05-03 asks.
 
 **Tools and knowledge.** —
 
@@ -200,7 +209,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Module | INFRA |
 | Estimated effort | 6 h |
 | Depends on | [H-03](../TASKS.md#h-03) |
-| Requirements | 411-G1, 411-R3 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-G1, 411-R3, M05-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -208,7 +217,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 **What needs to be done.** FortiGate-VM (Cisco ASAv only if hardware allows)
 
-**Why it is necessary.** Covers: 411-G1, 411-R3 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-G1, 411-R3, M05-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -237,7 +246,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [H-03](../TASKS.md#h-03) |
-| Requirements | 411-R1, 411-Q-A (see docs/REQUIREMENTS.md) |
+| Requirements | 411-R1, 411-Q-A, M05-01, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -245,13 +254,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 **What needs to be done.** Log collection with Fluent Bit (Windows, Linux, firewalls)
 
-**Why it is necessary.** Covers: 411-R1, 411-Q-A (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-R1, 411-Q-A, M05-01, M05-02, M05-03 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] Fluent Bit on Windows (event log incl. Sysmon) and Linux (auditd, auth).
 - [ ] Syslog input for OPNsense/Suricata and FortiGate.
 - [ ] Web proxy logs from Y-04 (with X-Exercise-Run-ID): a Fluent Bit container on Yassin's laptop forwards them to the services host.
+- [ ] Windows: keep 4624/4625, 4688, 4769 and Sysmon registry/WMI persistence events (IDs 12-14, 19-21); measure Fluent Bit CPU and RAM on the DC (no performance hit).
 
 **Tools and knowledge.** —
 
@@ -275,7 +285,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-05](../TASKS.md#h-05), [Y-02](../TASKS.md#y-02) |
-| Requirements | 411-R1, 411-Q-A, 411-I1 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-R1, 411-Q-A, 411-I1, M05-04, DEP-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -283,12 +293,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 **What needs to be done.** Normalizer: one common schema + GRC asset enrichment
 
-**Why it is necessary.** Covers: 411-R1, 411-Q-A, 411-I1 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-R1, 411-Q-A, 411-I1, M05-04, DEP-02 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] One parser per source -> common fields (time UTC, host, user, src/dst, action, event_id).
+- [ ] Output follows contracts/schemas/normalized_event.schema.json (SRS M05-04): timestamp_utc, src_ip, dst_ip, host_id, user, process, mitre_hint, raw_log, plus event_id and source.
+- [ ] One parser per source (FortiGate, OPNsense/Suricata, Windows/Sysmon, auditd/auth.log, web proxy).
 - [ ] Add asset_id and criticality_tier from the GRC profile API.
+- [ ] X-Exercise-Run-ID and X-Attack-Stage go only into the labels object; ML code never reads labels (DEP-02).
 
 **Tools and knowledge.** —
 
@@ -312,7 +324,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-06](../TASKS.md#h-06) |
-| Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3 (see docs/REQUIREMENTS.md) |
+| Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -320,13 +332,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 **What needs to be done.** SOAR containment adapters with rollback
 
-**Why it is necessary.** Covers: 411-R3, 411-V3, 411-Q-C, 411-G3 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
 - [ ] One interface, three adapters: firewall block (OPNsense/FortiGate API), AD account disable, Linux host isolation (iptables over SSH).
 - [ ] Dry-run mode and rollback for each.
 - [ ] Every action is logged with who/what/why.
+- [ ] Driver list for OQ-03: FortiGate REST API, OPNsense API, iptables over SSH, AD account disable (LDAP/PowerShell). Windows Firewall only if time allows.
 
 **Tools and knowledge.** —
 
@@ -350,7 +363,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Module | INTEGRATION |
 | Estimated effort | 5 h |
 | Depends on | [Y-02](../TASKS.md#y-02) |
-| Requirements | BONUS-3C, BONUS-8, 411-I3 (see docs/REQUIREMENTS.md) |
+| Requirements | BONUS-3C, BONUS-8, 411-I3, E08-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
 | Completion evidence | — |
 
@@ -358,7 +371,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 **What needs to be done.** Reliable delivery: retries, duplicates, bad events, GRC down
 
-**Why it is necessary.** Covers: BONUS-3C, BONUS-8, 411-I3 (see docs/REQUIREMENTS.md).
+**Why it is necessary.** Covers: BONUS-3C, BONUS-8, 411-I3, E08-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
@@ -373,6 +386,47 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 **Acceptance criteria (how to verify)**
 
 - [ ] Tests for duplicate, malformed, out-of-order and GRC-down cases pass.
+
+<a id="h-11"></a>
+
+### H-11 — Shared console: role workspaces, audited action log, Red Operator and Admin pages
+
+| Field | Value |
+|---|---|
+| Owner | **Hamza** |
+| Support | Omar, Ahmed, Ganna |
+| Priority | P1 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
+| Module | UI |
+| Estimated effort | 7 h |
+| Depends on | [H-02](../TASKS.md#h-02), [G-02](../TASKS.md#g-02) |
+| Requirements | M01-06, E04-01, E05-01 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Shared console: role workspaces, audited action log, Red Operator and Admin pages
+
+**What needs to be done.** Shared console: role workspaces, audited action log, Red Operator and Admin pages
+
+**Why it is necessary.** Covers: M01-06, E04-01, E05-01 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] One Streamlit app with a role picker for synthetic users: Red Operator, SOC Analyst, CISO/Risk Owner, Admin. Each role sees only its pages.
+- [ ] Red Operator page: lab scope, start a run (Y-10 command), verified findings, SARIF download.
+- [ ] Admin page: asset inventory (API-01), LLM routing (local models per role), token budgets and usage (G-14), audit trail.
+- [ ] Append-only audit_log table: who, role, action, target, time, reason - written by approve, sign-off, run start and containment.
+- [ ] Blue page (O-08) and GRC pages (A-10) plug into the same app.
+- [ ] Stretch (E04-01): each audit row stores the hash of the previous row; a check script detects edits.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Switching role changes the visible pages; every approval and sign-off appears in the audit log.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Switching role changes the visible pages; every approval and sign-off appears in the audit log.
 
 <a id="h-09"></a>
 
