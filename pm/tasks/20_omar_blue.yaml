@@ -357,8 +357,13 @@
   milestone: M2
   week: W1-W2
   module: DOCS
-  effort_h: 6
-  deps: []
+  effort_h: 5
+  deps:
+  - Y-16
+  - O-13
+  - H-12
+  - G-15
+  - A-13
   req:
   - SRS-DOC
   - GATE-1
@@ -376,10 +381,10 @@
   - 'Start from docs/srs/SRS.md (skeleton in the repo): 5-layer architecture, actors, scope M01-M12 / E01-E08, assumptions
     A-01..A-04.'
   - 'For every feature ID: our design in 2-4 lines + the task that builds it (docs/REQUIREMENTS.md lists the links).'
-  - 'Each owner writes their own modules (about 1-2 h each): Yassin M02-M04, Omar + Hamza M05-M07, Ahmed + Ganna
-    M08-M12, Ganna E02/E05/E06.'
+  - Every feature row already has a draft design (6 Dec). Each owner reviews and corrects their rows in their review
+    task (Y-16, O-13, H-12, G-15, A-13) by Sat 12 Dec.
   - 'Answers: DEP-01 (Yassin), DEP-02 (Ganna), OQ-01 (Ganna), OQ-02 (Yassin), OQ-03 (Hamza), OQ-04 (Ahmed). Proposed
-    answers are in the skeleton; owners confirm.'
+    answers are in the draft; owners confirm them in their review task.'
   - All five review; export a PDF; send with the Canvas (O-12) and the frozen contracts (Y-02) before the ARB review.
   tools: []
   learn: []
@@ -422,6 +427,38 @@
   deliverable: One-page Canvas PDF reviewed by the team.
   acceptance:
   - One-page Canvas PDF reviewed by the team.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: O-13
+  title: Review and confirm my rows in the team SRS (Gate 1)
+  owner: Omar
+  support: []
+  priority: P0
+  status: Not Started
+  phase: W1 Foundations
+  milestone: M2
+  week: W1
+  module: DOCS
+  effort_h: 1
+  deps: []
+  req:
+  - SRS-DOC
+  - GATE-1
+  objective: Review and confirm my rows in the team SRS (Gate 1)
+  what: Review and confirm my rows in the team SRS (Gate 1)
+  why: 'Covers: SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Open docs/srs/SRS.md section 5 and find your rows (M01-05, M06-01, M06-03, M06-04, M07-02..M07-04.).
+  - Check each *Draft* design line against your task steps and the code you will write. Correct anything that is
+    wrong or that you cannot explain.
+  - Remove the word *Draft* from each row you confirm, and add one line if your design differs from the draft.
+  - Open a small PR before Sat 12 Dec so Omar can assemble the SRS (O-11).
+  tools: []
+  learn: []
+  deliverable: Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
+  acceptance:
+  - Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
   issue: ''
   pr: ''
   evidence: ''
