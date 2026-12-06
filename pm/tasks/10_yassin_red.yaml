@@ -290,7 +290,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -307,17 +307,17 @@
   what: LLM attacks on the chatbot target
   why: 'Covers: 418-D3, M02-04 (see docs/REQUIREMENTS.md).'
   steps:
-  - Direct and indirect (poisoned document) prompt injection.
-  - System-prompt extraction - verified when the canary string appears.
-  - Insecure output handling - model output rendered as HTML/JS.
+  - 'Direct and indirect (poisoned document) prompt injection. DONE: red/domains/web/prompt_injection.py + red/verify/oracles/prompt_injection.py, verified live on the chatbot (direct via marker-override or developer-mode jailbreak; indirect via a planted /docs/upload document, proven by the chatbot''s own sources field).'
+  - 'System-prompt extraction - verified when the canary string appears. DONE: red/domains/web/llm_extraction.py + red/verify/oracles/canary_leak.py, verified live (exact-substring canary match, no similarity scoring).'
+  - 'Insecure output handling - model output rendered as HTML/JS. DONE as the necessary precondition: red/domains/web/insecure_output.py + red/verify/oracles/insecure_output.py verify live that POST /chat returns attacker-chosen markup unescaped (direct and via a planted document). The browser adapter (BrowserTool) has no form-fill/script-exec hooks yet, so driving the page''s own innerHTML sink end to end is not done.'
   tools: []
   learn: []
   deliverable: Canary-based verifier passes; each attack has evidence.
   acceptance:
   - Canary-based verifier passes; each attack has evidence.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '24'
+  evidence: docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt
 - id: Y-09
   title: 'AI planner: LLM picks next step from a code-built allowed list'
   owner: Yassin

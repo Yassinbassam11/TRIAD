@@ -63,13 +63,13 @@ Completed effort: 18 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 4 | 2 | 7 | 0 | 61 |
+| 74 | 4 | 2 | 8 | 0 | 60 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yassin Bassam](team/Yassin.md) | 95 h | 0 h | ░░░░░░░░░░ 0% | 21 | 0 | 1 | 6 | 0 | 4 h |
+| [Yassin Bassam](team/Yassin.md) | 95 h | 0 h | ░░░░░░░░░░ 0% | 21 | 0 | 1 | 7 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 0 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 1 | 0 | 0 | 0 h |
@@ -164,6 +164,7 @@ Completed effort: 18 h of 397 h.
 - 🟨 **Y-05** Execution tools: HTTP, headless browser, API, chat client, proxy log — Yassin — In Review
 - 🟨 **Y-06** Web & session attacks with verifiers — Yassin — In Review
 - 🟨 **Y-07** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) — Yassin — In Review
+- 🟨 **Y-08** LLM attacks on the chatbot target — Yassin — In Review
 - 🟨 **Y-16** Review and confirm my rows in the team SRS (Gate 1) — Yassin — In Review
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
