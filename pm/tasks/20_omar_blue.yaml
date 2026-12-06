@@ -5,7 +5,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -29,7 +29,7 @@
   - Incident schema approved.
   issue: ''
   pr: '#14'
-  evidence: ''
+  evidence: 'PR #14 merged 2026-12-06 (approved by Yassin). Incident schema 0.2.0-draft; scripts/validate_contracts.py: 0 problems.'
 - id: O-02
   title: Three multi-stage attack scripts (network, Windows/AD, Linux)
   owner: Omar

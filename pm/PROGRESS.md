@@ -58,19 +58,19 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): █░░░░░░░░░░░░░░░░░░░ 4%**  
-Completed effort: 16 h of 397 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): █░░░░░░░░░░░░░░░░░░░ 5%**  
+Completed effort: 18 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 3 | 1 | 8 | 0 | 62 |
+| 74 | 4 | 1 | 7 | 0 | 62 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 0 h | ░░░░░░░░░░ 0% | 21 | 0 | 1 | 6 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 73 h | 0 h | ░░░░░░░░░░ 0% | 13 | 0 | 0 | 1 | 0 | 0 h |
+| [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 0 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 0 | 0 | 0 | 0 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 0 h | ░░░░░░░░░░ 0% | 13 | 0 | 0 | 0 | 0 | 3 h |
@@ -83,7 +83,7 @@ Completed effort: 16 h of 397 h.
 |---|---|---|---|---|
 | PM | 5 | 6 h | 0 h | ░░░░░░░░░░ 0% |
 | INFRA | 5 | 31 h | 9 h | ███░░░░░░░ 29% |
-| INTEGRATION | 5 | 20 h | 0 h | ░░░░░░░░░░ 0% |
+| INTEGRATION | 5 | 20 h | 2 h | █░░░░░░░░░ 10% |
 | RED | 10 | 69 h | 0 h | ░░░░░░░░░░ 0% |
 | BLUE | 9 | 70 h | 0 h | ░░░░░░░░░░ 0% |
 | GRC | 11 | 73 h | 0 h | ░░░░░░░░░░ 0% |
@@ -97,7 +97,7 @@ Completed effort: 16 h of 397 h.
 | Milestone | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
-| M1 — Foundations ready (end W1) | 10 | 39 h | 16 h | ████░░░░░░ 41% |
+| M1 — Foundations ready (end W1) | 10 | 39 h | 18 h | █████░░░░░ 46% |
 | M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 0 h | ░░░░░░░░░░ 0% |
 | M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 18 | 135 h | 0 h | ░░░░░░░░░░ 0% |
 | M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 94 h | 0 h | ░░░░░░░░░░ 0% |
@@ -107,7 +107,7 @@ Completed effort: 16 h of 397 h.
 
 | Phase | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
-| W1 Foundations | 23 | 96 h | 16 h | ██░░░░░░░░ 17% |
+| W1 Foundations | 23 | 96 h | 18 h | ██░░░░░░░░ 19% |
 | W2 Core engines 1 | 12 | 99 h | 0 h | ░░░░░░░░░░ 0% |
 | W3 Core engines 2 | 16 | 100 h | 0 h | ░░░░░░░░░░ 0% |
 | W4 Integration + evaluation | 17 | 93 h | 0 h | ░░░░░░░░░░ 0% |
@@ -167,7 +167,6 @@ Completed effort: 16 h of 397 h.
 - 🟨 **Y-07** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) — Yassin — In Review
 - 🟨 **Y-16** Review and confirm my rows in the team SRS (Gate 1) — Yassin — In Review
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
-- 🟨 **O-01** Blue side of the contracts + incident format — Omar — In Review
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
 
 <!-- AUTO:END -->
