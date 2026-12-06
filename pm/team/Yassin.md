@@ -51,7 +51,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | P0 | 🟦 In Progress | W1 | 4 h | Y-02 | — |
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | P0 | 🟨 In Review | W1 | 4 h | H-02 | — |
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | P0 | 🟨 In Review | W1-W2 | 8 h | Y-03 | — |
-| [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
+| [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
 | [Y-06](#y-06) | Web & session attacks with verifiers | P0 | 🟨 In Review | W2 | 10 h | Y-05, Y-04 | — |
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | P0 | 🟨 In Review | W2-W3 | 9 h | Y-05, Y-04 | — |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | ⬜ Not Started | W2-W3 | 12 h | Y-05, G-01 | — |
@@ -379,13 +379,13 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 21 |
 | Completion evidence | — |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)

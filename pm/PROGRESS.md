@@ -63,13 +63,13 @@ Completed effort: 16 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 3 | 1 | 7 | 0 | 63 |
+| 74 | 3 | 1 | 8 | 0 | 62 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yassin Bassam](team/Yassin.md) | 95 h | 0 h | ░░░░░░░░░░ 0% | 21 | 0 | 1 | 5 | 0 | 4 h |
+| [Yassin Bassam](team/Yassin.md) | 95 h | 0 h | ░░░░░░░░░░ 0% | 21 | 0 | 1 | 6 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 73 h | 0 h | ░░░░░░░░░░ 0% | 13 | 0 | 0 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 0 | 0 | 0 | 0 h |
@@ -123,7 +123,7 @@ Completed effort: 16 h of 397 h.
 |---|---|---|---|---|
 | Y-02 Freeze the shared contracts: JSON Schemas + OpenAPI (wi | Yassin | ⬜ Not Started | W1 | H-06 (Hamza), H-08 (Hamza), G-02 (Ganna), A-02 (Ahmed) |
 | A-02 GRC API: asset profile, findings, incidents | Ahmed | ⬜ Not Started | W1-W2 | O-06 (Omar), G-13 (Ganna) |
-| Y-16 Review and confirm my rows in the team SRS (Gate 1) | Yassin | ⬜ Not Started | W1 | O-11 (Omar) |
+| Y-16 Review and confirm my rows in the team SRS (Gate 1) | Yassin | 🟨 In Review | W1 | O-11 (Omar) |
 | O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | ⬜ Not Started | W1-W3 | G-03 (Ganna) |
 | H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | ⬜ Not Started | W1-W2 | O-02 (Omar) |
 | H-12 Review and confirm my rows in the team SRS (Gate 1) | Hamza | ⬜ Not Started | W1 | O-11 (Omar) |
@@ -154,7 +154,6 @@ Completed effort: 16 h of 397 h.
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
 - [ ] **Y-02** Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) — Yassin (P0, W1)
-- [ ] **Y-16** Review and confirm my rows in the team SRS (Gate 1) — Yassin (P0, W1)
 - [ ] **G-06** GRC: standards knowledge base + RAG retrieval (licence-safe) — Ganna (P0, W2)
 - [ ] **G-14** LLM metering, token budgets and fallback in the shared client (FinOps) — Ganna (P1, W3)
 - [ ] **T-05** Closed-loop evasion round (Red adapts to Blue) - stretch — Yassin (P2, W5)
@@ -166,6 +165,7 @@ Completed effort: 16 h of 397 h.
 - 🟨 **Y-05** Execution tools: HTTP, headless browser, API, chat client, proxy log — Yassin — In Review
 - 🟨 **Y-06** Web & session attacks with verifiers — Yassin — In Review
 - 🟨 **Y-07** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) — Yassin — In Review
+- 🟨 **Y-16** Review and confirm my rows in the team SRS (Gate 1) — Yassin — In Review
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
 - 🟨 **O-01** Blue side of the contracts + incident format — Omar — In Review
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
