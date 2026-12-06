@@ -12,6 +12,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `data/standards/pci_dss.yaml`: standard renamed to `PCI_DSS_4_0_1`; 12 requirement titles verified against PCI DSS v4.0.1. Team summaries only.
 - `data/standards/eg_pdpl.yaml`: Law 151/2020, all 7 issuing-law and 49 law articles (116 paragraph-level records). Arabic text (`text_ar`) is the source; English is our own unofficial translation.
 
+### 2026-12-06 — feature — Red session hijacking check, verified live (Y-06)
+
+- `red/verify/oracles/session_hijack.py` (`SessionHijackOracle`) + `session.run_hijack()`: closes the session-hijacking gap carried forward from the 2026-12-04 Y-06 PR2 evidence. The victim logs in for real and the live token their own login issues is captured, then replayed from a second, independent client that never logs in. Verified only when that second client does not already see the victim's data with no token (baseline) but does the moment it replays the captured token — reuses `session_fixation.has_access` rather than duplicating it.
+- `test_web_lab.py`: `test_header_and_session_checks_on_the_lab` now also asserts `run_hijack()` verifies on Juice Shop. Confirmed live: a captured login JWT is fully reusable from a second client, with no client binding on the server side.
+- Evidence: `docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-20261205-6CF9C1.txt`.
+
 ### 2026-12-05 — feature — Red business-logic & API attack engines (Y-07)
 
 - `red/domains/web/{bola,param_tampering,workflow_bypass}.py` + matching `red/verify/oracles/`: BOLA on Juice Shop's basket endpoint (cross-account read, owner-marker oracle), unvalidated negative basket quantity (subtotal-mismatch oracle), checkout that completes with the address/payment step skipped (before/after basket-state oracle).
