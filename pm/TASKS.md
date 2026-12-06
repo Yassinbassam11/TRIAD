@@ -944,7 +944,7 @@ Rules:
 | Estimated effort | 6 h |
 | Depends on | [Y-05](#y-05), [Y-04](#y-04), [G-01](#g-01) |
 | Requirements | 418-D3, M02-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 22 |
+| GitHub issue / PR | — / 24 |
 | Completion evidence | docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt |
 
 **Objective.** LLM attacks on the chatbot target

@@ -316,7 +316,7 @@
   acceptance:
   - Canary-based verifier passes; each attack has evidence.
   issue: ''
-  pr: '22'
+  pr: '24'
   evidence: docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt
 - id: Y-09
   title: 'AI planner: LLM picks next step from a code-built allowed list'
