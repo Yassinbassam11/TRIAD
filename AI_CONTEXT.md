@@ -1,7 +1,7 @@
 # AI_CONTEXT.md — Context for AI Assistants
 
 > Paste or attach this file when you start a session with Claude, ChatGPT, Codex or any other assistant. Keep it short and current — the leader updates "Current state" weekly.
-> **Last updated:** 2026-12-06 · **Plan version:** 2.1 — final 5-week plan aligned with the instructor's Enterprise SRS v2.0 (see `docs/PLAN.md` section 10; D-023 proposed)
+> **Last updated:** 2026-12-06 · **Plan version:** 2.1 — final 5-week plan aligned with the instructor's Enterprise SRS v2.0 (see `docs/PLAN.md` section 10; D-023 proposed, D-024 accepted)
 
 ## 1. Project in five lines
 
@@ -25,11 +25,11 @@
 
 | Member | Role | Task IDs |
 |---|---|---|
-| Yassin Bassam | Leader + Red Team only | Y-01..Y-15 (scope guard, targets, tools, web/API/LLM attacks, planner, SARIF, chains, SRS check, report) |
-| Omar Sameh | Blue: detection, triage, response + team SRS lead | O-01..O-12 (attack scripts, rules, LLM triage, gate, incidents, virtual patch, team SRS, Business Canvas) |
-| Hamza Ahmed | Blue: lab, logs, containment + shared console | H-01..H-11 (GitHub/CI, Compose, EVE-NG lab, FortiGate, Fluent Bit, normalizer, SOAR, role workspaces + audit log) |
-| Ganna Mokhtar | AI/ML, Data & QA Lead + GRC support | G-01..G-14 (Ollama, mocks, dataset, ML+SHAP, evaluation, KB, optimizer, fault tests, Purple runner, Gate 2 smoke test, FinOps metering) |
-| Ahmed Mohammed | GRC | A-01..A-12 (HorusMart, GRC API, mapping, five-method risk engine, BIA, sign-off, dashboard, report) |
+| Yassin Bassam | Leader + Red Team only | Y-01..Y-16 (scope guard, targets, tools, web/API/LLM attacks, planner, SARIF, chains, SRS check, report) |
+| Omar Sameh | Blue: detection, triage, response + team SRS lead | O-01..O-13 (attack scripts, rules, LLM triage, gate, incidents, virtual patch, team SRS, Business Canvas) |
+| Hamza Ahmed | Blue: lab, logs, containment + shared console | H-01..H-12 (GitHub/CI, Compose, EVE-NG lab, FortiGate, Fluent Bit, normalizer, SOAR, role workspaces + audit log) |
+| Ganna Mokhtar | AI/ML, Data & QA Lead + GRC support | G-01..G-15 (Ollama, mocks, dataset, ML+SHAP, evaluation, KB, optimizer, fault tests, Purple runner, Gate 2 smoke test, FinOps metering) |
+| Ahmed Mohammed | GRC | A-01..A-13 (HorusMart, GRC API, mapping, five-method risk engine, BIA, sign-off, dashboard, report) |
 | Team-wide | T-01..T-05 | install tools, proposal, evidence pack, explain-code round, stretch round |
 
 Old 8-week IDs (RED-xx, BLU-xx, GRC-xx, INF-xx, INT-xx, AI-xx, QA-xx, UI-xx, DOC-xx) are retired. Map: `docs/PLAN.md` section 9.
@@ -44,19 +44,19 @@ Old 8-week IDs (RED-xx, BLU-xx, GRC-xx, INF-xx, INT-xx, AI-xx, QA-xx, UI-xx, DOC
 - AI FinOps (G-14): token use, latency and estimated cost per run and role, token budgets, fallback on timeout.
 - Lab: EVE-NG in VMware Workstation on Omar's laptop; Windows DC (+ client if disk allows) with Sysmon, Ubuntu (auditd), OPNsense + Suricata, FortiGate-VM permanent trial, Kali; Cisco ASA only as an optional log parser (H-04); Docker targets Juice Shop, crAPI, own RAG chatbot behind nginx + ModSecurity.
 
-Details: `docs/ARCHITECTURE.md` (written for the old plan; `docs/PLAN.md` wins where they differ). Team SRS for Gate 1: `docs/srs/SRS.md` (draft). Decisions: `docs/DECISIONS.md` (D-001…D-021, all **Proposed** except D-001) plus D-022 and D-023 in `docs/PLAN.md` sections 9 and 10.
+Details: `docs/ARCHITECTURE.md` (written for the old plan; `docs/PLAN.md` wins where they differ). Team SRS for Gate 1: `docs/srs/SRS.md` (draft). Decisions: `docs/DECISIONS.md` (D-001…D-021, all **Proposed** except D-001) plus D-022, D-023 and D-024 in `docs/PLAN.md` sections 9 and 10.
 
 ## 5. Timeline
 
-W1 = 6–12 Dec 2026 … W5 = 3–9 Jan 2027. Milestones: M1 Foundations (W1) · M2 Walking skeleton + Gate 1 pack (W2) · M3 Standalone MVPs + Gate 2 smoke test (W3) · M4 Integrated + Gate 3 chaos QA (W4) · M5 Gate 4, submitted (W5). The SRS gives gates in semester weeks; real dates still to be confirmed with Dr. Hataba (Y-01).
+W1 = 6–12 Dec 2026 … W5 = 3–9 Jan 2027. Milestones: M1 Foundations (W1) · M2 Walking skeleton + Gate 1 pack (W2) · M3 Standalone MVPs + Gate 2 smoke test (W3) · M4 Integrated + Gate 3 chaos QA (W4) · M5 Gate 4, submitted (W5). The SRS gives gates in semester weeks; the instructor gives no other dates, so the team targets are in D-024 (Gate 1 pack by 13 Dec).
 
 ## 6. Current state (update weekly)
 
 - **Week:** W1 (6 Dec). **Completed:** G-01, H-01, H-02. **In review:** Y-04, Y-05, Y-06, Y-07, O-01, G-02, T-02. **In progress:** Y-03. Exact status: `pm/PROGRESS.md`.
 - **New on 6 Dec:** instructor's Enterprise SRS v2.0 adopted as baseline (D-023, proposed). New tasks O-11, O-12, H-11, G-13, G-14, Y-15; contracts draft v0.2 (hostname, chain_steps, normalized_event, OpenAPI).
-- **Blockers:** gate dates unknown; ARB review slot not booked.
+- **Blockers:** none. Gate 1 pack (SRS, Canvas, frozen contracts) due Sun 13 Dec (D-024).
 - **Hardware:** Omar = EVE-NG + Blue LLM; Yassin = Red stack + Red LLM; Hamza = services host; Ganna = GRC/ML LLM; Ahmed = development only. No one adds hardware.
-- **Next:** O-11 + O-12 (Gate 1 pack), Y-02 contract freeze, H-03 lab, A-01, A-02.
+- **Next:** everyone reviews their draft SRS rows (Y-16, O-13, H-12, G-15, A-13) by 12 Dec; O-11 + O-12 (Gate 1 pack), Y-02 contract freeze, H-03 lab, A-01, A-02.
 
 ## 7. Key files
 

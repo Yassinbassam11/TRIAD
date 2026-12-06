@@ -38,12 +38,13 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 77 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 3 h
+**Planned effort (P0+P1): 78 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 3 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | P0 | ⬜ Not Started | W1 | 5 h | — | — |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | P0 | ⬜ Not Started | W1-W2 | 8 h | Y-02, A-01 | — |
+| [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | ⬜ Not Started | W2 | 8 h | A-02 | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | P0 | ⬜ Not Started | W2-W3 | 10 h | A-03, G-06 | — |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | ⬜ Not Started | W3 | 11 h | A-01 | — |
@@ -67,6 +68,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 ### ⚠️ Teammates waiting for my work
 
 - **A-02** → blocks O-06 (Omar), G-13 (Ganna)
+- **A-13** → blocks O-11 (Omar)
 - **A-04** → blocks G-08 (Ganna)
 - **A-05** → blocks G-07 (Ganna)
 - **A-06** → blocks G-12 (Ganna)
@@ -161,6 +163,45 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 - [ ] Red and Blue can call the API; bad payload = 422.
 - [ ] Tests: SARIF accepted; unverified finding -> 422; profile call < 500 ms.
+
+<a id="a-13"></a>
+
+### A-13 — Review and confirm my rows in the team SRS (Gate 1)
+
+| Field | Value |
+|---|---|
+| Owner | **Ahmed** |
+| Support | — |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W1 Foundations / M2 / W1 |
+| Module | DOCS |
+| Estimated effort | 1 h |
+| Depends on | None |
+| Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Review and confirm my rows in the team SRS (Gate 1)
+
+**What needs to be done.** Review and confirm my rows in the team SRS (Gate 1)
+
+**Why it is necessary.** Covers: SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Open docs/srs/SRS.md section 5 and find your rows (M01-01, M01-02, M01-04, M08-02..M08-04, M09-01, M09-03, M09-04, M10-01..M10-04, M11-01, M11-03, M12-01..M12-04, E03-01; answer OQ-04.).
+- [ ] Check each *Draft* design line against your task steps and the code you will write. Correct anything that is wrong or that you cannot explain.
+- [ ] Remove the word *Draft* from each row you confirm, and add one line if your design differs from the draft.
+- [ ] Open a small PR before Sat 12 Dec so Omar can assemble the SRS (O-11).
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
 
 <a id="a-03"></a>
 

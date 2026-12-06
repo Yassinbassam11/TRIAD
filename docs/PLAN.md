@@ -16,11 +16,11 @@
 
 | Member | Role | Own tasks | Planned hours (P0+P1) |
 |---|---|---|---|
-| **Yassin Bassam** | Team Leader & Red Team (CNC 418) | 15 | 94 h |
-| **Omar Sameh** | Blue Team - detection, AI triage, response (CNC 411) + team SRS lead | 12 | 73 h |
-| **Hamza Ahmed** | Blue Team - lab, logs, containment (CNC 411) + shared console | 11 | 75 h |
-| **Ganna Mokhtar** | AI/ML, Data & QA Lead + GRC support | 14 | 74 h |
-| **Ahmed Mohammed** | GRC Lead (CNC 419) | 12 | 77 h |
+| **Yassin Bassam** | Team Leader & Red Team (CNC 418) | 16 | 95 h |
+| **Omar Sameh** | Blue Team - detection, AI triage, response (CNC 411) + team SRS lead | 13 | 73 h |
+| **Hamza Ahmed** | Blue Team - lab, logs, containment (CNC 411) + shared console | 12 | 76 h |
+| **Ganna Mokhtar** | AI/ML, Data & QA Lead + GRC support | 15 | 75 h |
+| **Ahmed Mohammed** | GRC Lead (CNC 419) | 13 | 78 h |
 
 Red is a one-person subsystem, so Yassin's load is higher. To balance it, the Purple scenario runner (G-12) moved to Ganna, and the team SRS and Business Canvas (Gate 1) went to Omar. About 35 of Yassin's hours (Y-03 to Y-07) were already in progress or in review on 6 Dec.
 
@@ -38,7 +38,7 @@ Data flow: **GRC** publishes asset profiles → **Red** attacks by criticality a
 | Week | Dates | Goal | End-of-week checkpoint (SRS gate) |
 |---|---|---|---|
 | W1 | 06 Dec - 12 Dec | Foundations | Gate 0 done (5 Dec). SRS + Canvas drafts; contract draft v0.2 reviewed; lab and Compose base up; Red targets running; asset register + GRC API stub; LLM client ready. |
-| W2 | 13 Dec - 19 Dec | Core engines (part 1) | **Gate 1 ARB**: SRS + Canvas + frozen contracts sent and reviewed (date to confirm). Red tools + web attacks; logs flowing and normalized; regulation upload; standards KB; attack scripts started. |
+| W2 | 13 Dec - 19 Dec | Core engines (part 1) | **Gate 1**: SRS + Canvas + frozen contracts ready by Sun 13 Dec; ARB review when Dr. Hataba calls it (D-024). Red tools + web attacks; logs flowing and normalized; regulation upload; standards KB; attack scripts started. |
 | W3 | 20 Dec - 26 Dec | Core engines (part 2) + first link-up | Planner, logic/API/LLM attacks, SARIF; detection, triage, approval gate, SOAR; mapping, risk engine, BIA; first finding reaches Blue and GRC. **Gate 2** smoke test (G-13). |
 | W4 | 27 Dec - 02 Jan | Integration + evaluation | Purple scenario end to end; confusion matrix; **Gate 3** chaos tests; shared console; report drafts with ADRs. |
 | W5 | 03 Jan - 09 Jan | Finish + defend | **Gate 4**: videos, final reports, rehearsals with surprise inject, submission. |
@@ -47,11 +47,11 @@ Data flow: **GRC** publishes asset profiles → **Red** attacks by criticality a
 
 | Member | W1 | W2 | W3 | W4 | W5 |
 |---|---|---|---|---|---|
-| Yassin | Y-01, Y-02, Y-03, Y-04, Y-05 | Y-01, Y-05, Y-06, Y-07, Y-09, Y-15 | Y-01, Y-07, Y-08, Y-09, Y-10, Y-11, Y-15 | Y-01, Y-11, Y-12, Y-13 | Y-01, Y-13, Y-14 |
-| Omar | O-01, O-02, O-11, O-12 | O-02, O-03, O-11, O-12 | O-02, O-03, O-04, O-05, O-06 | O-06, O-07, O-08, O-09, O-10 | O-10 |
-| Hamza | H-01, H-02, H-03 | H-03, H-04, H-05, H-06 | H-06, H-07, H-08, H-11 | H-07, H-09, H-10, H-11 | H-10 |
-| Ganna | G-01, G-02 | G-03, G-06 | G-03, G-04, G-07, G-13, G-14 | G-05, G-08, G-09, G-10, G-12 | G-11 |
-| Ahmed | A-01, A-02 | A-02, A-03, A-04 | A-04, A-05, A-06, A-07 | A-06, A-08, A-09, A-10, A-11 | A-11, A-12 |
+| Yassin | Y-01, Y-02, Y-03, Y-04, Y-05, Y-16 | Y-01, Y-05, Y-06, Y-07, Y-09, Y-15 | Y-01, Y-07, Y-08, Y-09, Y-10, Y-11, Y-15 | Y-01, Y-11, Y-12, Y-13 | Y-01, Y-13, Y-14 |
+| Omar | O-01, O-02, O-11, O-12, O-13 | O-02, O-03, O-11, O-12 | O-02, O-03, O-04, O-05, O-06 | O-06, O-07, O-08, O-09, O-10 | O-10 |
+| Hamza | H-01, H-02, H-03, H-12 | H-03, H-04, H-05, H-06 | H-06, H-07, H-08, H-11 | H-07, H-09, H-10, H-11 | H-10 |
+| Ganna | G-01, G-02, G-15 | G-03, G-06 | G-03, G-04, G-07, G-13, G-14 | G-05, G-08, G-09, G-10, G-12 | G-11 |
+| Ahmed | A-01, A-02, A-13 | A-02, A-03, A-04 | A-04, A-05, A-06, A-07 | A-06, A-08, A-09, A-10, A-11 | A-11, A-12 |
 
 **Priority:** P0 = must do · P1 = needed for full marks · P2 = stretch (not in planned hours). SRS P0/P1 = our P0/P1; SRS P2/P3 = our P2, except E05-01 FinOps and E07-01 trace view, planned as P1.  
 **Status:** Not Started · In Progress · In Review · Blocked · Completed.
@@ -341,14 +341,11 @@ Every SRS feature ID, gate and open question is now a requirement ID in `docs/re
 
 ### 10.2 Gates and our calendar
 
-The SRS uses semester weeks (Gate 1 = week 4, Gate 2 = week 9, Gate 3 = week 12, Gate 4 = final week). Our plan runs 6 Dec - 9 Jan, so we map the gates onto our weeks: Gate 0 = done (H-01, 5 Dec), Gate 1 = W2, Gate 2 = end W3, Gate 3 = end W4, Gate 4 = W5. **Yassin must confirm the real Gate 1 date and the ARB slot with Dr. Hataba (Y-01).** If Gate 1 is earlier than W2, O-11 and O-12 move to the front of everyone's W1 work.
+The SRS uses semester weeks (Gate 1 = week 4, Gate 2 = week 9, Gate 3 = week 12, Gate 4 = final week). Dr. Hataba will not give more information, so the team set its own targets (D-024): Gate 0 = done (H-01, 5 Dec), **Gate 1 pack ready by Sun 13 Dec**, Gate 2 = end W3, Gate 3 = end W4, Gate 4 = W5. We present the Gate 1 review whenever he calls it.
 
-### 10.3 Questions for Dr. Hataba (add to Y-01)
+### 10.3 Open points decided by the team
 
-1. Real dates for Gates 1-4 and the ARB review slot.
-2. Is OpenAPI 3.1 acceptable, or must the frozen contract be OpenAPI 3.0.x?
-3. M10-01 lists five ISRM methods. Is a lighter plug-in for CRAMM, MEHARI and EBIOS enough, or are all five expected in full?
-4. Format and length of the team SRS document (one shared SRS, or one per course?).
+The SRS leaves four points open and no extra input from the instructor is expected, so the team decided them in D-024 (section 10.5).
 
 ### 10.4 Decision D-023 - Adopt the Enterprise SRS as the engineering baseline
 
@@ -356,3 +353,14 @@ The SRS uses semester weeks (Gate 1 = week 4, Gate 2 = week 9, Gate 3 = week 12,
 - **Context:** The instructor asked every team to adopt SRS v2.0 as its baseline and to trace every feature ID to the rubric.
 - **Choice:** Keep the D-022 plan and roles. Add the SRS IDs to the requirement registry; add tasks O-11, O-12, H-11, G-13, G-14, Y-15; update contracts to v0.2 (hostname, chain_steps, normalized event, OpenAPI); implement all five ISRM methods (reverses the "two plug-ins" part of D-022); bring back a Red Operator page inside the shared console.
 - **Consequences:** Planned hours rise from 358 h to 393 h. Contract changes are additive except `hostname`, which is now required (examples and mocks updated). Y-02 freezes v1.0 at Gate 1.
+
+### 10.5 Decision D-024 - Team decisions on the open SRS points
+
+- **Date / author:** 2026-12-06, Yassin with the team (with AI assistance). **Status:** Accepted by the team leader.
+- **Context:** The SRS leaves the gate dates, the OpenAPI version, the depth of the ISRM methods and the SRS format open. Dr. Hataba will not provide more information, so the team decides and records the reasons for the oral defense.
+- **Choice:**
+  1. **Gate dates:** Gate 1 pack (SRS, Canvas, frozen contracts) ready by Sun 13 Dec; Gate 2 = end W3; Gate 3 = end W4; Gate 4 = W5. Reason: the real dates are unknown, so being ready early is the safe choice.
+  2. **OpenAPI version:** keep OpenAPI 3.1 (`contracts/openapi.json`). Reason: it is the current OpenAPI 3.x release, FastAPI produces it by default, and it uses the same JSON Schema 2020-12 dialect as our schema files, so there is one copy of each schema. If a 3.0 copy is ever required, it can be converted in about 1-2 hours.
+  3. **ISRM methods:** all five SRS methods behind one interface: ISO 27005 / NIST SP 800-30 and OCTAVE Allegro in full; CRAMM, MEHARI and EBIOS RM as lighter plug-ins (A-05). Reason: matches the SRS wording exactly.
+  4. **SRS format:** one shared team SRS (`docs/srs/SRS.md`) with a clearly marked section per course. Reason: same shape as the instructor's SRS, and each course stays easy to grade.
+- **Consequences:** Y-01 no longer waits for instructor answers. Every feature row of the team SRS now has a draft design; five 1-hour review tasks (Y-16, O-13, H-12, G-15, A-13) make each owner check and own their rows by Sat 12 Dec, and O-11 drops from 6 h to 5 h. Planned hours: 393 h -> 397 h.
