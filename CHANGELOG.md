@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-07 — infra — DC01 verified, Windows event fixtures, clean baseline (H-03, Windows part by Omar)
+
+- DC01 scripts 02, 03, 04 run; `06_verify.ps1` 4 × PASS (TicketEncryptionType 0x12). Evidence: `docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md` + screenshot.
+- `tests/fixtures/windows/`: 335 Security + 18 Sysmon events from DC01 (`07_export_events.ps1 -Label h03-verify`) for parsers (H-06) and the dataset (G-03). No NTLM 4625/4776 sample yet.
+- `02_dc_populate.ps1`: a rejected password no longer leaves a broken account that a re-run skips. README: traps for this, DC01-only client actions, and copying exports out of DC01 via `qemu-nbd`.
+
 ### 2026-12-06 — infra — Windows AD kit + EVE-NG host and DC01 progress (H-03, Windows part by Omar)
 
 - `lab/windows/`: seven PowerShell scripts + README that build `horusmart.lab` (DC01, optional WS01). Script 01 tested on EVE; 02–07 not run yet.
