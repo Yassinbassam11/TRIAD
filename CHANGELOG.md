@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-07 — docs — Hamza's SRS rows confirmed (H-12)
+
+- `docs/srs/SRS.md`: M01-06, M05-01..M05-04, M07-01 and E04-01 confirmed (no *Draft*); M05-01 names the syslog ports and the FortiGate KVM build, M05-04 the `labels` rule (DEP-02), M07-01 maps Block IP / Isolate Host / Disable User to drivers; OQ-03 confirmed. E08-01 stays *Draft* (shared with Ganna and Yassin).
+- `docs/lab/LAB_SETUP.md` section 6: auditd rules for systemd unit changes and outbound IPv4/IPv6 `connect` calls (SRS M05-03).
+
 ### 2026-12-06 — infra — Windows AD kit + EVE-NG host and DC01 progress (H-03, Windows part by Omar)
 
 - `lab/windows/`: seven PowerShell scripts + README that build `horusmart.lab` (DC01, optional WS01). Script 01 tested on EVE; 02–07 not run yet.

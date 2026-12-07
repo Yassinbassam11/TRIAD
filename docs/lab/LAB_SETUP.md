@@ -118,7 +118,17 @@ EVE-NG image folders, upload and install steps: [EVE_IMAGES.md](EVE_IMAGES.md).
 -w /etc/cron.d/ -p wa -k cron
 -w /var/spool/cron/ -p wa -k cron
 -a always,exit -F arch=b64 -S setuid -S setgid -k privesc
+# systemd persistence (SRS M05-03): new or changed unit files
+-w /etc/systemd/system/ -p wa -k systemd
+-w /usr/lib/systemd/system/ -p wa -k systemd
+# outbound connections (SRS M05-03); the normalizer keeps remote address and process
+-a always,exit -F arch=b64 -S connect -F a2=16 -k outbound
+-a always,exit -F arch=b64 -S connect -F a2=28 -k outbound
 ```
+
+`a2` is the address length passed to `connect`: 16 is IPv4 and 28 is IPv6, so local Unix-socket calls (most of
+the noise) are not logged. If the log is still too large, add `-F auid>=1000 -F auid!=unset` to keep only
+connections started by logged-in users.
 
 Apply with `sudo augenrules --load`; check with `sudo auditctl -l`.
 
