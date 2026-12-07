@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 TRIAD is a five-student E-JUST capstone: a Red agent (CNC 418), a Blue pipeline (CNC 411) and a GRC platform (CNC 419), each graded separately, plus an optional integration bonus. The repo is early: much of the layout is still READMEs and plans, so check that code exists before relying on a documented module or `make` target.
 
-Start with [AI_CONTEXT.md](AI_CONTEXT.md) (state, team, architecture summary) and [CONTRIBUTING.md](CONTRIBUTING.md) (workflow, Definition of Done).
+Start with [AI_CONTEXT.md](AI_CONTEXT.md) (state, team, architecture summary; section 6 has the current state, including the lab) and [CONTRIBUTING.md](CONTRIBUTING.md) (workflow, Definition of Done).
 
 ## Rules (non-negotiable)
 
@@ -44,7 +44,7 @@ CI runs from `.github/workflows/ci.yml` on every PR. `pm-generate.yml` is manual
 ## Architecture
 
 - Python (3.11+, CI uses 3.12), FastAPI, Pydantic v2, PostgreSQL 16 + pgvector (schemas `red`/`blue`/`grc`/`common`), Streamlit console.
-- Red, Blue and GRC are separate services. They talk only through REST contracts with a shared envelope (outbox, idempotent consumers, dead-letter, stale-context mode).
+- Red, Blue and GRC are separate services. They talk only through REST contracts with a shared envelope: plain REST with retry, duplicate check (idempotent consumers), dead-letter and stale-context mode. No outbox, no Redis (D-022).
 - The AI proposes; deterministic code decides. LLM output is schema-validated, and every finding, detection, mapping and action passes a deterministic check or human approval.
 - Validate external input with `triad_common` models. Call LLMs only through `triad_common.llm` with a JSON schema.
 - Log decisions with their reasons. No hard-coded secrets, IPs or paths outside config (the Red allowlist is the exception).

@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-07 — docs — AI_CONTEXT current state and CLAUDE.md transport line
+
+- `AI_CONTEXT.md` §6: statuses as of 7 Dec and the lab state (EVE-NG host, DC01 promoted); lab files added to §7.
+- `CLAUDE.md`: transport line now matches D-022 (no outbox, no Redis).
+
 ### 2026-12-06 — infra — Windows AD kit + EVE-NG host and DC01 progress (H-03, Windows part by Omar)
 
 - `lab/windows/`: seven PowerShell scripts + README that build `horusmart.lab` (DC01, optional WS01). Script 01 tested on EVE; 02–07 not run yet.

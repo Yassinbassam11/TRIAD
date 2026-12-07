@@ -52,7 +52,8 @@ W1 = 6–12 Dec 2026 … W5 = 3–9 Jan 2027. Milestones: M1 Foundations (W1) ·
 
 ## 6. Current state (update weekly)
 
-- **Week:** W1 (6 Dec). **Completed:** G-01, H-01, H-02. **In review:** Y-04, Y-05, Y-06, Y-07, O-01, G-02, T-02. **In progress:** Y-03. Exact status: `pm/PROGRESS.md`.
+- **Week:** W1 (7 Dec). **Completed:** O-01, G-01, H-01, H-02. **In review:** Y-04, Y-05, Y-06, Y-07, Y-08, Y-16, G-02, T-02. **In progress:** Y-03, H-03. Exact status: `pm/PROGRESS.md`.
+- **Lab (H-03, 7 Dec):** EVE-NG CE 6.2.0-4 runs on Omar's laptop (VMware Workstation 17 Player until the Pro download is approved; EVE on VMware NAT, reachable from that laptop only). Windows Server 2022 Evaluation image is in EVE; **DC01 is promoted** (`horusmart.lab`, 10.10.20.10, isolated bridge network `lab-internal`). Next: `lab/windows` scripts 02–07, then OPNsense/Ubuntu/Kali/FortiGate images with Hamza. Disk allows DC01 only (no WS01). The laptop runs in lab mode (Hyper-V off), so Docker Desktop does not run there. Check clocks against UTC before runs (EVE came up 2 h fast). Notes: `lab/windows/README.md`, `docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md`.
 - **New on 6 Dec:** instructor's Enterprise SRS v2.0 adopted as baseline (D-023, proposed). New tasks O-11, O-12, H-11, G-13, G-14, Y-15; contracts draft v0.2 (hostname, chain_steps, normalized_event, OpenAPI).
 - **Blockers:** none. Gate 1 pack (SRS, Canvas, frozen contracts) due Sun 13 Dec (D-024).
 - **Hardware:** Omar = EVE-NG + Blue LLM; Yassin = Red stack + Red LLM; Hamza = services host; Ganna = GRC/ML LLM; Ahmed = development only. No one adds hardware.
@@ -67,6 +68,7 @@ W1 = 6–12 Dec 2026 … W5 = 3–9 Jan 2027. Milestones: M1 Foundations (W1) ·
 | Requirements + coverage (handout + SRS IDs) | `docs/requirements.yaml`, `docs/REQUIREMENTS.md` |
 | Contracts | `contracts/schemas/`, `contracts/openapi.json`, `docs/integration/CONTRACTS.md`, `CONVENTIONS.md` |
 | Team SRS + Canvas (Gate 1) | `docs/srs/SRS.md`, `docs/srs/BUSINESS_CANVAS.md` |
+| Lab (EVE-NG, images, Windows AD kit) | `docs/lab/LAB_SETUP.md`, `docs/lab/EVE_IMAGES.md`, `lab/windows/README.md` |
 | Tests/evaluation | `docs/TESTING.md` |
 | Risks | `pm/RISKS.md` |
 
