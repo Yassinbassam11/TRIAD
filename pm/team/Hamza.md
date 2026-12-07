@@ -49,7 +49,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | P0 | ✅ Completed | W1 | 3 h | — | — |
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | P0 | ✅ Completed | W1 | 6 h | — | — |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | P0 | 🟦 In Progress | W1-W2 | 12 h | H-02 | — |
-| [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
+| [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | ⬜ Not Started | W2 | 6 h | H-03 | — |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | ⬜ Not Started | W2 | 6 h | H-03 | — |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | ⬜ Not Started | W2-W3 | 10 h | H-05, Y-02 | — |
@@ -206,13 +206,13 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #26 |
 | Completion evidence | — |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
