@@ -172,7 +172,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-02](../TASKS.md#h-02) |
 | Requirements | 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #23 |
-| Completion evidence | — |
+| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Still open: OPNsense, Ubuntu, Kali, FortiGate images. |
 
 **Objective.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 

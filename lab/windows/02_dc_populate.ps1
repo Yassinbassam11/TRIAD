@@ -39,9 +39,18 @@ foreach ($ou in @(
 function New-LabUser {
   param([string]$Sam,[string]$Given,[string]$Sur,[string]$Ou,[securestring]$Password,[string]$Desc)
   if (Get-ADUser -Filter "SamAccountName -eq '$Sam'" -ErrorAction SilentlyContinue) { Write-Host "skip $Sam (exists)"; return }
-  New-ADUser -SamAccountName $Sam -Name "$Given $Sur" -GivenName $Given -Surname $Sur `
-    -UserPrincipalName "$Sam@$UpnSuffix" -Path $Ou -AccountPassword $Password -Enabled $true `
-    -PasswordNeverExpires $true -Description $Desc
+  try {
+    New-ADUser -SamAccountName $Sam -Name "$Given $Sur" -GivenName $Given -Surname $Sur `
+      -UserPrincipalName "$Sam@$UpnSuffix" -Path $Ou -AccountPassword $Password -Enabled $true `
+      -PasswordNeverExpires $true -Description $Desc
+  } catch {
+    # A rejected password can leave a disabled account without a password behind. A re-run would then
+    # "skip (exists)" it, so remove it here and stop, and the next run creates it cleanly.
+    $left = Get-ADUser -Filter "SamAccountName -eq '$Sam'" -ErrorAction SilentlyContinue
+    if ($left) { Remove-ADUser -Identity $left -Confirm:$false; Write-Warning "removed half-created account $Sam" }
+    throw "Could not create $Sam (check the password: 7+ characters, 3 of upper/lower/digit/symbol, " +
+      "no part of the account name). Fix it and run the script again. Error: $($_.Exception.Message)"
+  }
   Write-Host "user created: $Sam"
 }
 

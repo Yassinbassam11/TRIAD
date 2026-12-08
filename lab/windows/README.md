@@ -107,5 +107,11 @@ Save the `06_verify.ps1` output and the GPMC screenshot under `docs/evidence/lab
 - **Lockout policy:** keep the domain lockout threshold at 0, or the spraying scenario (O-02) locks out staff and pollutes the dataset. `02` prints the current value.
 - **RC4 (2026 change):** after the CVE-2026-20833 hardening, DCs issue AES-only tickets to accounts without an explicit `msDS-SupportedEncryptionTypes`. The script sets `0x1C` (RC4 + AES) on the three SPN accounts: normal clients get AES (`0x12`), an attack tool that asks for RC4 gets `0x17`. That downgrade is what `WIN-KERB-001` detects. State this in the 411 report as "a legacy service still allows RC4", which is a realistic misconfiguration.
 - **Non-English Windows:** `auditpol` subcategory names are localized. Install the English (US) edition, or switch to the GUID form.
+- **Rejected password in 02:** if the domain rejects a password (7+ characters, 3 of upper/lower/digit/symbol, no part of the account name), `02` removes the half-created account and stops. Choose a valid password and run it again; existing users are skipped and keep their passwords.
+- **No WS01, client actions on DC01 itself:** this works for `06_verify.ps1` (failed logon shows as 4771 only, no 4625/4776). For an NTLM failed-logon sample, use Kali in O-02.
+- **Getting exports out of DC01** (no network to the host, on purpose): shut DC01 down from Windows, then on EVE:
+  `modprobe nbd max_part=8; qemu-nbd -r -c /dev/nbd0 /opt/unetlab/tmp/0/<lab-id>/<node-id>/hda.qcow2; mount -o ro /dev/nbd0p2 /mnt/dc01`,
+  copy `/mnt/dc01/TRIAD/export/*.jsonl` to `/root/`, then `umount /mnt/dc01; qemu-nbd -d /dev/nbd0` **before** starting DC01 again.
+  On the host: `cd <target folder>; scp 'root@<EVE-IP>:/root/dc01-export/*.jsonl' .` (a target ending in `\"` breaks on Windows).
 - **Time:** both VMs are set to UTC. Blue's MTTD maths assume it (CONVENTIONS §2).
 - **Never-block list:** `da_admin` and `DC01` must be on the policy-gate never-block list (O-05).
