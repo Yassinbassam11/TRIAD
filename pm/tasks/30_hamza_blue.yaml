@@ -108,7 +108,9 @@
   - Omar can run all three attack scripts; logs are produced on each host.
   issue: ''
   pr: '#23'
-  evidence: ''
+  evidence: 'Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/,
+    clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md.
+    Still open: OPNsense, Ubuntu, Kali, FortiGate images.'
 - id: H-04
   title: FortiGate-VM (Cisco ASAv only if hardware allows)
   owner: Hamza

@@ -43,7 +43,7 @@ Rules:
 | [Y-01](#y-01) | Kick-off, instructor questions, weekly sync | Yassin | — | P0 | ⬜ Not Started | W1-W5 | M5 | 6 h | — | — | — |
 | [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 3 h | — | — | PR #9 merged 2026-12-05 with all 5 CI checks green; CI also  |
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 6 h | — | — | PR #10 merged 2026-12-05, CI green on main (bda25d2). docs/e |
-| [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | — | P0 | 🟦 In Progress | W1-W2 | M2 | 12 h | H-02 | — | — |
+| [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | — | P0 | 🟦 In Progress | W1-W2 | M2 | 12 h | H-02 | — | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4 |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | — | P1 | ⬜ Not Started | W2 | M2 | 6 h | H-03 | — | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | H-07 | — | — |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | 🟨 In Review | W1 | M1 | 4 h | Y-02 | — | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), m |
@@ -432,7 +432,7 @@ Rules:
 | Depends on | [H-02](#h-02) |
 | Requirements | 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #23 |
-| Completion evidence | — |
+| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Still open: OPNsense, Ubuntu, Kali, FortiGate images. |
 
 **Objective.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 

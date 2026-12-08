@@ -9,6 +9,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/srs/SRS.md`: M01-06, M05-01..M05-04, M07-01 and E04-01 confirmed (no *Draft*); M05-01 names the syslog ports and the FortiGate KVM build, M05-04 the `labels` rule (DEP-02), M07-01 maps Block IP / Isolate Host / Disable User to drivers; OQ-03 confirmed. E08-01 stays *Draft* (shared with Ganna and Yassin).
 - `docs/lab/LAB_SETUP.md` section 6: auditd rules for systemd unit changes and outbound IPv4/IPv6 `connect` calls (SRS M05-03).
+### 2026-12-07 — infra — DC01 verified, Windows event fixtures, clean baseline (H-03, Windows part by Omar)
+
+- DC01 scripts 02, 03, 04 run; `06_verify.ps1` 4 × PASS (TicketEncryptionType 0x12). Evidence: `docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md` + screenshot.
+- `tests/fixtures/windows/`: 335 Security + 18 Sysmon events from DC01 (`07_export_events.ps1 -Label h03-verify`) for parsers (H-06) and the dataset (G-03). No NTLM 4625/4776 sample yet.
+- `02_dc_populate.ps1`: a rejected password no longer leaves a broken account that a re-run skips. README: traps for this, DC01-only client actions, and copying exports out of DC01 via `qemu-nbd`.
 
 ### 2026-12-06 — infra — Windows AD kit + EVE-NG host and DC01 progress (H-03, Windows part by Omar)
 
