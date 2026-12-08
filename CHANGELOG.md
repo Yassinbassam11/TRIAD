@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-08 — feature — Log collection path: Fluent Bit -> /ingest/raw -> blue.raw_events (H-05, part 1)
+
+- `services/blue`: first Blue code. `POST /ingest/raw` (port 8090) checks the `X-Ingest-Token` and the tag (`<source>.<host>`, source from `normalized_event.source`), rejects bad batches with 422 and stores each record unchanged in `blue.raw_events` (owned by `blue_svc`). `GET /ingest/stats` shows events per source. 20 unit tests.
+- `docker-compose.yml`: `fluent-bit` aggregator (4.0.14, profile `blue`) for OPNsense/Suricata syslog on 5514 and FortiGate on 5515, bound to `PLATFORM_BIND_IP`; `blue-api` healthcheck. New `.env` setting `INGEST_TOKEN`.
+- `lab/collectors/`: aggregator, DC01 (Security + Sysmon) and LNX-APP01 (auth, syslog, auditd) configs + README. `scripts/lab/send_test_events.py` sends synthetic syslog and the DC01 fixtures. Evidence: `docs/evidence/blue/2026-12-08_h05-ingest-local_services-host.txt`. Lab agents not installed yet (needs H-03).
+
 ### 2026-12-07 — docs — Hamza's SRS rows confirmed (H-12)
 
 - `docs/srs/SRS.md`: M01-06, M05-01..M05-04, M07-01 and E04-01 confirmed (no *Draft*); M05-01 names the syslog ports and the FortiGate KVM build, M05-04 the `labels` rule (DEP-02), M07-01 maps Block IP / Isolate Host / Disable User to drivers; OQ-03 confirmed. E08-01 stays *Draft* (shared with Ganna and Yassin).

@@ -51,7 +51,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | P0 | 🟦 In Progress | W1-W2 | 12 h | H-02 | — |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | ⬜ Not Started | W2 | 6 h | H-03 | — |
-| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | ⬜ Not Started | W2 | 6 h | H-03 | — |
+| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | 🟦 In Progress | W2 | 6 h | H-03 | — |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | ⬜ Not Started | W2-W3 | 10 h | H-05, Y-02 | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | P0 | ⬜ Not Started | W3-W4 | 10 h | H-06 | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | ⬜ Not Started | W3 | 5 h | Y-02 | — |
@@ -282,7 +282,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | BLUE |
 | Estimated effort | 6 h |

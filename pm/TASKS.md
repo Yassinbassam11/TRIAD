@@ -62,7 +62,7 @@ Rules:
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | ⬜ Not Started | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | — |
 | [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | Yassin | — | P2 | ⬜ Not Started | W4 | M4 | 4 h | Y-11 | — | — |
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | Yassin | — | P1 | ⬜ Not Started | W2-W3 | M3 | 4 h | Y-06, Y-07 | — | — |
-| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | — | P0 | ⬜ Not Started | W2 | M2 | 6 h | H-03 | — | — |
+| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | — | P0 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | — |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | ⬜ Not Started | W2-W3 | M3 | 10 h | H-05, Y-02 | — | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | — | P0 | ⬜ Not Started | W3-W4 | M4 | 10 h | H-06 | — | — |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ⬜ Not Started | W1-W3 | M3 | 10 h | H-03 | — | — |
@@ -1179,7 +1179,7 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | BLUE |
 | Estimated effort | 6 h |

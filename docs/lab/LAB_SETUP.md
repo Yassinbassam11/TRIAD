@@ -141,6 +141,9 @@ Apply with `sudo augenrules --load`; check with `sudo auditctl -l`.
 | Cisco ASA | syslog | 5516 |
 | Fluent Bit agents → blue-api | HTTP(S) `/ingest/raw` | 8090 |
 
+Configs, tag rules and install steps: [lab/collectors/README.md](../../lab/collectors/README.md). Every request carries
+`X-Ingest-Token` (`INGEST_TOKEN` in `.env`).
+
 ## 8. Preflight checks (H-02, final re-run in H-09)
 
 `python scripts/preflight.py` (or `make preflight`) runs P1, P2, P5, P6 and P8 plus the D-004 role and pgvector checks.
