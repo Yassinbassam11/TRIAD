@@ -63,7 +63,7 @@ Completed effort: 18 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 4 | 2 | 8 | 0 | 60 |
+| 74 | 4 | 2 | 9 | 0 | 59 |
 
 ## Progress per team member
 
@@ -72,7 +72,7 @@ Completed effort: 18 h of 397 h.
 | [Yassin Bassam](team/Yassin.md) | 95 h | 0 h | ░░░░░░░░░░ 0% | 21 | 0 | 1 | 7 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 0 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 1 | 0 | 0 | 0 h |
+| [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 1 | 1 | 0 | 0 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 0 h | ░░░░░░░░░░ 0% | 13 | 0 | 0 | 0 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 79 h).
@@ -126,7 +126,7 @@ Completed effort: 18 h of 397 h.
 | Y-16 Review and confirm my rows in the team SRS (Gate 1) | Yassin | 🟨 In Review | W1 | O-11 (Omar) |
 | O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | ⬜ Not Started | W1-W3 | G-03 (Ganna) |
 | H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | 🟦 In Progress | W1-W2 | O-02 (Omar) |
-| H-12 Review and confirm my rows in the team SRS (Gate 1) | Hamza | ⬜ Not Started | W1 | O-11 (Omar) |
+| H-12 Review and confirm my rows in the team SRS (Gate 1) | Hamza | 🟨 In Review | W1 | O-11 (Omar) |
 | G-02 Mock peer services + example payloads | Ganna | 🟨 In Review | W1 | H-11 (Hamza) |
 | G-15 Review and confirm my rows in the team SRS (Gate 1) | Ganna | ⬜ Not Started | W1 | O-11 (Omar) |
 | A-13 Review and confirm my rows in the team SRS (Gate 1) | Ahmed | ⬜ Not Started | W1 | O-11 (Omar) |
@@ -147,7 +147,6 @@ Completed effort: 18 h of 397 h.
 - [ ] **A-01** HorusMart synthetic enterprise (assets = real lab machines) — Ahmed (P0, W1)
 - [ ] **A-13** Review and confirm my rows in the team SRS (Gate 1) — Ahmed (P0, W1)
 - [ ] **G-15** Review and confirm my rows in the team SRS (Gate 1) — Ganna (P0, W1)
-- [ ] **H-12** Review and confirm my rows in the team SRS (Gate 1) — Hamza (P0, W1)
 - [ ] **O-12** Business Model Canvas (one page) with AI FinOps costs for Gate 1 — Omar (P0, W1-W2)
 - [ ] **O-13** Review and confirm my rows in the team SRS (Gate 1) — Omar (P0, W1)
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
@@ -168,6 +167,7 @@ Completed effort: 18 h of 397 h.
 - 🟨 **Y-16** Review and confirm my rows in the team SRS (Gate 1) — Yassin — In Review
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
+- 🟨 **H-12** Review and confirm my rows in the team SRS (Gate 1) — Hamza — In Review
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
 
 <!-- AUTO:END -->
