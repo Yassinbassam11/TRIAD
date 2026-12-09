@@ -1,0 +1,106 @@
+"""H-06: firewall, IDS, DNS and Linux lines -> normalized_event.
+
+Synthetic lines written in each product's log format (no real logs yet: the lab hosts come with H-03).
+Replace or extend them with real lines once the lab sends logs (H-05).
+"""
+
+import json
+from pathlib import Path
+
+import pytest
+from blue.normalize.linux import sockaddr
+from blue.normalize.pipeline import normalize
+from jsonschema import Draft202012Validator
+
+pytestmark = pytest.mark.unit
+ROOT = Path(__file__).resolve().parents[3]
+VALIDATOR = Draft202012Validator(
+    json.loads((ROOT / "contracts/schemas/normalized_event.schema.json").read_text(encoding="utf-8")))
+
+FILTERLOG = ('<134>1 2026-12-08T10:00:00.120Z opnsense.horusmart.lab filterlog 4321 - [meta sequenceId="1"] '
+             "96,,,b7e1,vtnet2,match,block,in,4,0x0,,64,0,0,DF,6,tcp,60,10.10.30.50,10.10.20.10,51234,445,0,S,1,,64240,,mss")
+SURICATA = ('<33>1 2026-12-08T10:00:01.000Z opnsense.horusmart.lab suricata 999 - [meta sequenceId="2"] '
+            "[1:9000001:1] TRIAD TEST synthetic alert [Classification: Misc activity] [Priority: 3] "
+            "{TCP} 10.10.30.50:40000 -> 10.10.20.30:22")
+UNBOUND = ('<30>1 2026-12-08T10:00:02.000Z opnsense.horusmart.lab unbound 77 - [meta sequenceId="3"] '
+           "[77:0] info: 10.10.20.10 aGVsbG8.tunnel.example. TXT IN")
+FORTIGATE = ('<189>date=2026-12-08 time=10:00:03 devname="FGT-LAB" devid="FGVMEV0000000000" logid="0000000013" '
+             'type="traffic" subtype="forward" level="notice" srcip=10.10.30.50 srcport=40001 dstip=10.10.10.20 '
+             'dstport=80 action="deny" policyid=0 service="HTTP"')
+AUTH_FAIL = ("2026-12-08T10:00:04.123456+00:00 lnx-app01 sshd[1201]: Failed password for invalid user admin "
+             "from 10.10.30.50 port 51515 ssh2")
+SUDO = ("2026-12-08T10:00:05.000000+00:00 lnx-app01 sudo:   webadm : TTY=pts/0 ; PWD=/home/webadm ; USER=root ; "
+        "COMMAND=/usr/bin/id")
+AUDIT_SYSCALL = ('type=SYSCALL msg=audit(1796724006.250:812): arch=c000003e syscall=42 success=no exit=-115 '
+                 'a0=3 a1=7ffd a2=10 a3=0 items=0 ppid=1180 pid=1201 auid=1001 uid=1001 gid=1001 tty=pts0 ses=3 '
+                 'comm="curl" exe="/usr/bin/curl" key="outbound"\x1dAUID="webadm" UID="webadm"')
+AUDIT_SOCKADDR = "type=SOCKADDR msg=audit(1796724006.250:812): saddr=020001BB0A0A1E320000000000000000"
+
+
+def run(source: str, host: str, key: str, line: str) -> dict:
+    event = normalize(source, host, {key: line, "collected_at": "2026-12-08T10:00:09Z"})
+    assert event is not None
+    assert [e.message for e in VALIDATOR.iter_errors(event)] == []
+    return event
+
+
+def test_opnsense_filterlog_block():
+    e = run("opnsense", "syslog", "message", FILTERLOG)
+    assert (e["source"], e["host_id"], e["action"]) == ("opnsense", "OPNSENSE", "deny")
+    assert (e["src_ip"], e["dst_ip"], e["src_port"], e["dst_port"]) == ("10.10.30.50", "10.10.20.10", 51234, 445)
+    assert e["timestamp_utc"] == "2026-12-08T10:00:00.120Z"
+
+
+def test_suricata_alert_from_the_opnsense_stream():
+    e = run("opnsense", "syslog", "message", SURICATA)
+    assert (e["source"], e["action"], e["event_code"]) == ("suricata", "ids_alert", "9000001")
+    assert e["rule_name"] == "TRIAD TEST synthetic alert"
+    assert (e["src_ip"], e["dst_ip"], e["dst_port"]) == ("10.10.30.50", "10.10.20.30", 22)
+
+
+def test_unbound_dns_query():
+    e = run("opnsense", "syslog", "message", UNBOUND)
+    assert (e["action"], e["event_code"], e["src_ip"]) == ("dns_query", "TXT", "10.10.20.10")
+    assert e["dns_query"] == "aGVsbG8.tunnel.example"
+
+
+def test_fortigate_traffic_deny():
+    e = run("fortigate", "syslog", "message", FORTIGATE)
+    assert (e["host_id"], e["action"], e["event_code"]) == ("FGT-LAB", "deny", "0000000013")
+    assert (e["src_ip"], e["dst_ip"], e["dst_port"]) == ("10.10.30.50", "10.10.10.20", 80)
+    assert e["timestamp_utc"] == "2026-12-08T10:00:03.000Z"
+
+
+def test_ssh_failed_password():
+    e = run("linux_auth", "lnx-app01", "log", AUTH_FAIL)
+    assert (e["host_id"], e["action"], e["user"], e["src_ip"]) == ("LNX-APP01", "logon_failure", "admin", "10.10.30.50")
+    assert e["mitre_hint"] == "T1110"
+
+
+def test_sudo_command():
+    e = run("linux_auth", "lnx-app01", "log", SUDO)
+    assert (e["action"], e["user"], e["process"]) == ("sudo_command", "webadm", "/usr/bin/id")
+
+
+def test_auditd_outbound_connect_and_its_address():
+    syscall = run("auditd", "lnx-app01", "log", AUDIT_SYSCALL)
+    assert (syscall["action"], syscall["process"], syscall["user"]) == ("network_connect", "/usr/bin/curl", "webadm")
+    assert syscall["timestamp_utc"] == "2026-12-08T10:00:06.250Z"
+    address = run("auditd", "lnx-app01", "log", AUDIT_SOCKADDR)
+    assert (address["dst_ip"], address["dst_port"]) == ("10.10.30.50", 443)
+
+
+def test_sockaddr_ignores_unix_sockets():
+    assert sockaddr("01002F72756E") == (None, None)
+    assert sockaddr("zz") == (None, None)
+
+
+@pytest.mark.parametrize("source, key, line", [
+    ("opnsense", "message", "not syslog at all"),
+    ("fortigate", "message", "<189>hello world"),
+    ("linux_auth", "log", "Dec  8 10:00:00 lnx-app01 sshd[1]: old RFC 3164 format"),
+    ("auditd", "log", "type=SYSCALL without msg"),
+    ("opnsense", "message", 42),
+])
+def test_unknown_lines_are_not_guessed(source, key, line):
+    assert normalize(source, "x", {key: line}) is None

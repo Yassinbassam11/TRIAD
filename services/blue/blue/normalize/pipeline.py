@@ -7,6 +7,8 @@ only in blue.raw_events and is counted as unparsed, never guessed.
 
 from collections.abc import Callable
 
+from blue.normalize.linux import parse_auditd, parse_auth, parse_syslog
+from blue.normalize.network import parse_fortigate, parse_opnsense
 from blue.normalize.windows import parse_windows
 
 Parser = Callable[[dict, str], dict | None]
@@ -14,6 +16,12 @@ Parser = Callable[[dict, str], dict | None]
 PARSERS: dict[str, Parser] = {
     "windows_security": parse_windows,
     "sysmon": parse_windows,
+    "opnsense": parse_opnsense,     # filterlog, suricata and unbound share the OPNsense syslog stream
+    "suricata": parse_opnsense,
+    "fortigate": parse_fortigate,
+    "linux_auth": parse_auth,
+    "linux_syslog": parse_syslog,
+    "auditd": parse_auditd,
 }
 
 

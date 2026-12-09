@@ -34,5 +34,6 @@ python scripts/lab/send_test_events.py     # synthetic syslog + DC01 fixtures, t
 - **LNX-APP01:** the `fluent-bit` package from packages.fluentbit.io, `linux/fluent-bit.conf` as
   `/etc/fluent-bit/fluent-bit.conf`, `INGEST_TOKEN=<value>` in `/etc/default/fluent-bit`, `systemctl restart fluent-bit`.
 - **OPNsense / FortiGate:** remote syslog to `10.10.99.10` port 5514 / 5515 (`docs/lab/LAB_TOPOLOGY.md` section 3).
+  On OPNsense tick **RFC5424** in the remote logging target: the normalizer reads only that format.
 
 Measure the agent's CPU and RAM on DC01 for SRS M05-02 (`Get-Process fluent-bit` during an attack run).

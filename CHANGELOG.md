@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-09 — feature — Normalizer parsers for firewalls, IDS, DNS and Linux (H-06, part 2)
+
+- `services/blue/blue/normalize/network.py`: OPNsense RFC 5424 stream (filterlog allow/deny with IPs and ports, Suricata alerts with SID and signature, Unbound DNS queries) and FortiGate key=value (time from `eventtime` or date/time, `devname` as host).
+- `services/blue/blue/normalize/linux.py`: auth.log (SSH failed/accepted logons, sudo commands), syslog, and auditd (rule keys from LAB_SETUP §6 -> actions and hints; SOCKADDR -> destination IP and port).
+- Two extra fields the rules need, `dns_query` and `rule_name` (the schema allows extra fields; proposed for Y-02). Tests on synthetic lines in each vendor format; unknown formats return None.
+
 ### 2026-12-09 — feature — Normalizer core + Windows/Sysmon parser (H-06, part 1)
 
 - `services/blue/blue/normalize/`: `make_event` builds `normalized_event` records (event ID = hash of source, host and raw line; UTC with Z; `labels` only for run ID and attack stage, DEP-02); `pipeline.normalize` picks the parser by source; unknown shapes return None instead of a guess.
