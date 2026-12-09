@@ -105,7 +105,7 @@ Rules:
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | O-06 | — | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | Yassin, Hamza, Ganna, Ahmed | P0 | ⬜ Not Started | W1-W2 | M2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — | — |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | Ganna, Ahmed | P0 | ⬜ Not Started | W1-W2 | M2 | 3 h | — | — | — |
-| [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | Omar | — | P0 | ⬜ Not Started | W1 | M2 | 1 h | — | — | — |
+| [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | Omar | — | P0 | 🟨 In Review | W1 | M2 | 1 h | — | — | docs/srs/SRS.md: M01-05, M06-01, M06-03, M06-04, M07-02, M07 |
 | [Y-13](#y-13) | CNC 418 report (8-10 p), video (3-5 min), README | Yassin | — | P0 | ⬜ Not Started | W4-W5 | M5 | 11 h | Y-11 | — | — |
 | [Y-14](#y-14) | Rehearsals, defense prep and final submission (lead) | Yassin | — | P0 | ⬜ Not Started | W5 | M5 | 4 h | Y-13, O-10, A-11 | — | — |
 | [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | Yassin | — | P0 | 🟨 In Review | W1 | M2 | 1 h | — | — | — |
@@ -2848,14 +2848,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/srs/SRS.md: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03, M07-04 confirmed (no *Draft*). M07-02 tier values to be agreed with Ahmed (A-01). |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
 
