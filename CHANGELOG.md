@@ -5,6 +5,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-09 — docs — Business Model Canvas draft (O-12)
+
+- `docs/srs/BUSINESS_CANVAS.md`: all 8 blocks drafted. Block 6 uses only measured numbers from `docs/evidence/llm_benchmark.md`; token counts and hosted-API cost estimate still missing (Ganna). Blocks 2 and 8 marked for Ahmed to confirm. Revenue model marked as an assumption, no prices.
 ### 2026-12-07 — docs — Hamza's SRS rows confirmed (H-12)
 
 - `docs/srs/SRS.md`: M01-06, M05-01..M05-04, M07-01 and E04-01 confirmed (no *Draft*); M05-01 names the syslog ports and the FortiGate KVM build, M05-04 the `labels` rule (DEP-02), M07-01 maps Block IP / Isolate Host / Disable User to drivers; OQ-03 confirmed. E08-01 stays *Draft* (shared with Ganna and Yassin).
