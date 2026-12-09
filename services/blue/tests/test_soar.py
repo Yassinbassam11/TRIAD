@@ -5,7 +5,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from blue.soar.base import Action, Denied, check, protected_from_profiles
+from blue.soar.base import BLOCK_TTL_MINUTES, Action, Denied, check, protected_from_profiles
 from blue.soar.firewall import FortigateAdapter, OpnsenseAdapter
 from blue.soar.runner import run, undo
 
@@ -68,7 +68,8 @@ def opnsense(fake):
 
 
 def block(target=ATTACKER, kind="block_ip"):
-    return Action(kind=kind, target=target, reason="rule BRUTE-01 on incident INC-1", requested_by="policy-gate")
+    return Action(kind=kind, target=target, reason="rule BRUTE-01 on incident INC-1", requested_by="policy-gate",
+                  ttl_minutes=BLOCK_TTL_MINUTES if kind == "block_ip" else None)
 
 
 # ---- guard (no device involved)

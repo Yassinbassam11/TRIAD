@@ -8,7 +8,8 @@ The policy gate (O-05) decides whether to act; this package carries the action o
 | `block_ip` | `opnsense` | add IP to alias `TRIAD_BLOCK` (`/api/firewall/alias_util/add`) |
 | `block_ip` | `fortigate` | quarantine (`/api/v2/monitor/user/banned/add_users`), expires after `ttl_minutes` |
 | `isolate_host` | `opnsense` | add IP to alias `TRIAD_ISOLATE` (traffic only to/from lab-mgmt) |
-| `disable_account`, Linux `isolate_host` | part 2 | WinRM `Disable-ADAccount`, iptables over SSH |
+| `disable_account` | `ad` | WinRM to DC01: `Disable-ADAccount` / `Enable-ADAccount`, verify `(Get-ADUser).Enabled` |
+| `isolate_host` | `linux` | SSH to LNX-APP01: chain `TRIAD_ISOLATE` in INPUT and OUTPUT, drops all but loopback and lab-mgmt |
 
 ## Safety, in this order, before anything is sent
 
@@ -27,6 +28,10 @@ The policy gate (O-05) decides whether to act; this package carries the action o
   with only "Firewall: Alias: Edit" and "Diagnostics: Alias"; key and secret into `.env`.
 - FortiGate: REST API admin, trusted host 10.10.99.10/32 only, token into `.env` (H-04).
 - Export both certificates to one PEM file; path into `SOAR_CA_BUNDLE`.
+- DC01: an account for SOAR in `Account Operators` (can disable normal users, not admins); `WINRM_*` in `.env`.
+- LNX-APP01: user `triad-soar` with our SSH public key and one sudoers line (`/etc/sudoers.d/triad-soar`):
+  `triad-soar ALL=(root) NOPASSWD: /usr/sbin/iptables`. Add the host key to known_hosts first (`ssh-keyscan`),
+  unknown host keys are refused. `LINUX_SSH_*` in `.env`.
 
 ## Lab acceptance test (H-07)
 
@@ -39,8 +44,13 @@ python -m blue.soar block_ip 10.10.30.50 --adapter opnsense --by hamza --reason 
 python -m blue.soar block_ip 10.10.20.10 --adapter opnsense --by hamza --reason "never-block check" --execute  # denied
 ```
 
-Run from `services/blue` with `PYTHONPATH=.;../../libs` (Windows) or inside the `blue-api` container. Repeat with
+Same for `disable_account helpdesk01 --adapter ad` (then `kinit`/logon fails) and `isolate_host 10.10.20.30 --adapter linux`.
+For `--rollback` pass `--action-id ACT-...` from the `--execute` output. Run from `services/blue` with `PYTHONPATH=.;../../libs` (Windows) or inside the `blue-api` container. Repeat with
 `--adapter fortigate` for a DMZ target. Save the output and `SELECT * FROM blue.soar_actions` as evidence.
 
-Not done yet: an expiry job for OPNsense blocks (FortiGate expires by itself) and killing open connections (states)
-after a block; both after the first lab test.
+## Expiry
+
+`python -m blue.soar.expire --every 60` undoes every action whose `expires_at` (`ttl_minutes`: 30 for `block_ip`;
+account disable and isolation have none and stay until a human rolls them back) has passed, under the same action ID, logged as `soar-expiry`.
+
+Not done yet: killing open connections (states) after an OPNsense block; decided after the first lab test.

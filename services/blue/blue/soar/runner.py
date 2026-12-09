@@ -28,14 +28,16 @@ CREATE TABLE IF NOT EXISTS blue.soar_actions (
     requested_by text NOT NULL,
     reason       text NOT NULL,
     incident_id  text,
-    detail       text NOT NULL DEFAULT ''
+    detail       text NOT NULL DEFAULT '',
+    expires_at   timestamptz            -- set on the 'contained' row when the action has a ttl
 );
+ALTER TABLE blue.soar_actions ADD COLUMN IF NOT EXISTS expires_at timestamptz;
 CREATE INDEX IF NOT EXISTS soar_actions_action ON blue.soar_actions (action_id);
 """
 INSERT = """
 INSERT INTO blue.soar_actions
-    (action_id, step, status, kind, target, adapter, requested_by, reason, incident_id, detail)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    (action_id, step, status, kind, target, adapter, requested_by, reason, incident_id, detail, expires_at)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now() + make_interval(mins => %s))
 """
 
 
@@ -52,7 +54,8 @@ class PostgresActionLog:
     def write(self, action: Action, adapter: str, step: str, status: str, detail: str) -> None:
         with psycopg.connect(self.url) as conn:
             conn.execute(INSERT, (action.action_id, step, status, action.kind, action.target, adapter,
-                                  action.requested_by, action.reason, action.incident_id, detail[:2000]))
+                                  action.requested_by, action.reason, action.incident_id, detail[:2000],
+                                  action.ttl_minutes if status == "contained" else None))
 
 
 @dataclass(frozen=True)

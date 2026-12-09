@@ -11,6 +11,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Final
 
+BLOCK_TTL_MINUTES: Final = 30   # block_ip expires; account disable and isolation stay until a human rolls back
 KINDS: Final = frozenset({"block_ip", "isolate_host", "disable_account"})   # contract containment_action values
 
 # Hosts we may contain: lab DMZ, internal and attack networks (LAB_SETUP.md section 3). lab-mgmt is never a target.
@@ -39,7 +40,7 @@ class Action:
     reason: str                       # why: rule ID, incident, analyst note (logged)
     requested_by: str                 # "policy-gate" or the approving analyst
     incident_id: str | None = None
-    ttl_minutes: int | None = 30      # block_ip expires (ARCHITECTURE 7.2); None = until rolled back
+    ttl_minutes: int | None = None    # None = until rolled back; blocks use BLOCK_TTL_MINUTES (ARCHITECTURE 7.2)
     action_id: str = field(default_factory=lambda: f"ACT-{uuid.uuid4().hex[:12]}")
 
 
@@ -57,6 +58,11 @@ class Adapter(ABC):
 
     @abstractmethod
     def rollback(self, action: Action) -> str: ...
+
+
+def account_name(target: str) -> str:
+    """'HORUSMART\\helpdesk01' or 'helpdesk01@horusmart.lab' -> 'helpdesk01'."""
+    return target.split("\\")[-1].split("@")[0]
 
 
 def is_lab_device(url_or_host: str) -> bool:
@@ -87,7 +93,7 @@ def check(action: Action, adapter: Adapter, extra_protected: set[str] = frozense
     if not action.reason.strip() or not action.requested_by.strip():
         raise Denied("every action needs a reason and who requested it")
     if action.kind == "disable_account":
-        name = action.target.split("\\")[-1].split("@")[0]
+        name = account_name(action.target)
         if not ACCOUNT_NAME.match(name):
             raise Denied(f"not a plain account name: {action.target!r}")
         if name.lower() in NEVER_DISABLE_ACCOUNTS | extra_protected:

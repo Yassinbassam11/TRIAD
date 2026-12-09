@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-09 — feature — SOAR host adapters and expiry (H-07, part 2)
+
+- `services/blue/blue/soar/hosts.py`: `disable_account` on DC01 over WinRM (NTLM, encrypted) and `isolate_host` on LNX-APP01 with an iptables chain over SSH (key auth, unknown host keys refused, sudo for iptables only); lab-mgmt stays reachable while a host is isolated. Fixed command templates; account names are checked by the guard and again by the adapter.
+- `services/blue/blue/soar/expire.py`: rolls back actions past their `expires_at` under the same action ID (`soar-expiry`). `blue.soar_actions` gets `expires_at`; CLI `--rollback --action-id`.
+- Tests with fake DC01 / Linux hosts; live check of the log and expiry SQL in `docs/evidence/blue/2026-12-09_h07-soar-log-expiry_services-host.txt`.
+
 ### 2026-12-09 — feature — SOAR containment core + firewall adapters (H-07, part 1)
 
 - `services/blue/blue/soar/`: one action interface (execute / verify / rollback), a runner that checks a hard-coded guard first (lab target networks only, never-block IPs and accounts, GRC `protected` assets), dry-run by default, rolls back when the change cannot be verified, and logs every step to `blue.soar_actions`.
