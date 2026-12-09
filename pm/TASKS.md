@@ -2547,7 +2547,7 @@ Rules:
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 40 |
 | Completion evidence | — |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
