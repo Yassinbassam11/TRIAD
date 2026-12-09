@@ -63,7 +63,7 @@ Completed effort: 18 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 4 | 2 | 9 | 0 | 59 |
+| 74 | 4 | 2 | 10 | 0 | 58 |
 
 ## Progress per team member
 
@@ -73,7 +73,7 @@ Completed effort: 18 h of 397 h.
 | [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 0 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 1 | 1 | 0 | 0 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 0 h | ░░░░░░░░░░ 0% | 13 | 0 | 0 | 0 | 0 | 3 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 0 h | ░░░░░░░░░░ 0% | 13 | 0 | 0 | 1 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 79 h).
 
@@ -144,7 +144,6 @@ Completed effort: 18 h of 397 h.
 
 ## ▶️ Ready to start now (all dependencies Completed, not started yet)
 
-- [ ] **A-01** HorusMart synthetic enterprise (assets = real lab machines) — Ahmed (P0, W1)
 - [ ] **A-13** Review and confirm my rows in the team SRS (Gate 1) — Ahmed (P0, W1)
 - [ ] **G-15** Review and confirm my rows in the team SRS (Gate 1) — Ganna (P0, W1)
 - [ ] **O-12** Business Model Canvas (one page) with AI FinOps costs for Gate 1 — Omar (P0, W1-W2)
@@ -169,5 +168,6 @@ Completed effort: 18 h of 397 h.
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
 - 🟨 **H-12** Review and confirm my rows in the team SRS (Gate 1) — Hamza — In Review
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
+- 🟨 **A-01** HorusMart synthetic enterprise (assets = real lab machines) — Ahmed — In Review
 
 <!-- AUTO:END -->

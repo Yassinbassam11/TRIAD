@@ -1,5 +1,5 @@
 id,title,owner,support,priority,status,milestone,week,module,effort_h,deps,labels
-A-01,HorusMart synthetic enterprise (assets = real lab machines),Ahmed,,P0,Not Started,M1,W1,GRC,5,,priority:P0;module:grc;week:W1
+A-01,HorusMart synthetic enterprise (assets = real lab machines),Ahmed,,P0,In Review,M1,W1,GRC,5,,priority:P0;module:grc;week:W1
 A-02,"GRC API: asset profile, findings, incidents",Ahmed,,P0,Not Started,M2,W1-W2,GRC,8,Y-02;A-01,priority:P0;module:grc;week:W1-W2
 A-03,Regulation upload: clauses -> obligations (LLM) with quote check,Ahmed,,P0,Not Started,M2,W2,GRC,8,A-02,priority:P0;module:grc;week:W2
 A-04,"Cross-framework mapping, gaps and conflicts",Ahmed,,P0,Not Started,M3,W2-W3,GRC,10,A-03;G-06,priority:P0;module:grc;week:W2-W3
