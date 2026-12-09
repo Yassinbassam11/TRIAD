@@ -1,9 +1,12 @@
-# Blue service image (CNC 411). For now it runs only the raw log intake (H-05) on port 8090.
+# Blue service image (CNC 411): raw log intake (H-05, port 8090) and the normalizer worker (H-06).
+# Built by docker-compose.yml; the extra build contexts "libs" and "contracts" bring triad_common and the schemas.
 FROM python:3.12-slim
 
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+COPY --from=libs triad_common ./triad_common
+COPY --from=contracts schemas ./contracts/schemas
 COPY blue ./blue
 
 RUN useradd --system --uid 10001 blue
