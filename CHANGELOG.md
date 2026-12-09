@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — feature — BIA validator, resumption-site recommender and SLA audit (A-07)
+
+- `services/grc/grc/bia/validator.py`: rule 1 RTO + WRT <= MTD and rule 2 backup interval <= RPO, reported separately; bad input rejected with a clear message (SRS M12-01).
+- `services/grc/grc/bia/sites.py`: cheapest resumption site (cold, shared, warm, hot, mirrored) that meets the RTO; over-budget cases go to the CISO. Recovery times are a team assumption (SRS M12-02).
+- `services/grc/grc/bia/sla_audit.py` + `data/horusmart/slas/`: flags vague SLA terms and missing restore times; compares Blue `mttr_sec` with the SLA (SRS M12-02).
+- `pyproject.toml`: `services/grc` added to the pytest import path.
+
 ### 2026-12-07 — docs — Hamza's SRS rows confirmed (H-12)
 
 - `docs/srs/SRS.md`: M01-06, M05-01..M05-04, M07-01 and E04-01 confirmed (no *Draft*); M05-01 names the syslog ports and the FortiGate KVM build, M05-04 the `labels` rule (DEP-02), M07-01 maps Block IP / Isolate Host / Disable User to drivers; OQ-03 confirmed. E08-01 stays *Draft* (shared with Ganna and Yassin).
