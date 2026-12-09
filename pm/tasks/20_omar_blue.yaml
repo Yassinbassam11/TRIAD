@@ -393,7 +393,7 @@
   - SRS PDF reviewed by all five and sent before the ARB review.
   - Every M/E feature ID has a design line and a task ID.
   issue: ''
-  pr: ''
+  pr: '#39'
   evidence: 'Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). Waiting for G-15, A-13 and the Y-02 freeze.'
 - id: O-12
   title: Business Model Canvas (one page) with AI FinOps costs for Gate 1

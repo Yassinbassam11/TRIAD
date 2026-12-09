@@ -178,7 +178,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Estimated effort | 5 h |
 | Depends on | [Y-16](../TASKS.md#y-16), [O-13](../TASKS.md#o-13), [H-12](../TASKS.md#h-12), [G-15](../TASKS.md#g-15), [A-13](../TASKS.md#a-13) |
 | Requirements | SRS-DOC, GATE-1, DEP-01, DEP-02, OQ-01, OQ-02, OQ-03, OQ-04, ASM-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #39 |
 | Completion evidence | Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). Waiting for G-15, A-13 and the Y-02 freeze. |
 
 **Objective.** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions
