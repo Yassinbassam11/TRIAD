@@ -428,7 +428,7 @@
   acceptance:
   - One-page Canvas PDF reviewed by the team.
   issue: ''
-  pr: ''
+  pr: '#38'
   evidence: 'Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Waiting for Ahmed (blocks 2, 8) and Ganna (token counts for block 6).'
 - id: O-13
   title: Review and confirm my rows in the team SRS (Gate 1)

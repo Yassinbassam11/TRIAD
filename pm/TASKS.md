@@ -2816,7 +2816,7 @@ Rules:
 | Estimated effort | 3 h |
 | Depends on | None |
 | Requirements | CANVAS-1, GATE-1, OQ-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #38 |
 | Completion evidence | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Waiting for Ahmed (blocks 2, 8) and Ganna (token counts for block 6). |
 
 **Objective.** Business Model Canvas (one page) with AI FinOps costs for Gate 1
