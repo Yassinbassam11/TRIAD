@@ -263,7 +263,7 @@
   acceptance:
   - Tests for pass and fail cases of both rules.
   issue: ''
-  pr: ''
+  pr: '42'
   evidence: ''
 - id: A-08
   title: CISO sign-off, after-action review, breach-notification timeline

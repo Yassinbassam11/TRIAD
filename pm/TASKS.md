@@ -1773,7 +1773,7 @@ Rules:
 | Estimated effort | 5 h |
 | Depends on | [A-01](#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 42 |
 | Completion evidence | — |
 
 **Objective.** BIA validator, recovery strategy, SLA audit
