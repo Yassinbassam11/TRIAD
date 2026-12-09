@@ -63,7 +63,7 @@ Completed effort: 18 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 4 | 3 | 9 | 0 | 58 |
+| 74 | 4 | 4 | 9 | 0 | 57 |
 
 ## Progress per team member
 
@@ -72,7 +72,7 @@ Completed effort: 18 h of 397 h.
 | [Yassin Bassam](team/Yassin.md) | 95 h | 0 h | ░░░░░░░░░░ 0% | 21 | 0 | 1 | 7 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 0 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 2 | 1 | 0 | 0 h |
+| [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 3 | 1 | 0 | 0 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 0 h | ░░░░░░░░░░ 0% | 13 | 0 | 0 | 0 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 79 h).
@@ -137,7 +137,7 @@ Completed effort: 18 h of 397 h.
 | A-04 Cross-framework mapping, gaps and conflicts | Ahmed | ⬜ Not Started | W2-W3 | G-08 (Ganna) |
 | Y-10 Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | ⬜ Not Started | W3 | G-12 (Ganna), A-06 (Ahmed) |
 | O-06 Incident manager: correlate Red run, MTTD/MTTC/MTTR, se | Omar | ⬜ Not Started | W3-W4 | G-12 (Ganna), A-06 (Ahmed) |
-| H-07 SOAR containment adapters with rollback | Hamza | ⬜ Not Started | W3-W4 | O-07 (Omar) |
+| H-07 SOAR containment adapters with rollback | Hamza | 🟦 In Progress | W3-W4 | O-07 (Omar) |
 | A-05 ISRM engine: 5 pluggable methods + STRIDE / single poin | Ahmed | ⬜ Not Started | W3 | G-07 (Ganna) |
 | A-06 Live risk updates from Red findings and Blue incidents | Ahmed | ⬜ Not Started | W3-W4 | G-12 (Ganna) |
 | O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
@@ -168,6 +168,7 @@ Completed effort: 18 h of 397 h.
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
 - 🟦 **H-05** Log collection with Fluent Bit (Windows, Linux, firewalls) — Hamza — In Progress
+- 🟦 **H-07** SOAR containment adapters with rollback — Hamza — In Progress
 - 🟨 **H-12** Review and confirm my rows in the team SRS (Gate 1) — Hamza — In Review
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
 

@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-09 — feature — SOAR containment core + firewall adapters (H-07, part 1)
+
+- `services/blue/blue/soar/`: one action interface (execute / verify / rollback), a runner that checks a hard-coded guard first (lab target networks only, never-block IPs and accounts, GRC `protected` assets), dry-run by default, rolls back when the change cannot be verified, and logs every step to `blue.soar_actions`.
+- Adapters: OPNsense (alias `TRIAD_BLOCK` / `TRIAD_ISOLATE`) and FortiGate (quarantine with 30-min expiry). CLI `python -m blue.soar` for the lab test. Tests against fake device APIs; the real block-and-rollback test runs in the lab.
+
 ### 2026-12-08 — feature — Log collection path: Fluent Bit -> /ingest/raw -> blue.raw_events (H-05, part 1)
 
 - `services/blue`: first Blue code. `POST /ingest/raw` (port 8090) checks the `X-Ingest-Token` and the tag (`<source>.<host>`, source from `normalized_event.source`), rejects bad batches with 422 and stores each record unchanged in `blue.raw_events` (owned by `blue_svc`). `GET /ingest/stats` shows events per source. 20 unit tests.
