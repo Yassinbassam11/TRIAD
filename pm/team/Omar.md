@@ -257,7 +257,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #37 |
 | Completion evidence | docs/srs/SRS.md: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03, M07-04 confirmed (no *Draft*). M07-02 tier values to be agreed with Ahmed (A-01). |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
