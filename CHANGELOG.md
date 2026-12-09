@@ -5,6 +5,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-09 — docs — SRS assembly started (O-11)
+
+- `docs/srs/SRS.md`: status "in review"; review status table (removed before the Gate 1 PDF); data-flow diagram from `contracts/openapi.json` (`docs/srs/dataflow.dot`, `dataflow.svg`); assumption A-05 (lab network, bridge still open); Gate 1 risk: contracts not frozen (Y-02); Y-08 status refreshed.
 ### 2026-12-07 — docs — Hamza's SRS rows confirmed (H-12)
 
 - `docs/srs/SRS.md`: M01-06, M05-01..M05-04, M07-01 and E04-01 confirmed (no *Draft*); M05-01 names the syslog ports and the FortiGate KVM build, M05-04 the `labels` rule (DEP-02), M07-01 maps Block IP / Isolate Host / Disable User to drivers; OQ-03 confirmed. E08-01 stays *Draft* (shared with Ganna and Yassin).
