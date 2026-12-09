@@ -44,7 +44,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 |---|---|---|---|---|---|---|---|
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | P0 | ⬜ Not Started | W1 | 5 h | — | — |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | P0 | ⬜ Not Started | W1-W2 | 8 h | Y-02, A-01 | — |
-| [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
+| [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | ⬜ Not Started | W2 | 8 h | A-02 | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | P0 | ⬜ Not Started | W2-W3 | 10 h | A-03, G-06 | — |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | ⬜ Not Started | W3 | 11 h | A-01 | — |
@@ -173,7 +173,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
