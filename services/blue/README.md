@@ -24,3 +24,21 @@ services/blue/
 ├── Dockerfile
 └── requirements.txt
 ```
+
+## Normalizer (H-06)
+
+`blue.raw_events` -> `blue/normalize/` -> `blue.events` (one row per `normalized_event`, `event_id` primary key).
+
+- Parsers: `windows.py` (Security, Sysmon), `network.py` (OPNsense filterlog/Suricata/Unbound in RFC 5424,
+  FortiGate), `linux.py` (auth.log, syslog, auditd). A format no parser knows stays only in `blue.raw_events`.
+- `enrich.py`: `asset_id` and `criticality_tier` from GRC `GET /api/v1/assets/profile`, cached until `valid_until`.
+  GRC down or profiles expired -> `stale_context: true` on the event (H-08 then needs approval).
+- `worker.py`: compose service `blue-normalizer`; cursor in `blue.normalizer_state`; one transaction per batch.
+
+Try it with the GRC mock (`GRC_BASE_URL=http://mock-grc:8000` for `blue-normalizer`):
+
+```bash
+docker compose --profile blue --profile mocks up -d --build
+python scripts/lab/send_test_events.py
+docker compose logs blue-normalizer      # read=.. normalized=.. unparsed=..
+```

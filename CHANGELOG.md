@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-09 — feature — Normalizer worker and GRC asset enrichment (H-06, part 3)
+
+- `services/blue/blue/normalize/worker.py` + compose service `blue-normalizer`: reads `blue.raw_events` after a saved cursor, normalizes, enriches, writes `blue.events` (event_id primary key, so repeated lines are stored once); one transaction per batch; unparsed rows are counted and logged.
+- `enrich.py`: `asset_id` / `criticality_tier` from GRC `GET /api/v1/assets/profile` (match by host name, then destination IP, then source IP), cached until `valid_until`; GRC down or expired profiles -> `stale_context: true`.
+- Live run with the GRC mock: 712 raw rows -> 359 events, 0 unparsed, 355 with an asset (`docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt`).
+
 ### 2026-12-09 — feature — Normalizer parsers for firewalls, IDS, DNS and Linux (H-06, part 2)
 
 - `services/blue/blue/normalize/network.py`: OPNsense RFC 5424 stream (filterlog allow/deny with IPs and ports, Suricata alerts with SID and signature, Unbound DNS queries) and FortiGate key=value (time from `eventtime` or date/time, `devname` as host).

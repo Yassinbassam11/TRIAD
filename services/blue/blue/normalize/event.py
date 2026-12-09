@@ -18,7 +18,7 @@ RUN_ID = re.compile(r"\bEXR-[0-9]{8}-[A-Z0-9]{3,8}\b")
 ATTACK_STAGE = re.compile(r"(?i)x-attack-stage[\"'=:\s]+(recon|exploit|verify|cleanup|chain-[0-9]+)\b")
 EMPTY = {"", "-", "N/A", "null"}
 # Extra fields the schema allows (additionalProperties: true) and the rules need. Proposed for the schema in Y-02.
-EXTRA_FIELDS = {"dns_query", "rule_name"}
+EXTRA_FIELDS = {"dns_query", "rule_name", "stale_context"}
 
 
 def utc_text(moment: datetime) -> str:

@@ -95,6 +95,14 @@ services:
       - "${PLATFORM_BIND_IP:-127.0.0.1}:5515:5515/tcp"
     networks: [platform]
 
+  blue-normalizer:                        # H-06: blue.raw_events -> normalize -> GRC asset enrichment -> blue.events
+    <<: *service-common
+    build: ./services/blue
+    profiles: [blue, all]
+    command: ["python", "-m", "blue.normalize.worker"]
+    depends_on:
+      blue-api: { condition: service_healthy }   # blue-api creates blue.raw_events
+    healthcheck: { disable: true }
   # ---------------------------------------------------------------- Console
   console:
     <<: *service-common
