@@ -63,7 +63,7 @@ Completed effort: 18 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 4 | 3 | 9 | 0 | 58 |
+| 74 | 4 | 4 | 9 | 0 | 57 |
 
 ## Progress per team member
 
@@ -72,7 +72,7 @@ Completed effort: 18 h of 397 h.
 | [Yassin Bassam](team/Yassin.md) | 95 h | 0 h | ░░░░░░░░░░ 0% | 21 | 0 | 1 | 7 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 0 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 2 | 1 | 0 | 0 h |
+| [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 3 | 1 | 0 | 0 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 0 h | ░░░░░░░░░░ 0% | 13 | 0 | 0 | 0 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 79 h).
@@ -130,7 +130,7 @@ Completed effort: 18 h of 397 h.
 | G-02 Mock peer services + example payloads | Ganna | 🟨 In Review | W1 | H-11 (Hamza) |
 | G-15 Review and confirm my rows in the team SRS (Gate 1) | Ganna | ⬜ Not Started | W1 | O-11 (Omar) |
 | A-13 Review and confirm my rows in the team SRS (Gate 1) | Ahmed | ⬜ Not Started | W1 | O-11 (Omar) |
-| H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | ⬜ Not Started | W2-W3 | O-03 (Omar), G-03 (Ganna) |
+| H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | 🟦 In Progress | W2-W3 | O-03 (Omar), G-03 (Ganna) |
 | Y-06 Web & session attacks with verifiers | Yassin | 🟨 In Review | W2 | O-07 (Omar) |
 | O-03 Detection rules mapped to ATT&CK, severity weighted by  | Omar | ⬜ Not Started | W2-W3 | G-05 (Ganna) |
 | G-06 GRC: standards knowledge base + RAG retrieval (licence- | Ganna | ⬜ Not Started | W2 | A-04 (Ahmed) |
@@ -168,6 +168,7 @@ Completed effort: 18 h of 397 h.
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
 - 🟦 **H-05** Log collection with Fluent Bit (Windows, Linux, firewalls) — Hamza — In Progress
+- 🟦 **H-06** Normalizer: one common schema + GRC asset enrichment — Hamza — In Progress
 - 🟨 **H-12** Review and confirm my rows in the team SRS (Gate 1) — Hamza — In Review
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
 

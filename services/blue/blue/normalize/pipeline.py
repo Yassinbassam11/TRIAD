@@ -1,0 +1,22 @@
+"""Pick the parser for a raw record (H-06).
+
+`source` and `host` come from the Fluent Bit tag stored with the record (`<source>.<host>`, see
+lab/collectors/README.md). A parser returns None when the record is not in a format it knows; the record then stays
+only in blue.raw_events and is counted as unparsed, never guessed.
+"""
+
+from collections.abc import Callable
+
+from blue.normalize.windows import parse_windows
+
+Parser = Callable[[dict, str], dict | None]
+
+PARSERS: dict[str, Parser] = {
+    "windows_security": parse_windows,
+    "sysmon": parse_windows,
+}
+
+
+def normalize(source: str, host: str, record: dict) -> dict | None:
+    parser = PARSERS.get(source)
+    return parser(record, host) if parser else None

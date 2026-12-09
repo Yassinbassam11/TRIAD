@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-09 — feature — Normalizer core + Windows/Sysmon parser (H-06, part 1)
+
+- `services/blue/blue/normalize/`: `make_event` builds `normalized_event` records (event ID = hash of source, host and raw line; UTC with Z; `labels` only for run ID and attack stage, DEP-02); `pipeline.normalize` picks the parser by source; unknown shapes return None instead of a guess.
+- Windows Security (4624/4625, 4672, 4688, 4720/4722/4728/4738, 4768/4769/4771/4776) and Sysmon (1, 3, 11-14, 19-22) with action names and MITRE hints (RC4 4769 -> T1558.003, Run key -> T1547.001, WMI -> T1546.003). All 353 DC01 fixture events validate against the schema. The Fluent Bit winevtlog format is added once the DC01 agent runs (H-05).
+
 ### 2026-12-08 — feature — Log collection path: Fluent Bit -> /ingest/raw -> blue.raw_events (H-05, part 1)
 
 - `services/blue`: first Blue code. `POST /ingest/raw` (port 8090) checks the `X-Ingest-Token` and the tag (`<source>.<host>`, source from `normalized_event.source`), rejects bad batches with 422 and stores each record unchanged in `blue.raw_events` (owned by `blue_svc`). `GET /ingest/stats` shows events per source. 20 unit tests.
