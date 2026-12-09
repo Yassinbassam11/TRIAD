@@ -1536,7 +1536,7 @@ Rules:
 | Estimated effort | 5 h |
 | Depends on | None |
 | Requirements | 419-I1, 419-G3, BONUS-3A, M01-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 41 |
 | Completion evidence | — |
 
 **Objective.** HorusMart synthetic enterprise (assets = real lab machines)

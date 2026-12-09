@@ -31,7 +31,7 @@
   acceptance:
   - Red and Blue use the same asset_ids.
   issue: ''
-  pr: ''
+  pr: '41'
   evidence: ''
 - id: A-02
   title: 'GRC API: asset profile, findings, incidents'
