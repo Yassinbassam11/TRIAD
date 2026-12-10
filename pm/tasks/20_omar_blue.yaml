@@ -352,7 +352,7 @@
   - Ganna
   - Ahmed
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W1 Foundations
   milestone: M2
   week: W1-W2
@@ -393,8 +393,8 @@
   - SRS PDF reviewed by all five and sent before the ARB review.
   - Every M/E feature ID has a design line and a task ID.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#39'
+  evidence: 'Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). Waiting for G-15, A-13 and the Y-02 freeze.'
 - id: O-12
   title: Business Model Canvas (one page) with AI FinOps costs for Gate 1
   owner: Omar
@@ -402,7 +402,7 @@
   - Ganna
   - Ahmed
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W1 Foundations
   milestone: M2
   week: W1-W2
@@ -428,14 +428,14 @@
   acceptance:
   - One-page Canvas PDF reviewed by the team.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#38'
+  evidence: 'Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Waiting for Ahmed (blocks 2, 8) and Ganna (token counts for block 6).'
 - id: O-13
   title: Review and confirm my rows in the team SRS (Gate 1)
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W1 Foundations
   milestone: M2
   week: W1
@@ -460,5 +460,5 @@
   acceptance:
   - Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#37'
+  evidence: 'docs/srs/SRS.md: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03, M07-04 confirmed (no *Draft*). M07-02 tier values to be agreed with Ahmed (A-01).'
