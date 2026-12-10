@@ -83,7 +83,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 - O-03 needs **H-06** (Hamza, Not Started)
 - O-06 needs **A-02** (Ahmed, Not Started)
 - O-07 needs **Y-06** (Yassin, In Review)
-- O-07 needs **H-07** (Hamza, Not Started)
+- O-07 needs **H-07** (Hamza, In Progress)
 
 ## Task details
 
