@@ -63,17 +63,17 @@ Completed effort: 18 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 4 | 2 | 10 | 0 | 58 |
+| 74 | 4 | 3 | 11 | 0 | 56 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 0 h | ░░░░░░░░░░ 0% | 21 | 0 | 1 | 7 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 0 | 0 | 0 | 0 h |
+| [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 1 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 9 h | █░░░░░░░░░ 12% | 12 | 2 | 1 | 1 | 0 | 0 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 0 h | ░░░░░░░░░░ 0% | 13 | 0 | 0 | 1 | 0 | 3 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 0 h | ░░░░░░░░░░ 0% | 13 | 0 | 0 | 2 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 79 h).
 
@@ -165,9 +165,11 @@ Completed effort: 18 h of 397 h.
 - 🟨 **Y-08** LLM attacks on the chatbot target — Yassin — In Review
 - 🟨 **Y-16** Review and confirm my rows in the team SRS (Gate 1) — Yassin — In Review
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
+- 🟦 **O-11** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions — Omar — In Progress
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
 - 🟨 **H-12** Review and confirm my rows in the team SRS (Gate 1) — Hamza — In Review
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
 - 🟨 **A-01** HorusMart synthetic enterprise (assets = real lab machines) — Ahmed — In Review
+- 🟨 **A-07** BIA validator, recovery strategy, SLA audit — Ahmed — In Review
 
 <!-- AUTO:END -->
