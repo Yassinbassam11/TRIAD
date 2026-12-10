@@ -52,9 +52,9 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | ⬜ Not Started | W2 | 6 h | H-03 | — |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | 🟦 In Progress | W2 | 6 h | H-03 | — |
-| [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | ⬜ Not Started | W2-W3 | 10 h | H-05, Y-02 | — |
+| [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | 🟦 In Progress | W2-W3 | 10 h | H-05, Y-02 | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | P0 | 🟦 In Progress | W3-W4 | 10 h | H-06 | — |
-| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | ⬜ Not Started | W3 | 5 h | Y-02 | — |
+| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | 🟦 In Progress | W3 | 5 h | Y-02 | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | ⬜ Not Started | W3-W4 | 7 h | H-02, G-02 | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | ⬜ Not Started | W4 | 4 h | H-07 | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | ⬜ Not Started | W4-W5 | 6 h | H-07 | — |
@@ -320,7 +320,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | BLUE |
 | Estimated effort | 10 h |
@@ -398,7 +398,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | INTEGRATION |
 | Estimated effort | 5 h |

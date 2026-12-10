@@ -5,6 +5,29 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-09 — feature — Reliable delivery in the Blue normalizer (H-08, part 1)
+
+- `libs/triad_common/reliability.py`: shared `retry()` with exponential back-off and jitter; only the listed errors are retried.
+- Normalizer worker: duplicates counted (in a batch and across batches); bad rows go to `blue.dead_letter` with the reason (no parser, unknown format, parser error, schema check failed); every event is checked against `normalized_event.schema.json` and gets `ingested_at`; back-off when Postgres or GRC is down.
+- The Blue image now builds with `libs` and `contracts` as extra build contexts (compose only).
+- Acceptance tests for duplicate, malformed, out-of-order and GRC-down cases; live run in `docs/evidence/blue/2026-12-09_h08-reliable-delivery_services-host.txt`.
+
+### 2026-12-09 — feature — Normalizer worker and GRC asset enrichment (H-06, part 3)
+
+- `services/blue/blue/normalize/worker.py` + compose service `blue-normalizer`: reads `blue.raw_events` after a saved cursor, normalizes, enriches, writes `blue.events` (event_id primary key, so repeated lines are stored once); one transaction per batch; unparsed rows are counted and logged.
+- `enrich.py`: `asset_id` / `criticality_tier` from GRC `GET /api/v1/assets/profile` (match by host name, then destination IP, then source IP), cached until `valid_until`; GRC down or expired profiles -> `stale_context: true`.
+- Live run with the GRC mock: 712 raw rows -> 359 events, 0 unparsed, 355 with an asset (`docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt`).
+
+### 2026-12-09 — feature — Normalizer parsers for firewalls, IDS, DNS and Linux (H-06, part 2)
+
+- `services/blue/blue/normalize/network.py`: OPNsense RFC 5424 stream (filterlog allow/deny with IPs and ports, Suricata alerts with SID and signature, Unbound DNS queries) and FortiGate key=value (time from `eventtime` or date/time, `devname` as host).
+- `services/blue/blue/normalize/linux.py`: auth.log (SSH failed/accepted logons, sudo commands), syslog, and auditd (rule keys from LAB_SETUP §6 -> actions and hints; SOCKADDR -> destination IP and port).
+- Two extra fields the rules need, `dns_query` and `rule_name` (the schema allows extra fields; proposed for Y-02). Tests on synthetic lines in each vendor format; unknown formats return None.
+
+### 2026-12-09 — feature — Normalizer core + Windows/Sysmon parser (H-06, part 1)
+
+- `services/blue/blue/normalize/`: `make_event` builds `normalized_event` records (event ID = hash of source, host and raw line; UTC with Z; `labels` only for run ID and attack stage, DEP-02); `pipeline.normalize` picks the parser by source; unknown shapes return None instead of a guess.
+- Windows Security (4624/4625, 4672, 4688, 4720/4722/4728/4738, 4768/4769/4771/4776) and Sysmon (1, 3, 11-14, 19-22) with action names and MITRE hints (RC4 4769 -> T1558.003, Run key -> T1547.001, WMI -> T1546.003). All 353 DC01 fixture events validate against the schema. The Fluent Bit winevtlog format is added once the DC01 agent runs (H-05).
 ### 2026-12-09 — feature — SOAR host adapters and expiry (H-07, part 2)
 
 - `services/blue/blue/soar/hosts.py`: `disable_account` on DC01 over WinRM (NTLM, encrypted) and `isolate_host` on LNX-APP01 with an iptables chain over SSH (key auth, unknown host keys refused, sudo for iptables only); lab-mgmt stays reachable while a host is isolated. Fixed command templates; account names are checked by the guard and again by the adapter.

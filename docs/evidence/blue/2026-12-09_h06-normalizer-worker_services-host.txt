@@ -1,0 +1,36 @@
+H-06 part 3 - normalizer worker + GRC enrichment, live run on the services host (Hamza's laptop)
+Date: 2026-12-09 (UTC)
+Branch: feature/411-normalizer-worker
+Stack: docker compose --profile blue --profile mocks (postgres, blue-api, fluent-bit, mock-grc, blue-normalizer)
+GRC: mock-grc (tests/mocks/mock_grc.py) serving contracts/examples/valid/asset_profiles.json; GRC_BASE_URL overridden
+to http://mock-grc:8000 for blue-normalizer only.
+Input: the 712 rows already in blue.raw_events from the H-05 run
+(docs/evidence/blue/2026-12-08_h05-ingest-local_services-host.txt: DC01 fixtures + synthetic firewall lines, sent twice).
+
+== docker compose logs blue-normalizer
+INFO httpx HTTP Request: GET http://mock-grc:8000/api/v1/assets/profile "HTTP/1.1 200 OK"
+INFO blue.normalize.enrich loaded 5 asset profiles (version 3)
+INFO __main__ read=500 normalized=500 unparsed=0 last_raw_id=500 stale_context=False
+INFO __main__ read=212 normalized=212 unparsed=0 last_raw_id=712 stale_context=False
+
+== blue.events per source
+      source      | events | with_asset |    assets     | any_stale
+------------------+--------+------------+---------------+-----------
+ fortigate        |      2 |          0 |               | f
+ opnsense         |      2 |          2 | AST-DC01      | f
+ suricata         |      2 |          2 | AST-LNX-APP01 | f
+ sysmon           |     18 |         18 | AST-DC01      | f
+ windows_security |    335 |        335 | AST-DC01      | f
+
+ raw_rows | distinct_events
+----------+-----------------
+      712 |             359
+
+Notes:
+- 712 raw rows -> 359 events: the DC01 fixture records were sent twice; the same raw line gets the same event_id,
+  so it is stored once. The firewall lines of the two runs have different timestamps, so they are separate events.
+- FortiGate events: destination 10.10.10.20 (DMZ) is not in the asset register example, so asset_id stays null.
+  Question for A-02 (Ahmed): give each DMZ target an IP in ip_or_url, or a hostname the logs carry.
+- Tables blue.events and blue.normalizer_state are owned by blue_svc (schema blue only, D-004).
+- Stale path (GRC down, expired profiles) is covered by unit tests (services/blue/tests/test_normalize_worker.py),
+  not by this live run.

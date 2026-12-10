@@ -1,0 +1,32 @@
+H-08 - reliable delivery in the normalizer, live run on the services host (Hamza's laptop)
+Date: 2026-12-09 (UTC)
+Branch: feature/411-reliable-delivery
+Stack: docker compose --profile blue --profile mocks (postgres, blue-api, fluent-bit, mock-grc, blue-normalizer);
+GRC_BASE_URL overridden to http://mock-grc:8000 for blue-normalizer only.
+
+== 1. Duplicates: blue.events, normalizer_state and dead_letter dropped, the 712 raw rows read again
+INFO blue.normalize.enrich loaded 5 asset profiles (version 3)
+INFO __main__ read=500 normalized=356 duplicates=144 dead_letter=0 last_raw_id=500 stale_context=False
+INFO __main__ read=212 normalized=3 duplicates=209 dead_letter=0 last_raw_id=712 stale_context=False
+-> 359 events, 353 duplicates (the H-05 test sent the DC01 fixtures twice).
+
+== 2. Bad events: one non-RFC 5424 line over UDP 5514, one web proxy line posted to /ingest/raw (HTTP 202)
+INFO __main__ read=2 normalized=0 duplicates=0 dead_letter=2 last_raw_id=714 stale_context=False
+ raw_id |  source   |             reason
+--------+-----------+--------------------------------
+    713 | web_proxy | no parser for source web_proxy
+    714 | opnsense  | format not recognised
+
+== 3. Database down: docker compose restart postgres while the worker runs
+WARNING __main__ database unavailable (failed to resolve host 'postgres': ...), retry in 1s
+blue-normalizer Up 53 seconds        (no crash, no container restart)
+then a valid filterlog line:
+INFO __main__ read=1 normalized=1 duplicates=0 dead_letter=0 last_raw_id=715 stale_context=False
+
+== 4. Late events: every stored event has ingested_at next to its own timestamp_utc
+ events | with_ingested_at
+--------+------------------
+    359 |              359
+
+Not shown live: schema-invalid events and GRC down / expired profiles (the example profiles are valid until
+2026-12-15, so the cache never expires in this run). Both are covered by services/blue/tests/test_reliable_delivery.py.

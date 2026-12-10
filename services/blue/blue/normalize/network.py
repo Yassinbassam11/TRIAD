@@ -1,0 +1,93 @@
+"""Firewall and IDS syslog -> normalized_event (H-06, SRS M05-01).
+
+The aggregator stores each syslog line unchanged as record["message"] (lab/collectors/README.md).
+- OPNsense sends RFC 5424 (System > Settings > Logging > Remote, "RFC5424" ticked). One stream holds three programs:
+  filterlog (firewall), suricata (IDS alerts) and unbound (DNS queries).
+- FortiGate sends key=value pairs.
+A line in another format returns None and stays only in blue.raw_events.
+"""
+
+import re
+from datetime import datetime, timezone
+
+from blue.normalize.event import clean, ip_or_none, make_event, parse_time, port_or_none
+
+RFC5424 = re.compile(
+    r"^<\d{1,3}>1 (?P<ts>\S+) (?P<host>\S+) (?P<app>\S+) \S+ \S+ (?P<sd>-|(?:\[[^\]]*\])+) ?(?P<msg>.*)$")
+SURICATA = re.compile(
+    r"\[(?P<gid>\d+):(?P<sid>\d+):\d+\] (?P<signature>.+?) \[Classification: [^\]]*\] \[Priority: \d+\] "
+    r"\{\w+\} (?P<src>[0-9a-fA-F.:]+?):(?P<sport>\d+) -> (?P<dst>[0-9a-fA-F.:]+?):(?P<dport>\d+)")
+UNBOUND_QUERY = re.compile(r"info: (?P<client>\S+) (?P<qname>\S+) (?P<qtype>\S+) IN$")
+FORTIGATE_PAIR = re.compile(r'(\w+)=("(?:[^"\\]|\\.)*"|\S+)')
+FILTER_ACTION = {"pass": "allow", "block": "deny", "reject": "deny"}
+FORTI_ACTION = {"accept": "allow", "close": "allow", "timeout": "allow", "server-rst": "allow",
+                "client-rst": "allow", "deny": "deny", "blocked": "deny", "dropped": "deny"}
+
+
+def short_host(name: str) -> str:
+    return name.split(".")[0].upper()
+
+
+def filterlog_fields(csv_text: str) -> dict:
+    """OPNsense filterlog CSV: rule,sub,anchor,tracker,iface,reason,action,dir,ipver, then IPv4 or IPv6 fields."""
+    f = csv_text.split(",")
+    if len(f) < 9 or f[8] not in ("4", "6"):
+        return {}
+    src, dst, ports = (18, 19, 20) if f[8] == "4" else (15, 16, 17)
+    proto = f[16] if f[8] == "4" else f[12]
+    fields = {"action": FILTER_ACTION.get(f[6], f[6] or None), "event_code": "filterlog"}
+    if len(f) > dst:
+        fields |= {"src_ip": ip_or_none(f[src]), "dst_ip": ip_or_none(f[dst])}
+    if proto in ("tcp", "udp") and len(f) > ports + 1:
+        fields |= {"src_port": port_or_none(f[ports]), "dst_port": port_or_none(f[ports + 1])}
+    return fields
+
+
+def parse_opnsense(record: dict, host: str) -> dict | None:
+    line = record.get("message")
+    match = RFC5424.match(line) if isinstance(line, str) else None
+    if not match:
+        return None
+    common = {"host_id": short_host(match["host"]), "timestamp": parse_time(match["ts"]), "raw_log": line}
+    app, msg = match["app"], match["msg"]
+
+    if app == "filterlog":
+        fields = filterlog_fields(msg)
+        return make_event(source="opnsense", **fields, **common) if fields else None
+    if app == "suricata":
+        alert = SURICATA.search(msg)
+        if not alert:
+            return None
+        return make_event(
+            source="suricata", action="ids_alert", event_code=alert["sid"], rule_name=alert["signature"],
+            src_ip=ip_or_none(alert["src"]), dst_ip=ip_or_none(alert["dst"]),
+            src_port=port_or_none(alert["sport"]), dst_port=port_or_none(alert["dport"]), **common)
+    if app == "unbound" and (query := UNBOUND_QUERY.search(msg)):
+        return make_event(source="opnsense", action="dns_query", event_code=query["qtype"],
+                          src_ip=ip_or_none(query["client"]), dns_query=query["qname"].rstrip("."), **common)
+    return make_event(source="opnsense", process=app, **common)
+
+
+def fortigate_time(pairs: dict) -> datetime:
+    """eventtime is epoch in s, ms, µs or ns depending on FortiOS version; else date + time (+ tz)."""
+    if (epoch := pairs.get("eventtime", "")).isdigit() and len(epoch) >= 10:
+        return datetime.fromtimestamp(int(epoch) / 10 ** (len(epoch) - 10), tz=timezone.utc)
+    return parse_time(f"{pairs['date']}T{pairs['time']}{pairs.get('tz', '')}")   # no tz = UTC (lab rule)
+
+
+def parse_fortigate(record: dict, host: str) -> dict | None:
+    line = record.get("message")
+    if not isinstance(line, str):
+        return None
+    pairs = {k: v.strip('"') for k, v in FORTIGATE_PAIR.findall(line)}
+    if "logid" not in pairs or "date" not in pairs and "eventtime" not in pairs:
+        return None
+    action = clean(pairs.get("action"))
+    if pairs.get("subtype") == "ips":
+        action = "ids_alert"
+    return make_event(
+        source="fortigate", host_id=short_host(pairs.get("devname") or host), timestamp=fortigate_time(pairs),
+        raw_log=line, event_code=pairs["logid"], action=FORTI_ACTION.get(action, action),
+        src_ip=ip_or_none(pairs.get("srcip")), dst_ip=ip_or_none(pairs.get("dstip")),
+        src_port=port_or_none(pairs.get("srcport")), dst_port=port_or_none(pairs.get("dstport")),
+        user=clean(pairs.get("user") or pairs.get("srcuser")), rule_name=clean(pairs.get("attack")))
