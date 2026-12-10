@@ -375,7 +375,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 42 |
-| Completion evidence | — |
+| Completion evidence | PR #42 (open, in review). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
 
 **Objective.** BIA validator, recovery strategy, SLA audit
 

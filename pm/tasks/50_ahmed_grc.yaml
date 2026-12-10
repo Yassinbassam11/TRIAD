@@ -264,7 +264,9 @@
   - Tests for pass and fail cases of both rules.
   issue: ''
   pr: '42'
-  evidence: ''
+  evidence: 'PR #42 (open, in review). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both
+    rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems;
+    pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests).'
 - id: A-08
   title: CISO sign-off, after-action review, breach-notification timeline
   owner: Ahmed
