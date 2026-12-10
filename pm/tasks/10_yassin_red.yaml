@@ -492,7 +492,7 @@
   owner: Yassin
   support: []
   priority: P2
-  status: Not Started
+  status: In Review
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -515,7 +515,16 @@
   - Log shows the strategy change after a block.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: >-
+    PR open (not yet merged; contains real engine code, left for Yassin to review).
+    docs/evidence/red/2026-12-10_y12-waf-adaptation.md: net/adaptive.py's AdaptiveRequester
+    wraps HttpTool; on a 403/429 it switches strategy (direct -> timing_backoff ->
+    path_case_variant -> percent_encoding) and logs the switch
+    (adaptive_strategy_switch), sticky across calls. Branched off main directly since the
+    actual requirement (E01-01/418-R3S) is independent of Y-11's business-logic chain,
+    despite the deps: entry. Not yet wired into the planner or any attack engine -- flagged
+    as a scope note, not required by the stated deliverable. 8 new unit tests pass; full
+    suite 652 passed.
 - id: Y-13
   title: CNC 418 report (8-10 p), video (3-5 min), README
   owner: Yassin

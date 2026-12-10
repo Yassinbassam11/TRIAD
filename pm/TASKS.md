@@ -60,7 +60,7 @@ Rules:
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | Yassin | — | P0 | 🟨 In Review | W2-W3 | M3 | 12 h | Y-05, G-01 | — | PR open (not yet merged; left for Yassin to review as real f |
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | — | P0 | 🟨 In Review | W3 | M3 | 6 h | Y-02, Y-06 | — | PR open (not yet merged; left for Yassin to review as real f |
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | 🟨 In Review | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | PR open (not yet merged; contains real engine code, left for |
-| [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | Yassin | — | P2 | ⬜ Not Started | W4 | M4 | 4 h | Y-11 | — | — |
+| [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | Yassin | — | P2 | 🟨 In Review | W4 | M4 | 4 h | Y-11 | — | PR open (not yet merged; contains real engine code, left for |
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | Yassin | — | P1 | 🟨 In Review | W2-W3 | M3 | 4 h | Y-06, Y-07 | — | PR open (not yet merged; contains real engine code, left for |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | — | P0 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | — |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | H-05, Y-02 | — | — |
@@ -1101,14 +1101,14 @@ Rules:
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P2 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | RED |
 | Estimated effort | 4 h |
 | Depends on | [Y-11](#y-11) |
 | Requirements | 418-R3S, E01-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | PR open (not yet merged; contains real engine code, left for Yassin to review). docs/evidence/red/2026-12-10_y12-waf-adaptation.md: net/adaptive.py's AdaptiveRequester wraps HttpTool; on a 403/429 it switches strategy (direct -> timing_backoff -> path_case_variant -> percent_encoding) and logs the switch (adaptive_strategy_switch), sticky across calls. Branched off main directly since the actual requirement (E01-01/418-R3S) is independent of Y-11's business-logic chain, despite the deps: entry. Not yet wired into the planner or any attack engine -- flagged as a scope note, not required by the stated deliverable. 8 new unit tests pass; full suite 652 passed. |
 
 **Objective.** WAF / rate-limit adaptation (stretch)
 

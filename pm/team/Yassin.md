@@ -60,7 +60,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | P0 | 🟨 In Review | W3 | 6 h | Y-02, Y-06 | — |
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | P0 | 🟨 In Review | W3-W4 | 6 h | Y-07, Y-08, Y-09 | — |
 | [T-03](#t-03) | Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record | P0 | ⬜ Not Started | W4-W5 | 0 h | G-12 | — |
-| [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | P2 | ⬜ Not Started | W4 | 4 h | Y-11 | — |
+| [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | P2 | 🟨 In Review | W4 | 4 h | Y-11 | — |
 | [Y-13](#y-13) | CNC 418 report (8-10 p), video (3-5 min), README | P0 | ⬜ Not Started | W4-W5 | 11 h | Y-11 | — |
 | [T-04](#t-04) | Every member explains another member's code and the interfaces | P0 | ⬜ Not Started | W5 | 0 h | Y-14 | — |
 | [T-05](#t-05) | Closed-loop evasion round (Red adapts to Blue) - stretch | P2 | ⬜ Not Started | W5 | 0 h | — | — |
@@ -734,14 +734,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P2 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | RED |
 | Estimated effort | 4 h |
 | Depends on | [Y-11](../TASKS.md#y-11) |
 | Requirements | 418-R3S, E01-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | PR open (not yet merged; contains real engine code, left for Yassin to review). docs/evidence/red/2026-12-10_y12-waf-adaptation.md: net/adaptive.py's AdaptiveRequester wraps HttpTool; on a 403/429 it switches strategy (direct -> timing_backoff -> path_case_variant -> percent_encoding) and logs the switch (adaptive_strategy_switch), sticky across calls. Branched off main directly since the actual requirement (E01-01/418-R3S) is independent of Y-11's business-logic chain, despite the deps: entry. Not yet wired into the planner or any attack engine -- flagged as a scope note, not required by the stated deliverable. 8 new unit tests pass; full suite 652 passed. |
 
 **Objective.** WAF / rate-limit adaptation (stretch)
 
