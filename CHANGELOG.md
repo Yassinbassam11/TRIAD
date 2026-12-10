@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — contract — Contracts v1 frozen (D-025, Y-02)
+
+- `contracts/schemas/*.schema.json` and `contracts/openapi.json`: version `0.x.0-draft` -> `1.0.0`. No field changes.
+- `docs/DECISIONS.md`: D-025 "Contracts v1 frozen". `docs/integration/CONTRACTS.md` status and change log, `tests/mocks/README.md` updated to 1.0.0.
+
 ### 2026-12-09 — feature — Reliable delivery in the Blue normalizer (H-08, part 1)
 
 - `libs/triad_common/reliability.py`: shared `retry()` with exponential back-off and jitter; only the listed errors are retried.

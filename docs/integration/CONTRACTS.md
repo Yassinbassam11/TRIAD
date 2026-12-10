@@ -1,6 +1,6 @@
-# CONTRACTS.md — Shared API Contracts (v0.1.0-draft)
+# CONTRACTS.md — Shared API Contracts (v1.0.0)
 
-> Status: **DRAFT for review in INT-01.** After the review the version becomes **1.0.0** and changes need a `contract-change` PR approved by the Red, Blue and GRC owners.
+> Status: **Frozen at 1.0.0** (D-025). Every change needs a `contract-change` PR approved by the Red, Blue and GRC owners.
 > Machine-readable source: `contracts/schemas/*.schema.json`. Examples: `contracts/examples/valid|invalid/`. Check with `python scripts/validate_contracts.py`.
 
 ## 1. Rules
@@ -98,3 +98,4 @@ Normalized events use Elastic Common Schema names. Minimum fields:
 |---|---|---|
 | 0.1.0-draft | 2026-11-29 | Initial draft for INT-01 review |
 | 0.2.0-draft | 2026-11-30 | Incident: non-empty explanation arrays, UTC timestamp pattern, approval rules + `decision_id`, optional `gate` and `related_technique_ids`, `false_positive` status (Blue review for Y-02 / O-01, see `reviews/O-01_blue_review.md`) |
+| 1.0.0 | 2026-12-10 | Contracts v1 frozen (D-025): all schemas in `contracts/schemas/` and `contracts/openapi.json` set to 1.0.0, no field changes |

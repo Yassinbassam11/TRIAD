@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TRIAD cross-course API (API-01..API-04)",
-    "version": "0.2.0-draft",
+    "version": "1.0.0",
     "description": "Contract between Red (CNC 418), Blue (CNC 411) and GRC (CNC 419). SRS v2.0 module M01. Bodies use the JSON Schemas in contracts/schemas (JSON Schema 2020-12; OpenAPI 3.1 uses the same dialect, so one schema file serves both). Times are UTC ISO 8601 with milliseconds and Z. Draft until the Gate 1 freeze (Y-02, DEP-01)."
   },
   "servers": [
