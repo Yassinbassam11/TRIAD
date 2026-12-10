@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://triad.local/contracts/finding.schema.json",
   "title": "Verified finding (Red -> GRC, Blue)",
-  "version": "0.2.0-draft",
+  "version": "1.0.0",
   "description": "Required fields are the handout list. Multi-step findings use the ordered top-level chain_steps array (SRS M04-04); 'chain' keeps chain_id and goal. chain.steps is the old form, accepted until the v1.0 freeze.",
   "type": "object",
   "additionalProperties": true,

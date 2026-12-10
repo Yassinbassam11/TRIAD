@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://triad.local/contracts/asset_profile.schema.json",
   "title": "Asset profile (GRC -> Red, Blue)",
-  "version": "0.2.0-draft",
+  "version": "1.0.0",
   "description": "Required fields = handout list + hostname (SRS M01-02). Other fields are optional TRIAD extensions.",
   "type": "object",
   "additionalProperties": true,

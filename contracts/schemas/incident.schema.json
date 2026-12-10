@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://triad.local/contracts/incident.schema.json",
   "title": "Incident record (Blue -> GRC)",
-  "version": "0.2.0-draft",
+  "version": "1.0.0",
   "description": "Required fields are the handout list. mttc_sec/mttr_sec are null until containment/recovery.",
   "type": "object",
   "additionalProperties": true,

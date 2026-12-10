@@ -1,7 +1,7 @@
 # tests/mocks (G-02, owner Ganna)
 
 Mock peer services, so each team can run its own service **alone**, without waiting for the other teams.
-They are built on the **draft** contracts (`contracts/`, v0.1.0-draft). When Y-02 freezes them, the mocks follow.
+They are built on the contracts in `contracts/`, frozen at v1.0.0 (D-025). A later contract change means the mocks follow.
 
 | File | What it does |
 |---|---|
