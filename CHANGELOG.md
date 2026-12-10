@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — feature — Reporter: JSON + SARIF 2.1.0, send to Blue and GRC (Y-10)
+
+- `services/red/red/report/`: `finding_json.py` shapes a VerifiedFinding into the full finding.schema.json document (single and chain), checked against the real contract schema with jsonschema; `sarif.py` exports a SARIF 2.1.0 log with `codeFlows` for chains (own structural checker, not the official OASIS schema — no verified internet access this session to fetch/licence-check it, noted in the evidence file); `sender.py` sends one envelope (one `finding_id`) to both GRC and Blue over the scoped transport (`red.net.http`); `run_control.py` and `usage.py` cover the H-11 run-API and G-14 usage-logging steps. 28 new unit tests, no contract file changed.
+
 ### 2026-12-10 — feature — AI planner: code-built allowed list, LLM proposes next step (Y-09)
 
 - `services/red/red/planner/`: session store (M03-01), target ordering by criticality and regulatory exposure (M02-01), context inspector (M03-02), step budget / rate limiter / payload dedup (M03-04), and the planner orchestrator. The LLM sees only a code-built action/target enum and a short session summary (OQ-02); an out-of-list choice is refused and never run. Only `cors` and `clickjacking` are wired into the default action registry today (noted scope limit). 36 new unit tests, no live LLM needed.

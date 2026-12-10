@@ -397,7 +397,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -430,7 +430,17 @@
   - SARIF validates; GRC and Blue receive the same finding_id.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: >-
+    PR open (not yet merged; left for Yassin to review as real feature code).
+    docs/evidence/red/2026-12-10_y10-reporter.md: finding_json.py builds a JSON finding
+    (single and chain) checked against the real contracts/schemas/finding.schema.json with
+    jsonschema, not just field names copied by hand; sarif.py exports a SARIF 2.1.0 log with
+    codeFlows for chains; sender.py sends the same envelope (same finding_id) to GRC and Blue
+    over the scoped transport (red.net.http), checked against envelope.schema.json;
+    run_control.py and usage.py cover the H-11 run-API and G-14 usage-logging steps. 28 new
+    unit tests pass. Known limitation, stated in the evidence file: SARIF is checked against
+    our own structural rules, not the official OASIS SARIF 2.1.0 schema (no verified internet
+    access this session to fetch and license-check it).
 - id: Y-11
   title: Multi-step attack chain across 2+ domains; practise on an unseen target
   owner: Yassin
