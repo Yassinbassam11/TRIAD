@@ -77,7 +77,7 @@ Rules:
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | Ahmed | — | P0 | ⬜ Not Started | W2-W3 | M3 | 10 h | A-03, G-06 | — | — |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | Ahmed | — | P0 | ⬜ Not Started | W3 | M3 | 11 h | A-01 | — | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | Ahmed | — | P0 | ⬜ Not Started | W3-W4 | M4 | 5 h | A-05, Y-10, O-06 | — | — |
-| [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | Ahmed | — | P0 | 🟨 In Review | W3 | M3 | 5 h | A-01 | — | PR #42 (open, in review). 34 unit tests in services/grc/test |
+| [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | Ahmed | — | P0 | ✅ Completed | W3 | M3 | 5 h | A-01 | — | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in service |
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | Ahmed | — | P0 | ⬜ Not Started | W4 | M4 | 6 h | A-05 | — | — |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | Ahmed | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | A-03 | — | — |
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | Ahmed | — | P2 | ⬜ Not Started | W5 | M5 | 3 h | A-06 | — | — |
@@ -1767,14 +1767,14 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | [A-01](#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 42 |
-| Completion evidence | PR #42 (open, in review). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
+| Completion evidence | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
 
 **Objective.** BIA validator, recovery strategy, SLA audit
 

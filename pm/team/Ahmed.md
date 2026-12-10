@@ -38,7 +38,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 78 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 3 h
+**Planned effort (P0+P1): 78 h** · Completed: 5 h · Progress: █░░░░░░░░░ 6% · P2 stretch: 3 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -49,7 +49,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | P0 | ⬜ Not Started | W2-W3 | 10 h | A-03, G-06 | — |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | ⬜ Not Started | W3 | 11 h | A-01 | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | P0 | ⬜ Not Started | W3-W4 | 5 h | A-05, Y-10, O-06 | — |
-| [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | 🟨 In Review | W3 | 5 h | A-01 | — |
+| [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | ✅ Completed | W3 | 5 h | A-01 | — |
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | ⬜ Not Started | W4 | 6 h | A-05 | — |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | P1 | ⬜ Not Started | W4 | 4 h | A-03 | — |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | P0 | ⬜ Not Started | W4 | 5 h | A-04, A-05 | — |
@@ -368,14 +368,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 42 |
-| Completion evidence | PR #42 (open, in review). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
+| Completion evidence | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
 
 **Objective.** BIA validator, recovery strategy, SLA audit
 
