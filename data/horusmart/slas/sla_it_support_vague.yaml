@@ -1,0 +1,15 @@
+# SYNTHETIC third-party SLA for the HorusMart case (A-07). Not a real contract or vendor.
+# Written as a BAD example on purpose: vague words and no measurable restore time, so it cannot be enforced.
+sla_id: SLA-IT-SUPPORT
+provider: Vendor B (synthetic IT support provider)
+covers_assets: [AST-DC01, AST-LNX-APP01]
+restore_minutes: null  # the contract gives no number
+clauses:
+  - id: "2.1"
+    text: The provider will use reasonable efforts to keep the servers available.
+  - id: "2.2"
+    text: Faults are fixed as soon as possible after they are reported.
+  - id: "2.3"
+    text: Support is given on a best effort basis outside office hours.
+  - id: "4.1"
+    text: Backups are taken every 24 hours and kept for 30 days.
