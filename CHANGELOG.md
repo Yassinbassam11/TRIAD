@@ -8,6 +8,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-10 — feature — WAF / rate-limit adaptation (stretch, Y-12)
 
 - `net/adaptive.py`: new `AdaptiveRequester` wraps `HttpTool`; on a 403/429 it switches strategy (timing backoff -> path case variant -> percent-encoded path) and logs the switch, sticky across calls on one instance. Not yet wired into the planner or any attack engine (scope note in the evidence file). 8 new unit tests, no contract file changed.
+
 ### 2026-12-10 — feature — Multi-step attack chain: forged token -> crAPI vehicle BOLA -> admin endpoint (Y-11)
 
 - `domains/web/vehicle_bola.py`: new crAPI vehicle-location BOLA engine (real path from `crapi-openapi.json`), same shape as Y-07's Juice Shop `bola.py`. `domains/web/chain_leaked_token_bola_admin.py`: chain orchestrator reusing Y-07's `check_weak_jwt` and `check_exposed_management_endpoint` unchanged, gated so each step only runs once the previous step's own oracle verified. Wired into the Y-09 planner's `default_actions()` (`run_leaked_token_bola_admin_chain`) and exported through the Y-10 reporter (JSON validated against the real contract schema, SARIF with a 3-step `codeFlow`). Tested running the same planner code against two different target configs with no code change. 14 new unit tests, no contract file changed.

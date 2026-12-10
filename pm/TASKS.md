@@ -59,7 +59,7 @@ Rules:
 | [Y-08](#y-08) | LLM attacks on the chatbot target | Yassin | — | P0 | ✅ Completed | W3 | M3 | 6 h | Y-05, Y-04, G-01 | — | PR #24 merged 2026-12-06 (1548506; no GitHub reviews). docs/ |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | Yassin | — | P0 | 🟨 In Review | W2-W3 | M3 | 12 h | Y-05, G-01 | — | PR open (not yet merged; left for Yassin to review as real f |
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | — | P0 | 🟨 In Review | W3 | M3 | 6 h | Y-02, Y-06 | — | PR open (not yet merged; left for Yassin to review as real f |
-| [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | ⬜ Not Started | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | — |
+| [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | 🟨 In Review | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | PR open (not yet merged; contains real engine code, left for |
 | [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | Yassin | — | P2 | 🟨 In Review | W4 | M4 | 4 h | Y-11 | — | PR open (not yet merged; contains real engine code, left for |
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | Yassin | — | P1 | 🟨 In Review | W2-W3 | M3 | 4 h | Y-06, Y-07 | — | PR open (not yet merged; contains real engine code, left for |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | — | P0 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | — |
@@ -1063,14 +1063,14 @@ Rules:
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | RED |
 | Estimated effort | 6 h |
 | Depends on | [Y-07](#y-07), [Y-08](#y-08), [Y-09](#y-09) |
 | Requirements | 418-R3, 418-V2, BONUS-4, M03-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | PR open (not yet merged; contains real engine code, left for Yassin to review). docs/evidence/red/2026-12-10_y11-attack-chain.md: forged-token (mobile_api) -> crAPI vehicle-location BOLA (business_logic, new vehicle_bola.py) -> admin-only endpoint (business_logic) chain, gated so the next step only runs when the previous step's own oracle verified. Wired into the Y-09 planner's default_actions() and exported through the Y-10 reporter (JSON validated against the real finding.schema.json, SARIF with a 3-step codeFlow). Tested running the same planner code against two different target ip_or_url values with no code change. 14 new unit tests pass; full suite 644 passed. Honest design note in the evidence file: the chain gates on verdicts and a shared narrative, not a literal secret handed from one HTTP call to the next (check_weak_jwt does not expose its forged token) -- flagged for Yassin to confirm that reading is enough. |
 
 **Objective.** Multi-step attack chain across 2+ domains; practise on an unseen target
 
