@@ -57,7 +57,7 @@ Rules:
 | [Y-06](#y-06) | Web & session attacks with verifiers | Yassin | — | P0 | ✅ Completed | W2 | M2 | 10 h | Y-05, Y-04 | — | PR #17 merged 2026-12-05 (f618eff; no GitHub reviews). docs/ |
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | Yassin | — | P0 | ✅ Completed | W2-W3 | M3 | 9 h | Y-05, Y-04 | — | PR #16 merged 2026-12-05 (edd2ff2; no GitHub reviews). docs/ |
 | [Y-08](#y-08) | LLM attacks on the chatbot target | Yassin | — | P0 | ✅ Completed | W3 | M3 | 6 h | Y-05, Y-04, G-01 | — | PR #24 merged 2026-12-06 (1548506; no GitHub reviews). docs/ |
-| [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | Yassin | — | P0 | ⬜ Not Started | W2-W3 | M3 | 12 h | Y-05, G-01 | — | — |
+| [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | Yassin | — | P0 | 🟨 In Review | W2-W3 | M3 | 12 h | Y-05, G-01 | — | PR open (not yet merged; left for Yassin to review as real f |
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | — | P0 | 🟨 In Review | W3 | M3 | 6 h | Y-02, Y-06 | — | PR open (not yet merged; left for Yassin to review as real f |
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | ⬜ Not Started | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | — |
 | [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | Yassin | — | P2 | ⬜ Not Started | W4 | M4 | 4 h | Y-11 | — | — |
@@ -976,14 +976,14 @@ Rules:
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | RED |
 | Estimated effort | 12 h |
 | Depends on | [Y-05](#y-05), [G-01](#g-01) |
 | Requirements | 418-R2, 418-Q-A, 418-I1, 418-R3, M02-01, M03-01, M03-02, M03-04, OQ-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | PR open (not yet merged; left for Yassin to review as real feature code). docs/evidence/red/2026-12-10_y09-ai-planner.md: session store, target ordering, context inspector, step budget / rate limiter / payload dedup and the planner orchestrator, with a fake LLM client in tests (no live Ollama in this environment). 36 new unit tests pass; action outside the allowed list and unknown target are both refused and never run (direct test). Only 2 of ~13 Red engines (cors, clickjacking) are wired into the default action registry; noted as a scope limit, not a stub, in the evidence file. |
 
 **Objective.** AI planner: LLM picks next step from a code-built allowed list
 
