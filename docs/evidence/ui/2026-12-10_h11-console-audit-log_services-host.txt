@@ -1,0 +1,50 @@
+H-11 - shared console, role workspaces, append-only hash-chained audit log
+Script: docker compose (postgres + console), pytest, psql, browser walk-through. Base commit: cd61d0e (main) + branch
+feature/ui-console. Host: services host (Hamza's laptop). Date: 2026-12-10. Streamlit 1.68.0, psycopg 3.3.10.
+Data: synthetic users only (r.operator, s.analyst, c.owner, a.admin); demo findings = contracts/examples files.
+
+## Database
+03_audit_log.sh applied twice to the existing database: both runs succeed (idempotent).
+  TRIAD: common.audit_log ready (append-only, hash-chained); role console_svc
+
+## Tests
+unit (services/console + libs/triad_common/tests/test_audit_log.py): 18 passed, 1 skipped (integration test)
+integration (live Postgres, console_svc + admin role): 1 passed
+  - two rows recorded, chain intact
+  - console_svc UPDATE refused, admin role DELETE refused by the trigger
+  - admin disables the trigger and edits row 1 inside a transaction: audit_verify() reports exactly that row;
+    rolled back, chain intact again
+
+## Who may change the log
+blue_svc  DELETE: ERROR:  permission denied for table audit_log
+admin     DELETE: ERROR:  common.audit_log is append-only (DELETE refused)
+
+## Audit rows after the walk-through (rows 1-2 and 8-9: the integration test; row 3: manual INSERT as blue_svc)
+ id |   utc    |   actor    |     role     |        action        |    target     |    source     |    prev    |    hash
+----+----------+------------+--------------+----------------------+---------------+---------------+------------+------------
+  1 | 12:31:40 | a.admin    | admin        | test.audit           | test-b1f4a567 | pytest        | 0000000000 | 71fa52fd64
+  2 | 12:31:40 | a.admin    | admin        | test.audit           | test-b1f4a567 | pytest        | 71fa52fd64 | 22336ab2b8
+  3 | 12:31:41 | blue-soar  | blue_svc     | containment.block_ip | 10.10.30.50   | blue/soar     | 22336ab2b8 | 3d3d46b4bf
+  4 | 12:36:30 | r.operator | red_operator | console.sign_in      | r.operator    | console       | 3d3d46b4bf | ac4cdbb847
+  5 | 12:36:46 | r.operator | red_operator | console.sign_in      | r.operator    | console       | ac4cdbb847 | 3b5ec4bf31
+  6 | 12:37:04 | a.admin    | admin        | console.sign_in      | a.admin       | console       | 3b5ec4bf31 | eff9afd894
+  7 | 12:37:44 | a.admin    | admin        | audit.verify         |               | console/admin | eff9afd894 | b02d6c09e1
+  8 | 12:39:07 | a.admin    | admin        | test.audit           | test-adfaa4a5 | pytest        | b02d6c09e1 | 7310178c85
+  9 | 12:39:07 | a.admin    | admin        | test.audit           | test-adfaa4a5 | pytest        | 7310178c85 | 61cdd36582
+SELECT count(*) FROM common.audit_verify();  -> 0 problems
+
+## Browser walk-through (http://127.0.0.1:8650, container healthy)
+- r.operator: navigation shows Home + Red run only. Red run page shows the hard-coded scope (127.0.0.1/32,
+  10.10.10.0/24, 10.10.20.0/24, 172.30.0.0/24, localhost -> 127.0.0.1). With demo files in data/red-reports:
+  finding_chain.json listed as a verified finding; finding_missing_cwe.json refused with
+  "'cwe_id' is a required property"; demo.sarif offered as a download. Demo files removed afterwards.
+- switch to a.admin: page returns to Home, "Your pages: Admin"; Red run is gone from the navigation.
+- Admin page: GRC not running -> "GRC not reachable at http://grc-api:8000" (page keeps working); LLM routing
+  table (models empty in this laptop's .env -> "(not set)"); token usage waits for G-14; audit trail lists rows 1-6;
+  "Check the hash chain" -> "Chain intact", and the check itself is row 7.
+
+## Not covered yet (depends on other tasks)
+- red.run.start: Y-10 has no run command yet.
+- containment.approve / risk.signoff: written by the O-08 and A-10 pages when they exist.
+- token budgets: G-14.
+- Port 8501 is in a Windows reserved range on this laptop (8431-8530), so CONSOLE_PORT=8650 here.

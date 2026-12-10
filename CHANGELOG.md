@@ -10,6 +10,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `contracts/schemas/*.schema.json` and `contracts/openapi.json`: version `0.x.0-draft` -> `1.0.0`. No field changes.
 - `docs/DECISIONS.md`: D-025 "Contracts v1 frozen". `docs/integration/CONTRACTS.md` status and change log, `tests/mocks/README.md` updated to 1.0.0.
 - Merged by team-lead override (Yassin, PR #47) without the Blue and GRC owner approvals a `contract-change` PR needs; their review is pending (see D-025).
+### 2026-12-10 — feature — Shared console with role workspaces and append-only audit log (H-11)
+
+- `common.audit_log` (`lab/postgres-init/03_audit_log.sh`): append-only for every role (privileges + trigger), hash-chained, `common.audit_verify()` finds edits (SRS M01-06, E04-01); new login role `console_svc`.
+- `libs/triad_common/audit_log.py`: `AuditLog.record/recent/verify` for the console and the services.
+- Streamlit console: synthetic user picker, each role sees only its pages; Red Operator page (lab scope, schema-checked findings, SARIF download) and Admin page (GRC assets, LLM routing, audit trail with chain check); slots for O-08 and A-10.
+- Compose: console in the grc, red, blue and all profiles; `CONSOLE_PORT` is now used. Evidence: `docs/evidence/ui/2026-12-10_h11-console-audit-log_services-host.txt`.
 
 ### 2026-12-09 — feature — Reliable delivery in the Blue normalizer (H-08, part 1)
 
