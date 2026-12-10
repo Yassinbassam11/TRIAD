@@ -9,6 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `contracts/schemas/*.schema.json` and `contracts/openapi.json`: version `0.x.0-draft` -> `1.0.0`. No field changes.
 - `docs/DECISIONS.md`: D-025 "Contracts v1 frozen". `docs/integration/CONTRACTS.md` status and change log, `tests/mocks/README.md` updated to 1.0.0.
+- Merged by team-lead override (Yassin, PR #47) without the Blue and GRC owner approvals a `contract-change` PR needs; their review is pending (see D-025).
 
 ### 2026-12-09 — feature — Reliable delivery in the Blue normalizer (H-08, part 1)
 

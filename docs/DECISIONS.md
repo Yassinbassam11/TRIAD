@@ -29,7 +29,7 @@
 | D-019 | Task data in YAML; TASKS/PROGRESS/member files generated | Proposed | Yassin | PM |
 | D-020 | 8-week relative roadmap with milestones M1–M6 | Proposed | Yassin | PM |
 | D-021 | Lab host placement (filled after INF-03) | Open | Hamza | INFRA |
-| D-025 | Contracts v1 frozen (schemas + OpenAPI at 1.0.0) | Proposed | Yassin | INTEGRATION |
+| D-025 | Contracts v1 frozen (schemas + OpenAPI at 1.0.0) | Proposed (merged by team-lead override, review pending) | Yassin | INTEGRATION |
 
 ---
 
@@ -168,7 +168,7 @@
 - **Options considered:** A) keep the drafts until more code exists: more freedom, but peers keep building on a moving target. B) freeze now at 1.0.0: stable interfaces; later changes cost a `contract-change` PR.
 - **Choice:** B. Every schema in `contracts/schemas/` and `contracts/openapi.json` is version `1.0.0`. No fields change in this step; only the version moves. From now on the rules in `docs/integration/CONTRACTS.md` apply: optional field = minor, rename/remove/make required = major, and every change is a `contract-change` PR approved by the Red, Blue and GRC owners. D-010 (handout names, tolerant reader) still applies.
 - **Consequences:** Red (findings), Blue (incidents, normalized events) and GRC (asset profile) code and the mocks (G-02) target 1.0.0. Y-02 can be closed once this is approved and merged.
-- **Status:** Proposed. Becomes Approved when this `contract-change` PR has approvals from the Red, Blue and GRC owners.
+- **Status:** Proposed. Merged on 2026-12-10 by team-lead override (Yassin, PR #47) **without** the Blue (Omar/Hamza) and GRC (Ahmed) approvals that a `contract-change` PR needs. Their review is still pending. Becomes Approved when the Blue and GRC owners approve it; if they ask for changes, those go in a new `contract-change` PR.
 
 ---
 
