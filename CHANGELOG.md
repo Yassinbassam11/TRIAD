@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — feature — BIA validator, resumption-site recommender and SLA audit (A-07)
+
+- `services/grc/grc/bia/validator.py`: rule 1 RTO + WRT <= MTD and rule 2 backup interval <= RPO, reported separately; bad input rejected with a clear message (SRS M12-01).
+- `services/grc/grc/bia/sites.py`: cheapest resumption site (cold, shared, warm, hot, mirrored) that meets the RTO; over-budget cases go to the CISO. Recovery times are a team assumption (SRS M12-02).
+- `services/grc/grc/bia/sla_audit.py` + `data/horusmart/slas/`: flags vague SLA terms and missing restore times; compares Blue `mttr_sec` with the SLA (SRS M12-02).
+- `pyproject.toml`: `services/grc` added to the pytest import path.
+
 ### 2026-12-09 — docs — SRS assembly started (O-11)
 
 - `docs/srs/SRS.md`: status "in review"; review status table (removed before the Gate 1 PDF); data-flow diagram from `contracts/openapi.json` (`docs/srs/dataflow.dot`, `dataflow.svg`); assumption A-05 (lab network, bridge still open); Gate 1 risk: contracts not frozen (Y-02); Y-08 status refreshed.
