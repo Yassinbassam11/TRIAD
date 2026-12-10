@@ -1,0 +1,19 @@
+H-07 part 2 - live check of the SOAR action log and the expiry job on Postgres (services host)
+Date: 2026-12-09 (UTC). Branch: feature/411-soar-hosts.
+Postgres: the running compose stack; blue.soar_actions created by PostgresActionLog. Device: a fake in-process
+firewall adapter (no lab devices exist yet), so only the log and expiry SQL are tested here, not a real device.
+
+Two blocks: 10.10.30.50 with ttl 0 (expires at once), 10.10.30.51 with ttl 30 min.
+run: contained contained
+due: [(True, '10.10.30.50')]                    <- only the expired one, matched by action_id
+expire: [(True, 'rolled_back')]
+due after: [] still blocked: ['10.10.30.51']
+
+blue.soar_actions rows (target, step, status, requested_by, expires_at set):
+('10.10.30.50', 'execute', 'running', 'hamza', False)
+('10.10.30.50', 'verify', 'contained', 'hamza', True)
+('10.10.30.51', 'execute', 'running', 'hamza', False)
+('10.10.30.51', 'verify', 'contained', 'hamza', True)
+('10.10.30.50', 'rollback', 'rolled_back', 'soar-expiry', False)
+
+The test rows were deleted afterwards. Real block / disable / isolate and rollback: lab test after H-03 and H-04.
