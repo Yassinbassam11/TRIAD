@@ -1,0 +1,78 @@
+# Blue lab topology in EVE-NG (H-03)
+
+> Owner: Hamza, with Omar (EVE host). Status: **plan** for the upload session; DC01 is already built (see
+> `docs/evidence/infra/2026-12-07_dc01-scripts_omar-laptop.md`). IP plan: [LAB_SETUP.md](LAB_SETUP.md) section 4.
+> Image folders: [EVE_IMAGES.md](EVE_IMAGES.md).
+
+EVE lab: `TRIAD-Blue` on Omar's laptop. EVE VM budget: 16 GB RAM.
+
+## 1. Networks (EVE "bridge" networks, no cloud)
+
+| EVE network | Segment | Gateway |
+|---|---|---|
+| `lab-internal` | 10.10.20.0/24 | 10.10.20.1 (OPNsense) |
+| `lab-attack` | 10.10.30.0/24 | 10.10.30.1 (OPNsense) |
+| `lab-dmz` | 10.10.10.0/24 | 10.10.10.1 (OPNsense) |
+| `lab-mgmt` | 10.10.99.0/24 | 10.10.99.1 (OPNsense) |
+| `setup-nat` | EVE NAT cloud | **only during installs**; deleted before any exercise (LAB_SETUP rule 1) |
+
+## 2. Nodes
+
+| Node | Image | vCPU / RAM | NICs | Address |
+|---|---|---|---|---|
+| DC01 | `winserver-2022` | 2 / 4 GB | e0 → lab-internal | 10.10.20.10 (built) |
+| OPNsense | `opnsense-26.7` | 1 / 2 GB | see section 3 | .1 on each segment |
+| LNX-APP01 | `linux-ubuntu-24.04.5` | 1 / 1.5 GB | e0 → lab-internal | 10.10.20.30 |
+| Kali | `linux-kali-2026.3` | 2 / 2 GB | e0 → lab-attack, e1 → lab-internal | 10.10.30.50, 10.10.20.50 |
+| FortiGate | `fortinet-FGT-v7.4.14` | 1 / 2 GB (trial limit) | placement in H-04 | mgmt 10.10.99.2 |
+
+Total about 11.5 GB of the 16 GB.
+
+**Why Kali has a NIC on lab-internal:** ARP spoofing (network scenario, O-02) only works inside one layer-2
+segment, so Kali plays a compromised internal machine on e1. 10.10.20.50 is new in the IP plan; GRC's asset
+register (A-01) should list it.
+
+## 3. OPNsense
+
+| Interface | EVE link | Address | Notes |
+|---|---|---|---|
+| WAN (vtnet0) | `setup-nat` | DHCP | only for the install, updates and the Suricata rule download; then unlinked |
+| LAN (vtnet1) | lab-internal | 10.10.20.1/24 | |
+| OPT1 (vtnet2) | lab-attack | 10.10.30.1/24 | |
+| OPT2 (vtnet3) | lab-dmz | 10.10.10.1/24 | |
+| OPT3 (vtnet4) | lab-mgmt | 10.10.99.1/24 | collector 10.10.99.10 (services host) |
+
+Settings:
+
+1. **Firewall rules:** lab-attack → lab-internal and lab-dmz: allow (the scenarios need it). Every lab segment →
+   10.10.99.10 ports 5514, 5515 (syslog) and 8090 (Fluent Bit agents): allow. Anything else to lab-mgmt: block.
+   No rule to the internet once WAN is unlinked.
+2. **Suricata:** Services → Intrusion Detection: enabled, IDS mode (not IPS), interfaces LAN and OPT1, ET Open rules
+   downloaded while WAN is linked, EVE JSON log on.
+3. **DNS logging:** Unbound with query logging on. DC01 forwards outside names to 10.10.20.1, so every lookup that
+   leaves the domain (for example DNS tunnelling) is logged on OPNsense.
+4. **Time:** NTP server DC01 (10.10.20.10).
+5. **Remote logging:** System → Settings → Logging → Remote: 10.10.99.10 UDP 5514 (firewall + Suricata). Used from H-05.
+
+## 4. LNX-APP01 (Ubuntu)
+
+1. Install from the ISO with e0 linked to `setup-nat` (DHCP), OpenSSH on, no snaps.
+2. Copy `lab/linux/setup_lnx_app01.sh` in (`scp` from EVE while on NAT, or the data-CD way in `lab/windows/README.md` §0.1).
+3. `sudo bash setup_lnx_app01.sh packages`. Shut down, move e0 from `setup-nat` to `lab-internal`, boot, then
+   `sudo bash setup_lnx_app01.sh configure` (sets 10.10.20.30 on that one NIC).
+4. `sudo bash setup_lnx_app01.sh verify`: auditd rules loaded, time source DC01, `PASS: no internet`.
+5. Shut down and commit the disk (`EVE_IMAGES.md` §3).
+
+The Linux scenario's target settings (user and misconfiguration) come from O-02 (Omar); they are not in this script.
+
+## 5. Done when (H-03 acceptance)
+
+| Check | Where |
+|---|---|
+| Every node boots and reaches its gateway; `setup-nat` deleted | EVE topology |
+| P3: `ping 8.8.8.8` fails from Kali and LNX-APP01 | both consoles |
+| P7: clocks within 2 s of DC01 | `chronyc tracking`, `w32tm /query /status` |
+| Each scenario run once from Kali leaves logs | DC01 Security/Sysmon, LNX-APP01 `audit.log` + `auth.log`, OPNsense Suricata + Unbound logs |
+| `clean-baseline` copy of the EVE VM taken while off | Omar's laptop |
+
+Evidence goes to `docs/evidence/infra/` with the date and host in the file name.
