@@ -5,6 +5,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-09 — docs — Omar's SRS rows confirmed (O-13)
+
+- `docs/srs/SRS.md`: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03 and M07-04 confirmed (no *Draft*). M06-01 adds the Linux cron/sudo rule; M06-03 matches the schema (explanation checked when sent); M07-02 defines the gate (source allowlist 10.10.30.0/24 + target Tier 3/4 + confidence >= 0.80, only self-expiring `block_ip` is automatic); M07-03 names the never-block hosts; M07-04 names the Y-06 dependency.
 ### 2026-12-10 — chore — Local merge drivers for CHANGELOG and generated PM files
 
 - `.gitattributes`: `CHANGELOG.md` merges with `union` (keeps both sides); `pm/PROGRESS.md`, `pm/TASKS.md`, `pm/backlog.csv`, `docs/REQUIREMENTS.md` and `pm/team/*.md` keep the current branch's version (`ours`). Run `git config merge.ours.driver true` once per clone, and `python scripts/pm/generate.py` after every merge.

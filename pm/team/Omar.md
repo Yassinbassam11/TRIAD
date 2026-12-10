@@ -50,7 +50,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | ⬜ Not Started | W1-W3 | 10 h | H-03 | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | 🟦 In Progress | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | ⬜ Not Started | W1-W2 | 3 h | — | — |
-| [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
+| [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | ⬜ Not Started | W2-W3 | 10 h | H-06 | — |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | ⬜ Not Started | W3 | 8 h | O-03, G-01 | — |
 | [O-05](#o-05) | Explanation object + human approval gate | P0 | ⬜ Not Started | W3 | 6 h | O-04 | — |
@@ -250,14 +250,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #37 |
+| Completion evidence | docs/srs/SRS.md: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03, M07-04 confirmed (no *Draft*). M07-02 tier values to be agreed with Ahmed (A-01). |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
 

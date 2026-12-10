@@ -435,7 +435,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W1 Foundations
   milestone: M2
   week: W1
@@ -460,5 +460,5 @@
   acceptance:
   - Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#37'
+  evidence: 'docs/srs/SRS.md: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03, M07-04 confirmed (no *Draft*). M07-02 tier values to be agreed with Ahmed (A-01).'
