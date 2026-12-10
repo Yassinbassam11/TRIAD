@@ -55,7 +55,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | [Y-06](#y-06) | Web & session attacks with verifiers | P0 | ✅ Completed | W2 | 10 h | Y-05, Y-04 | — |
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | P0 | ✅ Completed | W2-W3 | 9 h | Y-05, Y-04 | — |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | ⬜ Not Started | W2-W3 | 12 h | Y-05, G-01 | — |
-| [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | P1 | ⬜ Not Started | W2-W3 | 4 h | Y-06, Y-07 | — |
+| [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | P1 | 🟨 In Review | W2-W3 | 4 h | Y-06, Y-07 | — |
 | [Y-08](#y-08) | LLM attacks on the chatbot target | P0 | ✅ Completed | W3 | 6 h | Y-05, Y-04, G-01 | — |
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | P0 | ⬜ Not Started | W3 | 6 h | Y-02, Y-06 | — |
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | P0 | ⬜ Not Started | W3-W4 | 6 h | Y-07, Y-08, Y-09 | — |
@@ -542,14 +542,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | RED |
 | Estimated effort | 4 h |
 | Depends on | [Y-06](../TASKS.md#y-06), [Y-07](../TASKS.md#y-07) |
 | Requirements | M02-02, M02-05, M04-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | PR open (not yet merged; contains real engine code, left for Yassin to review). docs/evidence/red/2026-12-10_y15-srs-gap-check.md: full gap table for M02-02, M02-05, M04-02. Closed: XSS attribute + inline-JS payload builders, SQLi error-based form, SQLi timing wiring (sqli_blind.run(timing_sampler=...)), a generalized debug-endpoint search over real crapi-openapi.json paths, and a new HAR traffic importer (adapters/traffic_import.py). 39 new unit tests pass; the 23 pre-existing Y-06/Y-07 tests these files already had still pass unchanged. Known gaps, stated honestly in the evidence file and not guessed around: no DNS OOB listener (no DNS component in lab/oob-listener, new lab infrastructure, not a code-only fix); mitmproxy's native .flow format is not read (unsafe to deserialize without the mitmproxy package itself; HAR import covers the same need safely); the new XSS contexts and the error-based SQLi form are unit-tested but not yet proven against a confirmed live sink/response on a lab target. |
 
 **Objective.** Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints)
 

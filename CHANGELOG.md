@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — feature — Red SRS gap check: XSS contexts, error-based SQLi, timing wiring, debug-endpoint search, HAR import (Y-15)
+
+- `docs/evidence/red/2026-12-10_y15-srs-gap-check.md`: full gap table for M02-02, M02-05, M04-02. Closed: XSS attribute/inline-JS payload builders (`domains/web/xss_callback.py`), SQLi error-based form and timing-sampler wiring (`domains/web/sqli_blind.py`), a generalized debug-endpoint search over real `crapi-openapi.json` paths (`domains/web/token_checks.py`), a new HAR traffic importer (`adapters/traffic_import.py`). 39 new unit tests; the 23 pre-existing Y-06/Y-07 tests for these files still pass unchanged. Known gaps stated honestly, not guessed around: no DNS OOB listener (no DNS component in `lab/oob-listener`, new lab infrastructure); mitmproxy's native `.flow` format not read (unsafe pickle deserialization without the `mitmproxy` package); new XSS/error-based-SQLi code is unit-tested but not yet proven against a confirmed live sink/response.
+
 ### 2026-12-10 — docs — Y-04, Y-05, Y-06, Y-07, Y-16 and T-02 Completed
 
 - `pm/tasks/10_yassin_red.yaml`: six tasks In Review -> Completed after checking each acceptance criterion against its merged PR (#4, #5, #17, #16, #21) and evidence; T-02 on Yassin's confirmation that the proposal was submitted. `docs/srs/SRS.md` Tasks columns (also stale Y-02 and Y-03 entries in M01-02..M01-05) and the T-02 row in `docs/PLAN.md` updated.

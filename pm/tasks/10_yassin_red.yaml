@@ -575,7 +575,7 @@
   owner: Yassin
   support: []
   priority: P1
-  status: Not Started
+  status: In Review
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -608,7 +608,19 @@
   - Table in docs/evidence/red/ shows every SRS item covered by a test or marked as a known gap.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: >-
+    PR open (not yet merged; contains real engine code, left for Yassin to review).
+    docs/evidence/red/2026-12-10_y15-srs-gap-check.md: full gap table for M02-02, M02-05,
+    M04-02. Closed: XSS attribute + inline-JS payload builders, SQLi error-based form, SQLi
+    timing wiring (sqli_blind.run(timing_sampler=...)), a generalized debug-endpoint search
+    over real crapi-openapi.json paths, and a new HAR traffic importer
+    (adapters/traffic_import.py). 39 new unit tests pass; the 23 pre-existing Y-06/Y-07 tests
+    these files already had still pass unchanged. Known gaps, stated honestly in the evidence
+    file and not guessed around: no DNS OOB listener (no DNS component in lab/oob-listener,
+    new lab infrastructure, not a code-only fix); mitmproxy's native .flow format is not read
+    (unsafe to deserialize without the mitmproxy package itself; HAR import covers the same
+    need safely); the new XSS contexts and the error-based SQLi form are unit-tested but not
+    yet proven against a confirmed live sink/response on a lab target.
 - id: Y-16
   title: Review and confirm my rows in the team SRS (Gate 1)
   owner: Yassin
