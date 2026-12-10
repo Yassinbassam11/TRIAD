@@ -1,0 +1,15 @@
+# SYNTHETIC third-party SLA for the HorusMart case (A-07). Not a real contract or vendor.
+# Written as a GOOD example: every promise has a number and a remedy.
+sla_id: SLA-HOSTING
+provider: Vendor A (synthetic web hosting provider)
+covers_assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-ASSIST-LLM]
+restore_minutes: 120  # promised time to restore service after an incident
+clauses:
+  - id: "3.1"
+    text: Monthly availability of the hosting platform is at least 99.9 %, measured every 5 minutes.
+  - id: "3.2"
+    text: After a Severity 1 incident the provider restores service within 120 minutes.
+  - id: "3.3"
+    text: The provider answers a Severity 1 ticket within 15 minutes, 24 hours a day.
+  - id: "5.1"
+    text: For each full hour beyond the restore time, HorusMart receives a 5 % service credit on the monthly fee.

@@ -1,17 +1,17 @@
 id,title,owner,support,priority,status,milestone,week,module,effort_h,deps,labels
-A-01,HorusMart synthetic enterprise (assets = real lab machines),Ahmed,,P0,Not Started,M1,W1,GRC,5,,priority:P0;module:grc;week:W1
+A-01,HorusMart synthetic enterprise (assets = real lab machines),Ahmed,,P0,In Review,M1,W1,GRC,5,,priority:P0;module:grc;week:W1
 A-02,"GRC API: asset profile, findings, incidents",Ahmed,,P0,Not Started,M2,W1-W2,GRC,8,Y-02;A-01,priority:P0;module:grc;week:W1-W2
 A-03,Regulation upload: clauses -> obligations (LLM) with quote check,Ahmed,,P0,Not Started,M2,W2,GRC,8,A-02,priority:P0;module:grc;week:W2
 A-04,"Cross-framework mapping, gaps and conflicts",Ahmed,,P0,Not Started,M3,W2-W3,GRC,10,A-03;G-06,priority:P0;module:grc;week:W2-W3
 A-05,ISRM engine: 5 pluggable methods + STRIDE / single points of failure,Ahmed,,P0,Not Started,M3,W3,GRC,11,A-01,priority:P0;module:grc;week:W3
 A-06,Live risk updates from Red findings and Blue incidents,Ahmed,,P0,Not Started,M4,W3-W4,GRC,5,A-05;Y-10;O-06,priority:P0;module:grc;week:W3-W4
-A-07,"BIA validator, recovery strategy, SLA audit",Ahmed,,P0,Not Started,M3,W3,GRC,5,A-01,priority:P0;module:grc;week:W3
+A-07,"BIA validator, recovery strategy, SLA audit",Ahmed,,P0,Completed,M3,W3,GRC,5,A-01,priority:P0;module:grc;week:W3
 A-08,"CISO sign-off, after-action review, breach-notification timeline",Ahmed,,P0,Not Started,M4,W4,GRC,6,A-05,priority:P0;module:grc;week:W4
 A-09,Policy hierarchy + AI model governance register,Ahmed,,P1,Not Started,M4,W4,GRC,4,A-03,priority:P1;module:grc;week:W4
 A-10,GRC dashboard (Streamlit),Ahmed,,P0,Not Started,M4,W4,UI,5,A-04;A-05,priority:P0;module:ui;week:W4
 A-11,"CNC 419 report, video, README (lead, with Ganna)",Ahmed,,P0,Not Started,M5,W4-W5,DOCS,10,A-08,priority:P0;module:docs;week:W4-W5
 A-12,Policy-to-Proof loop (stretch),Ahmed,,P2,Not Started,M5,W5,GRC,3,A-06,priority:P2;module:grc;week:W5
-A-13,Review and confirm my rows in the team SRS (Gate 1),Ahmed,,P0,Not Started,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
+A-13,Review and confirm my rows in the team SRS (Gate 1),Ahmed,,P0,In Review,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
 G-01,Local LLM serving (Ollama) + model benchmark,Ganna,,P0,Completed,M1,W1,AI-ML,7,,priority:P0;module:ai-ml;week:W1
 G-02,Mock peer services + example payloads,Ganna,,P0,In Review,M1,W1,INTEGRATION,4,Y-02,priority:P0;module:integration;week:W1
 G-03,Labelled dataset from the lab (split by run),Ganna,,P0,Not Started,M3,W2-W3,AI-ML,8,O-02;H-06,priority:P0;module:ai-ml;week:W2-W3
@@ -38,7 +38,7 @@ H-08,"Reliable delivery: retries, duplicates, bad events, GRC down",Hamza,,P0,In
 H-09,Reproducible setup guide + isolation check,Hamza,,P1,Not Started,M4,W4,INFRA,4,H-07,priority:P1;module:infra;week:W4
 H-10,"CNC 411 report and video sections (lab, logs, SOAR)",Hamza,,P0,Not Started,M5,W4-W5,DOCS,6,H-07,priority:P0;module:docs;week:W4-W5
 H-11,"Shared console: role workspaces, audited action log, Red Operator and Admin pages",Hamza,Omar;Ahmed;Ganna,P1,Not Started,M4,W3-W4,UI,7,H-02;G-02,priority:P1;module:ui;week:W3-W4
-H-12,Review and confirm my rows in the team SRS (Gate 1),Hamza,,P0,In Review,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
+H-12,Review and confirm my rows in the team SRS (Gate 1),Hamza,,P0,Completed,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
 O-01,Blue side of the contracts + incident format,Omar,,P0,Completed,M1,W1,INTEGRATION,2,,priority:P0;module:integration;week:W1
 O-02,"Three multi-stage attack scripts (network, Windows/AD, Linux)",Omar,,P0,Not Started,M3,W1-W3,BLUE,10,H-03,priority:P0;module:blue;week:W1-W3
 O-03,"Detection rules mapped to ATT&CK, severity weighted by GRC criticality",Omar,,P0,Not Started,M3,W2-W3,BLUE,10,H-06,priority:P0;module:blue;week:W2-W3
@@ -49,9 +49,9 @@ O-07,Virtual patch tested by replaying Red's PoC,Omar,,P1,Not Started,M4,W4,BLUE
 O-08,"Blue console page: alerts, explanations, approval queue",Omar,,P0,Not Started,M4,W4,UI,5,O-05,priority:P0;module:ui;week:W4
 O-09,Harden Blue's LLM against prompt injection in logs,Omar,,P1,Not Started,M4,W4,AI-ML,3,O-04,priority:P1;module:ai-ml;week:W4
 O-10,"CNC 411 report, video, README (lead, with Hamza and Ganna)",Omar,,P0,Not Started,M5,W4-W5,DOCS,10,O-06,priority:P0;module:docs;week:W4-W5
-O-11,"Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions",Omar,Yassin;Hamza;Ganna;Ahmed,P0,Not Started,M2,W1-W2,DOCS,5,Y-16;O-13;H-12;G-15;A-13,priority:P0;module:docs;week:W1-W2
-O-12,Business Model Canvas (one page) with AI FinOps costs for Gate 1,Omar,Ganna;Ahmed,P0,Not Started,M2,W1-W2,DOCS,3,,priority:P0;module:docs;week:W1-W2
-O-13,Review and confirm my rows in the team SRS (Gate 1),Omar,,P0,Not Started,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
+O-11,"Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions",Omar,Yassin;Hamza;Ganna;Ahmed,P0,In Progress,M2,W1-W2,DOCS,5,Y-16;O-13;H-12;G-15;A-13,priority:P0;module:docs;week:W1-W2
+O-12,Business Model Canvas (one page) with AI FinOps costs for Gate 1,Omar,Ganna;Ahmed,P0,In Progress,M2,W1-W2,DOCS,3,,priority:P0;module:docs;week:W1-W2
+O-13,Review and confirm my rows in the team SRS (Gate 1),Omar,,P0,In Review,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
 T-01,Each member installs their tools (see docs/PLAN.md section 6),Yassin,,P0,Not Started,M1,W1,PM,0,,priority:P0;module:pm;week:W1
 T-02,"Proposal package (backgrounds, contract, proposal)",Yassin,,P0,In Review,M0,Before W1,PM,0,,priority:P0;module:pm;week:Before W1
 T-03,"Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record",Yassin,,P0,Not Started,M5,W4-W5,PM,0,G-12,priority:P0;module:pm;week:W4-W5
