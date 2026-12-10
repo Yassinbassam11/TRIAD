@@ -58,18 +58,18 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): ██░░░░░░░░░░░░░░░░░░ 8%**  
-Completed effort: 32 h of 397 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): ██░░░░░░░░░░░░░░░░░░ 10%**  
+Completed effort: 38 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 8 | 8 | 11 | 0 | 47 |
+| 74 | 9 | 8 | 10 | 0 | 47 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yassin Bassam](team/Yassin.md) | 95 h | 8 h | █░░░░░░░░░ 8% | 21 | 2 | 0 | 7 | 0 | 4 h |
+| [Yassin Bassam](team/Yassin.md) | 95 h | 14 h | █░░░░░░░░░ 15% | 21 | 3 | 0 | 6 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 2 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 10 h | █░░░░░░░░░ 13% | 12 | 3 | 6 | 0 | 0 | 0 h |
@@ -84,7 +84,7 @@ Completed effort: 32 h of 397 h.
 | PM | 5 | 6 h | 0 h | ░░░░░░░░░░ 0% |
 | INFRA | 5 | 31 h | 9 h | ███░░░░░░░ 29% |
 | INTEGRATION | 5 | 20 h | 6 h | ███░░░░░░░ 30% |
-| RED | 10 | 69 h | 4 h | █░░░░░░░░░ 6% |
+| RED | 10 | 69 h | 10 h | █░░░░░░░░░ 14% |
 | BLUE | 9 | 70 h | 0 h | ░░░░░░░░░░ 0% |
 | GRC | 11 | 73 h | 5 h | █░░░░░░░░░ 7% |
 | AI-ML | 5 | 30 h | 7 h | ██░░░░░░░░ 23% |
@@ -99,7 +99,7 @@ Completed effort: 32 h of 397 h.
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
 | M1 — Foundations ready (end W1) | 10 | 39 h | 26 h | ███████░░░ 67% |
 | M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 1 h | ░░░░░░░░░░ 1% |
-| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 18 | 135 h | 5 h | ░░░░░░░░░░ 4% |
+| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 18 | 135 h | 11 h | █░░░░░░░░░ 8% |
 | M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 94 h | 0 h | ░░░░░░░░░░ 0% |
 | M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 0 h | ░░░░░░░░░░ 0% |
 
@@ -109,7 +109,7 @@ Completed effort: 32 h of 397 h.
 |---|---|---|---|---|
 | W1 Foundations | 23 | 96 h | 27 h | ███░░░░░░░ 28% |
 | W2 Core engines 1 | 12 | 99 h | 0 h | ░░░░░░░░░░ 0% |
-| W3 Core engines 2 | 16 | 100 h | 5 h | ░░░░░░░░░░ 5% |
+| W3 Core engines 2 | 16 | 100 h | 11 h | █░░░░░░░░░ 11% |
 | W4 Integration + evaluation | 17 | 93 h | 0 h | ░░░░░░░░░░ 0% |
 | W5 Finish + defend | 3 | 9 h | 0 h | ░░░░░░░░░░ 0% |
 
@@ -157,7 +157,6 @@ Completed effort: 32 h of 397 h.
 - 🟨 **Y-05** Execution tools: HTTP, headless browser, API, chat client, proxy log — Yassin — In Review
 - 🟨 **Y-06** Web & session attacks with verifiers — Yassin — In Review
 - 🟨 **Y-07** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) — Yassin — In Review
-- 🟨 **Y-08** LLM attacks on the chatbot target — Yassin — In Review
 - 🟨 **Y-16** Review and confirm my rows in the team SRS (Gate 1) — Yassin — In Review
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
 - 🟦 **O-11** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions — Omar — In Progress

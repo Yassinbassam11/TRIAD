@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — docs — Y-08 Completed
+
+- `pm/tasks/10_yassin_red.yaml`: Y-08 In Review -> Completed (PR #24 merged 2026-12-06; live evidence for every attack). `docs/srs/SRS.md` M02-04 Tasks column updated.
+
 ### 2026-12-10 — docs — Y-03 scope guard evidence; task Completed
 
 - `docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210-CCD806.txt`: six out-of-scope requests through the Red client, all blocked and logged, none reached the network.
