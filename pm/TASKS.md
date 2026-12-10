@@ -94,7 +94,7 @@ Rules:
 | [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | ⬜ Not Started | W3 | M3 | 2 h | G-02, A-02 | — | — |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | A-04, A-05 | — | — |
 | [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | G-12 | — | — |
-| [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | ⬜ Not Started | W3-W4 | M4 | 7 h | H-02, G-02 | — | — |
+| [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | 🟦 In Progress | W3-W4 | M4 | 7 h | H-02, G-02 | — | — |
 | [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | O-05 | — | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | A-08 | — | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | 🟨 In Review | W1 | M2 | 1 h | — | — | — |
@@ -2422,7 +2422,7 @@ Rules:
 | Owner | **Hamza** |
 | Support | Omar, Ahmed, Ganna |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | UI |
 | Estimated effort | 7 h |

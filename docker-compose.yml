@@ -33,6 +33,7 @@ services:
       RED_DB_PASSWORD: ${RED_DB_PASSWORD:-}
       BLUE_DB_PASSWORD: ${BLUE_DB_PASSWORD:-}
       GRC_DB_PASSWORD: ${GRC_DB_PASSWORD:-}
+      CONSOLE_DB_PASSWORD: ${CONSOLE_DB_PASSWORD:-}   # console_svc + common.audit_log: 03_audit_log.sh (H-11)
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./lab/postgres-init:/docker-entrypoint-initdb.d:ro   # runs only on the first start (empty pgdata volume)
@@ -108,11 +109,19 @@ services:
       blue-api: { condition: service_healthy }   # blue-api creates blue.raw_events
     healthcheck: { disable: true }
   # ---------------------------------------------------------------- Console
-  console:
+  console:                                # H-11: one app, four role workspaces, shared audit log
     <<: *service-common
-    build: ./services/console
-    profiles: [grc, all]
-    ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:8501:8501"]
+    build:
+      context: ./services/console
+      additional_contexts: { libs: ./libs, red: ./services/red, contracts: ./contracts }
+    profiles: [grc, red, blue, all]
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      RED_REPORTS_DIR: /reports/red       # Y-10 JSON + SARIF, read-only (services/console/README.md)
+    volumes:
+      - ./data/red-reports:/reports/red:ro
+    ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:${CONSOLE_PORT:-8501}:8501"]   # Windows may reserve 8501: set CONSOLE_PORT
 
   # ---------------------------------------------------------------- Red targets (Y-04, lab only)
   # Deliberately vulnerable. They sit ONLY on the internal lab_targets network with fixed IPs

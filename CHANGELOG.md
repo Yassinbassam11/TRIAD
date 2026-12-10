@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — feature — Shared console with role workspaces and append-only audit log (H-11)
+
+- `common.audit_log` (`lab/postgres-init/03_audit_log.sh`): append-only for every role (privileges + trigger), hash-chained, `common.audit_verify()` finds edits (SRS M01-06, E04-01); new login role `console_svc`.
+- `libs/triad_common/audit_log.py`: `AuditLog.record/recent/verify` for the console and the services.
+- Streamlit console: synthetic user picker, each role sees only its pages; Red Operator page (lab scope, schema-checked findings, SARIF download) and Admin page (GRC assets, LLM routing, audit trail with chain check); slots for O-08 and A-10.
+- Compose: console in the grc, red, blue and all profiles; `CONSOLE_PORT` is now used. Evidence: `docs/evidence/ui/2026-12-10_h11-console-audit-log_services-host.txt`.
+
 ### 2026-12-09 — feature — Reliable delivery in the Blue normalizer (H-08, part 1)
 
 - `libs/triad_common/reliability.py`: shared `retry()` with exponential back-off and jitter; only the listed errors are retried.
