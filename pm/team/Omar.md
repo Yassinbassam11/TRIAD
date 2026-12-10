@@ -49,7 +49,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-01](#o-01) | Blue side of the contracts + incident format | P0 | ✅ Completed | W1 | 2 h | — | — |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | ⬜ Not Started | W1-W3 | 10 h | H-03 | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | 🟦 In Progress | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
-| [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | ⬜ Not Started | W1-W2 | 3 h | — | — |
+| [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | 🟦 In Progress | W1-W2 | 3 h | — | — |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | ⬜ Not Started | W2-W3 | 10 h | H-06 | — |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | ⬜ Not Started | W3 | 8 h | O-03, G-01 | — |
@@ -212,14 +212,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | Ganna, Ahmed |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | DOCS |
 | Estimated effort | 3 h |
 | Depends on | None |
 | Requirements | CANVAS-1, GATE-1, OQ-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #38 |
+| Completion evidence | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Waiting for Ahmed (blocks 2, 8) and Ganna (token counts for block 6). |
 
 **Objective.** Business Model Canvas (one page) with AI FinOps costs for Gate 1
 

@@ -63,14 +63,14 @@ Completed effort: 24 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 6 | 3 | 11 | 0 | 54 |
+| 74 | 6 | 4 | 11 | 0 | 53 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 0 h | ░░░░░░░░░░ 0% | 21 | 0 | 1 | 7 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 1 | 1 | 0 | 0 h |
+| [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 2 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 10 h | █░░░░░░░░░ 13% | 12 | 3 | 1 | 0 | 0 | 0 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 5 h | █░░░░░░░░░ 6% | 13 | 1 | 0 | 2 | 0 | 3 h |
@@ -145,7 +145,6 @@ Completed effort: 24 h of 397 h.
 ## ▶️ Ready to start now (all dependencies Completed, not started yet)
 
 - [ ] **G-15** Review and confirm my rows in the team SRS (Gate 1) — Ganna (P0, W1)
-- [ ] **O-12** Business Model Canvas (one page) with AI FinOps costs for Gate 1 — Omar (P0, W1-W2)
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
 - [ ] **Y-02** Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) — Yassin (P0, W1)
@@ -164,6 +163,7 @@ Completed effort: 24 h of 397 h.
 - 🟨 **Y-16** Review and confirm my rows in the team SRS (Gate 1) — Yassin — In Review
 - 🟨 **T-02** Proposal package (backgrounds, contract, proposal) — Yassin — In Review
 - 🟦 **O-11** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions — Omar — In Progress
+- 🟦 **O-12** Business Model Canvas (one page) with AI FinOps costs for Gate 1 — Omar — In Progress
 - 🟨 **O-13** Review and confirm my rows in the team SRS (Gate 1) — Omar — In Review
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
