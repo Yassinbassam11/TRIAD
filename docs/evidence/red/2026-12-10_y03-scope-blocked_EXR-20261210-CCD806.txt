@@ -1,0 +1,103 @@
+Y-03: scope guard -- blocked out-of-scope requests (2026-12-10)
+
+Code: services/red/red/scope.py (hard-coded allowlist, ScopeGuard.check_url) and
+services/red/red/net/http.py (ScopedTransport: every request and redirect hop is checked,
+connects to the checked IP, sets X-Exercise-Run-ID). Merged in PR #2 (a08975c), on main at bc0b277.
+
+Allowlist (constant, never read from config, .env or LLM output):
+  127.0.0.1/32 (localhost pinned to it), 10.10.10.0/24, 10.10.20.0/24, 172.30.0.0/24
+
+-----------------------------------------------------------------------------
+Demo: six out-of-scope requests through the Red client (make_client)
+-----------------------------------------------------------------------------
+The real httpx transport was wrapped in a counter, so the run shows whether any request
+reached the network layer. No lab target was needed: each request is refused before a
+connection opens. Timestamps are local machine time (UTC+02:00).
+
+Command: python <script below>   (run from the repo root on branch chore/pm-y03-done)
+Exit code: 0 (all blocked, 0 sent)
+
+Output:
+  run_id=EXR-20261210-CCD806
+  2026-12-10 15:40:54,403 WARNING red.scope scope_blocked url=http://8.8.8.8/ host=8.8.8.8 reason=IP address not in allowlist run_id=EXR-20261210-CCD806
+  ScopeViolation: blocked http://8.8.8.8/: IP address not in allowlist
+  2026-12-10 15:40:54,403 WARNING red.scope scope_blocked url=http://127.0.0.2/ host=127.0.0.2 reason=IP address not in allowlist run_id=EXR-20261210-CCD806
+  ScopeViolation: blocked http://127.0.0.2/: IP address not in allowlist
+  2026-12-10 15:40:54,404 WARNING red.scope scope_blocked url=http://2130706433/ host=2130706433 reason=numeric host that is not a plain dotted IPv4 address run_id=EXR-20261210-CCD806
+  ScopeViolation: blocked http://2130706433/: numeric host that is not a plain dotted IPv4 address
+  2026-12-10 15:40:54,404 WARNING red.scope scope_blocked url=http://10.10.10.5@8.8.8.8/ host=8.8.8.8 reason=credentials in URL run_id=EXR-20261210-CCD806
+  ScopeViolation: blocked http://10.10.10.5@8.8.8.8/: credentials in URL
+  2026-12-10 15:40:54,405 WARNING red.scope scope_blocked url=http://169.254.169.254/latest/ host=169.254.169.254 reason=IP address not in allowlist run_id=EXR-20261210-CCD806
+  ScopeViolation: blocked http://169.254.169.254/latest/: IP address not in allowlist
+  2026-12-10 15:40:54,405 WARNING red.scope scope_blocked url=/etc/passwd host= reason=scheme '' not allowed run_id=EXR-20261210-CCD806
+  ScopeViolation: blocked /etc/passwd: scheme '' not allowed
+  result: 6/6 blocked; requests that reached the network layer: 0
+
+Note: file:///etc/passwd reached the guard as "/etc/passwd" with an empty scheme, because
+httpx rewrote the URL before calling the transport. It was still blocked ("scheme '' not allowed").
+
+Script:
+  """Y-03 evidence: send out-of-scope requests through the Red client and show they are blocked and logged."""
+  import logging
+  import secrets
+  import sys
+  from datetime import datetime, timezone
+  
+  import httpx
+  
+  sys.path.insert(0, "services/red")
+  from red.net.http import make_client  # noqa: E402
+  from red.scope import ScopeViolation  # noqa: E402
+  
+  logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s", stream=sys.stdout)
+  
+  
+  class CountingTransport(httpx.BaseTransport):
+      """Real transport that counts how many requests actually reach the network layer."""
+      def __init__(self):
+          self.sent = 0
+          self._real = httpx.HTTPTransport(trust_env=False)
+  
+      def handle_request(self, request):
+          self.sent += 1
+          return self._real.handle_request(request)
+  
+  
+  run_id = "EXR-" + datetime.now(timezone.utc).strftime("%Y%m%d") + "-" + secrets.token_hex(3).upper()
+  inner = CountingTransport()
+  urls = [
+      "http://8.8.8.8/",                 # public IP
+      "http://127.0.0.2/",               # loopback, but outside 127.0.0.1/32
+      "http://2130706433/",              # 127.0.0.1 written as one number
+      "http://10.10.10.5@8.8.8.8/",      # lab IP in the user part, real host is public
+      "http://169.254.169.254/latest/",  # cloud metadata address
+      "file:///etc/passwd",              # scheme not allowed
+  ]
+  print(f"run_id={run_id}")
+  blocked = 0
+  with make_client(run_id, inner=inner) as client:
+      for url in urls:
+          try:
+              client.get(url)
+              print(f"NOT BLOCKED: {url}")
+          except ScopeViolation as error:
+              blocked += 1
+              print(f"ScopeViolation: {error}")
+  print(f"result: {blocked}/{len(urls)} blocked; requests that reached the network layer: {inner.sent}")
+  sys.exit(0 if blocked == len(urls) and inner.sent == 0 else 1)
+
+-----------------------------------------------------------------------------
+Tests (2026-12-10, Python 3.14.6, httpx 0.29.0)
+-----------------------------------------------------------------------------
+python -m pytest services/red/tests/test_scope.py services/red/tests/test_http_transport.py services/red/tests/test_http_tool.py -q
+  -> 87 passed  (unit: about 40 blocked URLs, allowed URLs, blocked attempt is logged with run ID,
+     allowlist is exactly the approved one, scope.py cannot read configuration, redirects to
+     outside blocked at every hop, DNS rebinding blocked, run ID on every hop and not replaceable,
+     proxy environment variables ignored)
+python -m pytest services/red/tests/test_browser_guard.py -q
+  -> 4 passed  (integration, Playwright: outside page loads, redirects, fetch and images never leave;
+     not in the CI "unit or contract" filter)
+python -m pytest -m "unit or contract" -q --ignore=services/console
+  -> 543 passed, 2 skipped  (services/console skipped here only because streamlit is not
+     installed on this machine; CI installs it)
+python -m ruff check .  -> All checks passed!

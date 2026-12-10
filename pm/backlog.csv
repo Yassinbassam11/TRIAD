@@ -59,7 +59,7 @@ T-04,Every member explains another member's code and the interfaces,Yassin,,P0,N
 T-05,Closed-loop evasion round (Red adapts to Blue) - stretch,Yassin,,P2,Not Started,M5,W5,PM,0,,priority:P2;module:pm;week:W5
 Y-01,"Kick-off, instructor questions, weekly sync",Yassin,,P0,Not Started,M5,W1-W5,PM,6,,priority:P0;module:pm;week:W1-W5
 Y-02,Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed),Yassin,,P0,Completed,M1,W1,INTEGRATION,4,,priority:P0;module:integration;week:W1
-Y-03,Scope guard: hard-coded target allowlist + run ID tag,Yassin,,P0,In Progress,M1,W1,RED,4,Y-02,priority:P0;module:red;week:W1
+Y-03,Scope guard: hard-coded target allowlist + run ID tag,Yassin,,P0,Completed,M1,W1,RED,4,Y-02,priority:P0;module:red;week:W1
 Y-04,"Red targets in Docker (Juice Shop, crAPI, small LLM chatbot)",Yassin,,P0,In Review,M1,W1,RED,4,H-02,priority:P0;module:red;week:W1
 Y-05,"Execution tools: HTTP, headless browser, API, chat client, proxy log",Yassin,,P0,In Review,M2,W1-W2,RED,8,Y-03,priority:P0;module:red;week:W1-W2
 Y-06,Web & session attacks with verifiers,Yassin,,P0,In Review,M2,W2,RED,10,Y-05;Y-04,priority:P0;module:red;week:W2
