@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — docs — Yassin's SRS rows brought up to date (Y-16)
+
+- `docs/srs/SRS.md`: M02-04 now describes the built and live-verified Y-08 LLM attacks, and says insecure output is checked at the API, not in a headless browser; M01-03 lists Y-02 as Completed; DEP-01 notes the 1.0.0 freeze (D-025) and that no git tag is set.
+
 ### 2026-12-10 — decision — D-025 Approved; Y-02 Completed
 
 - `docs/DECISIONS.md`: D-025 "Contracts v1 frozen" Approved. The Blue and GRC owners confirmed it to Yassin outside GitHub; PR #47 has no GitHub reviews.
