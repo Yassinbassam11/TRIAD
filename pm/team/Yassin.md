@@ -54,10 +54,10 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
 | [Y-06](#y-06) | Web & session attacks with verifiers | P0 | ✅ Completed | W2 | 10 h | Y-05, Y-04 | — |
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | P0 | ✅ Completed | W2-W3 | 9 h | Y-05, Y-04 | — |
-| [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | ⬜ Not Started | W2-W3 | 12 h | Y-05, G-01 | — |
+| [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | 🟨 In Review | W2-W3 | 12 h | Y-05, G-01 | — |
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | P1 | 🟨 In Review | W2-W3 | 4 h | Y-06, Y-07 | — |
 | [Y-08](#y-08) | LLM attacks on the chatbot target | P0 | ✅ Completed | W3 | 6 h | Y-05, Y-04, G-01 | — |
-| [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | P0 | ⬜ Not Started | W3 | 6 h | Y-02, Y-06 | — |
+| [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | P0 | 🟨 In Review | W3 | 6 h | Y-02, Y-06 | — |
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | P0 | ⬜ Not Started | W3-W4 | 6 h | Y-07, Y-08, Y-09 | — |
 | [T-03](#t-03) | Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record | P0 | ⬜ Not Started | W4-W5 | 0 h | G-12 | — |
 | [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | P2 | ⬜ Not Started | W4 | 4 h | Y-11 | — |
@@ -495,14 +495,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | RED |
 | Estimated effort | 12 h |
 | Depends on | [Y-05](../TASKS.md#y-05), [G-01](../TASKS.md#g-01) |
 | Requirements | 418-R2, 418-Q-A, 418-I1, 418-R3, M02-01, M03-01, M03-02, M03-04, OQ-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | PR open (not yet merged; left for Yassin to review as real feature code). docs/evidence/red/2026-12-10_y09-ai-planner.md: session store, target ordering, context inspector, step budget / rate limiter / payload dedup and the planner orchestrator, with a fake LLM client in tests (no live Ollama in this environment). 36 new unit tests pass; action outside the allowed list and unknown target are both refused and never run (direct test). Only 2 of ~13 Red engines (cors, clickjacking) are wired into the default action registry; noted as a scope limit, not a stub, in the evidence file. |
 
 **Objective.** AI planner: LLM picks next step from a code-built allowed list
 
@@ -620,14 +620,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | RED |
 | Estimated effort | 6 h |
 | Depends on | [Y-02](../TASKS.md#y-02), [Y-06](../TASKS.md#y-06) |
 | Requirements | 418-I2, 418-V4, 419-I2, M04-03, M04-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | PR open (not yet merged; left for Yassin to review as real feature code). docs/evidence/red/2026-12-10_y10-reporter.md: finding_json.py builds a JSON finding (single and chain) checked against the real contracts/schemas/finding.schema.json with jsonschema, not just field names copied by hand; sarif.py exports a SARIF 2.1.0 log with codeFlows for chains; sender.py sends the same envelope (same finding_id) to GRC and Blue over the scoped transport (red.net.http), checked against envelope.schema.json; run_control.py and usage.py cover the H-11 run-API and G-14 usage-logging steps. 28 new unit tests pass. Known limitation, stated in the evidence file: SARIF is checked against our own structural rules, not the official OASIS SARIF 2.1.0 schema (no verified internet access this session to fetch and license-check it). |
 
 **Objective.** Reporter: JSON + SARIF 2.1.0, send to Blue and GRC
 

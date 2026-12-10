@@ -65,8 +65,8 @@ Y-05,"Execution tools: HTTP, headless browser, API, chat client, proxy log",Yass
 Y-06,Web & session attacks with verifiers,Yassin,,P0,Completed,M2,W2,RED,10,Y-05;Y-04,priority:P0;module:red;week:W2
 Y-07,"Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)",Yassin,,P0,Completed,M3,W2-W3,RED,9,Y-05;Y-04,priority:P0;module:red;week:W2-W3
 Y-08,LLM attacks on the chatbot target,Yassin,,P0,Completed,M3,W3,RED,6,Y-05;Y-04;G-01,priority:P0;module:red;week:W3
-Y-09,AI planner: LLM picks next step from a code-built allowed list,Yassin,,P0,Not Started,M3,W2-W3,RED,12,Y-05;G-01,priority:P0;module:red;week:W2-W3
-Y-10,"Reporter: JSON + SARIF 2.1.0, send to Blue and GRC",Yassin,,P0,Not Started,M3,W3,RED,6,Y-02;Y-06,priority:P0;module:red;week:W3
+Y-09,AI planner: LLM picks next step from a code-built allowed list,Yassin,,P0,In Review,M3,W2-W3,RED,12,Y-05;G-01,priority:P0;module:red;week:W2-W3
+Y-10,"Reporter: JSON + SARIF 2.1.0, send to Blue and GRC",Yassin,,P0,In Review,M3,W3,RED,6,Y-02;Y-06,priority:P0;module:red;week:W3
 Y-11,Multi-step attack chain across 2+ domains; practise on an unseen target,Yassin,,P0,Not Started,M4,W3-W4,RED,6,Y-07;Y-08;Y-09,priority:P0;module:red;week:W3-W4
 Y-12,WAF / rate-limit adaptation (stretch),Yassin,,P2,Not Started,M4,W4,RED,4,Y-11,priority:P2;module:red;week:W4
 Y-13,"CNC 418 report (8-10 p), video (3-5 min), README",Yassin,,P0,Not Started,M5,W4-W5,DOCS,11,Y-11,priority:P0;module:docs;week:W4-W5

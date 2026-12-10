@@ -342,7 +342,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -387,13 +387,17 @@
   - 'Tests: a duplicate payload is skipped; the run stops at the step budget.'
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: 'PR open (not yet merged; left for Yassin to review as real feature code). docs/evidence/red/2026-12-10_y09-ai-planner.md: session store, target ordering, context inspector,
+    step budget / rate limiter / payload dedup and the planner orchestrator, with a fake LLM client in tests (no live Ollama
+    in this environment). 36 new unit tests pass; action outside the allowed list and unknown target are both refused and
+    never run (direct test). Only 2 of ~13 Red engines (cors, clickjacking) are wired into the default action registry; noted
+    as a scope limit, not a stub, in the evidence file.'
 - id: Y-10
   title: 'Reporter: JSON + SARIF 2.1.0, send to Blue and GRC'
   owner: Yassin
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -426,7 +430,17 @@
   - SARIF validates; GRC and Blue receive the same finding_id.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: >-
+    PR open (not yet merged; left for Yassin to review as real feature code).
+    docs/evidence/red/2026-12-10_y10-reporter.md: finding_json.py builds a JSON finding
+    (single and chain) checked against the real contracts/schemas/finding.schema.json with
+    jsonschema, not just field names copied by hand; sarif.py exports a SARIF 2.1.0 log with
+    codeFlows for chains; sender.py sends the same envelope (same finding_id) to GRC and Blue
+    over the scoped transport (red.net.http), checked against envelope.schema.json;
+    run_control.py and usage.py cover the H-11 run-API and G-14 usage-logging steps. 28 new
+    unit tests pass. Known limitation, stated in the evidence file: SARIF is checked against
+    our own structural rules, not the official OASIS SARIF 2.1.0 schema (no verified internet
+    access this session to fetch and license-check it).
 - id: Y-11
   title: Multi-step attack chain across 2+ domains; practise on an unseen target
   owner: Yassin

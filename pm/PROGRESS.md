@@ -63,13 +63,13 @@ Completed effort: 70 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 15 | 8 | 5 | 0 | 46 |
+| 74 | 15 | 8 | 7 | 0 | 44 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yassin Bassam](team/Yassin.md) | 95 h | 46 h | █████░░░░░ 48% | 21 | 9 | 0 | 1 | 0 | 4 h |
+| [Yassin Bassam](team/Yassin.md) | 95 h | 46 h | █████░░░░░ 48% | 21 | 9 | 0 | 3 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 2 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 10 h | █░░░░░░░░░ 13% | 12 | 3 | 6 | 0 | 0 | 0 h |
@@ -131,7 +131,7 @@ Completed effort: 70 h of 397 h.
 | O-03 Detection rules mapped to ATT&CK, severity weighted by  | Omar | ⬜ Not Started | W2-W3 | G-05 (Ganna) |
 | G-06 GRC: standards knowledge base + RAG retrieval (licence- | Ganna | ⬜ Not Started | W2 | A-04 (Ahmed) |
 | A-04 Cross-framework mapping, gaps and conflicts | Ahmed | ⬜ Not Started | W2-W3 | G-08 (Ganna) |
-| Y-10 Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | ⬜ Not Started | W3 | G-12 (Ganna), A-06 (Ahmed) |
+| Y-10 Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | 🟨 In Review | W3 | G-12 (Ganna), A-06 (Ahmed) |
 | O-06 Incident manager: correlate Red run, MTTD/MTTC/MTTR, se | Omar | ⬜ Not Started | W3-W4 | G-12 (Ganna), A-06 (Ahmed) |
 | H-07 SOAR containment adapters with rollback | Hamza | 🟦 In Progress | W3-W4 | O-07 (Omar) |
 | A-05 ISRM engine: 5 pluggable methods + STRIDE / single poin | Ahmed | ⬜ Not Started | W3 | G-07 (Ganna) |
@@ -146,13 +146,13 @@ Completed effort: 70 h of 397 h.
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
 - [ ] **G-06** GRC: standards knowledge base + RAG retrieval (licence-safe) — Ganna (P0, W2)
-- [ ] **Y-09** AI planner: LLM picks next step from a code-built allowed list — Yassin (P0, W2-W3)
-- [ ] **Y-10** Reporter: JSON + SARIF 2.1.0, send to Blue and GRC — Yassin (P0, W3)
 - [ ] **G-14** LLM metering, token budgets and fallback in the shared client (FinOps) — Ganna (P1, W3)
 - [ ] **T-05** Closed-loop evasion round (Red adapts to Blue) - stretch — Yassin (P2, W5)
 
 ## In progress / in review
 
+- 🟨 **Y-09** AI planner: LLM picks next step from a code-built allowed list — Yassin — In Review
+- 🟨 **Y-10** Reporter: JSON + SARIF 2.1.0, send to Blue and GRC — Yassin — In Review
 - 🟨 **Y-15** Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) — Yassin — In Review
 - 🟦 **O-11** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions — Omar — In Progress
 - 🟦 **O-12** Business Model Canvas (one page) with AI FinOps costs for Gate 1 — Omar — In Progress
