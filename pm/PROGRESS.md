@@ -63,7 +63,7 @@ Completed effort: 18 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 4 | 3 | 9 | 0 | 58 |
+| 74 | 4 | 3 | 10 | 0 | 57 |
 
 ## Progress per team member
 
