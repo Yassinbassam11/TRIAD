@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — feature — HorusMart asset register with schema and BIA tests (A-01)
+
+- `data/horusmart/assets.yaml`: 8 assets tied to lab machines (shop, mobile API, chatbot, WAF proxy, DC01, LNX-APP01, OPNsense, FortiGate), each with hostname and `owner_role`. LNX-APP01 is Tier 3 (MTD 24 h). Open: `ip_or_url` of the Docker targets, VM hostnames of the firewalls, WS01.
+- `services/grc/tests/test_assets_register.py`: schema, tier vs MTD, BIA rules 1 and 2, dependencies, and that contract examples use register asset_ids.
+
 ### 2026-12-10 — feature — BIA validator, resumption-site recommender and SLA audit (A-07)
 
 - `services/grc/grc/bia/validator.py`: rule 1 RTO + WRT <= MTD and rule 2 backup interval <= RPO, reported separately; bad input rejected with a clear message (SRS M12-01).
@@ -15,6 +20,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-09 — docs — SRS assembly started (O-11)
 
 - `docs/srs/SRS.md`: status "in review"; review status table (removed before the Gate 1 PDF); data-flow diagram from `contracts/openapi.json` (`docs/srs/dataflow.dot`, `dataflow.svg`); assumption A-05 (lab network, bridge still open); Gate 1 risk: contracts not frozen (Y-02); Y-08 status refreshed.
+
 ### 2026-12-07 — docs — Hamza's SRS rows confirmed (H-12)
 
 - `docs/srs/SRS.md`: M01-06, M05-01..M05-04, M07-01 and E04-01 confirmed (no *Draft*); M05-01 names the syslog ports and the FortiGate KVM build, M05-04 the `labels` rule (DEP-02), M07-01 maps Block IP / Isolate Host / Disable User to drivers; OQ-03 confirmed. E08-01 stays *Draft* (shared with Ganna and Yassin).

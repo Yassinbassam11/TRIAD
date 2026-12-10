@@ -5,7 +5,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -31,7 +31,7 @@
   acceptance:
   - Red and Blue use the same asset_ids.
   issue: ''
-  pr: ''
+  pr: '41'
   evidence: ''
 - id: A-02
   title: 'GRC API: asset profile, findings, incidents'

@@ -1,0 +1,165 @@
+# HorusMart asset register (A-01). Owner: Ahmed (GRC).
+#
+# HorusMart is a fictional retailer. Every asset is a real lab machine (docs/lab/LAB_SETUP.md section 4).
+# All names, roles and data are synthetic. Field names follow contracts/schemas/asset_profile.schema.json.
+#
+# Rules this file must pass (checked by the A-01.4 test):
+#   - criticality_tier matches the MTD range in docs/integration/CONVENTIONS.md section 3
+#     (Tier 1 <= 240, Tier 2 <= 480, Tier 3 <= 1440, Tier 4 > 1440 minutes)
+#   - BIA rule 1: rto_minutes + wrt_minutes <= mtd_minutes
+#   - BIA rule 2: backup_interval_minutes <= rpo_minutes
+#   - A dependency must have an MTD no longer than the MTD of any asset that depends on it.
+#
+# TODO (open questions, A-01.2):
+#   - ip_or_url of the Docker targets: container IP for now; waiting for Yassin / Hamza.
+#   - hostnames of OPNsense and FortiGate: placeholders until the EVE-NG VMs are named (Hamza / Omar).
+#   - WS01 (10.10.20.21) is left out until Omar confirms it will be built.
+
+profile_version: 1
+
+assets:
+  # --- Customer-facing services (Docker targets on Yassin's laptop) ---
+  - asset_id: AST-SHOP-WEB
+    hostname: juice-shop
+    name: HorusMart online shop (Juice Shop)
+    ip_or_url: 172.30.0.20  # TODO: confirm with Yassin / Hamza
+    asset_type: web_app
+    business_service: Online shop
+    owner_role: Head of E-commerce
+    criticality_tier: 1
+    mtd_minutes: 240
+    rto_minutes: 120
+    wrt_minutes: 60
+    rpo_minutes: 15
+    backup_interval_minutes: 10
+    applicable_standards: [PCI-DSS, GDPR, EG-PDPL, ISO27001]
+    protected: false
+    dependencies: [AST-WAF-PROXY]
+    data_categories: [customer_pii, payment_tokens]
+
+  - asset_id: AST-MOBILE-API
+    hostname: crapi-web
+    name: HorusMart mobile backend (crAPI)
+    ip_or_url: 172.30.0.30  # TODO: confirm with Yassin / Hamza
+    asset_type: api
+    business_service: Mobile app
+    owner_role: Head of Mobile Channel
+    criticality_tier: 2
+    mtd_minutes: 480
+    rto_minutes: 240
+    wrt_minutes: 120
+    rpo_minutes: 60
+    backup_interval_minutes: 30
+    applicable_standards: [GDPR, EG-PDPL, ISO27001]
+    protected: false
+    dependencies: [AST-WAF-PROXY]
+    data_categories: [customer_pii, location]
+
+  - asset_id: AST-ASSIST-LLM
+    hostname: assist-llm
+    name: HorusMart Assistant (RAG chatbot)
+    ip_or_url: 172.30.0.40  # TODO: confirm with Yassin / Hamza
+    asset_type: llm_app
+    business_service: Customer support
+    owner_role: Head of Customer Support
+    criticality_tier: 3
+    mtd_minutes: 1440
+    rto_minutes: 480
+    wrt_minutes: 240
+    rpo_minutes: 240
+    backup_interval_minutes: 120
+    applicable_standards: [ISO42001, GDPR, EG-PDPL]
+    protected: false
+    dependencies: [AST-WAF-PROXY]
+    data_categories: [support_tickets]
+
+  - asset_id: AST-WAF-PROXY
+    hostname: proxy
+    name: Web application firewall (nginx + ModSecurity)
+    ip_or_url: 10.10.10.20  # matches Omar's never-block list (SRS M07-03); TODO: confirm with Yassin / Hamza
+    asset_type: firewall
+    business_service: Online shop
+    owner_role: Head of IT Operations
+    criticality_tier: 1
+    mtd_minutes: 240
+    rto_minutes: 60
+    wrt_minutes: 30
+    rpo_minutes: 1440
+    backup_interval_minutes: 1440
+    applicable_standards: [PCI-DSS, ISO27001]
+    protected: true
+    dependencies: []
+    data_categories: [network_config, security_logs]
+
+  # --- Internal IT (EVE-NG lab on Omar's laptop) ---
+  - asset_id: AST-DC01
+    hostname: DC01
+    name: Domain controller horusmart.lab
+    ip_or_url: 10.10.20.10
+    asset_type: domain_controller
+    business_service: Internal IT
+    owner_role: Head of IT Operations
+    criticality_tier: 1
+    mtd_minutes: 120
+    rto_minutes: 60
+    wrt_minutes: 30
+    rpo_minutes: 60
+    backup_interval_minutes: 60
+    applicable_standards: [ISO27001, NIST-SP-800-53]
+    protected: true
+    dependencies: [AST-FW-OPNSENSE]
+    data_categories: [identities]
+
+  - asset_id: AST-LNX-APP01
+    hostname: LNX-APP01
+    name: Ubuntu application server
+    ip_or_url: 10.10.20.30
+    asset_type: server
+    business_service: Internal IT
+    owner_role: Head of IT Operations
+    criticality_tier: 3
+    mtd_minutes: 1440
+    rto_minutes: 600
+    wrt_minutes: 240
+    rpo_minutes: 240
+    backup_interval_minutes: 120
+    applicable_standards: [ISO27001]
+    protected: false
+    dependencies: [AST-DC01, AST-FW-OPNSENSE]
+    data_categories: [internal]
+
+  - asset_id: AST-FW-OPNSENSE
+    hostname: opnsense  # TODO: confirm VM hostname with Hamza / Omar
+    name: Lab gateway firewall and IDS (OPNsense + Suricata)
+    ip_or_url: 10.10.10.1
+    asset_type: firewall
+    business_service: Internal IT
+    owner_role: Head of IT Operations
+    criticality_tier: 1
+    mtd_minutes: 120
+    rto_minutes: 60
+    wrt_minutes: 30
+    rpo_minutes: 1440
+    backup_interval_minutes: 1440
+    applicable_standards: [ISO27001, NIST-SP-800-53]
+    protected: true
+    dependencies: []
+    data_categories: [network_config, security_logs]
+
+  - asset_id: AST-FW-FORTIGATE
+    hostname: fortigate  # TODO: confirm VM hostname with Hamza / Omar
+    name: FortiGate-VM firewall (SOAR block point)
+    ip_or_url: 10.10.99.2
+    asset_type: firewall
+    business_service: Internal IT
+    owner_role: Head of IT Operations
+    criticality_tier: 2
+    mtd_minutes: 480
+    rto_minutes: 120
+    wrt_minutes: 60
+    rpo_minutes: 1440
+    backup_interval_minutes: 1440
+    applicable_standards: [ISO27001, NIST-SP-800-53]
+    protected: true
+    dependencies: []
+    data_categories: [network_config, security_logs]
