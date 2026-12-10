@@ -50,7 +50,7 @@ Rules:
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | 🟦 In Progress | W3 | M3 | 5 h | Y-02 | — | — |
 | [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ✅ Completed | W1 | M1 | 2 h | — | — | PR #14 merged 2026-12-06 (approved by Yassin). Incident sche |
-| [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | Yassin | — | P0 | ⬜ Not Started | W1 | M1 | 4 h | — | — | — |
+| [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | — | — | PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC |
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | Yassin | — | P0 | 🟦 In Progress | W1 | M1 | 4 h | Y-02 | — | — |
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | Yassin | — | P0 | 🟨 In Review | W1 | M1 | 4 h | H-02 | — | docs/evidence/red/2026-12-04_targets-status_healthcheck-1796 |
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | Yassin | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-03 | — | docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.t |
@@ -690,14 +690,14 @@ Rules:
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
 | Estimated effort | 4 h |
 | Depends on | None |
 | Requirements | 418-I1, 418-I2, 411-I3, 419-I1, 419-I2, 419-I3, BONUS-3C, M01-02, M01-03, M01-04, M01-05, DEP-01, ASM-04, GATE-1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / 47 |
+| Completion evidence | PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC owners outside GitHub on 2026-12-10 (confirmed by Yassin); no GitHub reviews on PR #47. D-025 Approved. |
 
 **Objective.** Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed)
 

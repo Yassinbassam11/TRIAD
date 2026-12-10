@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — decision — D-025 Approved; Y-02 Completed
+
+- `docs/DECISIONS.md`: D-025 "Contracts v1 frozen" Approved. The Blue and GRC owners confirmed it to Yassin outside GitHub; PR #47 has no GitHub reviews.
+- `pm/tasks/10_yassin_red.yaml`: Y-02 Completed with evidence (PR #47, `ee73567`).
+
 ### 2026-12-10 — contract — Contracts v1 frozen (D-025, Y-02)
 
 - `contracts/schemas/*.schema.json` and `contracts/openapi.json`: version `0.x.0-draft` -> `1.0.0`. No field changes.

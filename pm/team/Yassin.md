@@ -40,14 +40,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 95 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 4 h
+**Planned effort (P0+P1): 95 h** · Completed: 4 h · Progress: ░░░░░░░░░░ 4% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [T-01](#t-01) | Each member installs their tools (see docs/PLAN.md section 6) | P0 | ⬜ Not Started | W1 | 0 h | — | — |
 | [T-02](#t-02) | Proposal package (backgrounds, contract, proposal) | P0 | 🟨 In Review | Before W1 | 0 h | — | — |
 | [Y-01](#y-01) | Kick-off, instructor questions, weekly sync | P0 | ⬜ Not Started | W1-W5 | 6 h | — | — |
-| [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | P0 | ⬜ Not Started | W1 | 4 h | — | — |
+| [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | P0 | ✅ Completed | W1 | 4 h | — | — |
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | P0 | 🟦 In Progress | W1 | 4 h | Y-02 | — |
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | P0 | 🟨 In Review | W1 | 4 h | H-02 | — |
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | P0 | 🟨 In Review | W1-W2 | 8 h | Y-03 | — |
@@ -75,7 +75,6 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ### ⚠️ Teammates waiting for my work
 
-- **Y-02** → blocks H-06 (Hamza), H-08 (Hamza), G-02 (Ganna), A-02 (Ahmed)
 - **Y-16** → blocks O-11 (Omar)
 - **Y-06** → blocks O-07 (Omar)
 - **Y-10** → blocks G-12 (Ganna), A-06 (Ahmed)
@@ -213,14 +212,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
 | Estimated effort | 4 h |
 | Depends on | None |
 | Requirements | 418-I1, 418-I2, 411-I3, 419-I1, 419-I2, 419-I3, BONUS-3C, M01-02, M01-03, M01-04, M01-05, DEP-01, ASM-04, GATE-1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / 47 |
+| Completion evidence | PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC owners outside GitHub on 2026-12-10 (confirmed by Yassin); no GitHub reviews on PR #47. D-025 Approved. |
 
 **Objective.** Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed)
 
