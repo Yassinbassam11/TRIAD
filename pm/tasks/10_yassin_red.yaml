@@ -446,7 +446,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -475,7 +475,18 @@
   - Agent works on the modified target.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: >-
+    PR open (not yet merged; contains real engine code, left for Yassin to review).
+    docs/evidence/red/2026-12-10_y11-attack-chain.md: forged-token (mobile_api) -> crAPI
+    vehicle-location BOLA (business_logic, new vehicle_bola.py) -> admin-only endpoint
+    (business_logic) chain, gated so the next step only runs when the previous step's own
+    oracle verified. Wired into the Y-09 planner's default_actions() and exported through the
+    Y-10 reporter (JSON validated against the real finding.schema.json, SARIF with a 3-step
+    codeFlow). Tested running the same planner code against two different target ip_or_url
+    values with no code change. 14 new unit tests pass; full suite 644 passed. Honest design
+    note in the evidence file: the chain gates on verdicts and a shared narrative, not a
+    literal secret handed from one HTTP call to the next (check_weak_jwt does not expose its
+    forged token) -- flagged for Yassin to confirm that reading is enough.
 - id: Y-12
   title: WAF / rate-limit adaptation (stretch)
   owner: Yassin
