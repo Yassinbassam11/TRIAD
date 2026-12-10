@@ -73,8 +73,6 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ### What I am waiting for (dependencies owned by others)
 
-- H-06 needs **Y-02** (Yassin, Not Started)
-- H-08 needs **Y-02** (Yassin, Not Started)
 - H-11 needs **G-02** (Ganna, In Review)
 
 ## Task details

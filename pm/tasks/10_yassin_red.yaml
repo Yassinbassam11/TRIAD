@@ -46,7 +46,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: Not Started
+  status: Completed
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -94,8 +94,9 @@
   - Red, Blue and GRC owners approved the PR.
   - OpenAPI file and schemas pass scripts/validate_contracts.py; mock_grc still accepts all valid examples.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '47'
+  evidence: 'PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC owners outside GitHub on
+    2026-12-10 (confirmed by Yassin); no GitHub reviews on PR #47. D-025 Approved.'
 - id: Y-03
   title: 'Scope guard: hard-coded target allowlist + run ID tag'
   owner: Yassin
