@@ -1,0 +1,17 @@
+// TRIAD data flow for SRS section 3. Rebuild: dot -Tsvg dataflow.dot -o dataflow.svg
+digraph triad {
+  rankdir=LR; nodesep=0.5; ranksep=1.1;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#F1EFE8", color="#5F5E5A"];
+  edge [fontname="Helvetica", fontsize=9, color="#5F5E5A"];
+  GRC  [label="GRC (CNC 419)\nasset register, risk", fillcolor="#EEEDFE"];
+  RED  [label="Red (CNC 418)\nagent + verifiers", fillcolor="#FAECE7"];
+  BLUE [label="Blue (CNC 411)\ndetection, triage, SOAR", fillcolor="#E1F5EE"];
+  SOC  [label="SOC analyst", shape=box, style="rounded"];
+  GRC -> RED  [label="GET /api/v1/assets/profile\n(scope, tiers)"];
+  GRC -> BLUE [label="GET /api/v1/assets/profile"];
+  RED -> BLUE [label="attacks in the lab\n(X-Exercise-Run-ID)", style=dashed];
+  RED -> GRC  [label="POST /api/v1/findings\n(verified PoC, SARIF)"];
+  RED -> BLUE [label="POST /api/v1/findings"];
+  BLUE -> GRC [label="POST /api/v1/incidents\n(XAI, MTTD/MTTC/MTTR)"];
+  SOC -> BLUE [label="POST /api/v1/approvals/{decision_id}"];
+}
