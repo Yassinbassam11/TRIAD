@@ -1,17 +1,67 @@
-# services/console — TRIAD Console (Streamlit)
+# services/console - TRIAD console (Streamlit)
 
-Owner: Ganna (shell + Trace page). Pages by owners: Omar (Blue alerts/approvals, UI-02), Ahmed (GRC, UI-03), Yassin (Red run, UI-04).
+One app, four role workspaces, one shared audit log (H-11, SRS M01-06). Owner of the shell: Hamza.
+Pages by owners: Red Operator and Admin (Hamza, H-11), SOC Analyst (Omar, O-08), CISO / Risk Owner (Ahmed, A-10),
+trace view (Ganna, G-10).
 
 ```
 services/console/
-├── Home.py                 shell, role selector, links
-├── pages/
-│   ├── 1_Trace.py          UI-01  run timeline with provenance badges
-│   ├── 2_Red_Run.py        UI-04
-│   ├── 3_Blue_Alerts.py    UI-02
-│   ├── 4_Approvals.py      UI-02
-│   ├── 5_GRC_Mapping.py    UI-03
-│   ├── 6_Risk_Register.py  UI-03
-│   └── 7_Optimizer_BIA.py  UI-03
-└── lib/api_client.py, lib/components.py (provenance badge: text + colour)
+├── console/
+│   ├── app.py            entry point: user picker, navigation with only the role's pages
+│   ├── roles.py          synthetic users, roles, PAGES (which role may open which page)
+│   ├── context.py        require(page) guard, record(action, ...) audit helper
+│   ├── data.py           Red findings loader (schema-checked), GRC asset table, LLM routing
+│   └── pages/            home, red_operator, soc_analyst (O-08), ciso (A-10), admin
+├── tests/test_console.py
+├── Dockerfile            built by compose with extra contexts libs, red, contracts
+└── requirements.txt
 ```
+
+## Run
+
+```bash
+docker compose --profile blue up -d console     # also in the grc, red and all profiles
+# open http://127.0.0.1:${CONSOLE_PORT:-8501}
+```
+
+Windows may reserve port 8501 (Hyper-V; `netsh int ipv4 show excludedportrange protocol=tcp`). Then set
+`CONSOLE_PORT` in `.env` to a free port, for example 8650.
+
+Settings (`.env`): `CONSOLE_DATABASE_URL` (role `console_svc`), `GRC_BASE_URL`, `LLM_*`, `CONSOLE_PORT`.
+Red reports: Y-10 writes JSON findings and SARIF to `data/red-reports/`, mounted read-only as `/reports/red`.
+
+## Roles
+
+There is no real login in the lab. The sidebar picks a synthetic user; the role follows from the user
+(`console/roles.py`). Each role sees Home and its own workspace only. The rule is enforced twice: the navigation lists
+only allowed pages, and every page starts with `require("<page key>")`.
+
+## Audit log
+
+`common.audit_log` (created by `lab/postgres-init/03_audit_log.sh`) is shared by the console and the services:
+
+- Append-only: every platform role may `INSERT` and `SELECT` only; a trigger refuses `UPDATE`, `DELETE` and
+  `TRUNCATE` even for the admin role.
+- The database sets the time and the hashes: `row_hash = sha256(prev_hash, time, actor, role, action, target,
+  reason, details, source)`. `SELECT * FROM common.audit_verify()` returns one row per broken link (empty = intact);
+  the Admin page has a button for it.
+- Record before acting. A page writes the entry first and acts only if it was written:
+
+```python
+from console.context import record
+if record("containment.approve", target=incident_id, reason=note, details={"ip": ip}, source="console/soc"):
+    ...  # call Blue
+```
+
+Services use `triad_common.audit_log.AuditLog(url).record(...)` with their own database role.
+Action names in use: `console.sign_in`, `red.report.download`, `audit.verify`; planned: `red.run.start` (Y-10),
+`containment.approve` / `containment.reject` (O-08), `risk.signoff` (A-08 / A-10), `containment.<action>` (Blue SOAR).
+
+An existing database (created before H-11) needs the script once:
+`docker compose exec -T postgres sh /docker-entrypoint-initdb.d/03_audit_log.sh` (safe to run again).
+
+## Add a page (O-08, A-10)
+
+1. Put the file in `console/pages/`, starting with `require("<key>")`.
+2. Add one `Page(...)` line to `PAGES` in `console/roles.py` with the roles that may open it.
+3. Write every decision through `record(...)` before acting.

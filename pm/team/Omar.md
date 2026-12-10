@@ -65,7 +65,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
 | G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ⬜ Not Started |
-| H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | ⬜ Not Started |
+| H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | 🟦 In Progress |
 
 ### ⚠️ Teammates waiting for my work
 
