@@ -72,6 +72,28 @@ services:
       - "${PLATFORM_BIND_IP:-127.0.0.1}:8090:8090"   # 8090 = /ingest/raw for Fluent Bit agents in the lab
     volumes:
       - proxy-logs:/var/log/triad-proxy:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=2)"]
+      interval: 10s
+      retries: 5
+
+  fluent-bit:                             # syslog aggregator (H-05): firewalls -> blue-api /ingest/raw
+    image: fluent/fluent-bit:4.0.14
+    profiles: [blue, all]
+    restart: unless-stopped
+    depends_on:
+      blue-api: { condition: service_healthy }
+    environment:
+      INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
+    volumes:
+      - ./lab/collectors/aggregator/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - ./lab/collectors/aggregator/parsers-triad.conf:/fluent-bit/etc/parsers-triad.conf:ro
+    ports:                                # LAB_SETUP.md section 7
+      - "${PLATFORM_BIND_IP:-127.0.0.1}:5514:5514/udp"
+      - "${PLATFORM_BIND_IP:-127.0.0.1}:5514:5514/tcp"
+      - "${PLATFORM_BIND_IP:-127.0.0.1}:5515:5515/udp"
+      - "${PLATFORM_BIND_IP:-127.0.0.1}:5515:5515/tcp"
+    networks: [platform]
 
   # ---------------------------------------------------------------- Console
   console:

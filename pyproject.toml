@@ -25,4 +25,4 @@ markers = [
   "slow: takes more than 30 seconds",
 ]
 testpaths = ["tests", "services", "libs"]
-pythonpath = ["libs", "services/red", "services/grc"]   # so tests can `import triad_common`, `red` and `grc`
+pythonpath = ["libs", "services/red", "services/blue", "services/grc"]   # so tests can import triad_common, red, blue and grc
