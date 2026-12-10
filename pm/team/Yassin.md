@@ -40,7 +40,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 95 h** · Completed: 40 h · Progress: ████░░░░░░ 42% · P2 stretch: 4 h
+**Planned effort (P0+P1): 95 h** · Completed: 46 h · Progress: █████░░░░░ 48% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | P0 | ✅ Completed | W2-W3 | 9 h | Y-05, Y-04 | — |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | ⬜ Not Started | W2-W3 | 12 h | Y-05, G-01 | — |
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | P1 | ⬜ Not Started | W2-W3 | 4 h | Y-06, Y-07 | — |
-| [Y-08](#y-08) | LLM attacks on the chatbot target | P0 | 🟨 In Review | W3 | 6 h | Y-05, Y-04, G-01 | — |
+| [Y-08](#y-08) | LLM attacks on the chatbot target | P0 | ✅ Completed | W3 | 6 h | Y-05, Y-04, G-01 | — |
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | P0 | ⬜ Not Started | W3 | 6 h | Y-02, Y-06 | — |
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | P0 | ⬜ Not Started | W3-W4 | 6 h | Y-07, Y-08, Y-09 | — |
 | [T-03](#t-03) | Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record | P0 | ⬜ Not Started | W4-W5 | 0 h | G-12 | — |
@@ -582,14 +582,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | RED |
 | Estimated effort | 6 h |
 | Depends on | [Y-05](../TASKS.md#y-05), [Y-04](../TASKS.md#y-04), [G-01](../TASKS.md#g-01) |
 | Requirements | 418-D3, M02-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 24 |
-| Completion evidence | docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt |
+| Completion evidence | PR #24 merged 2026-12-06 (1548506; no GitHub reviews). docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt: every attack verified live (extraction 3/3, direct injection 4/4, indirect 4/4, insecure output 4/5 and 3/3). 62 oracle and engine unit tests pass (2026-12-10). Insecure output is proven at the chat API, not in a browser. |
 
 **Objective.** LLM attacks on the chatbot target
 

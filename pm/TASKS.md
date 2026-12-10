@@ -56,7 +56,7 @@ Rules:
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | Yassin | — | P0 | ✅ Completed | W1-W2 | M2 | 8 h | Y-03 | — | PR #5 merged 2026-12-04 into feature/418-scope-guard and rea |
 | [Y-06](#y-06) | Web & session attacks with verifiers | Yassin | — | P0 | ✅ Completed | W2 | M2 | 10 h | Y-05, Y-04 | — | PR #17 merged 2026-12-05 (f618eff; no GitHub reviews). docs/ |
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | Yassin | — | P0 | ✅ Completed | W2-W3 | M3 | 9 h | Y-05, Y-04 | — | PR #16 merged 2026-12-05 (edd2ff2; no GitHub reviews). docs/ |
-| [Y-08](#y-08) | LLM attacks on the chatbot target | Yassin | — | P0 | 🟨 In Review | W3 | M3 | 6 h | Y-05, Y-04, G-01 | — | docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt |
+| [Y-08](#y-08) | LLM attacks on the chatbot target | Yassin | — | P0 | ✅ Completed | W3 | M3 | 6 h | Y-05, Y-04, G-01 | — | PR #24 merged 2026-12-06 (1548506; no GitHub reviews). docs/ |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | Yassin | — | P0 | ⬜ Not Started | W2-W3 | M3 | 12 h | Y-05, G-01 | — | — |
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | Yassin | — | P0 | ⬜ Not Started | W3 | M3 | 6 h | Y-02, Y-06 | — | — |
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | ⬜ Not Started | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | — |
@@ -938,14 +938,14 @@ Rules:
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | RED |
 | Estimated effort | 6 h |
 | Depends on | [Y-05](#y-05), [Y-04](#y-04), [G-01](#g-01) |
 | Requirements | 418-D3, M02-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 24 |
-| Completion evidence | docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt |
+| Completion evidence | PR #24 merged 2026-12-06 (1548506; no GitHub reviews). docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt: every attack verified live (extraction 3/3, direct injection 4/4, indirect 4/4, insecure output 4/5 and 3/3). 62 oracle and engine unit tests pass (2026-12-10). Insecure output is proven at the chat API, not in a browser. |
 
 **Objective.** LLM attacks on the chatbot target
 

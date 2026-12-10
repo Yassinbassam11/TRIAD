@@ -307,7 +307,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -334,7 +334,9 @@
   - Canary-based verifier passes; each attack has evidence.
   issue: ''
   pr: '24'
-  evidence: docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt
+  evidence: 'PR #24 merged 2026-12-06 (1548506; no GitHub reviews). docs/evidence/red/2026-12-06_y08-llm-attacks-live.txt:
+    every attack verified live (extraction 3/3, direct injection 4/4, indirect 4/4, insecure output 4/5 and 3/3).
+    62 oracle and engine unit tests pass (2026-12-10). Insecure output is proven at the chat API, not in a browser.'
 - id: Y-09
   title: 'AI planner: LLM picks next step from a code-built allowed list'
   owner: Yassin
