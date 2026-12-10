@@ -13,8 +13,10 @@ The policy gate (O-05) decides whether to act; this package carries the action o
 ## Safety, in this order, before anything is sent
 
 1. **Guard** (`base.check`, constants in code, never from `.env` or an LLM): target in 10.10.10/20/30.0/24 only;
-   never-block IPs (gateways .1, DC01 10.10.20.10); lab-mgmt 10.10.99.0/24 can never be a target; never-disable
-   accounts (`Administrator`, `krbtgt`, `da_admin`); GRC assets with `protected: true` are added.
+   never-block IPs from SRS M07-03 (gateways .1, DC01 10.10.20.10, ModSecurity proxy 10.10.10.20); lab-mgmt
+   10.10.99.0/24 (services host, FortiGate mgmt) can never be a target; never-disable accounts (`Administrator`,
+   `krbtgt`, `da_admin`); GRC assets with `protected: true` are added. Disabling one user on DC01 is allowed: it does
+   not cut DC01 off (M07-03).
 2. **Device address** must be in the lab (adapter refuses to start otherwise). TLS checked with `SOAR_CA_BUNDLE`.
 3. **Dry-run is the default.** `--execute` is needed to change a device.
 4. **Verify** after every change; if the device does not show it, **rollback** and status `failed_containment`.

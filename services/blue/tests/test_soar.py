@@ -75,6 +75,8 @@ def block(target=ATTACKER, kind="block_ip"):
 @pytest.mark.parametrize("target, why", [
     ("10.10.20.10", "never-block"),      # DC01
     ("10.10.20.1", "never-block"),       # gateway
+    ("10.10.10.20", "never-block"),      # ModSecurity proxy in front of the web targets (SRS M07-03)
+    ("10.10.99.2", "outside"),           # FortiGate management (lab-mgmt)
     ("10.10.99.10", "outside"),          # collector / platform (lab-mgmt)
     ("8.8.8.8", "outside"),
     ("not-an-ip", "not an IP"),

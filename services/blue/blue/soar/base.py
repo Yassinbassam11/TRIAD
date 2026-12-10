@@ -17,9 +17,14 @@ KINDS: Final = frozenset({"block_ip", "isolate_host", "disable_account"})   # co
 TARGET_NETWORKS: Final = tuple(ipaddress.ip_network(n) for n in ("10.10.10.0/24", "10.10.20.0/24", "10.10.30.0/24"))
 # Devices the adapters may talk to: lab-mgmt and the lab networks.
 DEVICE_NETWORKS: Final = (ipaddress.ip_network("10.10.99.0/24"), *TARGET_NETWORKS)
-# Self-DoS guardrails (M07-03): gateways and the domain controller. lab-mgmt (collector, GRC, FortiGate) is already
-# outside TARGET_NETWORKS, so it can never be a target.
-NEVER_BLOCK_IPS: Final = frozenset({"10.10.10.1", "10.10.20.1", "10.10.30.1", "10.10.99.1", "10.10.20.10"})
+# Self-DoS guardrails, the never-block list of SRS M07-03: OPNsense gateways, DC01 and the ModSecurity proxy (all web
+# targets sit behind it). The services host 10.10.99.10 and FortiGate mgmt 10.10.99.2 are in lab-mgmt, which is
+# outside TARGET_NETWORKS, so they can never be a target either.
+NEVER_BLOCK_IPS: Final = frozenset({
+    "10.10.10.1", "10.10.20.1", "10.10.30.1", "10.10.99.1",   # OPNsense gateways
+    "10.10.20.10",                                             # DC01
+    "10.10.10.20",                                             # ModSecurity proxy
+})
 NEVER_DISABLE_ACCOUNTS: Final = frozenset({"administrator", "krbtgt", "da_admin"})   # LAB_SETUP.md section 5
 ACCOUNT_NAME = re.compile(r"^[A-Za-z0-9._-]{1,20}$")   # sAMAccountName subset: nothing a shell could interpret
 

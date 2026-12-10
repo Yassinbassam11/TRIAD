@@ -9,6 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `services/blue/blue/soar/`: one action interface (execute / verify / rollback), a runner that checks a hard-coded guard first (lab target networks only, never-block IPs and accounts, GRC `protected` assets), dry-run by default, rolls back when the change cannot be verified, and logs every step to `blue.soar_actions`.
 - Adapters: OPNsense (alias `TRIAD_BLOCK` / `TRIAD_ISOLATE`) and FortiGate (quarantine with 30-min expiry). CLI `python -m blue.soar` for the lab test. Tests against fake device APIs; the real block-and-rollback test runs in the lab.
+- Never-block list matches SRS M07-03 (O-13): OPNsense gateways, DC01 and the ModSecurity proxy 10.10.10.20; lab-mgmt (services host, FortiGate mgmt) can never be a target.
 
 ### 2026-12-08 — feature — Log collection path: Fluent Bit -> /ingest/raw -> blue.raw_events (H-05, part 1)
 
