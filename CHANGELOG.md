@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — docs — Y-04, Y-05, Y-06, Y-07, Y-16 and T-02 Completed
+
+- `pm/tasks/10_yassin_red.yaml`: six tasks In Review -> Completed after checking each acceptance criterion against its merged PR (#4, #5, #17, #16, #21) and evidence; T-02 on Yassin's confirmation that the proposal was submitted. `docs/srs/SRS.md` Tasks columns (also stale Y-02 and Y-03 entries in M01-02..M01-05) and the T-02 row in `docs/PLAN.md` updated.
+
 ### 2026-12-10 — docs — Y-03 scope guard evidence; task Completed
 
 - `docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210-CCD806.txt`: six out-of-scope requests through the Red client, all blocked and logged, none reached the network.
