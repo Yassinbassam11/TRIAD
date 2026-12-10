@@ -102,7 +102,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -132,8 +132,9 @@
   - Test passes.
   - Log line shows a blocked out-of-scope request (screenshot for the video).
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '2'
+  evidence: 'docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210-CCD806.txt: 6/6 out-of-scope requests blocked and logged (scope_blocked with run ID),
+    0 reached the network layer. Tests: 87 unit + 4 browser integration passed (2026-12-10).'
 - id: Y-04
   title: Red targets in Docker (Juice Shop, crAPI, small LLM chatbot)
   owner: Yassin

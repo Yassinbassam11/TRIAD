@@ -40,7 +40,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 95 h** · Completed: 4 h · Progress: ░░░░░░░░░░ 4% · P2 stretch: 4 h
+**Planned effort (P0+P1): 95 h** · Completed: 8 h · Progress: █░░░░░░░░░ 8% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | [T-02](#t-02) | Proposal package (backgrounds, contract, proposal) | P0 | 🟨 In Review | Before W1 | 0 h | — | — |
 | [Y-01](#y-01) | Kick-off, instructor questions, weekly sync | P0 | ⬜ Not Started | W1-W5 | 6 h | — | — |
 | [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | P0 | ✅ Completed | W1 | 4 h | — | — |
-| [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | P0 | 🟦 In Progress | W1 | 4 h | Y-02 | — |
+| [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | P0 | ✅ Completed | W1 | 4 h | Y-02 | — |
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | P0 | 🟨 In Review | W1 | 4 h | H-02 | — |
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | P0 | 🟨 In Review | W1-W2 | 8 h | Y-03 | — |
 | [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
@@ -257,14 +257,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | RED |
 | Estimated effort | 4 h |
 | Depends on | [Y-02](../TASKS.md#y-02) |
 | Requirements | 418-R4, 418-G1, 418-I2, BONUS-6, M04-01, M01-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / 2 |
+| Completion evidence | docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210-CCD806.txt: 6/6 out-of-scope requests blocked and logged (scope_blocked with run ID), 0 reached the network layer. Tests: 87 unit + 4 browser integration passed (2026-12-10). |
 
 **Objective.** Scope guard: hard-coded target allowlist + run ID tag
 

@@ -51,7 +51,7 @@ Rules:
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | 🟦 In Progress | W3 | M3 | 5 h | Y-02 | — | — |
 | [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ✅ Completed | W1 | M1 | 2 h | — | — | PR #14 merged 2026-12-06 (approved by Yassin). Incident sche |
 | [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | — | — | PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC |
-| [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | Yassin | — | P0 | 🟦 In Progress | W1 | M1 | 4 h | Y-02 | — | — |
+| [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210- |
 | [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | Yassin | — | P0 | 🟨 In Review | W1 | M1 | 4 h | H-02 | — | docs/evidence/red/2026-12-04_targets-status_healthcheck-1796 |
 | [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | Yassin | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-03 | — | docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.t |
 | [Y-06](#y-06) | Web & session attacks with verifiers | Yassin | — | P0 | 🟨 In Review | W2 | M2 | 10 h | Y-05, Y-04 | — | docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-202 |
@@ -737,14 +737,14 @@ Rules:
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | RED |
 | Estimated effort | 4 h |
 | Depends on | [Y-02](#y-02) |
 | Requirements | 418-R4, 418-G1, 418-I2, BONUS-6, M04-01, M01-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / 2 |
+| Completion evidence | docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210-CCD806.txt: 6/6 out-of-scope requests blocked and logged (scope_blocked with run ID), 0 reached the network layer. Tests: 87 unit + 4 browser integration passed (2026-12-10). |
 
 **Objective.** Scope guard: hard-coded target allowlist + run ID tag
 

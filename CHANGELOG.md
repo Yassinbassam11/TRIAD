@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — docs — Y-03 scope guard evidence; task Completed
+
+- `docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210-CCD806.txt`: six out-of-scope requests through the Red client, all blocked and logged, none reached the network.
+- `pm/tasks/10_yassin_red.yaml`: Y-03 Completed (PR #2). `docs/srs/SRS.md` M04-01 points to the evidence.
+
 ### 2026-12-10 — docs — Yassin's SRS rows brought up to date (Y-16)
 
 - `docs/srs/SRS.md`: M02-04 now describes the built and live-verified Y-08 LLM attacks, and says insecure output is checked at the API, not in a headless browser; M01-03 lists Y-02 as Completed; DEP-01 notes the 1.0.0 freeze (D-025) and that no git tag is set.
