@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — feature — AI planner: code-built allowed list, LLM proposes next step (Y-09)
+
+- `services/red/red/planner/`: session store (M03-01), target ordering by criticality and regulatory exposure (M02-01), context inspector (M03-02), step budget / rate limiter / payload dedup (M03-04), and the planner orchestrator. The LLM sees only a code-built action/target enum and a short session summary (OQ-02); an out-of-list choice is refused and never run. Only `cors` and `clickjacking` are wired into the default action registry today (noted scope limit). 36 new unit tests, no live LLM needed.
+
 ### 2026-12-10 — docs — Y-04, Y-05, Y-06, Y-07, Y-16 and T-02 Completed
 
 - `pm/tasks/10_yassin_red.yaml`: six tasks In Review -> Completed after checking each acceptance criterion against its merged PR (#4, #5, #17, #16, #21) and evidence; T-02 on Yassin's confirmation that the proposal was submitted. `docs/srs/SRS.md` Tasks columns (also stale Y-02 and Y-03 entries in M01-02..M01-05) and the T-02 row in `docs/PLAN.md` updated.
