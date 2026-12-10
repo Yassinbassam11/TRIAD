@@ -81,3 +81,10 @@ def make_async_client(
         transport=AsyncScopedTransport(run_id, guard, inner),
         trust_env=False, follow_redirects=follow_redirects, timeout=timeout,
     )
+
+
+# Re-exported so a caller outside net/ never needs its own `import httpx` for these two names
+# (test_scope.py::test_only_scope_and_net_can_open_connections enforces that only scope.py and
+# net/ name an httpx type or build a client).
+BaseTransport = httpx.BaseTransport
+TransportError = httpx.TransportError

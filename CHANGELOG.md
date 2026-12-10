@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — feature — Reporter: JSON + SARIF 2.1.0, send to Blue and GRC (Y-10)
+
+- `services/red/red/report/`: `finding_json.py` shapes a VerifiedFinding into the full finding.schema.json document (single and chain), checked against the real contract schema with jsonschema; `sarif.py` exports a SARIF 2.1.0 log with `codeFlows` for chains (own structural checker, not the official OASIS schema — no verified internet access this session to fetch/licence-check it, noted in the evidence file); `sender.py` sends one envelope (one `finding_id`) to both GRC and Blue over the scoped transport (`red.net.http`); `run_control.py` and `usage.py` cover the H-11 run-API and G-14 usage-logging steps. 28 new unit tests, no contract file changed.
+
 ### 2026-12-10 — docs — Y-04, Y-05, Y-06, Y-07, Y-16 and T-02 Completed
 
 - `pm/tasks/10_yassin_red.yaml`: six tasks In Review -> Completed after checking each acceptance criterion against its merged PR (#4, #5, #17, #16, #21) and evidence; T-02 on Yassin's confirmation that the proposal was submitted. `docs/srs/SRS.md` Tasks columns (also stale Y-02 and Y-03 entries in M01-02..M01-05) and the T-02 row in `docs/PLAN.md` updated.
