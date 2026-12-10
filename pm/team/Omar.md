@@ -48,7 +48,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 |---|---|---|---|---|---|---|---|
 | [O-01](#o-01) | Blue side of the contracts + incident format | P0 | ✅ Completed | W1 | 2 h | — | — |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | ⬜ Not Started | W1-W3 | 10 h | H-03 | — |
-| [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | ⬜ Not Started | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
+| [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | 🟦 In Progress | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | ⬜ Not Started | W1-W2 | 3 h | — | — |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | ⬜ Not Started | W2-W3 | 10 h | H-06 | — |
@@ -78,9 +78,8 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 - O-02 needs **H-03** (Hamza, In Progress)
 - O-11 needs **Y-16** (Yassin, In Review)
-- O-11 needs **H-12** (Hamza, In Review)
 - O-11 needs **G-15** (Ganna, Not Started)
-- O-11 needs **A-13** (Ahmed, Not Started)
+- O-11 needs **A-13** (Ahmed, In Review)
 - O-03 needs **H-06** (Hamza, Not Started)
 - O-06 needs **A-02** (Ahmed, Not Started)
 - O-07 needs **Y-06** (Yassin, In Review)
@@ -172,14 +171,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | Yassin, Hamza, Ganna, Ahmed |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | DOCS |
 | Estimated effort | 5 h |
 | Depends on | [Y-16](../TASKS.md#y-16), [O-13](../TASKS.md#o-13), [H-12](../TASKS.md#h-12), [G-15](../TASKS.md#g-15), [A-13](../TASKS.md#a-13) |
 | Requirements | SRS-DOC, GATE-1, DEP-01, DEP-02, OQ-01, OQ-02, OQ-03, OQ-04, ASM-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #39 |
+| Completion evidence | Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). Waiting for G-15, A-13 and the Y-02 freeze. |
 
 **Objective.** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions
 
