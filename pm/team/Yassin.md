@@ -40,7 +40,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 95 h** · Completed: 46 h · Progress: █████░░░░░ 48% · P2 stretch: 4 h
+**Planned effort (P0+P1): 95 h** · Completed: 74 h · Progress: ████████░░ 78% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -54,13 +54,13 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
 | [Y-06](#y-06) | Web & session attacks with verifiers | P0 | ✅ Completed | W2 | 10 h | Y-05, Y-04 | — |
 | [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | P0 | ✅ Completed | W2-W3 | 9 h | Y-05, Y-04 | — |
-| [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | 🟨 In Review | W2-W3 | 12 h | Y-05, G-01 | — |
-| [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | P1 | 🟨 In Review | W2-W3 | 4 h | Y-06, Y-07 | — |
+| [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | ✅ Completed | W2-W3 | 12 h | Y-05, G-01 | — |
+| [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | P1 | ✅ Completed | W2-W3 | 4 h | Y-06, Y-07 | — |
 | [Y-08](#y-08) | LLM attacks on the chatbot target | P0 | ✅ Completed | W3 | 6 h | Y-05, Y-04, G-01 | — |
-| [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | P0 | 🟨 In Review | W3 | 6 h | Y-02, Y-06 | — |
-| [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | P0 | 🟨 In Review | W3-W4 | 6 h | Y-07, Y-08, Y-09 | — |
+| [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | P0 | ✅ Completed | W3 | 6 h | Y-02, Y-06 | — |
+| [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | P0 | ✅ Completed | W3-W4 | 6 h | Y-07, Y-08, Y-09 | — |
 | [T-03](#t-03) | Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record | P0 | ⬜ Not Started | W4-W5 | 0 h | G-12 | — |
-| [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | P2 | 🟨 In Review | W4 | 4 h | Y-11 | — |
+| [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | P2 | ✅ Completed | W4 | 4 h | Y-11 | — |
 | [Y-13](#y-13) | CNC 418 report (8-10 p), video (3-5 min), README | P0 | ⬜ Not Started | W4-W5 | 11 h | Y-11 | — |
 | [T-04](#t-04) | Every member explains another member's code and the interfaces | P0 | ⬜ Not Started | W5 | 0 h | Y-14 | — |
 | [T-05](#t-05) | Closed-loop evasion round (Red adapts to Blue) - stretch | P2 | ⬜ Not Started | W5 | 0 h | — | — |
@@ -75,7 +75,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ### ⚠️ Teammates waiting for my work
 
-- **Y-10** → blocks G-12 (Ganna), A-06 (Ahmed)
+- Nobody is waiting on an unfinished task of mine.
 
 ### What I am waiting for (dependencies owned by others)
 
@@ -495,14 +495,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | RED |
 | Estimated effort | 12 h |
 | Depends on | [Y-05](../TASKS.md#y-05), [G-01](../TASKS.md#g-01) |
 | Requirements | 418-R2, 418-Q-A, 418-I1, 418-R3, M02-01, M03-01, M03-02, M03-04, OQ-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | PR open (not yet merged; left for Yassin to review as real feature code). docs/evidence/red/2026-12-10_y09-ai-planner.md: session store, target ordering, context inspector, step budget / rate limiter / payload dedup and the planner orchestrator, with a fake LLM client in tests (no live Ollama in this environment). 36 new unit tests pass; action outside the allowed list and unknown target are both refused and never run (direct test). Only 2 of ~13 Red engines (cors, clickjacking) are wired into the default action registry; noted as a scope limit, not a stub, in the evidence file. |
+| Completion evidence | Merged into main (PR #53). Reviewed and accepted by Yassin. docs/evidence/red/2026-12-10_y09-ai-planner.md: session store, target ordering, context inspector, step budget / rate limiter / payload dedup and the planner orchestrator, with a fake LLM client in tests (no live Ollama in this environment). 36 new unit tests pass; action outside the allowed list and unknown target are both refused and never run (direct test). Only 2 of ~13 Red engines (cors, clickjacking) are wired into the default action registry; noted as a scope limit, not a stub, in the evidence file. |
 
 **Objective.** AI planner: LLM picks next step from a code-built allowed list
 
@@ -542,14 +542,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P1 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | RED |
 | Estimated effort | 4 h |
 | Depends on | [Y-06](../TASKS.md#y-06), [Y-07](../TASKS.md#y-07) |
 | Requirements | M02-02, M02-05, M04-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | PR open (not yet merged; contains real engine code, left for Yassin to review). docs/evidence/red/2026-12-10_y15-srs-gap-check.md: full gap table for M02-02, M02-05, M04-02. Closed: XSS attribute + inline-JS payload builders, SQLi error-based form, SQLi timing wiring (sqli_blind.run(timing_sampler=...)), a generalized debug-endpoint search over real crapi-openapi.json paths, and a new HAR traffic importer (adapters/traffic_import.py). 39 new unit tests pass; the 23 pre-existing Y-06/Y-07 tests these files already had still pass unchanged. Known gaps, stated honestly in the evidence file and not guessed around: no DNS OOB listener (no DNS component in lab/oob-listener, new lab infrastructure, not a code-only fix); mitmproxy's native .flow format is not read (unsafe to deserialize without the mitmproxy package itself; HAR import covers the same need safely); the new XSS contexts and the error-based SQLi form are unit-tested but not yet proven against a confirmed live sink/response on a lab target. |
+| Completion evidence | Merged into main (PR #55). Reviewed and accepted by Yassin. docs/evidence/red/2026-12-10_y15-srs-gap-check.md: full gap table for M02-02, M02-05, M04-02. Closed: XSS attribute + inline-JS payload builders, SQLi error-based form, SQLi timing wiring (sqli_blind.run(timing_sampler=...)), a generalized debug-endpoint search over real crapi-openapi.json paths, and a new HAR traffic importer (adapters/traffic_import.py). 39 new unit tests pass; the 23 pre-existing Y-06/Y-07 tests these files already had still pass unchanged. Known gaps, stated honestly in the evidence file and not guessed around: no DNS OOB listener (no DNS component in lab/oob-listener, new lab infrastructure, not a code-only fix); mitmproxy's native .flow format is not read (unsafe to deserialize without the mitmproxy package itself; HAR import covers the same need safely); the new XSS contexts and the error-based SQLi form are unit-tested but not yet proven against a confirmed live sink/response on a lab target. |
 
 **Objective.** Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints)
 
@@ -620,14 +620,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | RED |
 | Estimated effort | 6 h |
 | Depends on | [Y-02](../TASKS.md#y-02), [Y-06](../TASKS.md#y-06) |
 | Requirements | 418-I2, 418-V4, 419-I2, M04-03, M04-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | PR open (not yet merged; left for Yassin to review as real feature code). docs/evidence/red/2026-12-10_y10-reporter.md: finding_json.py builds a JSON finding (single and chain) checked against the real contracts/schemas/finding.schema.json with jsonschema, not just field names copied by hand; sarif.py exports a SARIF 2.1.0 log with codeFlows for chains; sender.py sends the same envelope (same finding_id) to GRC and Blue over the scoped transport (red.net.http), checked against envelope.schema.json; run_control.py and usage.py cover the H-11 run-API and G-14 usage-logging steps. 28 new unit tests pass. Known limitation, stated in the evidence file: SARIF is checked against our own structural rules, not the official OASIS SARIF 2.1.0 schema (no verified internet access this session to fetch and license-check it). |
+| Completion evidence | Merged into main (PR #54). Reviewed and accepted by Yassin, including the SARIF-schema question below. docs/evidence/red/2026-12-10_y10-reporter.md: finding_json.py builds a JSON finding (single and chain) checked against the real contracts/schemas/finding.schema.json with jsonschema, not just field names copied by hand; sarif.py exports a SARIF 2.1.0 log with codeFlows for chains; sender.py sends the same envelope (same finding_id) to GRC and Blue over the scoped transport (red.net.http), checked against envelope.schema.json; run_control.py and usage.py cover the H-11 run-API and G-14 usage-logging steps. 28 new unit tests pass. Known limitation, stated in the evidence file: SARIF is checked against our own structural rules, not the official OASIS SARIF 2.1.0 schema (no verified internet access this session to fetch and license-check it). Reviewed by Yassin: accepted as-is; swapping in the official OASIS schema remains a follow-up, not a blocker. |
 
 **Objective.** Reporter: JSON + SARIF 2.1.0, send to Blue and GRC
 
@@ -660,14 +660,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | RED |
 | Estimated effort | 6 h |
 | Depends on | [Y-07](../TASKS.md#y-07), [Y-08](../TASKS.md#y-08), [Y-09](../TASKS.md#y-09) |
 | Requirements | 418-R3, 418-V2, BONUS-4, M03-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | PR open (not yet merged; contains real engine code, left for Yassin to review). docs/evidence/red/2026-12-10_y11-attack-chain.md: forged-token (mobile_api) -> crAPI vehicle-location BOLA (business_logic, new vehicle_bola.py) -> admin-only endpoint (business_logic) chain, gated so the next step only runs when the previous step's own oracle verified. Wired into the Y-09 planner's default_actions() and exported through the Y-10 reporter (JSON validated against the real finding.schema.json, SARIF with a 3-step codeFlow). Tested running the same planner code against two different target ip_or_url values with no code change. 14 new unit tests pass; full suite 644 passed. Honest design note in the evidence file: the chain gates on verdicts and a shared narrative, not a literal secret handed from one HTTP call to the next (check_weak_jwt does not expose its forged token) -- flagged for Yassin to confirm that reading is enough. |
+| Completion evidence | Merged into main (PR #56). Reviewed and accepted by Yassin, including the chain-design question below. docs/evidence/red/2026-12-10_y11-attack-chain.md: forged-token (mobile_api) -> crAPI vehicle-location BOLA (business_logic, new vehicle_bola.py) -> admin-only endpoint (business_logic) chain, gated so the next step only runs when the previous step's own oracle verified. Wired into the Y-09 planner's default_actions() and exported through the Y-10 reporter (JSON validated against the real finding.schema.json, SARIF with a 3-step codeFlow). Tested running the same planner code against two different target ip_or_url values with no code change. 14 new unit tests pass; full suite 644 passed. Honest design note in the evidence file: the chain gates on verdicts and a shared narrative, not a literal secret handed from one HTTP call to the next (check_weak_jwt does not expose its forged token). Reviewed by Yassin: the gating-based reading of "chain" is accepted as enough; a literal token handoff (which would need check_weak_jwt's own signature changed) remains a possible follow-up, not required. |
 
 **Objective.** Multi-step attack chain across 2+ domains; practise on an unseen target
 
@@ -734,14 +734,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P2 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | RED |
 | Estimated effort | 4 h |
 | Depends on | [Y-11](../TASKS.md#y-11) |
 | Requirements | 418-R3S, E01-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | PR open (not yet merged; contains real engine code, left for Yassin to review). docs/evidence/red/2026-12-10_y12-waf-adaptation.md: net/adaptive.py's AdaptiveRequester wraps HttpTool; on a 403/429 it switches strategy (direct -> timing_backoff -> path_case_variant -> percent_encoding) and logs the switch (adaptive_strategy_switch), sticky across calls. Branched off main directly since the actual requirement (E01-01/418-R3S) is independent of Y-11's business-logic chain, despite the deps: entry. Not yet wired into the planner or any attack engine -- flagged as a scope note, not required by the stated deliverable. 8 new unit tests pass; full suite 652 passed. |
+| Completion evidence | Merged into main (PR #57). Reviewed and accepted by Yassin. docs/evidence/red/2026-12-10_y12-waf-adaptation.md: net/adaptive.py's AdaptiveRequester wraps HttpTool; on a 403/429 it switches strategy (direct -> timing_backoff -> path_case_variant -> percent_encoding) and logs the switch (adaptive_strategy_switch), sticky across calls. Branched off main directly since the actual requirement (E01-01/418-R3S) is independent of Y-11's business-logic chain, despite the deps: entry. Not yet wired into the planner or any attack engine -- flagged as a scope note, not required by the stated deliverable. 8 new unit tests pass; full suite 652 passed. |
 
 **Objective.** WAF / rate-limit adaptation (stretch)
 
