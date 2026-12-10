@@ -5,6 +5,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — docs — Ahmed's SRS rows confirmed (A-13)
+
+- `docs/srs/SRS.md`: M01-01, M08-02..M08-04, M09-01, M09-03, M09-04, M10-01..M10-04, M11-01, M11-03, M12-01..M12-04 and E03-01 confirmed (no *Draft*); M01-01 names the firewalls, proxy, `owner_role` and the identity side (H-03), M08-02 adds indexing in the standards KB (G-06), M09-01 adds rationale and evidence per link, M10-04 ties residual risk to the incident's `residual_status`; OQ-04 confirmed. Shared rows M01-02, M01-04 and M09-02 stay *Draft* for Ganna.
 ### 2026-12-10 — feature — HorusMart asset register with schema and BIA tests (A-01)
 
 - `data/horusmart/assets.yaml`: 8 assets tied to lab machines (shop, mobile API, chatbot, WAF proxy, DC01, LNX-APP01, OPNsense, FortiGate), each with hostname and `owner_role`. LNX-APP01 is Tier 3 (MTD 24 h). Open: `ip_or_url` of the Docker targets, VM hostnames of the firewalls, WS01.
