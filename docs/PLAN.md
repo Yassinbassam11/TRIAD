@@ -245,7 +245,7 @@ Do the steps in order. Each member also needs a GitHub account (Yassin adds you 
 | Item | Week | Status | Requirements | Note |
 |---|---|---|---|---|
 | Each member installs their tools (see section 6.9 checklist) | W1 | Not Started | BONUS-2 | Omar: VMware + EVE-NG + images; Ganna: Ollama + models; Yassin: Red Docker images; all: dev tools. |
-| Proposal package (backgrounds, contract, proposal) | Before W1 | In Review | ADMIN-01 | Documents are dated 24 Nov 2026; submission to the instructor is not yet confirmed - Yassin to confirm. |
+| Proposal package (backgrounds, contract, proposal) | Before W1 | Completed | ADMIN-01 | Documents dated 24 Nov 2026; submitted to the instructor (confirmed by Yassin on 2026-12-10). |
 | Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record | W4-W5 | Not Started | BONUS-9 | Yassin collects; each owner adds their part. |
 | Every member explains another member's code and the interfaces | W5 | Not Started | GEN-02, BONUS-10 | Done in Y-14 rehearsals. |
 | Closed-loop evasion round (Red adapts to Blue) - stretch | W5 | Not Started | BONUS-4 | Only if all P0 tasks are done. |

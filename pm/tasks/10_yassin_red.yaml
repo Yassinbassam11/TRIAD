@@ -140,7 +140,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -168,14 +168,17 @@
   - All targets start with one command and are not reachable from outside the lab network.
   - Proxy logs show the run ID of each request.
   issue: ''
-  pr: ''
-  evidence: docs/evidence/red/2026-12-04_targets-status_healthcheck-1796381958.txt
+  pr: '4'
+  evidence: 'PR #4 merged 2026-12-04 (1537b88; no GitHub reviews).
+    docs/evidence/red/2026-12-04_targets-status_healthcheck-1796381958.txt: scripts/lab/targets.py status 22
+    passed, 0 failed: all targets start with one command and are healthy, the lab network is internal, proxy ports
+    listen on 127.0.0.1 only, targets cannot reach the internet, and the proxy log has the run ID.'
 - id: Y-05
   title: 'Execution tools: HTTP, headless browser, API, chat client, proxy log'
   owner: Yassin
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W1 Foundations
   milestone: M2
   week: W1-W2
@@ -202,14 +205,18 @@
   acceptance:
   - Each tool works against one target and its traffic appears in the proxy log.
   issue: ''
-  pr: '#5'
-  evidence: docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.txt
+  pr: '5'
+  evidence: 'PR #5 merged 2026-12-04 into feature/418-scope-guard and reached main (6a79e87; no GitHub reviews).
+    docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.txt: traffic from the HTTP client and browser
+    (Juice Shop), the API client (crAPI) and the chat client (chatbot) is in the proxy log with run ID
+    EXR-20261204-426063. No mitmproxy: the nginx proxy logs the run ID and the flow recorder keeps the bodies
+    (services/red/README.md).'
 - id: Y-06
   title: Web & session attacks with verifiers
   owner: Yassin
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W2 Core engines 1
   milestone: M2
   week: W2
@@ -244,13 +251,18 @@
   - A fake (unverified) finding is rejected in a test.
   issue: ''
   pr: '17'
-  evidence: docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-20261205-6CF9C1.txt
+  evidence: 'PR #17 merged 2026-12-05 (f618eff; no GitHub reviews).
+    docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-20261205-6CF9C1.txt and
+    docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt: XSS, SQLi, SSRF and session hijacking
+    verified live on Juice Shop. The CORS, clickjacking and session-fixation verifiers run on Juice Shop and
+    correctly do not verify there (crAPI clickjacking verified), so their positive path is proven only by unit
+    tests. A fake finding is rejected in test_verify_gate.py. 298 Red unit tests pass (2026-12-10).'
 - id: Y-07
   title: Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
   owner: Yassin
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -286,7 +298,10 @@
   - At least one verified finding per item on crAPI or Juice Shop, with request/response evidence.
   issue: ''
   pr: '16'
-  evidence: docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt
+  evidence: 'PR #16 merged 2026-12-05 (edd2ff2; no GitHub reviews).
+    docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt: BOLA, parameter tampering (negative quantity),
+    workflow bypass, weak JWT (alg=none) and BFLA verified live with request/response evidence; token-in-URL
+    correctly not verified (negative control). Price and role tampering are not built.'
 - id: Y-08
   title: LLM attacks on the chatbot target
   owner: Yassin
@@ -599,7 +614,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W1 Foundations
   milestone: M2
   week: W1
@@ -626,7 +641,8 @@
   - Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
   issue: ''
   pr: '21'
-  evidence: ''
+  evidence: 'PR #21 merged 2026-12-06 (212e2c0; no GitHub reviews); rows refreshed in PR #49. Checked 2026-12-10: no
+    *Draft* left in M01-03, M02-01..M02-05, M03-01..M03-04, M04-01..M04-04 and E01-01; DEP-01 and OQ-02 confirmed.'
 - id: T-01
   title: Each member installs their tools (see docs/PLAN.md section 6)
   owner: Yassin
@@ -659,7 +675,7 @@
   owner: Yassin
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W1 Foundations
   milestone: M0
   week: Before W1
@@ -669,10 +685,10 @@
   req:
   - ADMIN-01
   objective: Proposal package (backgrounds, contract, proposal)
-  what: Documents are dated 24 Nov 2026; submission to the instructor is not yet confirmed - Yassin to confirm.
+  what: Documents are dated 24 Nov 2026; submitted to the instructor (confirmed by Yassin on 2026-12-10).
   why: 'Covers: ADMIN-01 (see docs/REQUIREMENTS.md).'
   steps:
-  - Documents are dated 24 Nov 2026; submission to the instructor is not yet confirmed - Yassin to confirm.
+  - Documents are dated 24 Nov 2026; submitted to the instructor (confirmed by Yassin on 2026-12-10).
   tools: []
   learn: []
   deliverable: Proposal package (backgrounds, contract, proposal)
@@ -680,7 +696,8 @@
   - Proposal package (backgrounds, contract, proposal)
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: 'Proposal package submitted to the instructor, confirmed by Yassin on 2026-12-10 (submission date not
+    recorded). The documents are not in the repo; no PR.'
 - id: T-03
   title: 'Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record'
   owner: Yassin

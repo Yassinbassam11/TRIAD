@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — docs — Y-04, Y-05, Y-06, Y-07, Y-16 and T-02 Completed
+
+- `pm/tasks/10_yassin_red.yaml`: six tasks In Review -> Completed after checking each acceptance criterion against its merged PR (#4, #5, #17, #16, #21) and evidence; T-02 on Yassin's confirmation that the proposal was submitted. `docs/srs/SRS.md` Tasks columns (also stale Y-02 and Y-03 entries in M01-02..M01-05) and the T-02 row in `docs/PLAN.md` updated.
+
 ### 2026-12-10 — docs — Y-08 Completed
 
 - `pm/tasks/10_yassin_red.yaml`: Y-08 In Review -> Completed (PR #24 merged 2026-12-06; live evidence for every attack). `docs/srs/SRS.md` M02-04 Tasks column updated.

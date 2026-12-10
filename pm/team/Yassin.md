@@ -40,20 +40,20 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 95 h** · Completed: 14 h · Progress: █░░░░░░░░░ 15% · P2 stretch: 4 h
+**Planned effort (P0+P1): 95 h** · Completed: 46 h · Progress: █████░░░░░ 48% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [T-01](#t-01) | Each member installs their tools (see docs/PLAN.md section 6) | P0 | ⬜ Not Started | W1 | 0 h | — | — |
-| [T-02](#t-02) | Proposal package (backgrounds, contract, proposal) | P0 | 🟨 In Review | Before W1 | 0 h | — | — |
+| [T-02](#t-02) | Proposal package (backgrounds, contract, proposal) | P0 | ✅ Completed | Before W1 | 0 h | — | — |
 | [Y-01](#y-01) | Kick-off, instructor questions, weekly sync | P0 | ⬜ Not Started | W1-W5 | 6 h | — | — |
 | [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | P0 | ✅ Completed | W1 | 4 h | — | — |
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | P0 | ✅ Completed | W1 | 4 h | Y-02 | — |
-| [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | P0 | 🟨 In Review | W1 | 4 h | H-02 | — |
-| [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | P0 | 🟨 In Review | W1-W2 | 8 h | Y-03 | — |
-| [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
-| [Y-06](#y-06) | Web & session attacks with verifiers | P0 | 🟨 In Review | W2 | 10 h | Y-05, Y-04 | — |
-| [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | P0 | 🟨 In Review | W2-W3 | 9 h | Y-05, Y-04 | — |
+| [Y-04](#y-04) | Red targets in Docker (Juice Shop, crAPI, small LLM chatbot) | P0 | ✅ Completed | W1 | 4 h | H-02 | — |
+| [Y-05](#y-05) | Execution tools: HTTP, headless browser, API, chat client, proxy log | P0 | ✅ Completed | W1-W2 | 8 h | Y-03 | — |
+| [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
+| [Y-06](#y-06) | Web & session attacks with verifiers | P0 | ✅ Completed | W2 | 10 h | Y-05, Y-04 | — |
+| [Y-07](#y-07) | Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass) | P0 | ✅ Completed | W2-W3 | 9 h | Y-05, Y-04 | — |
 | [Y-09](#y-09) | AI planner: LLM picks next step from a code-built allowed list | P0 | ⬜ Not Started | W2-W3 | 12 h | Y-05, G-01 | — |
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | P1 | ⬜ Not Started | W2-W3 | 4 h | Y-06, Y-07 | — |
 | [Y-08](#y-08) | LLM attacks on the chatbot target | P0 | ✅ Completed | W3 | 6 h | Y-05, Y-04, G-01 | — |
@@ -75,8 +75,6 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ### ⚠️ Teammates waiting for my work
 
-- **Y-16** → blocks O-11 (Omar)
-- **Y-06** → blocks O-07 (Omar)
 - **Y-10** → blocks G-12 (Ganna), A-06 (Ahmed)
 
 ### What I am waiting for (dependencies owned by others)
@@ -132,24 +130,24 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M0 / Before W1 |
 | Module | PM |
 | Estimated effort | 0 h |
 | Depends on | None |
 | Requirements | ADMIN-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | Proposal package submitted to the instructor, confirmed by Yassin on 2026-12-10 (submission date not recorded). The documents are not in the repo; no PR. |
 
 **Objective.** Proposal package (backgrounds, contract, proposal)
 
-**What needs to be done.** Documents are dated 24 Nov 2026; submission to the instructor is not yet confirmed - Yassin to confirm.
+**What needs to be done.** Documents are dated 24 Nov 2026; submitted to the instructor (confirmed by Yassin on 2026-12-10).
 
 **Why it is necessary.** Covers: ADMIN-01 (see docs/REQUIREMENTS.md).
 
 **Step-by-step approach**
 
-- [ ] Documents are dated 24 Nov 2026; submission to the instructor is not yet confirmed - Yassin to confirm.
+- [ ] Documents are dated 24 Nov 2026; submitted to the instructor (confirmed by Yassin on 2026-12-10).
 
 **Tools and knowledge.** —
 
@@ -297,14 +295,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | RED |
 | Estimated effort | 4 h |
 | Depends on | [H-02](../TASKS.md#h-02) |
 | Requirements | 418-R1, 418-R4 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/red/2026-12-04_targets-status_healthcheck-1796381958.txt |
+| GitHub issue / PR | — / 4 |
+| Completion evidence | PR #4 merged 2026-12-04 (1537b88; no GitHub reviews). docs/evidence/red/2026-12-04_targets-status_healthcheck-1796381958.txt: scripts/lab/targets.py status 22 passed, 0 failed: all targets start with one command and are healthy, the lab network is internal, proxy ports listen on 127.0.0.1 only, targets cannot reach the internet, and the proxy log has the run ID. |
 
 **Objective.** Red targets in Docker (Juice Shop, crAPI, small LLM chatbot)
 
@@ -338,14 +336,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | RED |
 | Estimated effort | 8 h |
 | Depends on | [Y-03](../TASKS.md#y-03) |
 | Requirements | 418-Q-B, 418-R1, M02-05 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / #5 |
-| Completion evidence | docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.txt |
+| GitHub issue / PR | — / 5 |
+| Completion evidence | PR #5 merged 2026-12-04 into feature/418-scope-guard and reached main (6a79e87; no GitHub reviews). docs/evidence/red/2026-12-04_y05-tools_EXR-20261204-426063.txt: traffic from the HTTP client and browser (Juice Shop), the API client (crAPI) and the chat client (chatbot) is in the proxy log with run ID EXR-20261204-426063. No mitmproxy: the nginx proxy logs the run ID and the flow recorder keeps the bodies (services/red/README.md). |
 
 **Objective.** Execution tools: HTTP, headless browser, API, chat client, proxy log
 
@@ -378,14 +376,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 21 |
-| Completion evidence | — |
+| Completion evidence | PR #21 merged 2026-12-06 (212e2c0; no GitHub reviews); rows refreshed in PR #49. Checked 2026-12-10: no *Draft* left in M01-03, M02-01..M02-05, M03-01..M03-04, M04-01..M04-04 and E01-01; DEP-01 and OQ-02 confirmed. |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
 
@@ -417,14 +415,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | RED |
 | Estimated effort | 10 h |
 | Depends on | [Y-05](../TASKS.md#y-05), [Y-04](../TASKS.md#y-04) |
 | Requirements | 418-D1, 418-Q-C, 418-R2, M02-02, M04-02, M04-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 17 |
-| Completion evidence | docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-20261205-6CF9C1.txt |
+| Completion evidence | PR #17 merged 2026-12-05 (f618eff; no GitHub reviews). docs/evidence/red/2026-12-06_y06-session-hijack-live_EXR-20261205-6CF9C1.txt and docs/evidence/red/2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt: XSS, SQLi, SSRF and session hijacking verified live on Juice Shop. The CORS, clickjacking and session-fixation verifiers run on Juice Shop and correctly do not verify there (crAPI clickjacking verified), so their positive path is proven only by unit tests. A fake finding is rejected in test_verify_gate.py. 298 Red unit tests pass (2026-12-10). |
 
 **Objective.** Web & session attacks with verifiers
 
@@ -458,14 +456,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | RED |
 | Estimated effort | 9 h |
 | Depends on | [Y-05](../TASKS.md#y-05), [Y-04](../TASKS.md#y-04) |
 | Requirements | 418-D2, 418-D4, 418-Q-C, M02-03, M02-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 16 |
-| Completion evidence | docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt |
+| Completion evidence | PR #16 merged 2026-12-05 (edd2ff2; no GitHub reviews). docs/evidence/red/2026-12-05_y07-live-lab_EXR-20261205.txt: BOLA, parameter tampering (negative quantity), workflow bypass, weak JWT (alg=none) and BFLA verified live with request/response evidence; token-in-URL correctly not verified (negative control). Price and role tampering are not built. |
 
 **Objective.** Business-logic & API attacks (IDOR/BOLA, tokens, workflow bypass)
 
