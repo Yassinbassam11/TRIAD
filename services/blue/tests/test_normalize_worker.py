@@ -45,7 +45,7 @@ def test_dc01_event_gets_tier_1_asset():
     (raw_id, event), = result.events
     assert (raw_id, event["asset_id"], event["criticality_tier"], event["stale_context"]) == (7, "AST-DC01", 1, False)
     assert VALIDATOR.is_valid(event)
-    assert (result.read, result.normalized, result.unparsed, result.last_raw_id) == (1, 1, 0, 7)
+    assert (result.read, result.normalized, result.dead, result.last_raw_id) == (1, 1, [], 7)
 
 
 def test_firewall_event_matches_the_destination_ip():
@@ -54,13 +54,15 @@ def test_firewall_event_matches_the_destination_ip():
     assert event.events[0][1]["asset_id"] == "AST-LNX-APP01"
 
 
-def test_unparsed_and_broken_rows_are_counted_not_fatal():
+def test_unparsed_and_broken_rows_go_to_dead_letter():
     _, now = clock()
     rows = [(1, "opnsense.syslog", "opnsense", {"message": "junk"}),
             (2, "windows_security.dc01", "windows_security", {"event_id": "x", "data": {}}),   # int() fails
             (3, "web_proxy.proxy", "web_proxy", {"log": "no parser yet"})]
     result = process(rows, AssetEnricher(FakeGrc(), now), 0)
-    assert (result.read, result.normalized, result.unparsed, result.last_raw_id) == (3, 0, 3, 3)
+    assert (result.read, result.normalized, result.last_raw_id) == (3, 0, 3)
+    assert [(raw_id, reason.split(':')[0]) for raw_id, _, reason, _ in result.dead] == [
+        (1, "format not recognised"), (2, "parser error"), (3, "no parser for source web_proxy")]
 
 
 def test_profiles_are_cached_until_valid_until():

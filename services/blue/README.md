@@ -34,6 +34,10 @@ services/blue/
 - `enrich.py`: `asset_id` and `criticality_tier` from GRC `GET /api/v1/assets/profile`, cached until `valid_until`.
   GRC down or profiles expired -> `stale_context: true` on the event (H-08 then needs approval).
 - `worker.py`: compose service `blue-normalizer`; cursor in `blue.normalizer_state`; one transaction per batch.
+- Reliability (H-08): same `event_id` stored once and counted as duplicate; bad rows go to `blue.dead_letter` with
+  the reason (no parser, unknown format, parser error, schema check failed); late events keep their own
+  `timestamp_utc` and get `ingested_at`; Postgres or GRC down -> back-off (`triad_common.reliability.retry`).
+  See bad rows: `SELECT raw_id, source, reason FROM blue.dead_letter ORDER BY id DESC LIMIT 20;`
 
 Try it with the GRC mock (`GRC_BASE_URL=http://mock-grc:8000` for `blue-normalizer`):
 

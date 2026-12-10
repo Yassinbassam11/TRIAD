@@ -63,7 +63,9 @@ services:
   # ---------------------------------------------------------------- CNC 411 Blue
   blue-api:
     <<: *service-common
-    build: ./services/blue
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
     profiles: [blue, all]
     depends_on:
       postgres: { condition: service_healthy }
@@ -97,7 +99,9 @@ services:
 
   blue-normalizer:                        # H-06: blue.raw_events -> normalize -> GRC asset enrichment -> blue.events
     <<: *service-common
-    build: ./services/blue
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
     profiles: [blue, all]
     command: ["python", "-m", "blue.normalize.worker"]
     depends_on:

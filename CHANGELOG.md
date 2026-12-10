@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-09 — feature — Reliable delivery in the Blue normalizer (H-08, part 1)
+
+- `libs/triad_common/reliability.py`: shared `retry()` with exponential back-off and jitter; only the listed errors are retried.
+- Normalizer worker: duplicates counted (in a batch and across batches); bad rows go to `blue.dead_letter` with the reason (no parser, unknown format, parser error, schema check failed); every event is checked against `normalized_event.schema.json` and gets `ingested_at`; back-off when Postgres or GRC is down.
+- The Blue image now builds with `libs` and `contracts` as extra build contexts (compose only).
+- Acceptance tests for duplicate, malformed, out-of-order and GRC-down cases; live run in `docs/evidence/blue/2026-12-09_h08-reliable-delivery_services-host.txt`.
+
 ### 2026-12-09 — feature — Normalizer worker and GRC asset enrichment (H-06, part 3)
 
 - `services/blue/blue/normalize/worker.py` + compose service `blue-normalizer`: reads `blue.raw_events` after a saved cursor, normalizes, enriches, writes `blue.events` (event_id primary key, so repeated lines are stored once); one transaction per batch; unparsed rows are counted and logged.
