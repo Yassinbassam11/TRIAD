@@ -58,7 +58,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | P1 | 🟨 In Review | W2-W3 | 4 h | Y-06, Y-07 | — |
 | [Y-08](#y-08) | LLM attacks on the chatbot target | P0 | ✅ Completed | W3 | 6 h | Y-05, Y-04, G-01 | — |
 | [Y-10](#y-10) | Reporter: JSON + SARIF 2.1.0, send to Blue and GRC | P0 | 🟨 In Review | W3 | 6 h | Y-02, Y-06 | — |
-| [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | P0 | ⬜ Not Started | W3-W4 | 6 h | Y-07, Y-08, Y-09 | — |
+| [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | P0 | 🟨 In Review | W3-W4 | 6 h | Y-07, Y-08, Y-09 | — |
 | [T-03](#t-03) | Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record | P0 | ⬜ Not Started | W4-W5 | 0 h | G-12 | — |
 | [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | P2 | ⬜ Not Started | W4 | 4 h | Y-11 | — |
 | [Y-13](#y-13) | CNC 418 report (8-10 p), video (3-5 min), README | P0 | ⬜ Not Started | W4-W5 | 11 h | Y-11 | — |
@@ -660,14 +660,14 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | Owner | **Yassin** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | RED |
 | Estimated effort | 6 h |
 | Depends on | [Y-07](../TASKS.md#y-07), [Y-08](../TASKS.md#y-08), [Y-09](../TASKS.md#y-09) |
 | Requirements | 418-R3, 418-V2, BONUS-4, M03-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | PR open (not yet merged; contains real engine code, left for Yassin to review). docs/evidence/red/2026-12-10_y11-attack-chain.md: forged-token (mobile_api) -> crAPI vehicle-location BOLA (business_logic, new vehicle_bola.py) -> admin-only endpoint (business_logic) chain, gated so the next step only runs when the previous step's own oracle verified. Wired into the Y-09 planner's default_actions() and exported through the Y-10 reporter (JSON validated against the real finding.schema.json, SARIF with a 3-step codeFlow). Tested running the same planner code against two different target ip_or_url values with no code change. 14 new unit tests pass; full suite 644 passed. Honest design note in the evidence file: the chain gates on verdicts and a shared narrative, not a literal secret handed from one HTTP call to the next (check_weak_jwt does not expose its forged token) -- flagged for Yassin to confirm that reading is enough. |
 
 **Objective.** Multi-step attack chain across 2+ domains; practise on an unseen target
 
