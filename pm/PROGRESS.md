@@ -63,13 +63,13 @@ Completed effort: 70 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 15 | 8 | 7 | 0 | 44 |
+| 74 | 15 | 8 | 8 | 0 | 43 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yassin Bassam](team/Yassin.md) | 95 h | 46 h | █████░░░░░ 48% | 21 | 9 | 0 | 3 | 0 | 4 h |
+| [Yassin Bassam](team/Yassin.md) | 95 h | 46 h | █████░░░░░ 48% | 21 | 9 | 0 | 4 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 2 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 10 h | █░░░░░░░░░ 13% | 12 | 3 | 6 | 0 | 0 | 0 h |
@@ -153,6 +153,7 @@ Completed effort: 70 h of 397 h.
 
 - 🟨 **Y-09** AI planner: LLM picks next step from a code-built allowed list — Yassin — In Review
 - 🟨 **Y-10** Reporter: JSON + SARIF 2.1.0, send to Blue and GRC — Yassin — In Review
+- 🟨 **Y-12** WAF / rate-limit adaptation (stretch) — Yassin — In Review
 - 🟨 **Y-15** Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) — Yassin — In Review
 - 🟦 **O-11** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions — Omar — In Progress
 - 🟦 **O-12** Business Model Canvas (one page) with AI FinOps costs for Gate 1 — Omar — In Progress

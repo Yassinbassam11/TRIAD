@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — feature — WAF / rate-limit adaptation (stretch, Y-12)
+
+- `net/adaptive.py`: new `AdaptiveRequester` wraps `HttpTool`; on a 403/429 it switches strategy (timing backoff -> path case variant -> percent-encoded path) and logs the switch, sticky across calls on one instance. Not yet wired into the planner or any attack engine (scope note in the evidence file). 8 new unit tests, no contract file changed.
+
 ### 2026-12-10 — feature — Red SRS gap check: XSS contexts, error-based SQLi, timing wiring, debug-endpoint search, HAR import (Y-15)
 
 - `docs/evidence/red/2026-12-10_y15-srs-gap-check.md`: full gap table for M02-02, M02-05, M04-02. Closed: XSS attribute/inline-JS payload builders (`domains/web/xss_callback.py`), SQLi error-based form and timing-sampler wiring (`domains/web/sqli_blind.py`), a generalized debug-endpoint search over real `crapi-openapi.json` paths (`domains/web/token_checks.py`), a new HAR traffic importer (`adapters/traffic_import.py`). 39 new unit tests; the 23 pre-existing Y-06/Y-07 tests for these files still pass unchanged. Known gaps stated honestly, not guessed around: no DNS OOB listener (no DNS component in `lab/oob-listener`, new lab infrastructure); mitmproxy's native `.flow` format not read (unsafe pickle deserialization without the `mitmproxy` package); new XSS/error-based-SQLi code is unit-tested but not yet proven against a confirmed live sink/response.
