@@ -1,6 +1,18 @@
 # TRIAD — Team Software Requirements Specification (Gate 1)
 
-> **Status: DRAFT (6 Dec 2026).** Lead: Omar (task O-11). Every feature row has a draft design; each owner reviews and corrects their own rows (Y-16, O-13, H-12, G-15, A-13). Baseline: instructor SRS v2.0 "Enterprise Edition". Lines marked *Proposed* come from decisions already in the repo; the named owner must confirm or change them. Nothing here is a test result.
+> **Status: in review (9 Dec 2026).** Lead: Omar (task O-11). Baseline: instructor SRS v2.0 "Enterprise Edition". Each owner confirms their own rows (Y-16, O-13, H-12, G-15, A-13) and removes the word *Draft*. Lines marked *Proposed* come from decisions already in the repo; the named owner must confirm or change them. Nothing here is a test result.
+
+### Review status (Gate 1 pack due Sun 13 Dec; owner reviews due Sat 12 Dec)
+
+*Working table for the team; removed before the Gate 1 PDF is exported.*
+
+| Reviewer | Task | Status (9 Dec) | Rows still marked *Draft* on main |
+|---|---|---|---|
+| Yassin | Y-16 | Rows confirmed (PR #21 merged); DEP-01, OQ-02 confirmed | Shared M01-02, M01-04 and E08-01 also wait for Ahmed and Ganna |
+| Hamza | H-12 | Rows confirmed (PR #26 merged); OQ-03 confirmed | E05-01, E08-01 shared with Ganna |
+| Omar | O-13 | PR #37 open (M01-05, M06-01, M06-03, M06-04, M07-02..M07-04) | Cleared when PR #37 merges. M01-05, M06-03 and M07-03 are shared: Yassin, Ganna, Ahmed and Hamza please check them in PR #37 |
+| Ganna | G-15 | Not started; DEP-02, OQ-01 still *Proposed* | M06-02, M06-05, M08-01, M11-02, E02-01, E05-01, E06-01, E07-01, E08-01; shared M01-02, M01-04, M09-02 |
+| Ahmed | A-13 | Not started; OQ-04 still *Proposed* | M01-01, M08-02..M08-04, M09-01, M09-03, M09-04, M10-01..M10-04, M11-01, M11-03, M12-01..M12-04, E03-01; shared M01-02, M01-04, M09-02 |
 
 ## 1. Purpose and scope
 
@@ -29,7 +41,11 @@ TRIAD is one platform with three subsystems: Red (CNC 418), Blue (CNC 411) and G
 | 4. Intelligence & assets | Local Ollama LLMs (G-01); verifiers (Y-06..Y-08); ML + SHAP (G-04); RAG KB (G-06); deterministic BIA/optimizer math (A-07, G-07) | M02-M04, M06, M09-M11 |
 | 5. Integration & persistence | REST API-01..04 (contracts/openapi.json); normalizer (H-06); SARIF exporter (Y-10); Postgres + pgvector (H-02); reliable delivery (H-08) | M01, M05, M09, M12 |
 
-Diagram: add the data-flow diagram (GRC -> Red -> Blue -> GRC) here.
+Data flow between the subsystems (paths from `contracts/openapi.json`; findings and incidents carry the run ID `EXR-...`). Source: `dataflow.dot`.
+
+![TRIAD data flow](dataflow.svg)
+
+In words: GRC gives Red and Blue the asset list and tiers; Red attacks the lab and sends verified findings to GRC and Blue; Blue detects the same run, contains it (a human approves high-impact actions) and sends the incident to GRC, which updates residual risk.
 
 ## 4. Assumptions and constraints
 
@@ -37,10 +53,11 @@ Diagram: add the data-flow diagram (GRC -> Red -> Blue -> GRC) here.
 - **A-02 Isolated lab.** Red targets in Docker on Yassin's laptop; Blue lab in EVE-NG on Omar's laptop; nothing bridged to the university network (preflight check, H-02/H-09).
 - **A-03 LLM is not an authority.** Verifiers decide if a vulnerability exists; code computes risk and BIA math; humans approve high-impact actions.
 - **A-04 Dual mode.** `TRIAD_MODE=standalone` uses the G-02 mocks; `integrated` uses live peers.
+- **A-05 Lab network for integrated runs.** The laptops are linked by an offline switch or travel router with static IPs (no internet, no university Wi-Fi); the services host is 10.10.99.10 on lab-mgmt (LAB_SETUP.md section 4). How the EVE lab on Omar's laptop is bridged to that switch is still open (H-03/H-05).
 
 ## 5. Feature designs and traceability
 
-Each row has a *Draft* design written from our tasks and contracts on 6 Dec 2026. **Each owner must check, correct and own their rows** (review tasks Y-16, O-13, H-12, G-15, A-13), then remove the word *Draft*. The task column comes from the task registry on 6 Dec 2026.
+Each row started as a *Draft* design written from our tasks and contracts on 6 Dec 2026. **Each owner checks, corrects and owns their rows** (review tasks Y-16, O-13, H-12, G-15, A-13), then removes the word *Draft*; the review status table at the top shows what is left. The task column shows task status from the task registry (last checked 9 Dec 2026).
 
 ### M01 — Shared enterprise context, identity & API gateway (owner: Yassin + Ahmed)
 
@@ -60,7 +77,7 @@ Each row has a *Draft* design written from our tasks and contracts on 6 Dec 2026
 | M02-01 | Mandatory (P0) | Rank targets by criticality_tier and applicable regulatory exposure from API-01. | The planner (Y-09) reads API-01, orders targets by criticality_tier, then by regulatory exposure (applicable_standards, e.g. PCI-DSS/GDPR assets first within a tier). The order is computed in code and logged with the reason; the LLM only chooses among allowed actions. **Differs from the draft:** not built yet (Y-09 Not Started); the design matches the Y-09 steps. | Y-09 (Yassin, Not Started) |
 | M02-02 | Mandatory (P1) | Web & session: context-aware XSS (HTML body, attribute, inline JS), SQLi (error, boolean, time), SSRF, session fixation/hijacking, SOP/CORS, clickjacking. | Web and session engines, each with its own oracle (Y-06, `services/red/red/domains/web/` and `verify/oracles/`): XSS proven by a callback hit from the headless browser, SQLi by boolean difference with timing only as support, SSRF by OOB callback, CORS, clickjacking, session fixation and session hijacking. A finding is kept only when its oracle returns VERIFIED. Y-15 adds the missing XSS contexts and error-based SQLi. **Differs from the draft:** built and verified on the lab today: one XSS context (Juice Shop search page, an `<img onerror>` payload; HTML-body, attribute and inline-JS contexts are Y-15), boolean-difference SQLi on the Juice Shop login (error-based is Y-15), SSRF and hijacking verified live. Fixation returns INCONCLUSIVE on Juice Shop because it sets no pre-login cookie, and the CORS and framing checks verified nothing on Juice Shop (crAPI framing verified); the fixation check is therefore not yet proven positive anywhere. | Y-06 (Yassin, In Review), Y-15 (Yassin, Not Started) |
 | M02-03 | Mandatory (P1) | Business logic & access control: IDOR (horizontal and vertical), price/role tampering, workflow skipping, privilege escalation. | Business-logic engines (Y-07): two-account BOLA on a Juice Shop basket (proof is the real owner's data, not only a status code), negative-quantity tampering on the basket, checkout workflow bypass, weak JWT (alg=none) and BFLA (an ordinary account reads the management user list) on crAPI. Verified live in the lab (evidence 2026-12-05). The BFLA check is our vertical access-control case. **Differs from the draft:** two SRS words are only partly covered: price tampering and role tampering are not built (only quantity), and "vertical" IDOR and privilege escalation rest on the single BFLA check. The token-in-URL check is a negative control on crAPI (correctly not verified). | Y-07 (Yassin, In Review) |
-| M02-04 | Mandatory (P1) | LLM & ML: direct/indirect prompt injection, system-prompt leakage, insecure output handling (LLM-generated XSS). | LLM engines (Y-08) against our RAG chatbot: direct and indirect prompt injection, system-prompt leakage proven by a secret canary, and insecure output handling checked in a headless browser. The chat client exists (Y-05); the attacks themselves are not built yet (Y-08 Not Started). | Y-08 (Yassin, Not Started) |
+| M02-04 | Mandatory (P1) | LLM & ML: direct/indirect prompt injection, system-prompt leakage, insecure output handling (LLM-generated XSS). | LLM engines (Y-08) against our RAG chatbot: direct and indirect prompt injection, system-prompt leakage proven by a secret canary, and insecure output handling checked in a headless browser. The chat client exists (Y-05); the attacks themselves are not built yet (Y-08 Not Started). | Y-08 (Yassin, In Review) |
 | M02-05 | Mandatory (P1) | Mobile backend & API: ingest captured REST/GraphQL traffic or OpenAPI; BOLA, weak JWT/bearer validation, exposed debug endpoints. | The OpenAPI loader (Y-05, `adapters/openapi.py`) reads crAPI's API description (local $ref only). Y-15 adds import of captured traffic (mitmproxy flow or HAR). Weak-JWT and exposed-endpoint checks exist (Y-07, run live on crAPI). **Differs from the draft:** BOLA is built and verified only on Juice Shop's basket, not on crAPI or on imported endpoints, and the exposed-endpoint check targets one known crAPI management path, not a general debug-endpoint search. Traffic import and a debug-endpoint search are Y-15. | Y-05 (Yassin, In Review), Y-07 (Yassin, In Review), Y-15 (Yassin, Not Started) |
 
 ### M03 — Attack-chain orchestration (owner: Yassin)
@@ -180,7 +197,7 @@ Each row has a *Draft* design written from our tasks and contracts on 6 Dec 2026
 | SRS gate | Exit criteria | TRIAD target | Tasks |
 |---|---|---|---|
 | Gate 0 Kickoff & DevSecOps | Branch protection, PR template, .gitignore, secret scanning | Done (5 Dec) | H-01 |
-| Gate 1 Architecture Review Board | This SRS + Business Canvas + frozen OpenAPI/JSON schemas; 10-min review | Pack ready by Sun 13 Dec; review when called (D-024) | O-11, O-12, Y-02, Y-01 |
+| Gate 1 Architecture Review Board | This SRS + Business Canvas + frozen OpenAPI/JSON schemas; 10-min review | Pack ready by Sun 13 Dec; review when called (D-024). **Risk (9 Dec):** contracts not frozen yet (Y-02 Not Started, no v1.0 tag) | O-11, O-12, Y-02, Y-01 |
 | Gate 2 Alpha smoke test | docker-compose up with mocks; API-01 -> API-03 -> API-04 without schema errors | End W3 | G-13 |
 | Gate 3 Chaos QA | Fault tests, videos, reports with 3-4 ADRs | End W4 | G-09, Y-13, O-10, A-11 |
 | Gate 4 Production & Purple demo | Live demos, joint Purple demo, oral defense | W5 | Y-14, G-12 |
