@@ -38,18 +38,18 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 78 h** · Completed: 0 h · Progress: ░░░░░░░░░░ 0% · P2 stretch: 3 h
+**Planned effort (P0+P1): 78 h** · Completed: 5 h · Progress: █░░░░░░░░░ 6% · P2 stretch: 3 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
-| [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | P0 | ⬜ Not Started | W1 | 5 h | — | — |
+| [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | P0 | 🟨 In Review | W1 | 5 h | — | — |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | P0 | ⬜ Not Started | W1-W2 | 8 h | Y-02, A-01 | — |
-| [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
+| [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | ⬜ Not Started | W2 | 8 h | A-02 | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | P0 | ⬜ Not Started | W2-W3 | 10 h | A-03, G-06 | — |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | ⬜ Not Started | W3 | 11 h | A-01 | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | P0 | ⬜ Not Started | W3-W4 | 5 h | A-05, Y-10, O-06 | — |
-| [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | ⬜ Not Started | W3 | 5 h | A-01 | — |
+| [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | ✅ Completed | W3 | 5 h | A-01 | — |
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | ⬜ Not Started | W4 | 6 h | A-05 | — |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | P1 | ⬜ Not Started | W4 | 4 h | A-03 | — |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | P0 | ⬜ Not Started | W4 | 5 h | A-04, A-05 | — |
@@ -60,8 +60,8 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
-| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | ⬜ Not Started |
-| O-12 | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | W1-W2 | review / help | ⬜ Not Started |
+| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | 🟦 In Progress |
+| O-12 | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | W1-W2 | review / help | 🟦 In Progress |
 | G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ⬜ Not Started |
 | H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | ⬜ Not Started |
 
@@ -92,13 +92,13 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | None |
 | Requirements | 419-I1, 419-G3, BONUS-3A, M01-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 41 |
 | Completion evidence | — |
 
 **Objective.** HorusMart synthetic enterprise (assets = real lab machines)
@@ -173,13 +173,13 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 40 |
 | Completion evidence | — |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
@@ -368,14 +368,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / 42 |
+| Completion evidence | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
 
 **Objective.** BIA validator, recovery strategy, SLA audit
 

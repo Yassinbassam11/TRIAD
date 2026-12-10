@@ -15,12 +15,46 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `services/blue/blue/soar/`: one action interface (execute / verify / rollback), a runner that checks a hard-coded guard first (lab target networks only, never-block IPs and accounts, GRC `protected` assets), dry-run by default, rolls back when the change cannot be verified, and logs every step to `blue.soar_actions`.
 - Adapters: OPNsense (alias `TRIAD_BLOCK` / `TRIAD_ISOLATE`) and FortiGate (quarantine with 30-min expiry). CLI `python -m blue.soar` for the lab test. Tests against fake device APIs; the real block-and-rollback test runs in the lab.
+- Never-block list matches SRS M07-03 (O-13): OPNsense gateways, DC01 and the ModSecurity proxy 10.10.10.20; lab-mgmt (services host, FortiGate mgmt) can never be a target.
 
 ### 2026-12-08 — feature — Log collection path: Fluent Bit -> /ingest/raw -> blue.raw_events (H-05, part 1)
 
 - `services/blue`: first Blue code. `POST /ingest/raw` (port 8090) checks the `X-Ingest-Token` and the tag (`<source>.<host>`, source from `normalized_event.source`), rejects bad batches with 422 and stores each record unchanged in `blue.raw_events` (owned by `blue_svc`). `GET /ingest/stats` shows events per source. 20 unit tests.
 - `docker-compose.yml`: `fluent-bit` aggregator (4.0.14, profile `blue`) for OPNsense/Suricata syslog on 5514 and FortiGate on 5515, bound to `PLATFORM_BIND_IP`; `blue-api` healthcheck. New `.env` setting `INGEST_TOKEN`.
 - `lab/collectors/`: aggregator, DC01 (Security + Sysmon) and LNX-APP01 (auth, syslog, auditd) configs + README. `scripts/lab/send_test_events.py` sends synthetic syslog and the DC01 fixtures. Evidence: `docs/evidence/blue/2026-12-08_h05-ingest-local_services-host.txt`. Lab agents not installed yet (needs H-03).
+
+### 2026-12-08 — infra — Blue lab topology and Ubuntu setup script (H-03)
+
+- `docs/lab/LAB_TOPOLOGY.md`: EVE networks, nodes with vCPU/RAM/NICs/IPs, OPNsense interfaces, rules, Suricata, Unbound query logging and remote syslog, H-03 done-when checks. Kali gets a second NIC on lab-internal (10.10.20.50) so the ARP scenario works.
+- `lab/linux/setup_lnx_app01.sh`: `packages` (on temporary NAT), `configure` (auditd rules from LAB_SETUP §6, UTC, time from DC01, static 10.10.20.30) and `verify` (includes the P3 no-internet check). Not run yet.
+### 2026-12-09 — docs — Business Model Canvas draft (O-12)
+
+- `docs/srs/BUSINESS_CANVAS.md`: all 8 blocks drafted. Block 6 uses only measured numbers from `docs/evidence/llm_benchmark.md`; token counts and hosted-API cost estimate still missing (Ganna). Blocks 2 and 8 marked for Ahmed to confirm. Revenue model marked as an assumption, no prices.
+### 2026-12-09 — docs — Omar's SRS rows confirmed (O-13)
+
+- `docs/srs/SRS.md`: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03 and M07-04 confirmed (no *Draft*). M06-01 adds the Linux cron/sudo rule; M06-03 matches the schema (explanation checked when sent); M07-02 defines the gate (source allowlist 10.10.30.0/24 + target Tier 3/4 + confidence >= 0.80, only self-expiring `block_ip` is automatic); M07-03 names the never-block hosts; M07-04 names the Y-06 dependency.
+### 2026-12-10 — chore — Local merge drivers for CHANGELOG and generated PM files
+
+- `.gitattributes`: `CHANGELOG.md` merges with `union` (keeps both sides); `pm/PROGRESS.md`, `pm/TASKS.md`, `pm/backlog.csv`, `docs/REQUIREMENTS.md` and `pm/team/*.md` keep the current branch's version (`ours`). Run `git config merge.ours.driver true` once per clone, and `python scripts/pm/generate.py` after every merge.
+
+### 2026-12-10 — docs — Ahmed's SRS rows confirmed (A-13)
+
+- `docs/srs/SRS.md`: M01-01, M08-02..M08-04, M09-01, M09-03, M09-04, M10-01..M10-04, M11-01, M11-03, M12-01..M12-04 and E03-01 confirmed (no *Draft*); M01-01 names the firewalls, proxy, `owner_role` and the identity side (H-03), M08-02 adds indexing in the standards KB (G-06), M09-01 adds rationale and evidence per link, M10-04 ties residual risk to the incident's `residual_status`; OQ-04 confirmed. Shared rows M01-02, M01-04 and M09-02 stay *Draft* for Ganna.
+### 2026-12-10 — feature — HorusMart asset register with schema and BIA tests (A-01)
+
+- `data/horusmart/assets.yaml`: 8 assets tied to lab machines (shop, mobile API, chatbot, WAF proxy, DC01, LNX-APP01, OPNsense, FortiGate), each with hostname and `owner_role`. LNX-APP01 is Tier 3 (MTD 24 h). Open: `ip_or_url` of the Docker targets, VM hostnames of the firewalls, WS01.
+- `services/grc/tests/test_assets_register.py`: schema, tier vs MTD, BIA rules 1 and 2, dependencies, and that contract examples use register asset_ids.
+
+### 2026-12-10 — feature — BIA validator, resumption-site recommender and SLA audit (A-07)
+
+- `services/grc/grc/bia/validator.py`: rule 1 RTO + WRT <= MTD and rule 2 backup interval <= RPO, reported separately; bad input rejected with a clear message (SRS M12-01).
+- `services/grc/grc/bia/sites.py`: cheapest resumption site (cold, shared, warm, hot, mirrored) that meets the RTO; over-budget cases go to the CISO. Recovery times are a team assumption (SRS M12-02).
+- `services/grc/grc/bia/sla_audit.py` + `data/horusmart/slas/`: flags vague SLA terms and missing restore times; compares Blue `mttr_sec` with the SLA (SRS M12-02).
+- `pyproject.toml`: `services/grc` added to the pytest import path.
+
+### 2026-12-09 — docs — SRS assembly started (O-11)
+
+- `docs/srs/SRS.md`: status "in review"; review status table (removed before the Gate 1 PDF); data-flow diagram from `contracts/openapi.json` (`docs/srs/dataflow.dot`, `dataflow.svg`); assumption A-05 (lab network, bridge still open); Gate 1 risk: contracts not frozen (Y-02); Y-08 status refreshed.
 
 ### 2026-12-07 — docs — Hamza's SRS rows confirmed (H-12)
 
