@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — docs — close out Y-09, Y-10, Y-11, Y-12, Y-15 as Completed
+
+- All five are merged into main. Status in `pm/tasks/10_yassin_red.yaml` and the matching `docs/srs/SRS.md` rows (M02-01, M02-02, M02-05, M03-01, M03-02, M03-03, M03-04, M04-02, M04-03, M04-04, E01-01) moves from In Review to Completed. Yassin reviewed and accepted, as-is, the two flagged questions: Y-10's SARIF-conformance limitation (own structural checker, not the official OASIS schema) and Y-11's chain-design choice (gating on each step's verdict, not a literal token handoff between steps). No code change.
+
 ### 2026-12-10 — feature — WAF / rate-limit adaptation (stretch, Y-12)
 
 - `net/adaptive.py`: new `AdaptiveRequester` wraps `HttpTool`; on a 403/429 it switches strategy (timing backoff -> path case variant -> percent-encoded path) and logs the switch, sticky across calls on one instance. Not yet wired into the planner or any attack engine (scope note in the evidence file). 8 new unit tests, no contract file changed.

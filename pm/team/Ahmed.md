@@ -77,7 +77,6 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 ### What I am waiting for (dependencies owned by others)
 
 - A-04 needs **G-06** (Ganna, Not Started)
-- A-06 needs **Y-10** (Yassin, In Review)
 - A-06 needs **O-06** (Omar, Not Started)
 
 ## Task details
