@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-10 — feature — Red SRS gap check: XSS contexts, error-based SQLi, timing wiring, debug-endpoint search, HAR import (Y-15)
+
+- `docs/evidence/red/2026-12-10_y15-srs-gap-check.md`: full gap table for M02-02, M02-05, M04-02. Closed: XSS attribute/inline-JS payload builders (`domains/web/xss_callback.py`), SQLi error-based form and timing-sampler wiring (`domains/web/sqli_blind.py`), a generalized debug-endpoint search over real `crapi-openapi.json` paths (`domains/web/token_checks.py`), a new HAR traffic importer (`adapters/traffic_import.py`). 39 new unit tests; the 23 pre-existing Y-06/Y-07 tests for these files still pass unchanged. Known gaps stated honestly, not guessed around: no DNS OOB listener (no DNS component in `lab/oob-listener`, new lab infrastructure); mitmproxy's native `.flow` format not read (unsafe pickle deserialization without the `mitmproxy` package); new XSS/error-based-SQLi code is unit-tested but not yet proven against a confirmed live sink/response.
+
 ### 2026-12-10 — feature — Reporter: JSON + SARIF 2.1.0, send to Blue and GRC (Y-10)
 
 - `services/red/red/report/`: `finding_json.py` shapes a VerifiedFinding into the full finding.schema.json document (single and chain), checked against the real contract schema with jsonschema; `sarif.py` exports a SARIF 2.1.0 log with `codeFlows` for chains (own structural checker, not the official OASIS schema — no verified internet access this session to fetch/licence-check it, noted in the evidence file); `sender.py` sends one envelope (one `finding_id`) to both GRC and Blue over the scoped transport (`red.net.http`); `run_control.py` and `usage.py` cover the H-11 run-API and G-14 usage-logging steps. 28 new unit tests, no contract file changed.

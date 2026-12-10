@@ -1,7 +1,7 @@
-"""Token checks on crAPI: weak JWT signing, token in a URL, exposed backend endpoint
-(Y-07, item 4).
+"""Token checks on crAPI: weak JWT signing, token in a URL, exposed backend endpoints
+(Y-07, item 4; generalized to a short list of paths by Y-15).
 
-Three independent checks, each with its own oracle, run against crAPI's documented API
+Four independent checks, each with its own oracle, run against crAPI's documented API
 (`services/red/specs/crapi-openapi.json`):
 
 - Weak JWT: crAPI's `/identity/api/v2/user/dashboard` requires a bearer token, but a library
@@ -17,6 +17,13 @@ Three independent checks, each with its own oracle, run against crAPI's document
   bearer-auth-only, with no role requirement enforced -- an ordinary signed-up account (not
   an admin) can read every user's record. This is crAPI's own Broken Function Level
   Authorization example.
+- Debug/privileged endpoint search (Y-15): the same BFLA question asked of a short list of
+  other GET paths from the real spec that look privileged by name (`mechanic`, `management`)
+  -- `DEBUG_ENDPOINT_CANDIDATES` below. Every path in that list is copied verbatim from
+  `crapi-openapi.json`, never guessed, per CLAUDE.md's "never invent" rule. Paths that take a
+  path parameter (e.g. a `{video_id}`) are left out: fuzzing an arbitrary ID is a different
+  question (object-level authorization, Y-07's BOLA/`insecure_direct_object` territory) from
+  whether the *endpoint itself* needs a role it does not enforce.
 
 Each check registers its own disposable account via crAPI's documented `/identity/api/auth/
 signup` + `/identity/api/auth/login` (crAPI's own account creation, not Juice Shop's
@@ -263,12 +270,69 @@ def check_exposed_management_endpoint(
     return keep(candidate, verdict, proof)
 
 
+# Literal GET paths (no {path_param}) from crapi-openapi.json that look privileged by name.
+# /workshop/api/management/users/all is covered by check_exposed_management_endpoint already;
+# kept out of this list so the same path is never checked twice.
+DEBUG_ENDPOINT_CANDIDATES = (
+    "/workshop/api/mechanic/",
+    "/workshop/api/mechanic/mechanic_report",
+    "/workshop/api/mechanic/service_requests",
+)
+
+
+def _extract_any_records(result: HttpResult) -> list | None:
+    """Generic record extractor for a path whose response shape is not known in advance:
+    a JSON array is itself the records; a JSON object's values stand in for them."""
+    try:
+        body = json.loads(result.text)
+    except (ValueError, TypeError):
+        return None
+    if isinstance(body, list):
+        return body
+    if isinstance(body, dict):
+        return list(body.values())
+    return None
+
+
+def check_debug_endpoints(
+    http: HttpTool, *, base_url: str = CRAPI, email: str | None = None,
+    candidate_paths: tuple[str, ...] = DEBUG_ENDPOINT_CANDIDATES,
+) -> list[VerifiedFinding]:
+    """Live attempt: an ordinary account's token against each candidate path in turn."""
+    base = base_url.rstrip("/")
+    email = email or f"debug-{new_token()}@horusmart.lab"
+    _signup(http, base, email)
+    token = _login(http, base, email)
+    if token is None:
+        return []
+    findings = []
+    for path in candidate_paths:
+        result = http.request("GET", base + path, headers={"Authorization": f"Bearer {token}"})
+        verdict, proof = ExposedEndpointOracle(
+            result, extract_records=_extract_any_records,
+            requests=[{"method": "GET", "path": path, "note": "an ordinary account's own token"}],
+        ).judge()
+        candidate = Candidate(
+            domain="business_logic",
+            title=f"Exposed backend endpoint: {path} needs no admin role",
+            cwe_id="CWE-285",
+            stride_category="Elevation of Privilege",
+            mitre_technique_id="T1190",
+            target=base + path,
+            severity="high",
+        )
+        finding = keep(candidate, verdict, proof)
+        if finding is not None:
+            findings.append(finding)
+    return findings
+
+
 def run(http: HttpTool, *, base_url: str = CRAPI) -> list[VerifiedFinding]:
-    """Live attempt against a target: runs all three token checks and returns whichever
-    the oracles verified (zero, some, or all three)."""
+    """Live attempt against a target: runs every token check and returns whichever
+    the oracles verified (zero, some, or all)."""
     findings = [
         check_weak_jwt(http, base_url=base_url),
         check_token_in_url(http, base_url=base_url),
         check_exposed_management_endpoint(http, base_url=base_url),
     ]
-    return [finding for finding in findings if finding is not None]
+    return [finding for finding in findings if finding is not None] + check_debug_endpoints(http, base_url=base_url)

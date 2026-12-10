@@ -71,5 +71,5 @@ Y-11,Multi-step attack chain across 2+ domains; practise on an unseen target,Yas
 Y-12,WAF / rate-limit adaptation (stretch),Yassin,,P2,Not Started,M4,W4,RED,4,Y-11,priority:P2;module:red;week:W4
 Y-13,"CNC 418 report (8-10 p), video (3-5 min), README",Yassin,,P0,Not Started,M5,W4-W5,DOCS,11,Y-11,priority:P0;module:docs;week:W4-W5
 Y-14,"Rehearsals, defense prep and final submission (lead)",Yassin,,P0,Not Started,M5,W5,DOCS,4,Y-13;O-10;A-11,priority:P0;module:docs;week:W5
-Y-15,"Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints)",Yassin,,P1,Not Started,M3,W2-W3,RED,4,Y-06;Y-07,priority:P1;module:red;week:W2-W3
+Y-15,"Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints)",Yassin,,P1,In Review,M3,W2-W3,RED,4,Y-06;Y-07,priority:P1;module:red;week:W2-W3
 Y-16,Review and confirm my rows in the team SRS (Gate 1),Yassin,,P0,Completed,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
