@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-08 — infra — Blue lab topology and Ubuntu setup script (H-03)
+
+- `docs/lab/LAB_TOPOLOGY.md`: EVE networks, nodes with vCPU/RAM/NICs/IPs, OPNsense interfaces, rules, Suricata, Unbound query logging and remote syslog, H-03 done-when checks. Kali gets a second NIC on lab-internal (10.10.20.50) so the ARP scenario works.
+- `lab/linux/setup_lnx_app01.sh`: `packages` (on temporary NAT), `configure` (auditd rules from LAB_SETUP §6, UTC, time from DC01, static 10.10.20.30) and `verify` (includes the P3 no-internet check). Not run yet.
 ### 2026-12-09 — docs — Business Model Canvas draft (O-12)
 
 - `docs/srs/BUSINESS_CANVAS.md`: all 8 blocks drafted. Block 6 uses only measured numbers from `docs/evidence/llm_benchmark.md`; token counts and hosted-API cost estimate still missing (Ganna). Blocks 2 and 8 marked for Ahmed to confirm. Revenue model marked as an assumption, no prices.
