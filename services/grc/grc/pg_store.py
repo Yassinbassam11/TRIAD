@@ -1,0 +1,61 @@
+"""Postgres store for GRC events (A-02.5). Same two methods as MemoryStore, so the API does not change.
+
+Tables live in schema grc; the service logs in as grc_svc, which can use only grc and common (D-004).
+Duplicates are found by the database itself, with two unique keys:
+  - event_id (primary key): the same event sent twice;
+  - object_id (unique when set): a second 'create' event for the same finding_id / incident_id.
+INSERT ... ON CONFLICT DO NOTHING then inserts 0 rows for a duplicate. This is safe even when two requests
+arrive at the same moment, which a "SELECT first, then INSERT" check is not.
+"""
+from __future__ import annotations
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from grc.store import created_object_id
+
+CREATE_TABLES = """
+CREATE TABLE IF NOT EXISTS grc.events (
+    event_id      text PRIMARY KEY,
+    event_type    text NOT NULL,
+    object_id     text,
+    source_system text NOT NULL,
+    received_at   timestamptz NOT NULL DEFAULT now(),
+    envelope      jsonb NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS events_object_id ON grc.events (object_id) WHERE object_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS grc.dead_letter (
+    id          bigserial PRIMARY KEY,
+    received_at timestamptz NOT NULL DEFAULT now(),
+    path        text NOT NULL,
+    errors      jsonb NOT NULL,
+    body        jsonb
+);
+"""
+INSERT_EVENT = """
+INSERT INTO grc.events (event_id, event_type, object_id, source_system, envelope)
+VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING
+"""
+INSERT_DEAD = "INSERT INTO grc.dead_letter (path, errors, body) VALUES (%s, %s, %s)"
+
+
+class PostgresStore:
+    """One short connection per call, like Blue's ingest store: simple, and enough for the lab's event rate."""
+
+    def __init__(self, url: str):
+        self.url = url  # GRC_DATABASE_URL, role grc_svc
+
+    def create_tables(self) -> None:
+        with psycopg.connect(self.url) as conn:
+            conn.execute(CREATE_TABLES)
+
+    def save_event(self, envelope: dict) -> bool:
+        """Return False for a duplicate (no row inserted)."""
+        row = (envelope["event_id"], envelope["event_type"], created_object_id(envelope),
+               envelope["source_system"], Jsonb(envelope))
+        with psycopg.connect(self.url) as conn:
+            return conn.execute(INSERT_EVENT, row).rowcount == 1
+
+    def save_dead_letter(self, path: str, errors: list[str], body: object) -> None:
+        with psycopg.connect(self.url) as conn:
+            conn.execute(INSERT_DEAD, (path, Jsonb(errors), Jsonb(body)))

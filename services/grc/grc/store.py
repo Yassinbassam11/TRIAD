@@ -23,6 +23,9 @@ class MemoryStore:
         self.created_ids: set[str] = set()  # finding_ids and incident_ids already created
         self.dead_letter: list[dict] = []
 
+    def create_tables(self) -> None:
+        """Nothing to create in memory; here so both stores have the same methods."""
+
     def save_event(self, envelope: dict) -> bool:
         """Store an accepted event. Return False for a duplicate (idempotency, CONTRACTS.md rule 4):
         the same event_id, or a second 'create' event for an ID we already have.

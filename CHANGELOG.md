@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — feature — GRC API part 2: Postgres store, X-TRIAD-Key, OpenAPI match (A-02)
+
+- `services/grc/grc/pg_store.py`: tables `grc.events` and `grc.dead_letter`; duplicates found by the database (`ON CONFLICT DO NOTHING` on event_id and on finding_id / incident_id).
+- `app_from_env()`: `GRC_DATABASE_URL`, or `GRC_STORE=memory` (no silent fallback); `GET /healthz`; `services/grc/Dockerfile`.
+- POST endpoints need `X-TRIAD-Key` = `RED_API_KEY` or `BLUE_API_KEY` (401; 503 if none set). `GET /api/v1/assets/profile` stays open for Blue's enrichment.
+- `test_api_openapi.py`: GRC paths, methods and query names must match `contracts/openapi.json`.
+
 ### 2026-12-11 — feature — GRC API part 1: asset profiles, findings (JSON + SARIF), incidents (A-02)
 
 - `services/grc/grc/api/app.py`: `GET /api/v1/assets/profile` (from `data/horusmart/assets.yaml`, < 500 ms), `POST /api/v1/findings` (JSON, envelope or SARIF 2.1.0; only `verified` accepted, SRS M01-04), `POST /api/v1/incidents`. 202 accepted / duplicate (same event_id, or a second create for the same finding_id / incident_id), 422 + dead-letter with `detail`.
