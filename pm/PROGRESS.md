@@ -63,7 +63,7 @@ Completed effort: 105 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 23 | 8 | 2 | 0 | 41 |
+| 74 | 23 | 9 | 2 | 0 | 40 |
 
 ## Progress per team member
 
@@ -73,7 +73,7 @@ Completed effort: 105 h of 397 h.
 | [Omar Sameh](team/Omar.md) | 73 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 10 h | █░░░░░░░░░ 13% | 12 | 3 | 6 | 0 | 0 | 0 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 0 | 1 | 0 | 3 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 1 | 1 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 79 h).
 
@@ -132,7 +132,7 @@ Completed effort: 105 h of 397 h.
 | A-04 Cross-framework mapping, gaps and conflicts | Ahmed | ⬜ Not Started | W2-W3 | G-08 (Ganna) |
 | O-06 Incident manager: correlate Red run, MTTD/MTTC/MTTR, se | Omar | ⬜ Not Started | W3-W4 | G-12 (Ganna), A-06 (Ahmed) |
 | H-07 SOAR containment adapters with rollback | Hamza | 🟦 In Progress | W3-W4 | O-07 (Omar) |
-| A-05 ISRM engine: 5 pluggable methods + STRIDE / single poin | Ahmed | ⬜ Not Started | W3 | G-07 (Ganna) |
+| A-05 ISRM engine: 5 pluggable methods + STRIDE / single poin | Ahmed | 🟦 In Progress | W3 | G-07 (Ganna) |
 | A-06 Live risk updates from Red findings and Blue incidents | Ahmed | ⬜ Not Started | W3-W4 | G-12 (Ganna) |
 | O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
 | G-12 Purple Team scenario runner: one command GRC -> Red ->  | Ganna | ⬜ Not Started | W4 | T-03 (Yassin) |
@@ -144,7 +144,6 @@ Completed effort: 105 h of 397 h.
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
 - [ ] **G-06** GRC: standards knowledge base + RAG retrieval (licence-safe) — Ganna (P0, W2)
-- [ ] **A-05** ISRM engine: 5 pluggable methods + STRIDE / single points of failure — Ahmed (P0, W3)
 - [ ] **G-14** LLM metering, token budgets and fallback in the shared client (FinOps) — Ganna (P1, W3)
 - [ ] **Y-13** CNC 418 report (8-10 p), video (3-5 min), README — Yassin (P0, W4-W5)
 - [ ] **T-05** Closed-loop evasion round (Red adapts to Blue) - stretch — Yassin (P2, W5)
@@ -161,5 +160,6 @@ Completed effort: 105 h of 397 h.
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
 - 🟨 **A-02** GRC API: asset profile, findings, incidents — Ahmed — In Review
+- 🟦 **A-05** ISRM engine: 5 pluggable methods + STRIDE / single points of failure — Ahmed — In Progress
 
 <!-- AUTO:END -->
