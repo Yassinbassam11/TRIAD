@@ -1575,7 +1575,7 @@ Rules:
 | Estimated effort | 8 h |
 | Depends on | [Y-02](#y-02), [A-01](#a-01) |
 | Requirements | 419-I1, 419-I2, 419-I3, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 64, 65 |
 | Completion evidence | — |
 
 **Objective.** GRC API: asset profile, findings, incidents

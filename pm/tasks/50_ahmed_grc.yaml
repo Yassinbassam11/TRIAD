@@ -72,7 +72,7 @@
   - Red and Blue can call the API; bad payload = 422.
   - 'Tests: SARIF accepted; unverified finding -> 422; profile call < 500 ms.'
   issue: ''
-  pr: ''
+  pr: '64, 65'
   evidence: ''
 - id: A-03
   title: 'Regulation upload: clauses -> obligations (LLM) with quote check'
