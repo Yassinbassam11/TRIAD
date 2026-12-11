@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — fix — GRC API hardening after the reviews of PRs 64 and 65 (A-02)
+
+- Bad input is 422 + dead-letter, never a 500: malformed SARIF results, invalid UTF-8, the NUL character; a missing SARIF `step_index` stays missing (was 0). A non-ASCII `X-TRIAD-Key` is 401.
+- Database down: 503 with `Retry-After`, and `/healthz` is 503 too. GRC logs now reach the container log.
+- Keys are tied to endpoints: findings only with `RED_API_KEY`, incidents only with `BLUE_API_KEY` (403 otherwise). `GET /api/v1/assets/profile` stays open until the console sends a key.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.

@@ -46,10 +46,21 @@ def test_wrong_key_is_refused(client):
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("key", ["test-red-key", "test-blue-key"])
-def test_red_and_blue_keys_are_both_accepted(client, key):
-    response = client.post(INCIDENTS, json=example("incident"), headers={"X-TRIAD-Key": key})
+@pytest.mark.parametrize("url,name,key", [(FINDINGS, "finding_single", "test-red-key"),
+                                          (INCIDENTS, "incident", "test-blue-key")])
+def test_each_caller_is_accepted_on_its_own_endpoint(client, url, name, key):
+    response = client.post(url, json=example(name), headers={"X-TRIAD-Key": key})
     assert response.status_code == 202
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("url,name,key,who", [(FINDINGS, "finding_single", "test-blue-key", "blue"),
+                                              (INCIDENTS, "incident", "test-red-key", "red")])
+def test_valid_key_on_the_other_endpoint_is_403(client, store, url, name, key, who):
+    response = client.post(url, json=example(name), headers={"X-TRIAD-Key": key})
+    assert response.status_code == 403
+    assert response.json()["detail"].startswith(f"this key belongs to {who}")
+    assert store.accepted == {} and store.dead_letter == []
 
 
 @pytest.mark.unit
