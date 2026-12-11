@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — fix — SARIF chain steps carry domain and oracle (Y-10 follow-up)
+
+- `services/red/red/report/sarif.py`: `_code_flow()` now writes `domain` and `oracle` into each threadFlow location's `state`, next to `step_index` and `verdict`. The finding contract requires both per chain step, so without them GRC's SARIF intake (PR #64) answered 422 to every chain finding sent as SARIF. Two new tests in `test_sarif.py`: every step location carries the four fields, and the steps read back from SARIF pass the contract's `chain_steps` rule.
+
 ### 2026-12-11 — contract — Valid asset example passes the BIA rules (A-07)
 
 - `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 `rto_minutes` 300 -> 240 and `backup_interval_minutes` 60 -> 30, so RTO + WRT <= MTD and backup <= RPO hold. Example only; schemas stay 1.0.0. Tier unchanged (2), so mocks and Blue tests keep their behaviour.
