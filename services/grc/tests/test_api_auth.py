@@ -71,11 +71,12 @@ def test_log_names_the_caller(client, caplog):
 
 
 @pytest.mark.unit
-def test_no_keys_configured_means_503_not_open(client, monkeypatch):
+def test_no_keys_configured_is_500_not_open(client, monkeypatch):
     monkeypatch.delenv("RED_API_KEY")
     monkeypatch.delenv("BLUE_API_KEY")
     response = client.post(FINDINGS, json=example("finding_single"), headers={"X-TRIAD-Key": ""})
-    assert response.status_code == 503
+    assert response.status_code == 500  # setup error: a sender must not retry it
+    assert "Retry-After" not in response.headers
 
 
 @pytest.mark.unit

@@ -32,7 +32,9 @@ def identify_caller(request: Request, x_triad_key: str | None = Header(default=N
     Keys are read on every request, so a changed .env needs no code change."""
     keys = {caller: os.environ[name] for caller, name in CALLER_KEYS.items() if os.environ.get(name)}
     if not keys:
-        raise HTTPException(503, "GRC has no API keys configured (set RED_API_KEY and BLUE_API_KEY)")
+        # A setup error, not a passing outage: 500 so no sender retries it. app_from_env() already refuses to
+        # start without keys, so this only happens when create_app() is used directly.
+        raise HTTPException(500, "GRC has no API keys configured (set RED_API_KEY and BLUE_API_KEY)")
     for caller, key in keys.items():
         # constant time (no timing hints); compared as bytes, so a non-ASCII key gives 401, not a 500
         if x_triad_key and hmac.compare_digest(x_triad_key.encode(), key.encode()):
@@ -80,11 +82,25 @@ def read_json(raw: bytes) -> tuple[object, list[str]]:
     return body, []
 
 
+def check_keys() -> None:
+    """Refuse to start with a key setup that cannot work (Omar's review of PR 71):
+    no key at all would answer every POST with an error; equal keys would make every caller look like Red."""
+    keys = {name: os.environ.get(name, "") for name in CALLER_KEYS.values()}
+    if not any(keys.values()):
+        raise RuntimeError("set RED_API_KEY and BLUE_API_KEY: without them GRC cannot accept findings or incidents")
+    if keys["RED_API_KEY"] and keys["RED_API_KEY"] == keys["BLUE_API_KEY"]:
+        raise RuntimeError("RED_API_KEY and BLUE_API_KEY must differ: GRC tells callers apart by their key")
+    for name, value in keys.items():
+        if not value:
+            log.warning("%s is empty: that service's POSTs will get 401", name)
+
+
 def app_from_env() -> FastAPI:
     """Pick the store from the environment. No silent fallback: without a database the operator must say so."""
     # Without this, GRC's INFO lines (accepted, duplicate, caller=...) never reach the container log.
     logging.basicConfig(level=os.environ.get("GRC_LOG_LEVEL", "INFO"),
                         format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    check_keys()
     url = os.environ.get("GRC_DATABASE_URL")
     if url:
         from grc.pg_store import PostgresStore  # imported here so tests without psycopg still run
