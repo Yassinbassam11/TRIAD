@@ -41,7 +41,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: In Progress
+  status: In Review
   phase: W1 Foundations
   milestone: M2
   week: W1-W2
@@ -75,7 +75,7 @@
   - Red and Blue can call the API; bad payload = 422.
   - 'Tests: SARIF accepted; unverified finding -> 422; profile call < 500 ms.'
   issue: ''
-  pr: ''
+  pr: '64, 65'
   evidence: ''
 - id: A-03
   title: 'Regulation upload: clauses -> obligations (LLM) with quote check'

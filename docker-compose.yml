@@ -47,7 +47,9 @@ services:
   # ---------------------------------------------------------------- CNC 419 GRC
   grc-api:
     <<: *service-common
-    build: ./services/grc
+    build:
+      context: ./services/grc
+      additional_contexts: { libs: ./libs, contracts: ./contracts, data: ./data }
     profiles: [grc, all]
     depends_on: { postgres: { condition: service_healthy } }
     ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:8003:8000"]

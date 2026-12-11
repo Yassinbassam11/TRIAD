@@ -17,6 +17,7 @@ from grc.contracts import find_contracts_dir  # noqa: E402
 from grc.store import MemoryStore  # noqa: E402
 from red.report.sarif import build_sarif  # noqa: E402
 
+RED_HEADERS = {"X-TRIAD-Key": "test-red-key"}  # set as RED_API_KEY by conftest.py
 URL = "/api/v1/findings"
 SARIF = {"Content-Type": "application/sarif+json"}
 
@@ -37,7 +38,7 @@ def store() -> MemoryStore:
 
 @pytest.fixture
 def client(store) -> TestClient:
-    return TestClient(create_app(store=store))
+    return TestClient(create_app(store=store), headers=RED_HEADERS)
 
 
 @pytest.mark.contract
