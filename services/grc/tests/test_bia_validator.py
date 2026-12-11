@@ -1,6 +1,9 @@
 """Tests for the BIA validator (A-07, SRS M12-01): pass and fail cases of both rules, and bad input."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 from grc.bia.validator import RULE_1, RULE_2, BiaInputError, check_asset, check_assets
 
@@ -33,7 +36,7 @@ def test_rule_1_passes_when_exactly_equal():
 
 @pytest.mark.unit
 def test_rule_1_fails():
-    # The LNX-APP01 values from contracts/examples/valid/asset_profiles.json: 300 + 90 = 390 > 360.
+    # The old LNX-APP01 values of the contract example (fixed in the contract-change PR): 300 + 90 = 390 > 360.
     violations = check_asset(make_asset(mtd_minutes=360, rto_minutes=300, wrt_minutes=90))
     assert [v.rule for v in violations] == [RULE_1]
     assert "390 > MTD 360" in violations[0].message
@@ -94,3 +97,13 @@ def test_missing_field_is_rejected():
     del asset["rpo_minutes"]
     with pytest.raises(BiaInputError, match="AST-TEST: rpo_minutes is missing"):
         check_asset(asset)
+
+
+# ---------------------------------------------------------------- "valid" contract examples must pass BIA too
+
+@pytest.mark.contract
+def test_valid_asset_example_passes_bia():
+    """A 'valid' example must pass the business rules, not only the schema (Yassin, 2026-12-11)."""
+    path = Path(__file__).resolve().parents[3] / "contracts" / "examples" / "valid" / "asset_profiles.json"
+    profiles = json.loads(path.read_text(encoding="utf-8"))["profiles"]
+    assert check_assets(profiles) == []

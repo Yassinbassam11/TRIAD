@@ -1,6 +1,7 @@
 """Normalizer worker (H-06, H-08): blue.raw_events -> normalize -> enrich -> check -> blue.events.
 
-Run: python -m blue.normalize.worker   (env BLUE_DATABASE_URL, GRC_BASE_URL; NORMALIZER_INTERVAL seconds, default 2)
+Run: python -m blue.normalize.worker
+     env BLUE_DATABASE_URL, GRC_BASE_URL, BLUE_API_KEY (sent to GRC as X-TRIAD-Key); NORMALIZER_INTERVAL s, default 2
 
 - Reads raw rows in id order after the saved cursor (blue.normalizer_state), so a restart continues where it stopped
   and every raw row is read once.
@@ -163,9 +164,12 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     interval = float(os.environ.get("NORMALIZER_INTERVAL", "2"))
     grc = os.environ["GRC_BASE_URL"]
+    key = os.environ.get("BLUE_API_KEY", "")
+    if not key:
+        log.warning("BLUE_API_KEY is empty: asset profiles are requested without X-TRIAD-Key")
     store = PostgresEvents()
     retry(store.create_tables, retry_on=(psycopg.OperationalError,), attempts=8, base=1)
-    enricher = AssetEnricher(lambda: retry(lambda: fetch_profiles(grc), retry_on=(httpx.TransportError,)))
+    enricher = AssetEnricher(lambda: retry(lambda: fetch_profiles(grc, key), retry_on=(httpx.TransportError,)))
     failures = 0
     while True:
         try:
