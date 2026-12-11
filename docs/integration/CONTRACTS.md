@@ -32,7 +32,7 @@ Authentication: header `X-TRIAD-Key: <per-service key>` (from `.env`). In "peer 
 | `event_id` | ✔ | UUIDv4, idempotency key |
 | `event_type` | ✔ | `asset_profile.published`, `finding.verified`, `finding.updated`, `incident.opened`, `incident.updated`, `containment.executed`, `approval.recorded`, `risk.updated`, `aar.generated` |
 | `schema_version` | ✔ | e.g. `1.0.0` |
-| `exercise_run_id` | – | Required in practice for findings and incidents (inside payload too) |
+| `exercise_run_id` | – | Required in practice for findings and incidents (inside payload too). When present, it must equal the payload's `exercise_run_id`; GRC answers 422 (dead-lettered) if they differ |
 | `source_system` | ✔ | `red`, `blue`, `grc`, `mock`, `external` |
 | `event_time` | ✔ | When the event happened (producer clock) |
 | `received_time` | – | Set by the consumer |
@@ -100,3 +100,4 @@ Normalized events use Elastic Common Schema names. Minimum fields:
 | 0.2.0-draft | 2026-11-30 | Incident: non-empty explanation arrays, UTC timestamp pattern, approval rules + `decision_id`, optional `gate` and `related_technique_ids`, `false_positive` status (Blue review for Y-02 / O-01, see `reviews/O-01_blue_review.md`) |
 | 1.0.0 | 2026-12-10 | Contracts v1 frozen (D-025): all schemas in `contracts/schemas/` and `contracts/openapi.json` set to 1.0.0, no field changes |
 | 1.0.0 | 2026-12-11 | Example only, no schema change: `valid/asset_profiles.json` AST-LNX-APP01 now passes both BIA rules (`rto_minutes` 300 -> 240, `backup_interval_minutes` 60 -> 30); a GRC contract test checks that valid asset examples pass BIA |
+| 1.0.0 | 2026-12-11 | No schema change: section 3 says the envelope's `exercise_run_id`, when present, must equal the payload's; GRC rejects a mismatch with 422 (Omar, review of PR 71) |
