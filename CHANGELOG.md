@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — feature — GRC API part 1: asset profiles, findings (JSON + SARIF), incidents (A-02)
+
+- `services/grc/grc/api/app.py`: `GET /api/v1/assets/profile` (from `data/horusmart/assets.yaml`, < 500 ms), `POST /api/v1/findings` (JSON, envelope or SARIF 2.1.0; only `verified` accepted, SRS M01-04), `POST /api/v1/incidents`. 202 accepted / duplicate (same event_id, or a second create for the same finding_id / incident_id), 422 + dead-letter with `detail`.
+- In-memory store for now; Postgres, `X-TRIAD-Key` and the OpenAPI match follow in part 2.
+
 ### 2026-12-10 — docs — close out Y-09, Y-10, Y-11, Y-12, Y-15 as Completed
 
 - All five are merged into main. Status in `pm/tasks/10_yassin_red.yaml` and the matching `docs/srs/SRS.md` rows (M02-01, M02-02, M02-05, M03-01, M03-02, M03-03, M03-04, M04-02, M04-03, M04-04, E01-01) moves from In Review to Completed. Yassin reviewed and accepted, as-is, the two flagged questions: Y-10's SARIF-conformance limitation (own structural checker, not the official OASIS schema) and Y-11's chain-design choice (gating on each step's verdict, not a literal token handoff between steps). No code change.

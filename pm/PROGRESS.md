@@ -63,7 +63,7 @@ Completed effort: 98 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 20 | 8 | 4 | 0 | 42 |
+| 74 | 20 | 9 | 4 | 0 | 41 |
 
 ## Progress per team member
 
@@ -73,7 +73,7 @@ Completed effort: 98 h of 397 h.
 | [Omar Sameh](team/Omar.md) | 73 h | 2 h | ░░░░░░░░░░ 3% | 13 | 1 | 2 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 10 h | █░░░░░░░░░ 13% | 12 | 3 | 6 | 0 | 0 | 0 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 5 h | █░░░░░░░░░ 6% | 13 | 1 | 0 | 2 | 0 | 3 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 5 h | █░░░░░░░░░ 6% | 13 | 1 | 1 | 2 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 79 h).
 
@@ -121,7 +121,7 @@ Completed effort: 98 h of 397 h.
 
 | Task | Owner | Status | Week | Blocks (other owners) |
 |---|---|---|---|---|
-| A-02 GRC API: asset profile, findings, incidents | Ahmed | ⬜ Not Started | W1-W2 | O-06 (Omar), G-13 (Ganna) |
+| A-02 GRC API: asset profile, findings, incidents | Ahmed | 🟦 In Progress | W1-W2 | O-06 (Omar), G-13 (Ganna) |
 | O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | ⬜ Not Started | W1-W3 | G-03 (Ganna) |
 | H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | 🟦 In Progress | W1-W2 | O-02 (Omar) |
 | G-02 Mock peer services + example payloads | Ganna | 🟨 In Review | W1 | H-11 (Hamza) |
@@ -162,6 +162,7 @@ Completed effort: 98 h of 397 h.
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
 - 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
 - 🟨 **A-01** HorusMart synthetic enterprise (assets = real lab machines) — Ahmed — In Review
+- 🟦 **A-02** GRC API: asset profile, findings, incidents — Ahmed — In Progress
 - 🟨 **A-13** Review and confirm my rows in the team SRS (Gate 1) — Ahmed — In Review
 
 <!-- AUTO:END -->
