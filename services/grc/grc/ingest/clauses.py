@@ -14,6 +14,10 @@ the article before them.
 
 Page headers and footers (e.g. "L 119/36 EN Official Journal ... 4.5.2016" on every GDPR page) are removed
 first: see drop_page_furniture().
+
+Fallback: a document with no heading at all (e.g. a control catalogue) is split into paragraphs instead, one clause
+"Paragraph N" per block of text between blank lines, so every obligation still cites a page. A page break also ends
+a paragraph. Blocks without any letter (separator lines like "_____", lone page numbers) are skipped.
 """
 from __future__ import annotations
 
@@ -23,6 +27,7 @@ from dataclasses import dataclass
 HEADING = re.compile(r"^\s*(?i:(Article|Art\.|Section|Clause|Chapter|Part))\s+(\d+[A-Za-z]?|[IVXLC]+)"
                      r"\s*(?:[-–—:]\s*(?P<title>\S.*?))?\s*$")
 PREAMBLE = "Preamble"  # text before the first heading (e.g. GDPR recitals): kept, so nothing is lost
+PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
 
 
 def shape(line: str) -> str:
@@ -64,7 +69,8 @@ class Clause:
 
 
 def split_clauses(pages: list[tuple[int, str]]) -> list[Clause]:
-    """Clauses in document order. Empty clauses (a heading with no text) are kept: the analyst should see them."""
+    """Clauses in document order. Empty clauses (a heading with no text) are kept: the analyst should see them.
+    With no heading at all, falls back to paragraphs (see module docstring)."""
     pages = drop_page_furniture(pages)
     clauses: list[Clause] = []
     current = {"id": PREAMBLE, "title": None, "start": pages[0][0] if pages else 1, "end": None, "lines": []}
@@ -88,4 +94,13 @@ def split_clauses(pages: list[tuple[int, str]]) -> list[Clause]:
                 if line.strip():
                     current["end"] = page_number
     close()
+    if all(c.clause_id == PREAMBLE for c in clauses):
+        return paragraph_clauses(pages)
     return clauses
+
+
+def paragraph_clauses(pages: list[tuple[int, str]]) -> list[Clause]:
+    """One clause per paragraph, numbered through the whole document; each stays on one page."""
+    blocks = [(number, block.strip()) for number, text in pages for block in PARAGRAPH_BREAK.split(text)]
+    kept = [(number, block) for number, block in blocks if re.search(r"[^\W\d_]", block)]  # has a letter
+    return [Clause(f"Paragraph {i}", None, number, number, block) for i, (number, block) in enumerate(kept, start=1)]

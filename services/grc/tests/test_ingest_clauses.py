@@ -87,6 +87,18 @@ def test_no_preamble_when_document_starts_with_a_heading():
 
 
 @pytest.mark.unit
-def test_document_without_headings_is_one_preamble_clause():
-    [clause] = split_clauses([(1, "Only text.\n"), (2, "More text.\n")])
-    assert (clause.clause_id, clause.page_start, clause.page_end) == (PREAMBLE, 1, 2)
+def test_document_without_headings_falls_back_to_paragraphs():
+    pages = [(1, "AC-1 POLICY\nThe organization shall write a policy.\n\nIt shall review it yearly.\n"),
+             (2, "continues on the next page.\n\n__________\n\n42\n")]
+    clauses = split_clauses(pages)
+    assert [(c.clause_id, c.page_start, c.page_end, c.text) for c in clauses] == [
+        ("Paragraph 1", 1, 1, "AC-1 POLICY\nThe organization shall write a policy."),
+        ("Paragraph 2", 1, 1, "It shall review it yearly."),
+        ("Paragraph 3", 2, 2, "continues on the next page."),   # a page break ends a paragraph
+    ]  # "__________" and "42" have no letter: skipped
+
+
+@pytest.mark.unit
+def test_one_heading_is_enough_to_skip_the_fallback():
+    clauses = split_clauses([(1, "Intro.\n\nMore intro.\nSection 1\nBody.\n")])
+    assert [c.clause_id for c in clauses] == [PREAMBLE, "Section 1"]
