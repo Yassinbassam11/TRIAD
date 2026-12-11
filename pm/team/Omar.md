@@ -77,7 +77,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 ### What I am waiting for (dependencies owned by others)
 
 - O-02 needs **H-03** (Hamza, In Progress)
-- O-11 needs **G-15** (Ganna, Not Started)
+- O-11 needs **G-15** (Ganna, In Review)
 - O-03 needs **H-06** (Hamza, In Progress)
 - O-06 needs **A-02** (Ahmed, In Review)
 - O-07 needs **H-07** (Hamza, In Progress)
