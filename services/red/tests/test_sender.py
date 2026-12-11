@@ -82,6 +82,39 @@ def test_a_422_from_one_target_does_not_stop_the_other():
     assert blue_result.ok is True
 
 
+def test_send_to_blue_false_skips_blue_and_needs_no_blue_url():
+    seen = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(202, json={"status": "accepted"})
+
+    reporter = Reporter(grc_url="http://127.0.0.1:8003", triad_key="k", inner=httpx.MockTransport(handle))
+    results = reporter.send_finding(FINDING, send_to_blue=False)
+    assert [r.target for r in results] == ["grc"]
+    assert seen == ["http://127.0.0.1:8003/api/v1/findings"]
+
+
+def test_send_to_blue_true_without_blue_url_is_a_caller_error():
+    reporter = Reporter(grc_url="http://127.0.0.1:8003", triad_key="k")
+    with pytest.raises(ValueError, match="blue_url"):
+        reporter.send_finding(FINDING)
+
+
+def test_body_tells_accepted_apart_from_duplicate():
+    replies = iter([
+        httpx.Response(202, json={"status": "accepted"}), httpx.Response(202, json={"status": "duplicate"}),
+    ])
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        return next(replies)
+
+    reporter = Reporter(grc_url="http://127.0.0.1:8003", triad_key="k", inner=httpx.MockTransport(handle))
+    first, = reporter.send_finding(FINDING, send_to_blue=False)
+    second, = reporter.send_finding(FINDING, send_to_blue=False)
+    assert (first.body["status"], second.body["status"]) == ("accepted", "duplicate")
+
+
 def test_a_transport_error_is_reported_without_a_status_code():
     def handle(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("refused")

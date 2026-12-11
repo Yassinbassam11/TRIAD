@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
+
+- `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
+- `services/red/red/report/sender.py`: `Reporter.blue_url` is now optional, and `send_finding(..., send_to_blue=True)` can skip Blue (needed here: Blue is not running). Existing callers, which always give both URLs and never pass `send_to_blue`, are unaffected. `SendResult` gained a `body` field (the parsed JSON reply), so a caller can tell GRC's `accepted` apart from `duplicate`, not only the HTTP status code.
+
 ### 2026-12-11 — feature — GRC API part 2: Postgres store, X-TRIAD-Key, OpenAPI match (A-02)
 
 - `services/grc/grc/pg_store.py`: tables `grc.events` and `grc.dead_letter`; duplicates found by the database (`ON CONFLICT DO NOTHING` on event_id and on finding_id / incident_id).
