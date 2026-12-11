@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — contract — example LNX-APP01 matches the register: Tier 3 (contract-change, example only)
+
+- `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 tier and BIA values copied from `data/horusmart/assets.yaml` (Tier 3, agreed with Omar). New contract test `test_example_profile_matches_register`, so the mock GRC and the real API cannot drift apart again.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
