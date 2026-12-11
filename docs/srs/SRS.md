@@ -12,7 +12,7 @@
 | Hamza | H-12 | Rows confirmed (PR #26 merged); OQ-03 confirmed | E05-01, E08-01 shared with Ganna |
 | Omar | O-13 | PR #37 open (M01-05, M06-01, M06-03, M06-04, M07-02..M07-04) | Cleared when PR #37 merges. M01-05, M06-03 and M07-03 are shared: Yassin, Ganna, Ahmed and Hamza please check them in PR #37 |
 | Ganna | G-15 | Not started; DEP-02, OQ-01 still *Proposed* | M06-02, M06-05, M08-01, M11-02, E02-01, E05-01, E06-01, E07-01, E08-01; shared M01-02, M01-04, M09-02 |
-| Ahmed | A-13 | Not started; OQ-04 still *Proposed* | M01-01, M08-02..M08-04, M09-01, M09-03, M09-04, M10-01..M10-04, M11-01, M11-03, M12-01..M12-04, E03-01; shared M01-02, M01-04, M09-02 |
+| Ahmed | A-13 | Rows confirmed (PR #40 merged); OQ-04 confirmed | Shared M01-02, M01-04 and M09-02 wait for Ganna (G-15); checked from the GRC side |
 
 ## 1. Purpose and scope
 

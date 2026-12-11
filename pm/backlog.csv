@@ -1,5 +1,5 @@
 id,title,owner,support,priority,status,milestone,week,module,effort_h,deps,labels
-A-01,HorusMart synthetic enterprise (assets = real lab machines),Ahmed,,P0,In Review,M1,W1,GRC,5,,priority:P0;module:grc;week:W1
+A-01,HorusMart synthetic enterprise (assets = real lab machines),Ahmed,,P0,Completed,M1,W1,GRC,5,,priority:P0;module:grc;week:W1
 A-02,"GRC API: asset profile, findings, incidents",Ahmed,,P0,Not Started,M2,W1-W2,GRC,8,Y-02;A-01,priority:P0;module:grc;week:W1-W2
 A-03,Regulation upload: clauses -> obligations (LLM) with quote check,Ahmed,,P0,Not Started,M2,W2,GRC,8,A-02,priority:P0;module:grc;week:W2
 A-04,"Cross-framework mapping, gaps and conflicts",Ahmed,,P0,Not Started,M3,W2-W3,GRC,10,A-03;G-06,priority:P0;module:grc;week:W2-W3
@@ -11,7 +11,7 @@ A-09,Policy hierarchy + AI model governance register,Ahmed,,P1,Not Started,M4,W4
 A-10,GRC dashboard (Streamlit),Ahmed,,P0,Not Started,M4,W4,UI,5,A-04;A-05,priority:P0;module:ui;week:W4
 A-11,"CNC 419 report, video, README (lead, with Ganna)",Ahmed,,P0,Not Started,M5,W4-W5,DOCS,10,A-08,priority:P0;module:docs;week:W4-W5
 A-12,Policy-to-Proof loop (stretch),Ahmed,,P2,Not Started,M5,W5,GRC,3,A-06,priority:P2;module:grc;week:W5
-A-13,Review and confirm my rows in the team SRS (Gate 1),Ahmed,,P0,In Review,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
+A-13,Review and confirm my rows in the team SRS (Gate 1),Ahmed,,P0,Completed,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
 G-01,Local LLM serving (Ollama) + model benchmark,Ganna,,P0,Completed,M1,W1,AI-ML,7,,priority:P0;module:ai-ml;week:W1
 G-02,Mock peer services + example payloads,Ganna,,P0,In Review,M1,W1,INTEGRATION,4,Y-02,priority:P0;module:integration;week:W1
 G-03,Labelled dataset from the lab (split by run),Ganna,,P0,Not Started,M3,W2-W3,AI-ML,8,O-02;H-06,priority:P0;module:ai-ml;week:W2-W3
