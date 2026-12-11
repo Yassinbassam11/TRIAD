@@ -88,9 +88,39 @@ def test_chain_becomes_chain_steps_when_steps_name_domain_and_oracle(client, sto
            [(s["step_index"], s["domain"], s["verdict"]) for s in steps]
 
 
+def chain_sarif_with_step_missing_domain() -> dict:
+    """A SARIF log built by hand (not with Red's exporter, which now always writes domain, PR #68) from the
+    contract's finding_chain example. Every chain step carries its fields in `state`, but step 2 has no domain."""
+    finding = example("finding_chain")
+    locations = []
+    for step in finding["chain_steps"]:
+        state = {
+            "step_index": {"kind": "integer", "value": str(step["step_index"])},
+            "domain": {"kind": "string", "value": step["domain"]},
+            "oracle": {"kind": "string", "value": step["oracle"]},
+            "verdict": {"kind": "string", "value": step["verdict"]},
+        }
+        if step["step_index"] == 2:
+            del state["domain"]
+        locations.append({
+            "location": {"message": {"text": step["action"]},
+                         "physicalLocation": {"artifactLocation": {"uri": step.get("target_asset", "")}}},
+            "state": state,
+        })
+    properties = {field: finding[field] for field in ("finding_id", "exercise_run_id", "stride_category",
+                                                      "mitre_technique_id", "cvss_vector", "exploit_status")}
+    properties["oracle"] = finding["verified_poc"]["oracle"]
+    return {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "hand-built"}}, "results": [{
+        "ruleId": finding["cwe_id"], "level": "error", "message": {"text": finding["title"]},
+        "locations": [{"physicalLocation": {"artifactLocation": {"uri": finding["target_asset"]}}}],
+        "properties": properties,
+        "codeFlows": [{"threadFlows": [{"locations": locations}]}],
+    }]}]}
+
+
 @pytest.mark.unit
 def test_chain_step_without_domain_is_rejected_not_guessed(client):
-    response = post_sarif(client, build_sarif([example("finding_chain")]))
+    response = post_sarif(client, chain_sarif_with_step_missing_domain())
     assert response.status_code == 422
     assert any("chain_steps" in e and "domain" in e for e in response.json()["detail"])
 

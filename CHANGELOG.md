@@ -9,6 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `services/grc/grc/api/app.py`: `GET /api/v1/assets/profile` (from `data/horusmart/assets.yaml`, < 500 ms), `POST /api/v1/findings` (JSON, envelope or SARIF 2.1.0; only `verified` accepted, SRS M01-04), `POST /api/v1/incidents`. 202 accepted / duplicate (same event_id, or a second create for the same finding_id / incident_id), 422 + dead-letter with `detail`.
 - In-memory store for now; Postgres, `X-TRIAD-Key` and the OpenAPI match follow in part 2.
+
 ### 2026-12-11 — docs — SRS and Canvas follow-ups after PRs #37-#40 (O-11, O-12, O-13)
 
 - `docs/srs/BUSINESS_CANVAS.md`: Ahmed's block 2 and block 8 changes from PR #38 (market as *Assumption*, risk owners as users, A-09 register sentence).

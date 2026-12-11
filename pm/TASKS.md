@@ -71,7 +71,7 @@ Rules:
 | [O-05](#o-05) | Explanation object + human approval gate | Omar | — | P0 | ⬜ Not Started | W3 | M3 | 6 h | O-04 | — | — |
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | ⬜ Not Started | W3-W4 | M4 | 6 h | O-05, A-02 | — | — |
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | Y-06, H-07 | — | — |
-| [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | Ahmed | — | P0 | 🟨 In Review | W1 | M1 | 5 h | — | — | — |
+| [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | Ahmed | — | P0 | ✅ Completed | W1 | M1 | 5 h | — | — | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | 🟦 In Progress | W1-W2 | M2 | 8 h | Y-02, A-01 | — | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | ⬜ Not Started | W2 | M2 | 8 h | A-02 | — | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | Ahmed | — | P0 | ⬜ Not Started | W2-W3 | M3 | 10 h | A-03, G-06 | — | — |
@@ -97,7 +97,7 @@ Rules:
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | 🟦 In Progress | W3-W4 | M4 | 7 h | H-02, G-02 | — | — |
 | [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | O-05 | — | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | A-08 | — | — |
-| [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | 🟨 In Review | W1 | M2 | 1 h | — | — | — |
+| [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ⬜ Not Started | W5 | M5 | 5 h | G-05, G-07 | — | — |
 | [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | Ganna | — | P0 | ⬜ Not Started | W1 | M2 | 1 h | — | — | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | ⬜ Not Started | W4-W5 | M5 | 6 h | H-07 | — | — |
@@ -105,7 +105,7 @@ Rules:
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | O-06 | — | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | Yassin, Hamza, Ganna, Ahmed | P0 | 🟦 In Progress | W1-W2 | M2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — | Review status table, data-flow diagram (docs/srs/dataflow.do |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | Ganna, Ahmed | P0 | 🟦 In Progress | W1-W2 | M2 | 3 h | — | — | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec) |
-| [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | Omar | — | P0 | 🟨 In Review | W1 | M2 | 1 h | — | — | docs/srs/SRS.md: M01-05, M06-01, M06-03, M06-04, M07-02, M07 |
+| [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | Omar | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #37 merged 2026-12-10 (approved by Ahmed and Yassin): M01 |
 | [Y-13](#y-13) | CNC 418 report (8-10 p), video (3-5 min), README | Yassin | — | P0 | ⬜ Not Started | W4-W5 | M5 | 11 h | Y-11 | — | — |
 | [Y-14](#y-14) | Rehearsals, defense prep and final submission (lead) | Yassin | — | P0 | ⬜ Not Started | W5 | M5 | 4 h | Y-13, O-10, A-11 | — | — |
 | [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | Yassin | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #21 merged 2026-12-06 (212e2c0; no GitHub reviews); rows  |
@@ -1530,14 +1530,14 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | None |
 | Requirements | 419-I1, 419-G3, BONUS-3A, M01-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 41 |
-| Completion evidence | — |
+| Completion evidence | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data/horusmart/assets.yaml: 8 lab assets with hostname and owner_role. services/grc/tests/test_assets_register.py (50 tests: schema, tier vs MTD, BIA rules, dependencies, contract examples use register asset_ids). Re-run 2026-12-11 on main: pytest services/grc 84 passed; CI green. Open: ip_or_url of Docker targets, firewall VM hostnames, WS01. |
 
 **Objective.** HorusMart synthetic enterprise (assets = real lab machines)
 
@@ -2541,14 +2541,14 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 40 |
-| Completion evidence | — |
+| Completion evidence | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (no *Draft*), M01-01, M08-02, M09-01, M10-04 with a Differs-from-the-draft line; OQ-04 confirmed. Shared M01-02, M01-04, M09-02 checked from the GRC side and wait for Ganna (G-15). CI green. |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
 
@@ -2848,14 +2848,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #37 |
-| Completion evidence | docs/srs/SRS.md: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03, M07-04 confirmed (no *Draft*). M07-02 tier values to be agreed with Ahmed (A-01). |
+| Completion evidence | PR #37 merged 2026-12-10 (approved by Ahmed and Yassin): M01-05, M06-01, M06-03, M06-04, M07-02, M07-03, M07-04 confirmed in docs/srs/SRS.md (no *Draft*). Tiers agreed with Ahmed in A-01 (data/horusmart/assets.yaml: LNX-APP01 Tier 3). |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
 

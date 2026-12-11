@@ -38,13 +38,13 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 78 h** · Completed: 5 h · Progress: █░░░░░░░░░ 6% · P2 stretch: 3 h
+**Planned effort (P0+P1): 78 h** · Completed: 11 h · Progress: █░░░░░░░░░ 14% · P2 stretch: 3 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
-| [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | P0 | 🟨 In Review | W1 | 5 h | — | — |
+| [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | P0 | ✅ Completed | W1 | 5 h | — | — |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | P0 | 🟦 In Progress | W1-W2 | 8 h | Y-02, A-01 | — |
-| [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
+| [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | ⬜ Not Started | W2 | 8 h | A-02 | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | P0 | ⬜ Not Started | W2-W3 | 10 h | A-03, G-06 | — |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | ⬜ Not Started | W3 | 11 h | A-01 | — |
@@ -68,7 +68,6 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 ### ⚠️ Teammates waiting for my work
 
 - **A-02** → blocks O-06 (Omar), G-13 (Ganna)
-- **A-13** → blocks O-11 (Omar)
 - **A-04** → blocks G-08 (Ganna)
 - **A-05** → blocks G-07 (Ganna)
 - **A-06** → blocks G-12 (Ganna)
@@ -90,14 +89,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | None |
 | Requirements | 419-I1, 419-G3, BONUS-3A, M01-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 41 |
-| Completion evidence | — |
+| Completion evidence | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data/horusmart/assets.yaml: 8 lab assets with hostname and owner_role. services/grc/tests/test_assets_register.py (50 tests: schema, tier vs MTD, BIA rules, dependencies, contract examples use register asset_ids). Re-run 2026-12-11 on main: pytest services/grc 84 passed; CI green. Open: ip_or_url of Docker targets, firewall VM hostnames, WS01. |
 
 **Objective.** HorusMart synthetic enterprise (assets = real lab machines)
 
@@ -171,14 +170,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 40 |
-| Completion evidence | — |
+| Completion evidence | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (no *Draft*), M01-01, M08-02, M09-01, M10-04 with a Differs-from-the-draft line; OQ-04 confirmed. Shared M01-02, M01-04, M09-02 checked from the GRC side and wait for Ganna (G-15). CI green. |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
 
