@@ -6,13 +6,13 @@
 
 *Working table for the team; removed before the Gate 1 PDF is exported.*
 
-| Reviewer | Task | Status (9 Dec) | Rows still marked *Draft* on main |
+| Reviewer | Task | Status (11 Dec) | Rows still marked *Draft* on main |
 |---|---|---|---|
-| Yassin | Y-16 | Rows confirmed (PR #21 merged); DEP-01, OQ-02 confirmed | Shared M01-02, M01-04 and E08-01 also wait for Ahmed and Ganna |
-| Hamza | H-12 | Rows confirmed (PR #26 merged); OQ-03 confirmed | E05-01, E08-01 shared with Ganna |
-| Omar | O-13 | PR #37 open (M01-05, M06-01, M06-03, M06-04, M07-02..M07-04) | Cleared when PR #37 merges. M01-05, M06-03 and M07-03 are shared: Yassin, Ganna, Ahmed and Hamza please check them in PR #37 |
-| Ganna | G-15 | Not started; DEP-02, OQ-01 still *Proposed* | M06-02, M06-05, M08-01, M11-02, E02-01, E05-01, E06-01, E07-01, E08-01; shared M01-02, M01-04, M09-02 |
-| Ahmed | A-13 | Rows confirmed (PR #40 merged); OQ-04 confirmed | Shared M01-02, M01-04 and M09-02 wait for Ganna (G-15); checked from the GRC side |
+| Yassin | Y-16 | Done (PR #21); DEP-01, OQ-02 confirmed | None of his own. Shared E08-01 waits for Ganna |
+| Hamza | H-12 | Done (PR #26); OQ-03 confirmed | None of his own. Shared E05-01, E08-01 wait for Ganna |
+| Omar | O-13 | Done (PR #37) | None |
+| Ahmed | A-13 | Done (PR #40); OQ-04 confirmed | None of his own. Shared M01-02, M01-04, M09-02 wait for Ganna |
+| Ganna | G-15 | Not started; DEP-02, OQ-01 still *Proposed* | M06-02, M06-05, M08-01, M11-02, E02-01, E05-01, E06-01, E07-01, E08-01; shared M01-02, M01-04, M09-02 (12 rows) |
 
 ## 1. Purpose and scope
 
@@ -197,7 +197,7 @@ Each row started as a *Draft* design written from our tasks and contracts on 6 D
 | SRS gate | Exit criteria | TRIAD target | Tasks |
 |---|---|---|---|
 | Gate 0 Kickoff & DevSecOps | Branch protection, PR template, .gitignore, secret scanning | Done (5 Dec) | H-01 |
-| Gate 1 Architecture Review Board | This SRS + Business Canvas + frozen OpenAPI/JSON schemas; 10-min review | Pack ready by Sun 13 Dec; review when called (D-024). **Risk (9 Dec):** contracts not frozen yet (Y-02 Not Started, no v1.0 tag) | O-11, O-12, Y-02, Y-01 |
+| Gate 1 Architecture Review Board | This SRS + Business Canvas + frozen OpenAPI/JSON schemas; 10-min review | Pack ready by Sun 13 Dec; review when called (D-024). Contracts frozen at 1.0.0 (D-025, Y-02, 10 Dec). **Risk (11 Dec):** 12 rows still *Draft*, all waiting for Ganna (G-15) | O-11, O-12, Y-02, Y-01 |
 | Gate 2 Alpha smoke test | docker-compose up with mocks; API-01 -> API-03 -> API-04 without schema errors | End W3 | G-13 |
 | Gate 3 Chaos QA | Fault tests, videos, reports with 3-4 ADRs | End W4 | G-09, Y-13, O-10, A-11 |
 | Gate 4 Production & Purple demo | Live demos, joint Purple demo, oral defense | W5 | Y-14, G-12 |
