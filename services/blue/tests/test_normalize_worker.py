@@ -6,7 +6,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from blue.normalize.enrich import AssetEnricher, profile_address
+from blue.normalize.enrich import AssetEnricher, fetch_profiles, profile_address
 from blue.normalize.worker import process
 from jsonschema import Draft202012Validator
 
@@ -102,3 +102,23 @@ def test_no_profiles_at_all_is_stale_without_asset():
 def test_profile_address():
     assert profile_address("10.10.20.10") == "10.10.20.10"
     assert profile_address("http://shop.lab.horusmart:3000") == "shop.lab.horusmart"
+
+@pytest.mark.parametrize("key, sent", [("blue-key", "blue-key"), ("", None)])
+def test_profiles_are_requested_with_blues_own_key(key, sent):
+    seen = {}
+
+    def grc(request):
+        seen["path"], seen["key"] = request.url.path, request.headers.get("X-TRIAD-Key")
+        return httpx.Response(200, json=PROFILES)
+
+    body = fetch_profiles("http://grc-api:8000/", key, transport=httpx.MockTransport(grc))
+    assert seen == {"path": "/api/v1/assets/profile", "key": sent} and body == PROFILES
+
+
+def test_refused_key_counts_as_grc_unavailable():
+    def fetch():
+        return fetch_profiles("http://grc-api:8000", "wrong", transport=httpx.MockTransport(
+            lambda request: httpx.Response(401, json={"detail": "missing or wrong X-TRIAD-Key"})))
+
+    enricher = AssetEnricher(fetch, lambda: BEFORE_EXPIRY)
+    assert enricher.enrich({"host_id": "DC01"})["stale_context"] is True

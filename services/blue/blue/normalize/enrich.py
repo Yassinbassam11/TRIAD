@@ -21,8 +21,12 @@ PROFILE_PATH = "/api/v1/assets/profile"
 RETRY = timedelta(minutes=1)
 
 
-def fetch_profiles(base_url: str) -> dict:
-    response = httpx.get(base_url.rstrip("/") + PROFILE_PATH, timeout=5)
+def fetch_profiles(base_url: str, key: str = "", transport: httpx.BaseTransport | None = None) -> dict:
+    """GET the profiles. `key` is Blue's own BLUE_API_KEY, sent as X-TRIAD-Key so GRC knows who asks (CONTRACTS.md
+    section 2). Without a key the request goes out without the header: GRC still answers while the GET is open."""
+    headers = {"X-TRIAD-Key": key} if key else {}
+    with httpx.Client(timeout=5, transport=transport) as client:
+        response = client.get(base_url.rstrip("/") + PROFILE_PATH, headers=headers)
     response.raise_for_status()
     return response.json()
 

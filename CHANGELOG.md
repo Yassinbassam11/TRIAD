@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — fix — Normalizer sends X-TRIAD-Key to GRC (H-06)
+
+- `fetch_profiles` sends Blue's own `BLUE_API_KEY` as `X-TRIAD-Key` on GET `/api/v1/assets/profile`, so GRC (A-02) can require a key on that endpoint too. Empty key: request without the header and a warning at start. A refused key (401) counts as GRC unavailable: events get `stale_context: true`.
+
 ### 2026-12-11 — contract — Valid asset example passes the BIA rules (A-07)
 
 - `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 `rto_minutes` 300 -> 240 and `backup_interval_minutes` 60 -> 30, so RTO + WRT <= MTD and backup <= RPO hold. Example only; schemas stay 1.0.0. Tier unchanged (2), so mocks and Blue tests keep their behaviour.
