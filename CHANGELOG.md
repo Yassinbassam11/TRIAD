@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — docs — SRS and Canvas follow-ups after PRs #37-#40 (O-11, O-12, O-13)
+
+- `docs/srs/BUSINESS_CANVAS.md`: Ahmed's block 2 and block 8 changes from PR #38 (market as *Assumption*, risk owners as users, A-09 register sentence).
+- `docs/srs/SRS.md`: review status table updated to 11 Dec (12 *Draft* rows left, all with Ganna, G-15); Gate 1 risk now says contracts are frozen (D-025).
+- `pm/tasks/20_omar_blue.yaml`: O-13 Completed (PR #37 merged).
+
 ### 2026-12-11 — contract — Valid asset example passes the BIA rules (A-07)
 
 - `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 `rto_minutes` 300 -> 240 and `backup_interval_minutes` 60 -> 30, so RTO + WRT <= MTD and backup <= RPO hold. Example only; schemas stay 1.0.0. Tier unchanged (2), so mocks and Blue tests keep their behaviour.

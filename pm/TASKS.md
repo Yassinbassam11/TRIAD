@@ -105,7 +105,7 @@ Rules:
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | O-06 | — | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | Yassin, Hamza, Ganna, Ahmed | P0 | 🟦 In Progress | W1-W2 | M2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — | Review status table, data-flow diagram (docs/srs/dataflow.do |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | Ganna, Ahmed | P0 | 🟦 In Progress | W1-W2 | M2 | 3 h | — | — | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec) |
-| [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | Omar | — | P0 | 🟨 In Review | W1 | M2 | 1 h | — | — | docs/srs/SRS.md: M01-05, M06-01, M06-03, M06-04, M07-02, M07 |
+| [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | Omar | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #37 merged 2026-12-10 (approved by Ahmed and Yassin): M01 |
 | [Y-13](#y-13) | CNC 418 report (8-10 p), video (3-5 min), README | Yassin | — | P0 | ⬜ Not Started | W4-W5 | M5 | 11 h | Y-11 | — | — |
 | [Y-14](#y-14) | Rehearsals, defense prep and final submission (lead) | Yassin | — | P0 | ⬜ Not Started | W5 | M5 | 4 h | Y-13, O-10, A-11 | — | — |
 | [Y-16](#y-16) | Review and confirm my rows in the team SRS (Gate 1) | Yassin | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #21 merged 2026-12-06 (212e2c0; no GitHub reviews); rows  |
@@ -2848,14 +2848,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #37 |
-| Completion evidence | docs/srs/SRS.md: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03, M07-04 confirmed (no *Draft*). M07-02 tier values to be agreed with Ahmed (A-01). |
+| Completion evidence | PR #37 merged 2026-12-10 (approved by Ahmed and Yassin): M01-05, M06-01, M06-03, M06-04, M07-02, M07-03, M07-04 confirmed in docs/srs/SRS.md (no *Draft*). Tiers agreed with Ahmed in A-01 (data/horusmart/assets.yaml: LNX-APP01 Tier 3). |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
 
