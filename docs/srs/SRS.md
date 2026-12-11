@@ -12,7 +12,7 @@
 | Hamza | H-12 | Done (PR #26); OQ-03 confirmed | None of his own. Shared E05-01, E08-01 wait for Ganna |
 | Omar | O-13 | Done (PR #37) | None |
 | Ahmed | A-13 | Done (PR #40); OQ-04 confirmed | None of his own. Shared M01-02, M01-04, M09-02 wait for Ganna |
-| Ganna | G-15 | In review (PR `docs/g15-srs-rows`, 12 Dec); DEP-02, OQ-01 confirmed | None once merged |
+| Ganna | G-15 | In review (PR `docs/g15-srs-rows`, 12 Dec); DEP-02, OQ-01 confirmed | None of her own. Shared M01-02, M01-04, M09-02, E05-01, E08-01 wait for owner review. |
 
 ## 1. Purpose and scope
 
