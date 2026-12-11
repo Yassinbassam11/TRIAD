@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — contract — document X-TRIAD-Key and the 401 / 403 / 503 replies (contract-change, no field change)
+
+- `contracts/openapi.json`: `securitySchemes.TriadKey`; `POST /api/v1/findings` and `/incidents` list 401, 403, 503 (with `Retry-After`); the key is optional on `GET /api/v1/assets/profile`. CONTRACTS.md section 2: a bare incident means `incident.opened` only.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
