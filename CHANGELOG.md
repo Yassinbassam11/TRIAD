@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — fix — Red gives each finding a stable finding_id per run (Y-10 follow-up)
+
+- `services/red/red/report/run_control.py`: `RunController.finding_id_for(key)` returns `FND-<run_id>-<nnn>` (CONVENTIONS.md), the same ID for the same key (the `chain_id` for a chain), so a re-exported chain is a duplicate in GRC, not a second finding. `record()` keeps one copy per `finding_id`, so the run list and SARIF export hold each finding once.
+
 ### 2026-12-11 — contract — Valid asset example passes the BIA rules (A-07)
 
 - `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 `rto_minutes` 300 -> 240 and `backup_interval_minutes` 60 -> 30, so RTO + WRT <= MTD and backup <= RPO hold. Example only; schemas stay 1.0.0. Tier unchanged (2), so mocks and Blue tests keep their behaviour.
