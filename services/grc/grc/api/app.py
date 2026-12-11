@@ -1,0 +1,104 @@
+"""GRC API (A-02). Contract: contracts/openapi.json and docs/integration/CONTRACTS.md section 2.
+
+    uvicorn --factory grc.api.app:create_app --port 8000      (run inside services/grc)
+"""
+from __future__ import annotations
+
+import json
+import logging
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from grc.assets import load_register, profile_response
+from grc.intake import check_finding, check_incident, utc_now
+from grc.sarif import SarifError, sarif_to_findings
+from grc.store import MemoryStore
+
+log = logging.getLogger("grc.api")
+
+
+def create_app(register_path: Path | None = None, store=None) -> FastAPI:
+    register = load_register(register_path)  # checked once at start: a bad register stops the service
+    store = store or MemoryStore()
+    log.info("loaded %d assets (profile_version %s)", len(register["assets"]), register["profile_version"])
+
+    app = FastAPI(title="TRIAD GRC API", version="1.0.0")
+    app.state.store = store
+
+    @app.get("/api/v1/assets/profile")
+    def get_asset_profile(asset_id: str | None = None) -> dict:
+        """API-01: asset criticality profiles for Red and Blue (SRS M01-02)."""
+        body = profile_response(register, asset_id)
+        log.info("served asset profile asset_id=%s (%d profiles)", asset_id or "*", len(body["profiles"]))
+        return body
+
+    def reject(path: str, errors: list[str], body: object) -> JSONResponse:
+        """422 + dead-letter. 'detail' is the field the contract's Error schema requires."""
+        store.save_dead_letter(path, errors, body)
+        log.warning("REJECTED %s -> dead-letter: %s", path, "; ".join(errors))
+        return JSONResponse(status_code=422, content={"status": "rejected", "detail": errors, "errors": errors})
+
+    def save(envelope: dict) -> bool:
+        envelope["received_time"] = utc_now()
+        is_new = store.save_event(envelope)
+        payload = envelope["payload"]
+        log.info("%s %s %s event_id=%s from %s", "ACCEPTED" if is_new else "DUPLICATE", envelope["event_type"],
+                 payload.get("finding_id") or payload.get("incident_id"), envelope["event_id"],
+                 envelope["source_system"])
+        return is_new
+
+    @app.post("/api/v1/incidents")
+    async def post_incident(request: Request) -> JSONResponse:
+        """API-04: incidents from Blue (SRS M01-05). 202 accepted | 202 duplicate | 422 rejected."""
+        path, raw = request.url.path, await request.body()
+        try:
+            body = json.loads(raw)
+        except json.JSONDecodeError as error:
+            return reject(path, [f"<root>: not valid JSON ({error.msg})"], raw.decode("utf-8", "replace"))
+        envelope, errors = check_incident(body)
+        if errors:
+            return reject(path, errors, body)
+        status = "accepted" if save(envelope) else "duplicate"
+        return JSONResponse(status_code=202, content={"status": status, "event_id": envelope["event_id"],
+                                                      "incident_id": envelope["payload"]["incident_id"]})
+
+    @app.post("/api/v1/findings")
+    async def post_finding(request: Request) -> JSONResponse:
+        """API-03: verified findings from Red (SRS M01-04): JSON finding, envelope or SARIF 2.1.0 log.
+        202 accepted | 202 duplicate | 422 rejected (dead-lettered)."""
+        path, raw = request.url.path, await request.body()
+        try:
+            body = json.loads(raw)
+        except json.JSONDecodeError as error:
+            return reject(path, [f"<root>: not valid JSON ({error.msg})"], raw.decode("utf-8", "replace"))
+
+        if request.headers.get("content-type", "").startswith("application/sarif+json"):
+            return post_sarif(path, body)
+
+        envelope, errors = check_finding(body)
+        if errors:
+            return reject(path, errors, body)
+        status = "accepted" if save(envelope) else "duplicate"
+        return JSONResponse(status_code=202, content={"status": status, "event_id": envelope["event_id"],
+                                                      "finding_id": envelope["payload"]["finding_id"]})
+
+    def post_sarif(path: str, log_doc: object) -> JSONResponse:
+        """One finding per SARIF result. All or nothing: one bad result rejects the whole log."""
+        try:
+            findings = sarif_to_findings(log_doc)
+        except SarifError as error:
+            return reject(path, [str(error)], log_doc)
+        checked = [check_finding(f) for f in findings]
+        errors = [f"results/{i}/{e}" for i, (_, errs) in enumerate(checked) for e in errs]
+        if errors:
+            return reject(path, errors, log_doc)
+        new = [env["payload"]["finding_id"] for env, _ in checked if save(env)]
+        return JSONResponse(status_code=202, content={
+            "status": "accepted" if new else "duplicate",
+            "accepted": len(new), "duplicates": len(checked) - len(new),
+            "finding_ids": [env["payload"]["finding_id"] for env, _ in checked],
+        })
+
+    return app

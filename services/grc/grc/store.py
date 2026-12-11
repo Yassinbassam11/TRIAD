@@ -1,0 +1,40 @@
+"""Where GRC keeps accepted events and rejected ones (dead-letter).
+
+MemoryStore is used by the tests and on a laptop without Postgres. The Postgres store (A-02.5) will have the
+same three methods, so the API code does not change.
+"""
+from __future__ import annotations
+
+# Event types that create a new object, and the payload field that names it.
+CREATE_EVENTS = {"finding.verified": "finding_id", "incident.opened": "incident_id"}
+
+
+def created_object_id(envelope: dict) -> str | None:
+    """'finding:<id>' or 'incident:<id>' for a create event, else None (updates may repeat an ID)."""
+    field = CREATE_EVENTS.get(envelope["event_type"])
+    if field is None:
+        return None
+    return f"{field.removesuffix('_id')}:{envelope['payload'][field]}"
+
+
+class MemoryStore:
+    def __init__(self) -> None:
+        self.accepted: dict[str, dict] = {}  # event_id -> envelope
+        self.created_ids: set[str] = set()  # finding_ids and incident_ids already created
+        self.dead_letter: list[dict] = []
+
+    def save_event(self, envelope: dict) -> bool:
+        """Store an accepted event. Return False for a duplicate (idempotency, CONTRACTS.md rule 4):
+        the same event_id, or a second 'create' event for an ID we already have.
+        An '.updated' event for a known ID is allowed: that is how Red and Blue update an object."""
+        object_id = created_object_id(envelope)
+        if envelope["event_id"] in self.accepted or object_id in self.created_ids:
+            return False
+        self.accepted[envelope["event_id"]] = envelope
+        if object_id:
+            self.created_ids.add(object_id)
+        return True
+
+    def save_dead_letter(self, path: str, errors: list[str], body: object) -> None:
+        """Keep every rejected request with its reasons, so nothing is lost silently."""
+        self.dead_letter.append({"path": path, "errors": errors, "body": body})
