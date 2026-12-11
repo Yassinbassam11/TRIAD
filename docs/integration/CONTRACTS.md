@@ -99,3 +99,4 @@ Normalized events use Elastic Common Schema names. Minimum fields:
 | 0.1.0-draft | 2026-11-29 | Initial draft for INT-01 review |
 | 0.2.0-draft | 2026-11-30 | Incident: non-empty explanation arrays, UTC timestamp pattern, approval rules + `decision_id`, optional `gate` and `related_technique_ids`, `false_positive` status (Blue review for Y-02 / O-01, see `reviews/O-01_blue_review.md`) |
 | 1.0.0 | 2026-12-10 | Contracts v1 frozen (D-025): all schemas in `contracts/schemas/` and `contracts/openapi.json` set to 1.0.0, no field changes |
+| 1.0.0 | 2026-12-11 | Example only, no schema change: `valid/asset_profiles.json` AST-LNX-APP01 now passes both BIA rules (`rto_minutes` 300 -> 240, `backup_interval_minutes` 60 -> 30); a GRC contract test checks that valid asset examples pass BIA |
