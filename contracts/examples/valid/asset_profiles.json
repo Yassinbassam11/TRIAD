@@ -118,10 +118,10 @@
       "business_service": "Internal IT",
       "criticality_tier": 2,
       "mtd_minutes": 360,
-      "rto_minutes": 300,
+      "rto_minutes": 240,
       "wrt_minutes": 90,
       "rpo_minutes": 30,
-      "backup_interval_minutes": 60,
+      "backup_interval_minutes": 30,
       "applicable_standards": [
         "ISO27001"
       ],

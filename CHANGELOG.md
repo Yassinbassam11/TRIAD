@@ -8,6 +8,18 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-11 — fix — Asset register uses the target addresses Red uses (A-01)
 
 - `data/horusmart/assets.yaml`: `ip_or_url` of AST-SHOP-WEB, AST-MOBILE-API and AST-ASSIST-LLM is now the proxy address Red uses (`http://127.0.0.1:8080/8081/8082`, `services/red/red/lab.py`) instead of container IPs that change on rebuild (Yassin's answer).
+### 2026-12-11 — fix — Red gives each finding a stable finding_id per run (Y-10 follow-up)
+
+- `services/red/red/report/run_control.py`: `RunController.finding_id_for(key)` returns `FND-<run_id>-<nnn>` (CONVENTIONS.md), the same ID for the same key (the `chain_id` for a chain), so a re-exported chain is a duplicate in GRC, not a second finding. `record()` keeps one copy per `finding_id`, so the run list and SARIF export hold each finding once.
+
+### 2026-12-11 — fix — SARIF chain steps carry domain and oracle (Y-10 follow-up)
+
+- `services/red/red/report/sarif.py`: `_code_flow()` now writes `domain` and `oracle` into each threadFlow location's `state`, next to `step_index` and `verdict`. The finding contract requires both per chain step, so without them GRC's SARIF intake (PR #64) answered 422 to every chain finding sent as SARIF. Two new tests in `test_sarif.py`: every step location carries the four fields, and the steps read back from SARIF pass the contract's `chain_steps` rule.
+
+### 2026-12-11 — contract — Valid asset example passes the BIA rules (A-07)
+
+- `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 `rto_minutes` 300 -> 240 and `backup_interval_minutes` 60 -> 30, so RTO + WRT <= MTD and backup <= RPO hold. Example only; schemas stay 1.0.0. Tier unchanged (2), so mocks and Blue tests keep their behaviour.
+- `services/grc/tests/test_bia_validator.py`: new contract test, valid asset examples must pass both BIA rules.
 
 ### 2026-12-10 — docs — close out Y-09, Y-10, Y-11, Y-12, Y-15 as Completed
 

@@ -5,7 +5,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W1 Foundations
   milestone: M1
   week: W1
@@ -32,7 +32,10 @@
   - Red and Blue use the same asset_ids.
   issue: ''
   pr: '41'
-  evidence: ''
+  evidence: 'PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data/horusmart/assets.yaml: 8 lab assets with hostname and
+    owner_role. services/grc/tests/test_assets_register.py (50 tests: schema, tier vs MTD, BIA rules, dependencies, contract
+    examples use register asset_ids). Re-run 2026-12-11 on main: pytest services/grc 84 passed; CI green. Open: ip_or_url
+    of Docker targets, firewall VM hostnames, WS01.'
 - id: A-02
   title: 'GRC API: asset profile, findings, incidents'
   owner: Ahmed
@@ -447,7 +450,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W1 Foundations
   milestone: M2
   week: W1
@@ -474,4 +477,6 @@
   - Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
   issue: ''
   pr: '40'
-  evidence: ''
+  evidence: 'PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (no *Draft*), M01-01, M08-02, M09-01, M10-04 with a
+    Differs-from-the-draft line; OQ-04 confirmed. Shared M01-02, M01-04, M09-02 checked from the GRC side and wait for
+    Ganna (G-15). CI green.'

@@ -20,6 +20,31 @@ def test_record_and_list_verified():
     assert [f["finding_id"] for f in controller.list_verified()] == ["FND-1", "FND-2"]
 
 
+def test_finding_id_follows_the_convention_and_counts_up():
+    controller = RunController("EXR-20261215-001")
+    assert controller.finding_id_for("CHAIN-1") == "FND-EXR-20261215-001-001"
+    assert controller.finding_id_for("AST-1|CWE-89|SQLi in login") == "FND-EXR-20261215-001-002"
+
+
+def test_same_key_gets_the_same_finding_id():
+    controller = RunController("EXR-20261215-001")
+    first = controller.finding_id_for("CHAIN-1")
+    controller.finding_id_for("CHAIN-2")
+    assert controller.finding_id_for("CHAIN-1") == first
+
+
+def test_empty_key_is_refused():
+    with pytest.raises(ValueError):
+        RunController("EXR-20261215-001").finding_id_for("")
+
+
+def test_same_finding_id_is_recorded_once():
+    controller = RunController("EXR-20261215-001")
+    assert controller.record({"finding_id": "FND-1", "title": "first"}) is True
+    assert controller.record({"finding_id": "FND-1", "title": "second"}) is False
+    assert controller.list_verified() == [{"finding_id": "FND-1", "title": "first"}]
+
+
 def test_list_verified_returns_a_copy():
     controller = RunController("EXR-20261215-001")
     controller.record({"finding_id": "FND-1"})
