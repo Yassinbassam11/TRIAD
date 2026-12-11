@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — contract — Valid asset example passes the BIA rules (A-07)
+
+- `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 `rto_minutes` 300 -> 240 and `backup_interval_minutes` 60 -> 30, so RTO + WRT <= MTD and backup <= RPO hold. Example only; schemas stay 1.0.0. Tier unchanged (2), so mocks and Blue tests keep their behaviour.
+- `services/grc/tests/test_bia_validator.py`: new contract test, valid asset examples must pass both BIA rules.
+
 ### 2026-12-10 — docs — close out Y-09, Y-10, Y-11, Y-12, Y-15 as Completed
 
 - All five are merged into main. Status in `pm/tasks/10_yassin_red.yaml` and the matching `docs/srs/SRS.md` rows (M02-01, M02-02, M02-05, M03-01, M03-02, M03-03, M03-04, M04-02, M04-03, M04-04, E01-01) moves from In Review to Completed. Yassin reviewed and accepted, as-is, the two flagged questions: Y-10's SARIF-conformance limitation (own structural checker, not the official OASIS schema) and Y-11's chain-design choice (gating on each step's verdict, not a literal token handoff between steps). No code change.
