@@ -68,12 +68,69 @@ python -m ruff check .
   -> All checks passed!
 ```
 
+## Live run (2026-12-11, ~17:00 UTC)
+
+`postgres` and `grc-api` were up and healthy (`/healthz` -> `{"status":"ok","assets":8,
+"store":"PostgresStore"}`), and the crAPI containers (`proxy`, `crapi-web`, `crapi-gateway`,
+`crapi-identity`, `crapi-community`, `mongodb`) were all up and healthy.
+
+**The 3-step chain did not verify end to end against this crAPI instance** — see the separate
+gap note, `docs/evidence/red/2026-12-11_y11-vehicle-bola-add-vehicle-403.md`: step 2
+(`vehicle_bola`) gets 403 on `add_vehicle` with the crAPI spec's own example VIN/pincode. Steps
+1 and 3 verify live on their own. So the live round trip below proves the pipeline this PR adds
+(authenticating with `RED_API_KEY`, building a finding, sending it through `sender.Reporter`,
+GRC's duplicate rule) with **one verified, non-chain finding** (`check_weak_jwt`, Y-07, unchanged)
+built with `finding_json.build_finding()`, using the same already-merged building blocks the
+committed `export_chain_to_grc.py` also uses — not the chain path itself, since that cannot
+produce a finding right now.
+
+Running from this Windows host (not inside a container) needs `GRC_BASE_URL=http://127.0.0.1:8003`:
+the repo's `.env` has `GRC_BASE_URL=http://grc-api:8000`, the hostname containers use to reach
+each other, which does not resolve from the host — `red.scope.ScopeGuard` correctly blocked it
+(`blocked http://grc-api:8000/...: name did not resolve`) rather than silently failing some other
+way. That value is right for a containerized `red-api`; it is not a bug in the script or the key.
+
+First send:
+```
+run_id=EXR-20261211-Y13B
+finding_id=FND-EXR-20261211-Y13B-001
+title=Weak JWT: an 'alg: none' token with no signature is accepted
+grc_status=202 grc_outcome=accepted
+```
+
+`grc.events`, queried with `docker exec triad-postgres-1 psql -U triad -d triad -c "..."` (no
+password printed; `psql` inside the container needs none for the `triad` role):
+
+| event_id | event_type | object_id | source_system | exercise_run_id | finding_id | chain_step_count |
+|---|---|---|---|---|---|---|
+| 5293d2cb-... | finding.verified | finding:FND-EXR-20261211-Y13B-001 | red | EXR-20261211-Y13B | FND-EXR-20261211-Y13B-001 | 0 |
+
+`chain_steps` for that row is empty (correct: a single-step finding, not the chain). Row counts
+after the first send: `grc.events` = 1, `grc.dead_letter` = 0.
+
+Second send, same `--run-id` (so the same `finding_id`, via `RunController.finding_id_for`):
+```
+run_id=EXR-20261211-Y13B
+finding_id=FND-EXR-20261211-Y13B-001
+title=Weak JWT: an 'alg: none' token with no signature is accepted
+grc_status=202 grc_outcome=duplicate
+```
+`grc.events` after the second send: still 1 row total, still 1 row for this `finding_id`.
+`grc.dead_letter`: still 0. GRC's `ON CONFLICT DO NOTHING` on the unique `object_id` did exactly
+what it is meant to: the second send inserted nothing.
+
+`postgres`, `grc-api` and the lab's target containers were left running (not stopped) after this
+run.
+
 ## Not done here
 
-- The script was written and tested only against fakes in this session; it has **not** been run
-  against the live lab or the real GRC API. That needs crAPI's containers and `grc-api` up, and
-  a real `RED_API_KEY` that matches GRC's configured key — approval to run it was asked for
-  separately from writing it.
+- **The committed `export_chain_to_grc.py` has not itself produced a live export**, because the
+  3-step chain it runs does not verify end to end on this crAPI instance (see "Live run" above
+  and the vehicle_bola gap note). What was run live, successfully, both ways (new + duplicate),
+  is the same pipeline (`finding_json`, `sender.Reporter`, `RunController`) with one verified,
+  non-chain finding, via a one-off script that is not part of this PR. Once the vehicle_bola gap
+  is fixed and reviewed separately, re-running the committed script itself against the live lab
+  is the natural next step.
 - This is a script, not a new standing `red-api` service or console integration. `RunController`
   still has no Dockerfile or FastAPI route of its own (see Y-10's evidence file); that larger
   decision is unchanged by this task.
