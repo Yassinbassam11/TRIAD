@@ -364,7 +364,7 @@
     },
     "responses": {
       "Unauthorized": {
-        "description": "Missing or wrong X-TRIAD-Key. Nothing is stored.",
+        "description": "Missing or wrong X-TRIAD-Key. Nothing is stored. Do not retry: fix the key.",
         "content": {
           "application/json": {
             "schema": {
@@ -374,7 +374,7 @@
         }
       },
       "Forbidden": {
-        "description": "Valid key, but that service may not call this endpoint (e.g. GRC takes findings only from Red and incidents only from Blue). Nothing is stored.",
+        "description": "Valid key, but that service may not call this endpoint (e.g. GRC takes findings only from Red and incidents only from Blue). Nothing is stored. Do not retry.",
         "content": {
           "application/json": {
             "schema": {
@@ -384,7 +384,7 @@
         }
       },
       "Unavailable": {
-        "description": "The receiver cannot store the event now (database down) or has no keys configured. Nothing is stored: keep the event and retry after Retry-After seconds.",
+        "description": "The receiver cannot store the event now (for example its database is down). Nothing is stored: retry after Retry-After seconds with the same event_id. This is the only reply a sender retries.",
         "headers": {
           "Retry-After": {
             "description": "Seconds to wait before retrying",
