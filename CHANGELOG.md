@@ -11,6 +11,22 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `docs/srs/SRS.md`: review status table updated to 11 Dec (12 *Draft* rows left, all with Ganna, G-15); Gate 1 risk now says contracts are frozen (D-025).
 - `pm/tasks/20_omar_blue.yaml`: O-13 Completed (PR #37 merged).
 
+### 2026-12-11 — fix — Normalizer sends X-TRIAD-Key to GRC (H-06)
+
+- `fetch_profiles` sends Blue's own `BLUE_API_KEY` as `X-TRIAD-Key` on GET `/api/v1/assets/profile`, so GRC (A-02) can require a key on that endpoint too. Empty key: request without the header and a warning at start. A refused key (401) counts as GRC unavailable: events get `stale_context: true`. It logs its own warning ("GRC rejected our X-TRIAD-Key (401): check BLUE_API_KEY"), so a wrong key does not look like a GRC outage.
+
+### 2026-12-11 — fix — Asset register uses the target addresses Red uses (A-01)
+
+- `data/horusmart/assets.yaml`: `ip_or_url` of AST-SHOP-WEB, AST-MOBILE-API and AST-ASSIST-LLM is now the proxy address Red uses (`http://127.0.0.1:8080/8081/8082`, `services/red/red/lab.py`) instead of container IPs that change on rebuild (Yassin's answer).
+
+### 2026-12-11 — fix — Red gives each finding a stable finding_id per run (Y-10 follow-up)
+
+- `services/red/red/report/run_control.py`: `RunController.finding_id_for(key)` returns `FND-<run_id>-<nnn>` (CONVENTIONS.md), the same ID for the same key (the `chain_id` for a chain), so a re-exported chain is a duplicate in GRC, not a second finding. `record()` keeps one copy per `finding_id`, so the run list and SARIF export hold each finding once.
+
+### 2026-12-11 — fix — SARIF chain steps carry domain and oracle (Y-10 follow-up)
+
+- `services/red/red/report/sarif.py`: `_code_flow()` now writes `domain` and `oracle` into each threadFlow location's `state`, next to `step_index` and `verdict`. The finding contract requires both per chain step, so without them GRC's SARIF intake (PR #64) answered 422 to every chain finding sent as SARIF. Two new tests in `test_sarif.py`: every step location carries the four fields, and the steps read back from SARIF pass the contract's `chain_steps` rule.
+
 ### 2026-12-11 — contract — Valid asset example passes the BIA rules (A-07)
 
 - `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 `rto_minutes` 300 -> 240 and `backup_interval_minutes` 60 -> 30, so RTO + WRT <= MTD and backup <= RPO hold. Example only; schemas stay 1.0.0. Tier unchanged (2), so mocks and Blue tests keep their behaviour.
@@ -98,6 +114,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `services/blue/blue/normalize/`: `make_event` builds `normalized_event` records (event ID = hash of source, host and raw line; UTC with Z; `labels` only for run ID and attack stage, DEP-02); `pipeline.normalize` picks the parser by source; unknown shapes return None instead of a guess.
 - Windows Security (4624/4625, 4672, 4688, 4720/4722/4728/4738, 4768/4769/4771/4776) and Sysmon (1, 3, 11-14, 19-22) with action names and MITRE hints (RC4 4769 -> T1558.003, Run key -> T1547.001, WMI -> T1546.003). All 353 DC01 fixture events validate against the schema. The Fluent Bit winevtlog format is added once the DC01 agent runs (H-05).
+
 ### 2026-12-09 — feature — SOAR host adapters and expiry (H-07, part 2)
 
 - `services/blue/blue/soar/hosts.py`: `disable_account` on DC01 over WinRM (NTLM, encrypted) and `isolate_host` on LNX-APP01 with an iptables chain over SSH (key auth, unknown host keys refused, sudo for iptables only); lab-mgmt stays reachable while a host is isolated. Fixed command templates; account names are checked by the guard and again by the adapter.
@@ -120,12 +137,15 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/lab/LAB_TOPOLOGY.md`: EVE networks, nodes with vCPU/RAM/NICs/IPs, OPNsense interfaces, rules, Suricata, Unbound query logging and remote syslog, H-03 done-when checks. Kali gets a second NIC on lab-internal (10.10.20.50) so the ARP scenario works.
 - `lab/linux/setup_lnx_app01.sh`: `packages` (on temporary NAT), `configure` (auditd rules from LAB_SETUP §6, UTC, time from DC01, static 10.10.20.30) and `verify` (includes the P3 no-internet check). Not run yet.
+
 ### 2026-12-09 — docs — Business Model Canvas draft (O-12)
 
 - `docs/srs/BUSINESS_CANVAS.md`: all 8 blocks drafted. Block 6 uses only measured numbers from `docs/evidence/llm_benchmark.md`; token counts and hosted-API cost estimate still missing (Ganna). Blocks 2 and 8 marked for Ahmed to confirm. Revenue model marked as an assumption, no prices.
+
 ### 2026-12-09 — docs — Omar's SRS rows confirmed (O-13)
 
 - `docs/srs/SRS.md`: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03 and M07-04 confirmed (no *Draft*). M06-01 adds the Linux cron/sudo rule; M06-03 matches the schema (explanation checked when sent); M07-02 defines the gate (source allowlist 10.10.30.0/24 + target Tier 3/4 + confidence >= 0.80, only self-expiring `block_ip` is automatic); M07-03 names the never-block hosts; M07-04 names the Y-06 dependency.
+
 ### 2026-12-10 — chore — Local merge drivers for CHANGELOG and generated PM files
 
 - `.gitattributes`: `CHANGELOG.md` merges with `union` (keeps both sides); `pm/PROGRESS.md`, `pm/TASKS.md`, `pm/backlog.csv`, `docs/REQUIREMENTS.md` and `pm/team/*.md` keep the current branch's version (`ours`). Run `git config merge.ours.driver true` once per clone, and `python scripts/pm/generate.py` after every merge.
@@ -133,6 +153,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-10 — docs — Ahmed's SRS rows confirmed (A-13)
 
 - `docs/srs/SRS.md`: M01-01, M08-02..M08-04, M09-01, M09-03, M09-04, M10-01..M10-04, M11-01, M11-03, M12-01..M12-04 and E03-01 confirmed (no *Draft*); M01-01 names the firewalls, proxy, `owner_role` and the identity side (H-03), M08-02 adds indexing in the standards KB (G-06), M09-01 adds rationale and evidence per link, M10-04 ties residual risk to the incident's `residual_status`; OQ-04 confirmed. Shared rows M01-02, M01-04 and M09-02 stay *Draft* for Ganna.
+
 ### 2026-12-10 — feature — HorusMart asset register with schema and BIA tests (A-01)
 
 - `data/horusmart/assets.yaml`: 8 assets tied to lab machines (shop, mobile API, chatbot, WAF proxy, DC01, LNX-APP01, OPNsense, FortiGate), each with hostname and `owner_role`. LNX-APP01 is Tier 3 (MTD 24 h). Open: `ip_or_url` of the Docker targets, VM hostnames of the firewalls, WS01.
@@ -153,6 +174,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/srs/SRS.md`: M01-06, M05-01..M05-04, M07-01 and E04-01 confirmed (no *Draft*); M05-01 names the syslog ports and the FortiGate KVM build, M05-04 the `labels` rule (DEP-02), M07-01 maps Block IP / Isolate Host / Disable User to drivers; OQ-03 confirmed. E08-01 stays *Draft* (shared with Ganna and Yassin).
 - `docs/lab/LAB_SETUP.md` section 6: auditd rules for systemd unit changes and outbound IPv4/IPv6 `connect` calls (SRS M05-03).
+
 ### 2026-12-07 — infra — DC01 verified, Windows event fixtures, clean baseline (H-03, Windows part by Omar)
 
 - DC01 scripts 02, 03, 04 run; `06_verify.ps1` 4 × PASS (TicketEncryptionType 0x12). Evidence: `docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md` + screenshot.
@@ -200,10 +222,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/lab/EVE_IMAGES.md`: EVE folder and disk names for OPNsense, Ubuntu, Kali, Windows Server and FortiGate (KVM build), upload from Omar's laptop, install-from-ISO and `qemu-img commit` steps.
 - `lab/eve/add_images.sh`: run on EVE as root; creates the empty install disks and runs `fixpermissions`.
+
 ### 2026-12-05 — contract — Incident schema 0.2.0-draft from the Blue review (O-01, input to Y-02)
 
 - `incident.schema.json`: non-empty explanation arrays, UTC `Z` timestamps, approval needs approver + time, optional `approval.decision_id`, `gate`, `related_technique_ids`, and the `false_positive` status. All additions are optional (D-010).
 - Five new invalid examples; review notes and open questions in `docs/integration/reviews/O-01_blue_review.md`.
+
 ### 2026-12-05 — feature — Mock peer services for standalone team runs (G-02)
 
 - `tests/mocks/mock_grc.py`: FastAPI mock of the GRC API. Serves the example asset profile; validates findings and incidents against `contracts/schemas` (envelope or bare payload), answers 202 accepted / 202 duplicate / 422 rejected, keeps a dead-letter list and logs every decision.
@@ -218,6 +242,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `scripts/preflight.py` (`make preflight`): PASS/FAIL/SKIP checks for internal networks, container egress, port bindings, SOAR hosts in lab ranges, `.env` not tracked, DB roles and pgvector; `--exercise` proves the host is offline. Unit tests in `tests/infra/`.
 - `.gitattributes`: `.sh`, `.sql` and `.conf` keep LF so container scripts work after a Windows checkout.
 - Evidence from the services host: `docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt` and `docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt` (10 passed, 0 failed).
+
 ### 2026-12-04 — infra — GitHub setup: CI active, labels, milestones, board (H-01)
 
 - CI workflows moved to `.github/workflows/`; `ci.yml` runs on every PR. The gitleaks job now has `pull-requests: read` (it failed with 403 without it). `pm-generate.yml` is manual only because `main` will be protected.
@@ -245,6 +270,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docker-compose.yml`: Juice Shop, crAPI, vulnerable chatbot with its own Ollama, OOB listener and a ModSecurity proxy, all with fixed IPs on the internal 172.30.0.0/24 network; ports on 127.0.0.1 only.
 - `scripts/lab/targets.py` (`up | down | reset | status | pull-model`). Usage and IP table: `docs/lab/LAB_SETUP.md` section 4.1.
+
 ### 2026-12-04 — feature — Red scope guard (Y-03)
 
 - Hard-coded target allowlist with scoped httpx transports and a scoped Playwright browser; every request carries `X-Exercise-Run-ID`.

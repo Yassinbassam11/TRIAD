@@ -19,7 +19,12 @@ _SEVERITY_TO_LEVEL = {"critical": "error", "high": "error", "medium": "warning",
 
 
 def _code_flow(finding: dict[str, Any]) -> dict[str, Any] | None:
-    """One `codeFlows[0].threadFlows[0].locations[]` entry per chain step."""
+    """One `codeFlows[0].threadFlows[0].locations[]` entry per chain step.
+
+    `state` carries every chain_step field the finding contract requires that the location
+    itself does not (step_index, domain, oracle, verdict; `action` is the location message),
+    so a consumer such as GRC can rebuild a valid `chain_steps` list from SARIF alone.
+    """
     steps = finding.get("chain_steps")
     if not steps:
         return None
@@ -36,6 +41,8 @@ def _code_flow(finding: dict[str, Any]) -> dict[str, Any] | None:
                     },
                     "state": {
                         "step_index": {"kind": "integer", "value": str(step["step_index"])},
+                        "domain": {"kind": "string", "value": step["domain"]},
+                        "oracle": {"kind": "string", "value": step["oracle"]},
                         "verdict": {"kind": "string", "value": step["verdict"]},
                     },
                 }
