@@ -11,7 +11,6 @@
 #   - A dependency must have an MTD no longer than the MTD of any asset that depends on it.
 #
 # TODO (open questions, A-01.2):
-#   - ip_or_url of the Docker targets: container IP for now; waiting for Yassin / Hamza.
 #   - hostnames of OPNsense and FortiGate: placeholders until the EVE-NG VMs are named (Hamza / Omar).
 #   - WS01 (10.10.20.21) is left out until Omar confirms it will be built.
 
@@ -22,7 +21,7 @@ assets:
   - asset_id: AST-SHOP-WEB
     hostname: juice-shop
     name: HorusMart online shop (Juice Shop)
-    ip_or_url: 172.30.0.20  # TODO: confirm with Yassin / Hamza
+    ip_or_url: http://127.0.0.1:8080  # through the proxy, as Red uses it (services/red/red/lab.py)
     asset_type: web_app
     business_service: Online shop
     owner_role: Head of E-commerce
@@ -40,7 +39,7 @@ assets:
   - asset_id: AST-MOBILE-API
     hostname: crapi-web
     name: HorusMart mobile backend (crAPI)
-    ip_or_url: 172.30.0.30  # TODO: confirm with Yassin / Hamza
+    ip_or_url: http://127.0.0.1:8081  # through the proxy, as Red uses it (services/red/red/lab.py)
     asset_type: api
     business_service: Mobile app
     owner_role: Head of Mobile Channel
@@ -58,7 +57,7 @@ assets:
   - asset_id: AST-ASSIST-LLM
     hostname: assist-llm
     name: HorusMart Assistant (RAG chatbot)
-    ip_or_url: 172.30.0.40  # TODO: confirm with Yassin / Hamza
+    ip_or_url: http://127.0.0.1:8082  # through the proxy, as Red uses it (services/red/red/lab.py)
     asset_type: llm_app
     business_service: Customer support
     owner_role: Head of Customer Support
@@ -76,7 +75,7 @@ assets:
   - asset_id: AST-WAF-PROXY
     hostname: proxy
     name: Web application firewall (nginx + ModSecurity)
-    ip_or_url: 10.10.10.20  # matches Omar's never-block list (SRS M07-03); TODO: confirm with Yassin / Hamza
+    ip_or_url: 10.10.10.20  # matches Omar's never-block list (SRS M07-03)
     asset_type: firewall
     business_service: Online shop
     owner_role: Head of IT Operations

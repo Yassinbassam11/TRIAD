@@ -5,6 +5,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — fix — Asset register uses the target addresses Red uses (A-01)
+
+- `data/horusmart/assets.yaml`: `ip_or_url` of AST-SHOP-WEB, AST-MOBILE-API and AST-ASSIST-LLM is now the proxy address Red uses (`http://127.0.0.1:8080/8081/8082`, `services/red/red/lab.py`) instead of container IPs that change on rebuild (Yassin's answer).
 ### 2026-12-11 — fix — Red gives each finding a stable finding_id per run (Y-10 follow-up)
 
 - `services/red/red/report/run_control.py`: `RunController.finding_id_for(key)` returns `FND-<run_id>-<nnn>` (CONVENTIONS.md), the same ID for the same key (the `chain_id` for a chain), so a re-exported chain is a duplicate in GRC, not a second finding. `record()` keeps one copy per `finding_id`, so the run list and SARIF export hold each finding once.
