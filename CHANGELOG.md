@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — feature — GRC risk method chosen in config (A-05)
+
+- `grc/risk/engine.py`: `GRC_RISK_METHOD` (in `.env.example`, default `iso27005_nist80030`) picks the ISRM method; an unknown name is refused with the list of choices. `compare(asset_id)` scores one asset with every method.
+
 ### 2026-12-11 — feature — GRC risk engine part 1: scenarios, plug-in interface, ISO 27005 / NIST 800-30 and OCTAVE Allegro (A-05)
 
 - `data/horusmart/risks.yaml`: 8 synthetic risk scenarios (one per asset), likelihood and impact 0-5 in the five OCTAVE impact areas (CNC 419 Lec. 3 scales); `grc/risk/scenarios.py` checks them.
