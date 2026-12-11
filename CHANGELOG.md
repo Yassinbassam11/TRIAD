@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — feature — GRC regulation reading, clauses and quote-checked obligations (A-03, SRS M08-02)
+
+- `grc/ingest/`: PDF reader (PyMuPDF, D-013), clause splitter keeping article and pages (running headers removed; paragraph fallback when a document has no headings), and LLM obligation extraction kept only when the quote is in the source word for word. Evidence: GDPR (seen) and NIST SP 800-53 r5 (unseen) in `docs/evidence/grc/`.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
