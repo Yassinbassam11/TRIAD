@@ -34,6 +34,7 @@ class SendResult:
     status_code: int | None
     ok: bool
     error: str | None = None
+    body: dict[str, Any] | None = None  # the parsed JSON reply, e.g. {"status": "accepted"|"duplicate", ...}
 
 
 def build_envelope(finding: dict[str, Any], *, source_system: str = "red", event_id: str | None = None) -> dict:
@@ -53,11 +54,17 @@ def build_envelope(finding: dict[str, Any], *, source_system: str = "red", event
 
 @dataclass
 class Reporter:
-    """POSTs the same envelope to GRC and Blue over the scoped transport (red.net.http)."""
+    """POSTs the same envelope to GRC and Blue over the scoped transport (red.net.http).
+
+    `blue_url` is optional: a caller that only has GRC up (Y-13's export script, when Blue is not
+    running) passes `send_to_blue=False` to `send_finding` instead of giving a `blue_url`. An
+    existing caller that gives both URLs and never passes `send_to_blue` keeps sending to both,
+    exactly as before.
+    """
 
     grc_url: str
-    blue_url: str
-    triad_key: str
+    blue_url: str | None = None
+    triad_key: str = ""
     guard: ScopeGuard | None = None
     inner: BaseTransport | None = None  # replaces the real network in tests
     timeout_s: float = 10.0
@@ -82,14 +89,25 @@ class Reporter:
                 "finding_sent target=%s url=%s status=%s finding_id=%s",
                 target, url, response.status_code, envelope["correlation"]["finding_id"],
             )
-        return SendResult(target, response.status_code, ok)
+        try:
+            body = response.json()
+        except ValueError:
+            body = None
+        return SendResult(target, response.status_code, ok, body=body)
 
-    def send_finding(self, finding: dict[str, Any]) -> list[SendResult]:
-        """Send the same finding (same envelope event_id) to both GRC and Blue."""
+    def send_finding(self, finding: dict[str, Any], *, send_to_blue: bool = True) -> list[SendResult]:
+        """Send the same finding (same envelope event_id) to GRC, and to Blue unless `send_to_blue=False`.
+
+        Raises ValueError if `send_to_blue` is true (the default, for existing callers) and no `blue_url`
+        was given: that combination was always a caller mistake, just one `send_finding` used to catch by
+        trying to POST to blue_url=None instead of saying so.
+        """
+        if send_to_blue and not self.blue_url:
+            raise ValueError("send_to_blue is True but no blue_url was given")
         envelope = build_envelope(finding)
         run_id = envelope["exercise_run_id"]
         with make_client(run_id, guard=self.guard, inner=self.inner, timeout=self.timeout_s) as client:
-            return [
-                self._post(client, "grc", self.grc_url, envelope),
-                self._post(client, "blue", self.blue_url, envelope),
-            ]
+            results = [self._post(client, "grc", self.grc_url, envelope)]
+            if send_to_blue:
+                results.append(self._post(client, "blue", self.blue_url, envelope))
+            return results

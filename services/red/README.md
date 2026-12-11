@@ -131,6 +131,18 @@ Everything above only ever reaches `localhost`, `127.0.0.1`, `10.10.10.0/24`, `1
 and `172.30.0.0/24` — `red.scope.ScopeGuard` blocks and logs anything else before a socket
 opens, even if the planner, an engine, or an LLM asked for it.
 
+Exporting the Y-11 chain to a real GRC (Y-13) — the one script that currently builds a
+`sender.Reporter` from the environment:
+```bash
+# needs: crAPI's containers up (docker compose --profile targets up -d) and grc-api up
+# (docker compose up -d postgres grc-api); RED_API_KEY set in the repo's .env or the shell
+PYTHONPATH=libs:services/red python services/red/scripts/export_chain_to_grc.py
+```
+Prints `run_id`, `finding_id`, the step count and GRC's `accepted`/`duplicate` reply; never a
+key. `--run-id` reuses an earlier run, so a second export of the same chain is a duplicate in
+GRC, not a second finding. `--send-to-blue` also POSTs to Blue (off by default: Blue is not
+running yet). See `docs/evidence/red/2026-12-11_y13-export-chain-to-grc.md`.
+
 ## Verified vs known gaps
 
 "Verified" below means an oracle actually ran against a live lab target and returned
