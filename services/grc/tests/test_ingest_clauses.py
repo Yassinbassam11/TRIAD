@@ -52,6 +52,36 @@ def test_generic_heading_forms(heading, clause_id, title):
 
 
 @pytest.mark.unit
+def test_chapter_title_does_not_stick_to_the_article_before():
+    clauses = split_clauses([(1, "Article 4\nLast rule of chapter one.\nCHAPTER II\nPrinciples\nArticle 5\nNext.\n")])
+    assert [(c.clause_id, c.text) for c in clauses] == [
+        ("Article 4", "Last rule of chapter one."), ("Chapter II", "Principles"), ("Article 5", "Next.")]
+
+
+@pytest.mark.unit
+def test_running_header_and_footer_are_removed():
+    pages = [(n, f"Shop Rules Gazette, issue 7, page {n}\nArticle {n}\nRule number {n} applies.\nVersion 2026 / p{n}\n")
+             for n in range(1, 5)]
+    clauses = split_clauses(pages)
+    assert [c.text for c in clauses] == [f"Rule number {n} applies." for n in range(1, 5)]
+
+
+@pytest.mark.unit
+def test_heading_at_the_top_of_every_page_is_not_a_header():
+    rules = ["Keep order records.", "Encrypt card data.", "Test backups monthly."]
+    pages = [(n, f"Article {n}\n{rule}\n") for n, rule in enumerate(rules, start=1)]
+    assert [c.clause_id for c in split_clauses(pages)] == ["Article 1", "Article 2", "Article 3"]
+
+
+@pytest.mark.unit
+def test_body_line_repeated_inside_pages_is_kept():
+    # The same sentence on every page, but in the middle of the page (not at the edge), is real text.
+    pages = [(n, f"Header {n}\nArticle {n}\nThe shop shall keep records.\nMore text.\nEven more.\nFooter\n")
+             for n in range(1, 4)]
+    assert all("The shop shall keep records." in c.text for c in split_clauses(pages))
+
+
+@pytest.mark.unit
 def test_no_preamble_when_document_starts_with_a_heading():
     assert split_clauses([(1, "Article 1\ntext\n")])[0].clause_id == "Article 1"
 

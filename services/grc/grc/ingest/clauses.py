@@ -7,16 +7,51 @@ A line counts as a heading only when it STARTS with the heading word and number 
 an optional title after a dash or colon ("Article 5 - Principles"). So "as set out in Article 6" in the middle of
 a sentence, or a wrapped line "Article 6 of Regulation (EU) ...", is body text, not a new clause.
 
-The heading words are generic (Article, Art., Section, Clause), not tuned to one regulation, so a document the
-code has never seen can still be split (SRS M08-02, "unseen regulation").
+The heading words are generic (Article, Art., Section, Clause, Chapter, Part; any letter case; Arabic or Roman
+numbers), not tuned to one regulation, so a document the code has never seen can still be split (SRS M08-02,
+"unseen regulation"). Chapter and Part headings get their own clause so their titles do not stick to the end of
+the article before them.
+
+Page headers and footers (e.g. "L 119/36 EN Official Journal ... 4.5.2016" on every GDPR page) are removed
+first: see drop_page_furniture().
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 
-HEADING = re.compile(r"^\s*(Article|Art\.|Section|Clause)\s+(\d+[A-Za-z]?)\s*(?:[-–—:]\s*(?P<title>\S.*?))?\s*$")
+HEADING = re.compile(r"^\s*(?i:(Article|Art\.|Section|Clause|Chapter|Part))\s+(\d+[A-Za-z]?|[IVXLC]+)"
+                     r"\s*(?:[-–—:]\s*(?P<title>\S.*?))?\s*$")
 PREAMBLE = "Preamble"  # text before the first heading (e.g. GDPR recitals): kept, so nothing is lost
+
+
+def shape(line: str) -> str:
+    """A line with every number replaced by '#' and spaces squeezed: 'L 119/36  EN' -> 'L #/# EN'."""
+    return re.sub(r"\s+", " ", re.sub(r"\d+", "#", line)).strip()
+
+
+def drop_page_furniture(pages: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """Remove running headers and footers: the first or last non-empty line of a page, when its shape (numbers
+    ignored) is also the first or last line of at least half of the pages. Needs 3+ pages. A heading is never
+    removed (on short pages "Article #" can be at the edge of every page)."""
+    if len(pages) < 3:
+        return pages
+
+    def edges(text: str) -> list[str]:
+        lines = [line for line in text.splitlines() if line.strip()]
+        return [lines[0], lines[-1]] if lines else []
+
+    counts: dict[str, int] = {}
+    for _, text in pages:
+        for s in {shape(line) for line in edges(text) if not HEADING.match(line)}:
+            counts[s] = counts.get(s, 0) + 1
+    furniture = {s for s, n in counts.items() if n * 2 >= len(pages)}
+    cleaned = []
+    for number, text in pages:
+        at_edge = set(edges(text))
+        kept = [line for line in text.splitlines() if not (line in at_edge and shape(line) in furniture)]
+        cleaned.append((number, "\n".join(kept)))
+    return cleaned
 
 
 @dataclass(frozen=True)
@@ -30,6 +65,7 @@ class Clause:
 
 def split_clauses(pages: list[tuple[int, str]]) -> list[Clause]:
     """Clauses in document order. Empty clauses (a heading with no text) are kept: the analyst should see them."""
+    pages = drop_page_furniture(pages)
     clauses: list[Clause] = []
     current = {"id": PREAMBLE, "title": None, "start": pages[0][0] if pages else 1, "end": None, "lines": []}
 
@@ -44,7 +80,7 @@ def split_clauses(pages: list[tuple[int, str]]) -> list[Clause]:
             match = HEADING.match(line)
             if match:
                 close()
-                word = "Article" if match.group(1) == "Art." else match.group(1)
+                word = "Article" if match.group(1).lower() == "art." else match.group(1).capitalize()
                 current = {"id": f"{word} {match.group(2)}", "title": match.group("title"), "start": page_number,
                            "end": None, "lines": []}
             else:
