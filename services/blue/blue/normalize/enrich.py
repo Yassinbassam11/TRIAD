@@ -21,8 +21,12 @@ PROFILE_PATH = "/api/v1/assets/profile"
 RETRY = timedelta(minutes=1)
 
 
-def fetch_profiles(base_url: str) -> dict:
-    response = httpx.get(base_url.rstrip("/") + PROFILE_PATH, timeout=5)
+def fetch_profiles(base_url: str, key: str = "", transport: httpx.BaseTransport | None = None) -> dict:
+    """GET the profiles. `key` is Blue's own BLUE_API_KEY, sent as X-TRIAD-Key so GRC knows who asks (CONTRACTS.md
+    section 2). Without a key the request goes out without the header: GRC still answers while the GET is open."""
+    headers = {"X-TRIAD-Key": key} if key else {}
+    with httpx.Client(timeout=5, transport=transport) as client:
+        response = client.get(base_url.rstrip("/") + PROFILE_PATH, headers=headers)
     response.raise_for_status()
     return response.json()
 
@@ -54,7 +58,13 @@ class AssetEnricher:
             response = self.fetch()
             profiles = response["profiles"]
         except (httpx.HTTPError, ValueError, KeyError) as error:
-            log.warning("GRC asset profiles unavailable, using %d cached profiles: %s", len(self.by_host), error)
+            # A 401 means GRC is up but refused our X-TRIAD-Key: log it as such, so a wrong BLUE_API_KEY does not
+            # look like an outage. The handling stays the same: keep the cached profiles, mark events stale.
+            if isinstance(error, httpx.HTTPStatusError) and error.response.status_code == 401:
+                log.warning("GRC rejected our X-TRIAD-Key (401): check BLUE_API_KEY; using %d cached profiles",
+                            len(self.by_host))
+            else:
+                log.warning("GRC asset profiles unavailable, using %d cached profiles: %s", len(self.by_host), error)
             self.stale = True
             self.next_fetch = now + RETRY
             return

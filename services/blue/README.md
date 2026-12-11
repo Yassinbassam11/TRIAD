@@ -39,6 +39,9 @@ services/blue/
   `timestamp_utc` and get `ingested_at`; Postgres or GRC down -> back-off (`triad_common.reliability.retry`).
   See bad rows: `SELECT raw_id, source, reason FROM blue.dead_letter ORDER BY id DESC LIMIT 20;`
 
+The normalizer sends `BLUE_API_KEY` (`.env`) to GRC as `X-TRIAD-Key`. GRC must list the same key; a wrong key (401)
+means no fresh profiles, so events get `stale_context: true`.
+
 Try it with the GRC mock (`GRC_BASE_URL=http://mock-grc:8000` for `blue-normalizer`):
 
 ```bash
