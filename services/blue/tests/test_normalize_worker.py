@@ -115,10 +115,25 @@ def test_profiles_are_requested_with_blues_own_key(key, sent):
     assert seen == {"path": "/api/v1/assets/profile", "key": sent} and body == PROFILES
 
 
-def test_refused_key_counts_as_grc_unavailable():
+def grc_answering(status: int):
+    """A fetch function whose GRC always answers with this HTTP status."""
     def fetch():
         return fetch_profiles("http://grc-api:8000", "wrong", transport=httpx.MockTransport(
-            lambda request: httpx.Response(401, json={"detail": "missing or wrong X-TRIAD-Key"})))
+            lambda request: httpx.Response(status, json={"detail": "error"})))
+    return fetch
 
-    enricher = AssetEnricher(fetch, lambda: BEFORE_EXPIRY)
-    assert enricher.enrich({"host_id": "DC01"})["stale_context"] is True
+
+def test_refused_key_counts_as_grc_unavailable_and_says_so(caplog):
+    enricher = AssetEnricher(grc_answering(401), lambda: BEFORE_EXPIRY)
+    with caplog.at_level("WARNING", logger="blue.normalize.enrich"):
+        assert enricher.enrich({"host_id": "DC01"})["stale_context"] is True
+    assert "rejected our X-TRIAD-Key (401)" in caplog.text and "BLUE_API_KEY" in caplog.text
+    assert "unavailable" not in caplog.text  # a wrong key is not reported as an outage
+
+
+def test_grc_outage_is_not_reported_as_a_wrong_key(caplog):
+    enricher = AssetEnricher(grc_answering(503), lambda: BEFORE_EXPIRY)
+    with caplog.at_level("WARNING", logger="blue.normalize.enrich"):
+        assert enricher.enrich({"host_id": "DC01"})["stale_context"] is True
+    assert "GRC asset profiles unavailable" in caplog.text
+    assert "X-TRIAD-Key" not in caplog.text

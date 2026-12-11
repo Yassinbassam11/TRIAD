@@ -58,7 +58,13 @@ class AssetEnricher:
             response = self.fetch()
             profiles = response["profiles"]
         except (httpx.HTTPError, ValueError, KeyError) as error:
-            log.warning("GRC asset profiles unavailable, using %d cached profiles: %s", len(self.by_host), error)
+            # A 401 means GRC is up but refused our X-TRIAD-Key: log it as such, so a wrong BLUE_API_KEY does not
+            # look like an outage. The handling stays the same: keep the cached profiles, mark events stale.
+            if isinstance(error, httpx.HTTPStatusError) and error.response.status_code == 401:
+                log.warning("GRC rejected our X-TRIAD-Key (401): check BLUE_API_KEY; using %d cached profiles",
+                            len(self.by_host))
+            else:
+                log.warning("GRC asset profiles unavailable, using %d cached profiles: %s", len(self.by_host), error)
             self.stale = True
             self.next_fetch = now + RETRY
             return
