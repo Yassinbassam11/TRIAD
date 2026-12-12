@@ -7,7 +7,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ### 2026-12-12 — docs — Gate 2 smoke test (G-13)
 
-- `tests/integration/test_gate2_smoke.py` (marker `integration`): API-01 -> API-03 -> API-04 on the GRC API plus 422 for a schema-invalid and an unverified finding; runs in-process or against a live URL (`TRIAD_SMOKE_GRC_URL`). Evidence: `docs/evidence/int/2026-12-12_g13-gate2-smoke.md` (real grc-api 3/3 pass; mock-grc accepts an unverified finding, known gap; Red and Blue not running yet).
+- `tests/integration/test_gate2_smoke.py` (marker `integration`): API-01 -> API-03 -> API-04 on the GRC API plus 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (built by Red's exporter from the contract example); runs in-process or against a live URL (`TRIAD_SMOKE_GRC_URL`). Evidence: `docs/evidence/int/2026-12-12_g13-gate2-smoke.md` (4/4 pass in-process and on the real grc-api in Docker; SARIF fresh accept seen in-process only; mock-grc accepts an unverified finding, known gap; Red and Blue not running yet).
 
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 

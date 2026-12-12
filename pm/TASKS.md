@@ -2314,7 +2314,7 @@ Rules:
 | Depends on | [G-02](#g-02), [A-02](#a-02) |
 | Requirements | GATE-2, ASM-04, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py. Real grc-api (memory store) in Docker: 3 of 3 pass (API-01 -> API-03 -> API-04, plus 422 for a schema-invalid and an unverified finding). mock-grc: unverified finding gets 202 (known gap). Red and Blue not running yet. |
+| Completion evidence | docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py. 4 of 4 pass in-process and on the real grc-api (memory store) in Docker: API-01 -> API-03 -> API-04, 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (fresh accept in-process; duplicate in Docker). mock-grc: unverified finding gets 202 (known gap). Red and Blue not running yet. |
 
 **Objective.** Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors
 

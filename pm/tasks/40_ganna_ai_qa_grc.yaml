@@ -457,8 +457,9 @@
   pr: ''
   evidence: >-
     docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py.
-    Real grc-api (memory store) in Docker: 3 of 3 pass (API-01 -> API-03 -> API-04, plus 422 for a
-    schema-invalid and an unverified finding). mock-grc: unverified finding gets 202 (known gap).
+    4 of 4 pass in-process and on the real grc-api (memory store) in Docker: API-01 -> API-03 ->
+    API-04, 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (fresh
+    accept in-process; duplicate in Docker). mock-grc: unverified finding gets 202 (known gap).
     Red and Blue not running yet.
 - id: G-14
   title: LLM metering, token budgets and fallback in the shared client (FinOps)
