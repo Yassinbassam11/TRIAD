@@ -311,7 +311,7 @@
   acceptance:
   - Accept without sign-off is refused; an AAR is generated after an incident.
   issue: ''
-  pr: ''
+  pr: '86, 87'
   evidence: ''
 - id: A-09
   title: Policy hierarchy + AI model governance register

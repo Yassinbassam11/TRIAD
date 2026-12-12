@@ -1812,7 +1812,7 @@ Rules:
 | Estimated effort | 6 h |
 | Depends on | [A-05](#a-05) |
 | Requirements | 419-P3, 419-P4, 419-A2, 419-A3, 419-G2, M11-01, M11-03, M12-03, M12-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 86, 87 |
 | Completion evidence | — |
 
 **Objective.** CISO sign-off, after-action review, breach-notification timeline
