@@ -1,0 +1,10 @@
+# Test questions for knowledge-base retrieval (G-06). Written by hand, in your own words.
+# This file is a list. Each item has exactly three fields:
+#
+#   - question: "How long may a company keep personal data?"   # the question as an analyst would ask it
+#     language: en                                              # en or ar
+#     expected: [GDPR-Art5(1)]                                  # one or more clause_id; right if ANY is in the top 5
+#
+# clause_id values come from data/standards/*.yaml (a unit test checks that every one of them exists).
+# Aim for 10 English and 3-4 Arabic questions. Leave the list below empty until the questions are ready.
+[]
