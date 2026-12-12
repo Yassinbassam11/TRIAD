@@ -1,7 +1,7 @@
 """Uploaded regulations and their extraction status, kept in memory (A-03; the Postgres version follows).
 
 One record per regulation code. Status: processing -> done | failed. A restart loses in-memory records; the
-Postgres version marks a run left in "processing" as failed ("interrupted") at start-up.
+Postgres version (pg_registry.py) keeps them and marks a run left in "processing" as failed at start-up.
 """
 from __future__ import annotations
 
@@ -26,14 +26,13 @@ class RegulationRecord:
     reason: str | None = None            # why it failed
     uploaded_at: str = field(default_factory=utc_now)
     finished_at: str | None = None
-    extraction: Extraction | None = None
+    extraction: Extraction = field(default_factory=Extraction)  # empty until the run is done
 
     def summary(self) -> dict:
         """What GET returns: the record, the kept obligations and the rejected quotes (no clause texts)."""
         body = {k: v for k, v in asdict(self).items() if k != "extraction"}
-        found = self.extraction or Extraction()
-        body["obligations"] = [asdict(o) for o in found.obligations]
-        body["rejected"] = [asdict(r) for r in found.rejected]
+        body["obligations"] = [asdict(o) for o in self.extraction.obligations]
+        body["rejected"] = [asdict(r) for r in self.extraction.rejected]
         return body
 
 
@@ -41,6 +40,9 @@ class MemoryRegulationStore:
     def __init__(self) -> None:
         self._records: dict[str, RegulationRecord] = {}
         self._lock = threading.Lock()  # the extraction runs in a background thread
+
+    def create_tables(self) -> None:
+        """Nothing to create in memory; here so both stores have the same methods."""
 
     def start(self, code: str, filename: str, pages: int, clause_count: int) -> RegulationRecord:
         """A new upload. Replaces a finished one with the same code; refuses while one is processing."""

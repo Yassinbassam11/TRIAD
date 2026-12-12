@@ -47,9 +47,10 @@ def app_from_env() -> FastAPI:
     """Pick the store from the environment. No silent fallback: without a database the operator must say so."""
     url = os.environ.get("GRC_DATABASE_URL")
     if url:
+        from grc.ingest.pg_registry import PostgresRegulationStore
         from grc.pg_store import PostgresStore  # imported here so tests without psycopg still run
 
-        return create_app(store=PostgresStore(url))
+        return create_app(store=PostgresStore(url), regulation_store=PostgresRegulationStore(url))
     if os.environ.get("GRC_STORE") == "memory":
         log.warning("GRC_STORE=memory: findings and incidents are lost when the service stops")
         return create_app(store=MemoryStore())
@@ -57,19 +58,22 @@ def app_from_env() -> FastAPI:
 
 
 def create_app(register_path: Path | None = None, store=None, llm_factory=default_llm,
-               regulation_store: MemoryRegulationStore | None = None) -> FastAPI:
+               regulation_store=None) -> FastAPI:
     register = load_register(register_path)  # checked once at start: a bad register stops the service
     store = store or MemoryStore()
+    regulation_store = regulation_store or MemoryRegulationStore()
     log.info("loaded %d assets (profile_version %s)", len(register["assets"]), register["profile_version"])
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         store.create_tables()  # CREATE ... IF NOT EXISTS: safe on every start
+        regulation_store.create_tables()  # also marks uploads cut off by a restart as failed
         yield
 
     app = FastAPI(title="TRIAD GRC API", version="1.0.0", lifespan=lifespan)
     app.state.store = store
-    app.include_router(regulations_router(regulation_store or MemoryRegulationStore(), llm_factory))  # A-03
+    app.state.regulation_store = regulation_store
+    app.include_router(regulations_router(regulation_store, llm_factory))  # A-03 regulation upload
 
     @app.get("/healthz")
     def healthz() -> dict:

@@ -36,6 +36,7 @@ Header `X-TRIAD-Key: <GRC_API_KEY>`; Red and Blue keys get 403. Code: `grc/api/r
 | `GET /internal/v1/regulations/{code}` | status (`processing`/`done`/`failed`), reason, obligations with page citations, rejected quotes with reasons | 200 · 401 · 403 · 404 |
 
 Reading and splitting run before the 202 reply. Obligation extraction (one LLM call per clause part) runs in the
-background; poll the GET until the status is `done` or `failed`. Records are in memory for now (Postgres: A-03.5b),
-so a restart loses them.
+background; poll the GET until the status is `done` or `failed`. With `GRC_DATABASE_URL` the records are kept in
+Postgres (`grc.regulations`, `grc.obligations`, `grc.rejected_quotes`); a run cut off by a restart is marked
+`failed` ("interrupted") at start-up, so upload it again. With `GRC_STORE=memory` a restart loses them.
 
