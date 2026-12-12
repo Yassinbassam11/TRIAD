@@ -63,7 +63,7 @@ Completed effort: 109 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 24 | 8 | 1 | 0 | 41 |
+| 74 | 24 | 8 | 2 | 0 | 40 |
 
 ## Progress per team member
 
@@ -71,7 +71,7 @@ Completed effort: 109 h of 397 h.
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 73 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 75 h | 11 h | █░░░░░░░░░ 15% | 15 | 2 | 0 | 0 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 75 h | 11 h | █░░░░░░░░░ 15% | 15 | 2 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 10 h | █░░░░░░░░░ 13% | 12 | 3 | 6 | 0 | 0 | 0 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 0 | 1 | 0 | 3 h |
 
@@ -158,6 +158,7 @@ Completed effort: 109 h of 397 h.
 - 🟦 **H-07** SOAR containment adapters with rollback — Hamza — In Progress
 - 🟦 **H-08** Reliable delivery: retries, duplicates, bad events, GRC down — Hamza — In Progress
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
+- 🟨 **G-13** Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors — Ganna — In Review
 - 🟨 **A-02** GRC API: asset profile, findings, incidents — Ahmed — In Review
 
 <!-- AUTO:END -->

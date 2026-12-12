@@ -425,7 +425,7 @@
   - Omar
   - Ahmed
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -455,7 +455,11 @@
   - Smoke-test log in docs/evidence/ shows all three calls pass and the 422 case.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: >-
+    docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py.
+    Real grc-api (memory store) in Docker: 3 of 3 pass (API-01 -> API-03 -> API-04, plus 422 for a
+    schema-invalid and an unverified finding). mock-grc: unverified finding gets 202 (known gap).
+    Red and Blue not running yet.
 - id: G-14
   title: LLM metering, token budgets and fallback in the shared client (FinOps)
   owner: Ganna
