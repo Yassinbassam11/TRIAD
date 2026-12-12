@@ -56,10 +56,10 @@ MODULES = ["PM", "INFRA", "INTEGRATION", "RED", "BLUE", "GRC", "AI-ML", "QA", "U
 MILESTONES = {
     "M0": "Proposal package (Steps 1-3)",
     "M1": "Foundations ready (end W1)",
-    "M2": "Walking skeleton end-to-end (end W2)",
-    "M3": "Standalone MVPs per course (end W3)",
-    "M4": "Integrated and feature-complete (end W4)",
-    "M5": "Evaluated, rehearsed, submitted (end W5)",
+    "M2": "Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2)",
+    "M3": "Standalone MVPs + Gate 2 smoke test (end W3)",
+    "M4": "Integrated + Gate 3 chaos QA (end W4)",
+    "M5": "Gate 4: evaluated, rehearsed, submitted (end W5)",
 }
 REQUIRED = [
     "id", "title", "owner", "support", "priority", "status", "phase", "milestone", "week",
@@ -470,10 +470,11 @@ def render_requirements(reqs: list[dict], tasks: list[dict]) -> str:
         for r in t["req"]:
             by_req[r].append(t)
     out = []
-    courses = ["All", "418", "411", "419", "Bonus", "Admin"]
+    courses = ["All", "418", "411", "419", "Bonus", "Admin", "SRS"]
     titles = {"All": "General engineering expectations", "418": "CNC 418 — Red Team",
               "411": "CNC 411 — Blue Team", "419": "CNC 419 — GRC", "Bonus": "Integrated Bonus Challenge",
-              "Admin": "Administrative (team contract / submission)"}
+              "Admin": "Administrative (team contract / submission)",
+              "SRS": "Enterprise SRS v2.0 feature IDs, gates and open questions (6 Dec 2026)"}
     uncovered = []
     summary = Counter()
     for c in courses:

@@ -1,0 +1,35 @@
+{
+  "profile_version": 3,
+  "generated_at": "2026-12-15T09:00:00.000Z",
+  "valid_until": "2026-12-15T21:00:00.000Z",
+  "profiles": [
+    {
+      "asset_id": "AST-SHOP-WEB",
+      "name": "HorusMart online shop (Juice Shop)",
+      "ip_or_url": "http://shop.lab.horusmart:3000",
+      "asset_type": "web_app",
+      "business_service": "Online shop",
+      "criticality_tier": 1,
+      "mtd_minutes": 240,
+      "rto_minutes": 120,
+      "wrt_minutes": 60,
+      "rpo_minutes": 15,
+      "backup_interval_minutes": 10,
+      "applicable_standards": [
+        "PCI-DSS",
+        "GDPR",
+        "EG-PDPL",
+        "ISO27001"
+      ],
+      "protected": false,
+      "dependencies": [
+        "AST-DC01"
+      ],
+      "data_categories": [
+        "customer_pii",
+        "payment_tokens"
+      ],
+      "profile_version": 3
+    }
+  ]
+}

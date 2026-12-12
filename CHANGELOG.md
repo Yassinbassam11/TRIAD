@@ -5,6 +5,222 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
+
+- `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
+- `services/red/red/report/sender.py`: `Reporter.blue_url` is now optional, and `send_finding(..., send_to_blue=True)` can skip Blue (needed here: Blue is not running). Existing callers, which always give both URLs and never pass `send_to_blue`, are unaffected. `SendResult` gained a `body` field (the parsed JSON reply), so a caller can tell GRC's `accepted` apart from `duplicate`, not only the HTTP status code.
+
+### 2026-12-11 — feature — GRC API part 2: Postgres store, X-TRIAD-Key, OpenAPI match (A-02)
+
+- `services/grc/grc/pg_store.py`: tables `grc.events` and `grc.dead_letter`; duplicates found by the database (`ON CONFLICT DO NOTHING` on event_id and on finding_id / incident_id).
+- `app_from_env()`: `GRC_DATABASE_URL`, or `GRC_STORE=memory` (no silent fallback); `GET /healthz`; `services/grc/Dockerfile`.
+- POST endpoints need `X-TRIAD-Key` = `RED_API_KEY` or `BLUE_API_KEY` (401; 503 if none set). `GET /api/v1/assets/profile` stays open for Blue's enrichment.
+- `test_api_openapi.py`: GRC paths, methods and query names must match `contracts/openapi.json`.
+
+### 2026-12-11 — feature — GRC API part 1: asset profiles, findings (JSON + SARIF), incidents (A-02)
+
+- `services/grc/grc/api/app.py`: `GET /api/v1/assets/profile` (from `data/horusmart/assets.yaml`, < 500 ms), `POST /api/v1/findings` (JSON, envelope or SARIF 2.1.0; only `verified` accepted, SRS M01-04), `POST /api/v1/incidents`. 202 accepted / duplicate (same event_id, or a second create for the same finding_id / incident_id), 422 + dead-letter with `detail`.
+- In-memory store for now; Postgres, `X-TRIAD-Key` and the OpenAPI match follow in part 2.
+
+### 2026-12-11 — docs — SRS and Canvas follow-ups after PRs #37-#40 (O-11, O-12, O-13)
+
+- `docs/srs/BUSINESS_CANVAS.md`: Ahmed's block 2 and block 8 changes from PR #38 (market as *Assumption*, risk owners as users, A-09 register sentence).
+- `docs/srs/SRS.md`: review status table updated to 11 Dec (12 *Draft* rows left, all with Ganna, G-15); Gate 1 risk now says contracts are frozen (D-025).
+- `pm/tasks/20_omar_blue.yaml`: O-13 Completed (PR #37 merged).
+
+### 2026-12-11 — fix — Normalizer sends X-TRIAD-Key to GRC (H-06)
+
+- `fetch_profiles` sends Blue's own `BLUE_API_KEY` as `X-TRIAD-Key` on GET `/api/v1/assets/profile`, so GRC (A-02) can require a key on that endpoint too. Empty key: request without the header and a warning at start. A refused key (401) counts as GRC unavailable: events get `stale_context: true`. It logs its own warning ("GRC rejected our X-TRIAD-Key (401): check BLUE_API_KEY"), so a wrong key does not look like a GRC outage.
+
+### 2026-12-11 — fix — Asset register uses the target addresses Red uses (A-01)
+
+- `data/horusmart/assets.yaml`: `ip_or_url` of AST-SHOP-WEB, AST-MOBILE-API and AST-ASSIST-LLM is now the proxy address Red uses (`http://127.0.0.1:8080/8081/8082`, `services/red/red/lab.py`) instead of container IPs that change on rebuild (Yassin's answer).
+
+### 2026-12-11 — fix — Red gives each finding a stable finding_id per run (Y-10 follow-up)
+
+- `services/red/red/report/run_control.py`: `RunController.finding_id_for(key)` returns `FND-<run_id>-<nnn>` (CONVENTIONS.md), the same ID for the same key (the `chain_id` for a chain), so a re-exported chain is a duplicate in GRC, not a second finding. `record()` keeps one copy per `finding_id`, so the run list and SARIF export hold each finding once.
+
+### 2026-12-11 — fix — SARIF chain steps carry domain and oracle (Y-10 follow-up)
+
+- `services/red/red/report/sarif.py`: `_code_flow()` now writes `domain` and `oracle` into each threadFlow location's `state`, next to `step_index` and `verdict`. The finding contract requires both per chain step, so without them GRC's SARIF intake (PR #64) answered 422 to every chain finding sent as SARIF. Two new tests in `test_sarif.py`: every step location carries the four fields, and the steps read back from SARIF pass the contract's `chain_steps` rule.
+
+### 2026-12-11 — contract — Valid asset example passes the BIA rules (A-07)
+
+- `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 `rto_minutes` 300 -> 240 and `backup_interval_minutes` 60 -> 30, so RTO + WRT <= MTD and backup <= RPO hold. Example only; schemas stay 1.0.0. Tier unchanged (2), so mocks and Blue tests keep their behaviour.
+- `services/grc/tests/test_bia_validator.py`: new contract test, valid asset examples must pass both BIA rules.
+
+### 2026-12-10 — docs — close out Y-09, Y-10, Y-11, Y-12, Y-15 as Completed
+
+- All five are merged into main. Status in `pm/tasks/10_yassin_red.yaml` and the matching `docs/srs/SRS.md` rows (M02-01, M02-02, M02-05, M03-01, M03-02, M03-03, M03-04, M04-02, M04-03, M04-04, E01-01) moves from In Review to Completed. Yassin reviewed and accepted, as-is, the two flagged questions: Y-10's SARIF-conformance limitation (own structural checker, not the official OASIS schema) and Y-11's chain-design choice (gating on each step's verdict, not a literal token handoff between steps). No code change.
+
+### 2026-12-10 — feature — WAF / rate-limit adaptation (stretch, Y-12)
+
+- `net/adaptive.py`: new `AdaptiveRequester` wraps `HttpTool`; on a 403/429 it switches strategy (timing backoff -> path case variant -> percent-encoded path) and logs the switch, sticky across calls on one instance. Not yet wired into the planner or any attack engine (scope note in the evidence file). 8 new unit tests, no contract file changed.
+
+### 2026-12-10 — feature — Multi-step attack chain: forged token -> crAPI vehicle BOLA -> admin endpoint (Y-11)
+
+- `domains/web/vehicle_bola.py`: new crAPI vehicle-location BOLA engine (real path from `crapi-openapi.json`), same shape as Y-07's Juice Shop `bola.py`. `domains/web/chain_leaked_token_bola_admin.py`: chain orchestrator reusing Y-07's `check_weak_jwt` and `check_exposed_management_endpoint` unchanged, gated so each step only runs once the previous step's own oracle verified. Wired into the Y-09 planner's `default_actions()` (`run_leaked_token_bola_admin_chain`) and exported through the Y-10 reporter (JSON validated against the real contract schema, SARIF with a 3-step `codeFlow`). Tested running the same planner code against two different target configs with no code change. 14 new unit tests, no contract file changed.
+
+### 2026-12-10 — feature — Red SRS gap check: XSS contexts, error-based SQLi, timing wiring, debug-endpoint search, HAR import (Y-15)
+
+- `docs/evidence/red/2026-12-10_y15-srs-gap-check.md`: full gap table for M02-02, M02-05, M04-02. Closed: XSS attribute/inline-JS payload builders (`domains/web/xss_callback.py`), SQLi error-based form and timing-sampler wiring (`domains/web/sqli_blind.py`), a generalized debug-endpoint search over real `crapi-openapi.json` paths (`domains/web/token_checks.py`), a new HAR traffic importer (`adapters/traffic_import.py`). 39 new unit tests; the 23 pre-existing Y-06/Y-07 tests for these files still pass unchanged. Known gaps stated honestly, not guessed around: no DNS OOB listener (no DNS component in `lab/oob-listener`, new lab infrastructure); mitmproxy's native `.flow` format not read (unsafe pickle deserialization without the `mitmproxy` package); new XSS/error-based-SQLi code is unit-tested but not yet proven against a confirmed live sink/response.
+
+### 2026-12-10 — feature — Reporter: JSON + SARIF 2.1.0, send to Blue and GRC (Y-10)
+
+- `services/red/red/report/`: `finding_json.py` shapes a VerifiedFinding into the full finding.schema.json document (single and chain), checked against the real contract schema with jsonschema; `sarif.py` exports a SARIF 2.1.0 log with `codeFlows` for chains (own structural checker, not the official OASIS schema — no verified internet access this session to fetch/licence-check it, noted in the evidence file); `sender.py` sends one envelope (one `finding_id`) to both GRC and Blue over the scoped transport (`red.net.http`); `run_control.py` and `usage.py` cover the H-11 run-API and G-14 usage-logging steps. 28 new unit tests, no contract file changed.
+
+### 2026-12-10 — feature — AI planner: code-built allowed list, LLM proposes next step (Y-09)
+
+- `services/red/red/planner/`: session store (M03-01), target ordering by criticality and regulatory exposure (M02-01), context inspector (M03-02), step budget / rate limiter / payload dedup (M03-04), and the planner orchestrator. The LLM sees only a code-built action/target enum and a short session summary (OQ-02); an out-of-list choice is refused and never run. Only `cors` and `clickjacking` are wired into the default action registry today (noted scope limit). 36 new unit tests, no live LLM needed.
+
+### 2026-12-10 — docs — Y-04, Y-05, Y-06, Y-07, Y-16 and T-02 Completed
+
+- `pm/tasks/10_yassin_red.yaml`: six tasks In Review -> Completed after checking each acceptance criterion against its merged PR (#4, #5, #17, #16, #21) and evidence; T-02 on Yassin's confirmation that the proposal was submitted. `docs/srs/SRS.md` Tasks columns (also stale Y-02 and Y-03 entries in M01-02..M01-05) and the T-02 row in `docs/PLAN.md` updated.
+
+### 2026-12-10 — docs — Y-08 Completed
+
+- `pm/tasks/10_yassin_red.yaml`: Y-08 In Review -> Completed (PR #24 merged 2026-12-06; live evidence for every attack). `docs/srs/SRS.md` M02-04 Tasks column updated.
+
+### 2026-12-10 — docs — Y-03 scope guard evidence; task Completed
+
+- `docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210-CCD806.txt`: six out-of-scope requests through the Red client, all blocked and logged, none reached the network.
+- `pm/tasks/10_yassin_red.yaml`: Y-03 Completed (PR #2). `docs/srs/SRS.md` M04-01 points to the evidence.
+
+### 2026-12-10 — docs — Yassin's SRS rows brought up to date (Y-16)
+
+- `docs/srs/SRS.md`: M02-04 now describes the built and live-verified Y-08 LLM attacks, and says insecure output is checked at the API, not in a headless browser; M01-03 lists Y-02 as Completed; DEP-01 notes the 1.0.0 freeze (D-025) and that no git tag is set.
+
+### 2026-12-10 — decision — D-025 Approved; Y-02 Completed
+
+- `docs/DECISIONS.md`: D-025 "Contracts v1 frozen" Approved. The Blue and GRC owners confirmed it to Yassin outside GitHub; PR #47 has no GitHub reviews.
+- `pm/tasks/10_yassin_red.yaml`: Y-02 Completed with evidence (PR #47, `ee73567`).
+
+### 2026-12-10 — contract — Contracts v1 frozen (D-025, Y-02)
+
+- `contracts/schemas/*.schema.json` and `contracts/openapi.json`: version `0.x.0-draft` -> `1.0.0`. No field changes.
+- `docs/DECISIONS.md`: D-025 "Contracts v1 frozen". `docs/integration/CONTRACTS.md` status and change log, `tests/mocks/README.md` updated to 1.0.0.
+- Merged by team-lead override (Yassin, PR #47) without the Blue and GRC owner approvals a `contract-change` PR needs; their review is pending (see D-025).
+
+### 2026-12-10 — feature — Shared console with role workspaces and append-only audit log (H-11)
+
+- `common.audit_log` (`lab/postgres-init/03_audit_log.sh`): append-only for every role (privileges + trigger), hash-chained, `common.audit_verify()` finds edits (SRS M01-06, E04-01); new login role `console_svc`.
+- `libs/triad_common/audit_log.py`: `AuditLog.record/recent/verify` for the console and the services.
+- Streamlit console: synthetic user picker, each role sees only its pages; Red Operator page (lab scope, schema-checked findings, SARIF download) and Admin page (GRC assets, LLM routing, audit trail with chain check); slots for O-08 and A-10.
+- Compose: console in the grc, red, blue and all profiles; `CONSOLE_PORT` is now used. Evidence: `docs/evidence/ui/2026-12-10_h11-console-audit-log_services-host.txt`.
+
+### 2026-12-09 — feature — Reliable delivery in the Blue normalizer (H-08, part 1)
+
+- `libs/triad_common/reliability.py`: shared `retry()` with exponential back-off and jitter; only the listed errors are retried.
+- Normalizer worker: duplicates counted (in a batch and across batches); bad rows go to `blue.dead_letter` with the reason (no parser, unknown format, parser error, schema check failed); every event is checked against `normalized_event.schema.json` and gets `ingested_at`; back-off when Postgres or GRC is down.
+- The Blue image now builds with `libs` and `contracts` as extra build contexts (compose only).
+- Acceptance tests for duplicate, malformed, out-of-order and GRC-down cases; live run in `docs/evidence/blue/2026-12-09_h08-reliable-delivery_services-host.txt`.
+
+### 2026-12-09 — feature — Normalizer worker and GRC asset enrichment (H-06, part 3)
+
+- `services/blue/blue/normalize/worker.py` + compose service `blue-normalizer`: reads `blue.raw_events` after a saved cursor, normalizes, enriches, writes `blue.events` (event_id primary key, so repeated lines are stored once); one transaction per batch; unparsed rows are counted and logged.
+- `enrich.py`: `asset_id` / `criticality_tier` from GRC `GET /api/v1/assets/profile` (match by host name, then destination IP, then source IP), cached until `valid_until`; GRC down or expired profiles -> `stale_context: true`.
+- Live run with the GRC mock: 712 raw rows -> 359 events, 0 unparsed, 355 with an asset (`docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt`).
+
+### 2026-12-09 — feature — Normalizer parsers for firewalls, IDS, DNS and Linux (H-06, part 2)
+
+- `services/blue/blue/normalize/network.py`: OPNsense RFC 5424 stream (filterlog allow/deny with IPs and ports, Suricata alerts with SID and signature, Unbound DNS queries) and FortiGate key=value (time from `eventtime` or date/time, `devname` as host).
+- `services/blue/blue/normalize/linux.py`: auth.log (SSH failed/accepted logons, sudo commands), syslog, and auditd (rule keys from LAB_SETUP §6 -> actions and hints; SOCKADDR -> destination IP and port).
+- Two extra fields the rules need, `dns_query` and `rule_name` (the schema allows extra fields; proposed for Y-02). Tests on synthetic lines in each vendor format; unknown formats return None.
+
+### 2026-12-09 — feature — Normalizer core + Windows/Sysmon parser (H-06, part 1)
+
+- `services/blue/blue/normalize/`: `make_event` builds `normalized_event` records (event ID = hash of source, host and raw line; UTC with Z; `labels` only for run ID and attack stage, DEP-02); `pipeline.normalize` picks the parser by source; unknown shapes return None instead of a guess.
+- Windows Security (4624/4625, 4672, 4688, 4720/4722/4728/4738, 4768/4769/4771/4776) and Sysmon (1, 3, 11-14, 19-22) with action names and MITRE hints (RC4 4769 -> T1558.003, Run key -> T1547.001, WMI -> T1546.003). All 353 DC01 fixture events validate against the schema. The Fluent Bit winevtlog format is added once the DC01 agent runs (H-05).
+
+### 2026-12-09 — feature — SOAR host adapters and expiry (H-07, part 2)
+
+- `services/blue/blue/soar/hosts.py`: `disable_account` on DC01 over WinRM (NTLM, encrypted) and `isolate_host` on LNX-APP01 with an iptables chain over SSH (key auth, unknown host keys refused, sudo for iptables only); lab-mgmt stays reachable while a host is isolated. Fixed command templates; account names are checked by the guard and again by the adapter.
+- `services/blue/blue/soar/expire.py`: rolls back actions past their `expires_at` under the same action ID (`soar-expiry`). `blue.soar_actions` gets `expires_at`; CLI `--rollback --action-id`.
+- Tests with fake DC01 / Linux hosts; live check of the log and expiry SQL in `docs/evidence/blue/2026-12-09_h07-soar-log-expiry_services-host.txt`.
+
+### 2026-12-09 — feature — SOAR containment core + firewall adapters (H-07, part 1)
+
+- `services/blue/blue/soar/`: one action interface (execute / verify / rollback), a runner that checks a hard-coded guard first (lab target networks only, never-block IPs and accounts, GRC `protected` assets), dry-run by default, rolls back when the change cannot be verified, and logs every step to `blue.soar_actions`.
+- Adapters: OPNsense (alias `TRIAD_BLOCK` / `TRIAD_ISOLATE`) and FortiGate (quarantine with 30-min expiry). CLI `python -m blue.soar` for the lab test. Tests against fake device APIs; the real block-and-rollback test runs in the lab.
+- Never-block list matches SRS M07-03 (O-13): OPNsense gateways, DC01 and the ModSecurity proxy 10.10.10.20; lab-mgmt (services host, FortiGate mgmt) can never be a target.
+
+### 2026-12-08 — feature — Log collection path: Fluent Bit -> /ingest/raw -> blue.raw_events (H-05, part 1)
+
+- `services/blue`: first Blue code. `POST /ingest/raw` (port 8090) checks the `X-Ingest-Token` and the tag (`<source>.<host>`, source from `normalized_event.source`), rejects bad batches with 422 and stores each record unchanged in `blue.raw_events` (owned by `blue_svc`). `GET /ingest/stats` shows events per source. 20 unit tests.
+- `docker-compose.yml`: `fluent-bit` aggregator (4.0.14, profile `blue`) for OPNsense/Suricata syslog on 5514 and FortiGate on 5515, bound to `PLATFORM_BIND_IP`; `blue-api` healthcheck. New `.env` setting `INGEST_TOKEN`.
+- `lab/collectors/`: aggregator, DC01 (Security + Sysmon) and LNX-APP01 (auth, syslog, auditd) configs + README. `scripts/lab/send_test_events.py` sends synthetic syslog and the DC01 fixtures. Evidence: `docs/evidence/blue/2026-12-08_h05-ingest-local_services-host.txt`. Lab agents not installed yet (needs H-03).
+
+### 2026-12-08 — infra — Blue lab topology and Ubuntu setup script (H-03)
+
+- `docs/lab/LAB_TOPOLOGY.md`: EVE networks, nodes with vCPU/RAM/NICs/IPs, OPNsense interfaces, rules, Suricata, Unbound query logging and remote syslog, H-03 done-when checks. Kali gets a second NIC on lab-internal (10.10.20.50) so the ARP scenario works.
+- `lab/linux/setup_lnx_app01.sh`: `packages` (on temporary NAT), `configure` (auditd rules from LAB_SETUP §6, UTC, time from DC01, static 10.10.20.30) and `verify` (includes the P3 no-internet check). Not run yet.
+
+### 2026-12-09 — docs — Business Model Canvas draft (O-12)
+
+- `docs/srs/BUSINESS_CANVAS.md`: all 8 blocks drafted. Block 6 uses only measured numbers from `docs/evidence/llm_benchmark.md`; token counts and hosted-API cost estimate still missing (Ganna). Blocks 2 and 8 marked for Ahmed to confirm. Revenue model marked as an assumption, no prices.
+
+### 2026-12-09 — docs — Omar's SRS rows confirmed (O-13)
+
+- `docs/srs/SRS.md`: M01-05, M06-01, M06-03, M06-04, M07-02, M07-03 and M07-04 confirmed (no *Draft*). M06-01 adds the Linux cron/sudo rule; M06-03 matches the schema (explanation checked when sent); M07-02 defines the gate (source allowlist 10.10.30.0/24 + target Tier 3/4 + confidence >= 0.80, only self-expiring `block_ip` is automatic); M07-03 names the never-block hosts; M07-04 names the Y-06 dependency.
+
+### 2026-12-10 — chore — Local merge drivers for CHANGELOG and generated PM files
+
+- `.gitattributes`: `CHANGELOG.md` merges with `union` (keeps both sides); `pm/PROGRESS.md`, `pm/TASKS.md`, `pm/backlog.csv`, `docs/REQUIREMENTS.md` and `pm/team/*.md` keep the current branch's version (`ours`). Run `git config merge.ours.driver true` once per clone, and `python scripts/pm/generate.py` after every merge.
+
+### 2026-12-10 — docs — Ahmed's SRS rows confirmed (A-13)
+
+- `docs/srs/SRS.md`: M01-01, M08-02..M08-04, M09-01, M09-03, M09-04, M10-01..M10-04, M11-01, M11-03, M12-01..M12-04 and E03-01 confirmed (no *Draft*); M01-01 names the firewalls, proxy, `owner_role` and the identity side (H-03), M08-02 adds indexing in the standards KB (G-06), M09-01 adds rationale and evidence per link, M10-04 ties residual risk to the incident's `residual_status`; OQ-04 confirmed. Shared rows M01-02, M01-04 and M09-02 stay *Draft* for Ganna.
+
+### 2026-12-10 — feature — HorusMart asset register with schema and BIA tests (A-01)
+
+- `data/horusmart/assets.yaml`: 8 assets tied to lab machines (shop, mobile API, chatbot, WAF proxy, DC01, LNX-APP01, OPNsense, FortiGate), each with hostname and `owner_role`. LNX-APP01 is Tier 3 (MTD 24 h). Open: `ip_or_url` of the Docker targets, VM hostnames of the firewalls, WS01.
+- `services/grc/tests/test_assets_register.py`: schema, tier vs MTD, BIA rules 1 and 2, dependencies, and that contract examples use register asset_ids.
+
+### 2026-12-10 — feature — BIA validator, resumption-site recommender and SLA audit (A-07)
+
+- `services/grc/grc/bia/validator.py`: rule 1 RTO + WRT <= MTD and rule 2 backup interval <= RPO, reported separately; bad input rejected with a clear message (SRS M12-01).
+- `services/grc/grc/bia/sites.py`: cheapest resumption site (cold, shared, warm, hot, mirrored) that meets the RTO; over-budget cases go to the CISO. Recovery times are a team assumption (SRS M12-02).
+- `services/grc/grc/bia/sla_audit.py` + `data/horusmart/slas/`: flags vague SLA terms and missing restore times; compares Blue `mttr_sec` with the SLA (SRS M12-02).
+- `pyproject.toml`: `services/grc` added to the pytest import path.
+
+### 2026-12-09 — docs — SRS assembly started (O-11)
+
+- `docs/srs/SRS.md`: status "in review"; review status table (removed before the Gate 1 PDF); data-flow diagram from `contracts/openapi.json` (`docs/srs/dataflow.dot`, `dataflow.svg`); assumption A-05 (lab network, bridge still open); Gate 1 risk: contracts not frozen (Y-02); Y-08 status refreshed.
+
+### 2026-12-07 — docs — Hamza's SRS rows confirmed (H-12)
+
+- `docs/srs/SRS.md`: M01-06, M05-01..M05-04, M07-01 and E04-01 confirmed (no *Draft*); M05-01 names the syslog ports and the FortiGate KVM build, M05-04 the `labels` rule (DEP-02), M07-01 maps Block IP / Isolate Host / Disable User to drivers; OQ-03 confirmed. E08-01 stays *Draft* (shared with Ganna and Yassin).
+- `docs/lab/LAB_SETUP.md` section 6: auditd rules for systemd unit changes and outbound IPv4/IPv6 `connect` calls (SRS M05-03).
+
+### 2026-12-07 — infra — DC01 verified, Windows event fixtures, clean baseline (H-03, Windows part by Omar)
+
+- DC01 scripts 02, 03, 04 run; `06_verify.ps1` 4 × PASS (TicketEncryptionType 0x12). Evidence: `docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md` + screenshot.
+- `tests/fixtures/windows/`: 335 Security + 18 Sysmon events from DC01 (`07_export_events.ps1 -Label h03-verify`) for parsers (H-06) and the dataset (G-03). No NTLM 4625/4776 sample yet.
+- `02_dc_populate.ps1`: a rejected password no longer leaves a broken account that a re-run skips. README: traps for this, DC01-only client actions, and copying exports out of DC01 via `qemu-nbd`.
+
+### 2026-12-06 — infra — Windows AD kit + EVE-NG host and DC01 progress (H-03, Windows part by Omar)
+
+- `lab/windows/`: seven PowerShell scripts + README that build `horusmart.lab` (DC01, optional WS01). Script 01 tested on EVE; 02–07 not run yet.
+- EVE-NG CE 6.2.0-4 running on Omar's laptop; Windows Server 2022 image in EVE; DC01 promoted. Steps and problems in `docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md`.
+
+### 2026-12-06 — decision — Team decisions on the open SRS points (D-024) and draft SRS rows
+
+- Dr. Hataba will not give more information, so the team decided the four open points and recorded the reasons in `docs/PLAN.md` section 10.5: Gate 1 pack (SRS, Canvas, frozen contracts) ready by Sun 13 Dec, then Gate 2 = end W3, Gate 3 = end W4, Gate 4 = W5; keep OpenAPI 3.1; all five ISRM methods (two in full, three lighter); one shared team SRS with a section per course.
+- `docs/srs/SRS.md`: every feature row (M01-M12, E01-E08) now has a *Draft* design written from our tasks and contracts; Gate 1 target, OpenAPI 3.1 reason (DEP-01) and the format line added.
+- New review tasks (1 h each, due Sat 12 Dec): Y-16, O-13, H-12, G-15, A-13 — each owner checks, corrects and owns their SRS rows. O-11 now depends on them and drops from 6 h to 5 h. Y-01 no longer waits for instructor answers. Planned hours 393 h -> 397 h.
+- `AI_CONTEXT.md`: task ID ranges, blockers, timeline and next steps updated.
+
+### 2026-12-06 â€” plan â€” Plan aligned with the instructor's Enterprise SRS v2.0 (D-023, proposed)
+
+- The instructor sent `CNC_418_411_419_Enterprise_SRS.docx` (feature IDs M01â€“M12, E01â€“E08, Gates 0â€“4). Same scope as the handout, plus Gate 1 paperwork, exact field names and a few named features.
+- `docs/requirements.yaml`: 73 SRS IDs added (course "SRS"); 163 requirement IDs, 0 uncovered (3 stretch-only). `scripts/pm/generate.py`: "SRS" group in REQUIREMENTS.md; milestones M2â€“M5 now name Gates 1â€“4.
+- New tasks: O-11 team SRS (Gate 1), O-12 Business Model Canvas, H-11 shared console (role workspaces, audit log, Red Operator and Admin pages), G-13 Gate 2 smoke test, G-14 LLM metering / token budgets / fallback (FinOps), Y-15 Red check against SRS M02â€“M04.
+- Changed tasks: Y-01, Y-02, Y-09, Y-10, Y-13, O-03, O-04, O-05 (tiered autonomy by asset tier), O-08, O-10, H-03, H-05, H-06, H-07, G-03, G-04, G-06, A-01, A-02, A-03, A-04, A-05 (five ISRM methods; reverses the "two plug-ins" part of D-022), A-07, A-08, A-09, A-10, A-11; SRS IDs linked to all tasks. No status changed.
+- Planned P0+P1 hours: 358 h â†’ 393 h (Yassin 94, Ahmed 77, Hamza 75, Ganna 74, Omar 73).
+- New: `docs/srs/SRS.md` (team SRS skeleton, proposed answers to DEP-01/02 and OQ-01..04 for owners to confirm), `docs/srs/BUSINESS_CANVAS.md` (empty Canvas). `docs/PLAN.md` section 10 (SRS alignment, gate mapping, questions for Dr. Hataba, D-023). `AI_CONTEXT.md` updated.
+- Contracts draft v0.2 (hostname, chain_steps, normalized_event, OpenAPI) are in the separate `contract-change` PR #18 (Y-02).
+- Defaults taken (team can still object in review): all five ISRM methods; `hostname` required now; Omar leads the SRS and Canvas; gates mapped to W2 / end W3 / end W4 / W5 until Dr. Hataba confirms the dates.
+
 ### 2026-12-06 — feature — GRC knowledge base: ISO, PCI and Egypt PDPL clause files (D-015)
 
 - `data/standards/iso27001.yaml`: 20 Annex A IDs and titles verified against ISO/IEC 27001:2022 (A.5.34 title corrected). Team summaries only.
@@ -30,10 +246,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/lab/EVE_IMAGES.md`: EVE folder and disk names for OPNsense, Ubuntu, Kali, Windows Server and FortiGate (KVM build), upload from Omar's laptop, install-from-ISO and `qemu-img commit` steps.
 - `lab/eve/add_images.sh`: run on EVE as root; creates the empty install disks and runs `fixpermissions`.
+
 ### 2026-12-05 — contract — Incident schema 0.2.0-draft from the Blue review (O-01, input to Y-02)
 
 - `incident.schema.json`: non-empty explanation arrays, UTC `Z` timestamps, approval needs approver + time, optional `approval.decision_id`, `gate`, `related_technique_ids`, and the `false_positive` status. All additions are optional (D-010).
 - Five new invalid examples; review notes and open questions in `docs/integration/reviews/O-01_blue_review.md`.
+
 ### 2026-12-05 — feature — Mock peer services for standalone team runs (G-02)
 
 - `tests/mocks/mock_grc.py`: FastAPI mock of the GRC API. Serves the example asset profile; validates findings and incidents against `contracts/schemas` (envelope or bare payload), answers 202 accepted / 202 duplicate / 422 rejected, keeps a dead-letter list and logs every decision.
@@ -48,6 +266,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `scripts/preflight.py` (`make preflight`): PASS/FAIL/SKIP checks for internal networks, container egress, port bindings, SOAR hosts in lab ranges, `.env` not tracked, DB roles and pgvector; `--exercise` proves the host is offline. Unit tests in `tests/infra/`.
 - `.gitattributes`: `.sh`, `.sql` and `.conf` keep LF so container scripts work after a Windows checkout.
 - Evidence from the services host: `docs/evidence/infra/2026-12-04_h02-hardware_hamza-laptop.txt` and `docs/evidence/infra/2026-12-04_h02-preflight_services-host.txt` (10 passed, 0 failed).
+
 ### 2026-12-04 — infra — GitHub setup: CI active, labels, milestones, board (H-01)
 
 - CI workflows moved to `.github/workflows/`; `ci.yml` runs on every PR. The gitleaks job now has `pull-requests: read` (it failed with 403 without it). `pm-generate.yml` is manual only because `main` will be protected.
@@ -75,6 +294,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docker-compose.yml`: Juice Shop, crAPI, vulnerable chatbot with its own Ollama, OOB listener and a ModSecurity proxy, all with fixed IPs on the internal 172.30.0.0/24 network; ports on 127.0.0.1 only.
 - `scripts/lab/targets.py` (`up | down | reset | status | pull-model`). Usage and IP table: `docs/lab/LAB_SETUP.md` section 4.1.
+
 ### 2026-12-04 — feature — Red scope guard (Y-03)
 
 - Hard-coded target allowlist with scoped httpx transports and a scoped Playwright browser; every request carries `X-Exercise-Run-ID`.

@@ -1,1 +1,1 @@
-"""CNC 419 GRC platform."""
+"""TRIAD GRC platform (CNC 419)."""

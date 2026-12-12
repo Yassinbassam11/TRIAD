@@ -1,0 +1,323 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TRIAD cross-course API (API-01..API-04)",
+    "version": "1.0.0",
+    "description": "Contract between Red (CNC 418), Blue (CNC 411) and GRC (CNC 419). SRS v2.0 module M01. Bodies use the JSON Schemas in contracts/schemas (JSON Schema 2020-12; OpenAPI 3.1 uses the same dialect, so one schema file serves both). Times are UTC ISO 8601 with milliseconds and Z. Draft until the Gate 1 freeze (Y-02, DEP-01)."
+  },
+  "servers": [
+    {
+      "url": "http://grc.lab.horusmart:8000",
+      "description": "GRC service on the services host (integrated mode)"
+    },
+    {
+      "url": "http://localhost:8099",
+      "description": "mock_grc (standalone mode, G-02)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "API-01"
+    },
+    {
+      "name": "API-03"
+    },
+    {
+      "name": "API-04"
+    },
+    {
+      "name": "Blue"
+    }
+  ],
+  "paths": {
+    "/api/v1/assets/profile": {
+      "get": {
+        "tags": [
+          "API-01"
+        ],
+        "operationId": "getAssetProfiles",
+        "summary": "Asset criticality profiles (GRC -> Red, Blue). Target: answer in < 500 ms (SRS M01-02).",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Return one asset only"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/asset_profile_response.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/findings": {
+      "post": {
+        "tags": [
+          "API-03"
+        ],
+        "operationId": "postFinding",
+        "summary": "Verified Red findings (Red -> GRC, Blue). JSON finding, TRIAD envelope, or SARIF 2.1.0 log.",
+        "description": "GRC rejects with 422 any finding whose exploit_status is not 'verified' (SRS M01-04). A SARIF log is converted: one finding per result; chains come from codeFlows.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseRunId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "./schemas/envelope.schema.json"
+                  },
+                  {
+                    "$ref": "./schemas/finding.schema.json"
+                  }
+                ]
+              }
+            },
+            "application/sarif+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SarifLog"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted (status=accepted) or already seen (status=duplicate, same event_id or finding_id). Duplicates are not processed twice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Schema validation failed (malformed JSON, missing field, unverified finding). The event goes to the dead-letter list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidents": {
+      "post": {
+        "tags": [
+          "API-04"
+        ],
+        "operationId": "postIncident",
+        "summary": "Incident records with XAI explanation, MTTD/MTTC/MTTR and containment status (Blue -> GRC).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExerciseRunId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "./schemas/envelope.schema.json"
+                  },
+                  {
+                    "$ref": "./schemas/incident.schema.json"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted (status=accepted) or already seen (status=duplicate, same event_id or finding_id). Duplicates are not processed twice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Schema validation failed (malformed JSON, missing field, unverified finding). The event goes to the dead-letter list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{decision_id}": {
+      "post": {
+        "tags": [
+          "Blue"
+        ],
+        "operationId": "recordApproval",
+        "summary": "Human decision on a proposed high-impact containment (Blue service; SRS M07-02).",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "decision",
+                  "approved_by"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "approved_by": {
+                    "type": "string"
+                  },
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded and written to the audit log"
+          },
+          "403": {
+            "description": "Caller's role may not approve"
+          },
+          "404": {
+            "description": "Unknown decision_id"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ExerciseRunId": {
+        "name": "X-Exercise-Run-ID",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^EXR-[0-9]{8}-[A-Z0-9]{3,8}$"
+        },
+        "description": "API-02. Set on every Red attack request and kept by the proxy and the Blue normalizer. For correlation and scoring only - never an ML feature (DEP-02)."
+      },
+      "AttackStage": {
+        "name": "X-Attack-Stage",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^(recon|exploit|verify|cleanup|chain-[0-9]+)$"
+        },
+        "description": "API-02. Stage of the Red request. Sent with X-Exercise-Run-ID on attack traffic (not on calls to GRC). Stored in normalized_event.labels only."
+      }
+    },
+    "schemas": {
+      "Ack": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "accepted",
+              "duplicate"
+            ]
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "finding_id": {
+            "type": "string"
+          },
+          "incident_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {},
+          "dead_letter_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "SarifLog": {
+        "type": "object",
+        "required": [
+          "version",
+          "runs"
+        ],
+        "properties": {
+          "version": {
+            "const": "2.1.0"
+          },
+          "$schema": {
+            "type": "string"
+          },
+          "runs": {
+            "type": "array",
+            "minItems": 1
+          }
+        },
+        "description": "SARIF 2.1.0 log; full validation uses the official OASIS SARIF 2.1.0 schema in the Red reporter tests (Y-10).",
+        "additionalProperties": true
+      },
+      "NormalizedEvent": {
+        "$ref": "./schemas/normalized_event.schema.json"
+      }
+    }
+  }
+}

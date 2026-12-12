@@ -1,0 +1,59 @@
+H-05 local test of the collection path on the services host (Hamza's laptop), 2026-12-08.
+Synthetic syslog lines + Omar's DC01 exports (tests/fixtures/windows). No lab VMs involved yet.
+
+== docker compose --profile blue ps
+blue-api  triad-blue-api  Up 55 seconds (healthy)  127.0.0.1:8090->8090/tcp, 127.0.0.1:8002->8000/tcp
+fluent-bit  fluent/fluent-bit:4.0.14  Up 44 seconds  127.0.0.1:5514-5515->5514-5515/tcp, 127.0.0.1:5514-5515->5514-5515/udp
+postgres  pgvector/pgvector:pg16  Up About a minute (healthy)  127.0.0.1:5432->5432/tcp
+
+== python scripts/lab/send_test_events.py
+syslog  2 line(s) -> udp/5514
+syslog  1 line(s) -> udp/5515
+ingest  {'accepted': 335, 'tag': 'windows_security.dc01'}
+ingest  {'accepted': 18, 'tag': 'sysmon.dc01'}
+{
+  "minutes": 10,
+  "sources": [
+    {
+      "source": "fortigate",
+      "events": 2,
+      "last_received_at": "2026-12-08T19:06:32.160445+00:00"
+    },
+    {
+      "source": "opnsense",
+      "events": 4,
+      "last_received_at": "2026-12-08T19:06:32.179988+00:00"
+    },
+    {
+      "source": "sysmon",
+      "events": 36,
+      "last_received_at": "2026-12-08T19:06:31.630989+00:00"
+    },
+    {
+      "source": "windows_security",
+      "events": 670,
+      "last_received_at": "2026-12-08T19:06:31.562909+00:00"
+    }
+  ]
+}
+
+== blue.raw_events: rows per tag (all time) and table owner
+fortigate.syslog|2
+opnsense.syslog|4
+sysmon.dc01|36
+windows_security.dc01|670
+owner=blue_svc
+
+== fluent-bit log (http output)
+fluent-bit-1  | [2026/12/08 19:05:56] [ info] [output:http:http.0] blue-api:8090, HTTP status=202
+fluent-bit-1  | [2026/12/08 19:06:32] [ info] [output:http:http.0] blue-api:8090, HTTP status=202
+fluent-bit-1  | [2026/12/08 19:06:32] [ info] [output:http:http.0] blue-api:8090, HTTP status=202
+
+== pytest services/blue -q
+20 passed in 0.77s
+
+== python scripts/preflight.py (summary)
+12 passed, 0 failed, 2 skipped
+
+Note: the test ran twice, so every count is doubled. Duplicate detection is H-08, not H-05.
+Not covered yet: agents on DC01 and LNX-APP01 and real OPNsense/FortiGate syslog (needs the H-03 lab).

@@ -6,6 +6,7 @@ Owners: Hamza (reliability, INT-03), Yassin (contracts models, INT-01), Ganna (L
 |---|---|---|
 | `contracts.py` | INT-01 | Pydantic v2 models matching `contracts/schemas/` |
 | `envelope.py` | INT-01/03 | Build/parse envelopes; wrap bare payloads (D-010) |
+| `reliability.py` | H-08 | `retry()` with exponential back-off and jitter (built) |
 | `outbox.py` | INT-03 | `send_event()` + retry worker (exponential back-off) |
 | `receiver.py` | INT-03 | FastAPI dependency: validate, dedupe on event_id, dead-letter, pending_correlation |
 | `profiles.py` | INT-07 | Asset profile client with cache and `stale` flag |

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://triad.local/contracts/envelope.schema.json",
   "title": "TRIAD event envelope",
-  "version": "0.1.0-draft",
+  "version": "1.0.0",
   "description": "Wraps every cross-system event. Consumers also accept bare handout payloads and wrap them server-side (D-010).",
   "type": "object",
   "additionalProperties": true,
