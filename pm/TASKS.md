@@ -1617,7 +1617,7 @@ Rules:
 | Estimated effort | 8 h |
 | Depends on | [A-02](#a-02) |
 | Requirements | 419-P1, 419-V1, 419-C4, M08-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 79, 82 |
+| GitHub issue / PR | — / 79, 82, 85 |
 | Completion evidence | — |
 
 **Objective.** Regulation upload: clauses -> obligations (LLM) with quote check
