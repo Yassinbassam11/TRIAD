@@ -16,6 +16,8 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from grc.aar import load_slas, load_targets
+from grc.api.aar import aar_router
 from grc.assets import load_register, profile_response
 from grc.intake import check_finding, check_incident, utc_now
 from grc.sarif import SarifError, sarif_to_findings
@@ -66,6 +68,8 @@ def create_app(register_path: Path | None = None, store=None) -> FastAPI:
 
     app = FastAPI(title="TRIAD GRC API", version="1.0.0", lifespan=lifespan)
     app.state.store = store
+    # A-08 after-action review. Targets and SLAs are read once at start: a bad targets file stops the service.
+    app.include_router(aar_router(store, register, load_targets(), load_slas()))
 
     @app.get("/healthz")
     def healthz() -> dict:

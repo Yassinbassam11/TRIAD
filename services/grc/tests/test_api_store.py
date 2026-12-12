@@ -66,3 +66,21 @@ def test_postgres_store_detects_duplicates_and_keeps_dead_letter():
     retry = {**envelope, "event_id": str(uuid.uuid4())}
     assert store.save_event(retry) is False  # same finding_id, new event_id
     store.save_dead_letter("/api/v1/findings", ["<root>: test"], "{not json")
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not os.environ.get("GRC_DATABASE_URL"), reason="needs GRC_DATABASE_URL (Postgres, grc_svc)")
+def test_postgres_latest_incident_is_newest_by_event_time():
+    from grc.pg_store import PostgresStore
+
+    store = PostgresStore(os.environ["GRC_DATABASE_URL"])
+    store.create_tables()
+    incident_id = "INC-TEST-" + uuid.uuid4().hex[:8].upper()  # unique per test run
+    assert store.latest_incident(incident_id) is None
+    for event_time, status in [("2026-12-15T10:00:00.000Z", "open"), ("2026-12-15T12:00:00.000Z", "recovered"),
+                               ("2026-12-15T11:00:00.000Z", "contained")]:  # the last one is an older retry
+        envelope = example("envelope_incident")
+        envelope.update(event_id=str(uuid.uuid4()), event_type="incident.updated", event_time=event_time)
+        envelope["payload"].update(incident_id=incident_id, status=status)
+        assert store.save_event(envelope) is True
+    assert store.latest_incident(incident_id)["status"] == "recovered"
