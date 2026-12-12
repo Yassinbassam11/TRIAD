@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 Standard = Literal[
     "GDPR",
     "NIST_SP_800_53_R5",
+    "NIST_SP_800_30_R1",
     "EG_PDPL_151_2020",
     "ISO_27001_2022",
     "ISO_42001_2023",
