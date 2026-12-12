@@ -48,3 +48,6 @@ data/raw/
 # Red reports read by the console (H-11); only the README is kept
 data/red-reports/*
 !data/red-reports/README.md
+
+# Embedding index of the standards KB; rebuildable (G-06)
+data/index/
