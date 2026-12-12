@@ -151,3 +151,17 @@ def test_unverified_finding_gets_422(smoke):
     finding = copy.deepcopy(example("valid", "finding_single"))
     finding["exploit_status"] = "unverified"  # a value the schema allows, so only the GRC rule can reject it
     check_rejected(smoke, "422 unverified finding", finding, "exploit_status")
+
+
+def test_sarif_finding_accepted(smoke):
+    """SRS M01-04: API-03 also accepts SARIF 2.1.0. There is no SARIF example file in contracts/, so the log is
+    built by Red's own exporter (Y-10) from the contract example, the same way services/grc/tests do."""
+    sarif = pytest.importorskip("red.report.sarif")  # skip cleanly where Red's package is not importable
+    log = sarif.build_sarif([example("valid", "finding_single")])
+    response, _ = call(smoke, "API-03 SARIF finding", "POST", FINDINGS_URL, content=json.dumps(log),
+                       headers={"Content-Type": "application/sarif+json", "X-TRIAD-Key": smoke.red_key})
+    assert response.status_code == 202
+    # Live: the same finding_id may already be stored by the chain test or an earlier run, so 'duplicate' is OK.
+    allowed = {"accepted"} if smoke.store is not None else {"accepted", "duplicate"}
+    assert response.json()["status"] in allowed
+    assert response.json()["finding_ids"] == [example("valid", "finding_single")["finding_id"]]
