@@ -2,7 +2,7 @@
 is not part of CONTRACTS.md. The /internal/ prefix makes that visible and keeps it outside the contract guard
 (tests/test_api_openapi.py checks every /api/v1/ path). Documented in services/grc/README.md.
 
-    POST /internal/v1/regulations          multipart: file=<PDF>, code=<e.g. GDPR>   -> 202 processing
+    POST /internal/v1/regulations          multipart: file=<PDF or DOCX>, code=<e.g. GDPR>   -> 202 processing
     GET  /internal/v1/regulations/{code}   -> status, obligations (with page citations), rejected quotes
 
 Reading and splitting run at once, so a bad file is refused immediately. Obligation extraction calls the LLM once
@@ -20,7 +20,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Form, Header, HTTPExcep
 
 from grc.ingest.clauses import Clause, split_clauses
 from grc.ingest.obligations import REGULATION_CODE, LLMLike, extract
-from grc.ingest.readers import ReadError, read_pdf
+from grc.ingest.readers import ReadError, read_document
 from grc.ingest.registry import MemoryRegulationStore, RegulationBusy
 
 log = logging.getLogger("grc.api.regulations")
@@ -69,7 +69,7 @@ def regulations_router(store: MemoryRegulationStore, llm_factory: Callable[[], L
         if len(data) > MAX_UPLOAD_BYTES:
             raise HTTPException(413, f"file is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB")
         try:
-            pages = read_pdf(data)
+            pages = read_document(data)
         except ReadError as error:
             raise HTTPException(422, str(error)) from error
         clauses = split_clauses(pages)

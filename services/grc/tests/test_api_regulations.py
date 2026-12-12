@@ -88,7 +88,8 @@ def test_no_grc_key_configured_disables_upload(monkeypatch):
 
 @pytest.mark.unit
 @pytest.mark.parametrize("data,code,status,problem", [
-    (b"PK\x03\x04 not a pdf", "SHOP", 422, "not a PDF file"),
+    (b"<html>Article 1</html>", "SHOP", 422, "not a PDF or DOCX file"),
+    (b"PK\x03\x04 broken zip", "SHOP", 422, "unreadable DOCX"),
     (make_pdf([], []), "SHOP", 422, "no text layer"),
     (PDF, "shop", 422, "capital letters"),
 ])
@@ -123,6 +124,24 @@ def test_upload_while_processing_is_refused_but_a_finished_one_is_replaced():
     store.fail("SHOP", "test")
     assert upload(c).status_code == 202
     assert c.get(f"{URL}/SHOP", headers=GRC).json()["filename"] == "shop.pdf"
+
+
+@pytest.mark.unit
+def test_docx_upload_works_like_pdf():
+    docx = pytest.importorskip("docx")
+    import io
+
+    d = docx.Document()
+    for line in ("Article 1", REAL):
+        d.add_paragraph(line)
+    buffer = io.BytesIO()
+    d.save(buffer)
+    c = client()
+    response = c.post(URL, headers=GRC, data={"code": "SHOPDOC"},
+                      files={"file": ("shop.docx", buffer.getvalue(), "application/octet-stream")})
+    assert response.status_code == 202 and response.json()["clause_count"] == 1
+    body = c.get(f"{URL}/SHOPDOC", headers=GRC).json()
+    assert [(o["clause_id"], o["quote"]) for o in body["obligations"]] == [("Article 1", REAL)]
 
 
 @pytest.mark.unit
