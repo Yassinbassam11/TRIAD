@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — feature — GRC regulation upload endpoint (A-03, SRS M08-02)
+
+- `POST /internal/v1/regulations` (PDF + code) reads and splits at once, then extracts quote-checked obligations in the background; `GET /internal/v1/regulations/{code}` returns status, obligations and rejected quotes. GRC-internal (console only, `GRC_API_KEY`), documented in `services/grc/README.md`. GRC now pins `openai` and `python-multipart`.
+
 ### 2026-12-12 — feature — GRC regulation reading, clauses and quote-checked obligations (A-03, SRS M08-02)
 
 - `grc/ingest/`: PDF reader (PyMuPDF, D-013), clause splitter keeping article and pages (running headers removed; paragraph fallback when a document has no headings), and LLM obligation extraction kept only when the quote is in the source word for word. Evidence: GDPR (seen) and NIST SP 800-53 r5 (unseen) in `docs/evidence/grc/`.

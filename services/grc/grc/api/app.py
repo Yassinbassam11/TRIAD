@@ -16,7 +16,9 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from grc.api.regulations import default_llm, regulations_router
 from grc.assets import load_register, profile_response
+from grc.ingest.registry import MemoryRegulationStore
 from grc.intake import check_finding, check_incident, utc_now
 from grc.sarif import SarifError, sarif_to_findings
 from grc.store import MemoryStore
@@ -54,7 +56,8 @@ def app_from_env() -> FastAPI:
     raise RuntimeError("set GRC_DATABASE_URL, or GRC_STORE=memory to run without a database")
 
 
-def create_app(register_path: Path | None = None, store=None) -> FastAPI:
+def create_app(register_path: Path | None = None, store=None, llm_factory=default_llm,
+               regulation_store: MemoryRegulationStore | None = None) -> FastAPI:
     register = load_register(register_path)  # checked once at start: a bad register stops the service
     store = store or MemoryStore()
     log.info("loaded %d assets (profile_version %s)", len(register["assets"]), register["profile_version"])
@@ -66,6 +69,7 @@ def create_app(register_path: Path | None = None, store=None) -> FastAPI:
 
     app = FastAPI(title="TRIAD GRC API", version="1.0.0", lifespan=lifespan)
     app.state.store = store
+    app.include_router(regulations_router(regulation_store or MemoryRegulationStore(), llm_factory))  # A-03
 
     @app.get("/healthz")
     def healthz() -> dict:
