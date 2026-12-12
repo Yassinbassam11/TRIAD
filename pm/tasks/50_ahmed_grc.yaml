@@ -109,7 +109,7 @@
   acceptance:
   - Unseen regulation produces obligations with exact quotes.
   issue: ''
-  pr: '79'
+  pr: '79, 82'
   evidence: ''
 - id: A-04
   title: Cross-framework mapping, gaps and conflicts

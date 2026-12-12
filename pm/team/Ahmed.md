@@ -215,7 +215,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 8 h |
 | Depends on | [A-02](../TASKS.md#a-02) |
 | Requirements | 419-P1, 419-V1, 419-C4, M08-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 79 |
+| GitHub issue / PR | — / 79, 82 |
 | Completion evidence | — |
 
 **Objective.** Regulation upload: clauses -> obligations (LLM) with quote check
