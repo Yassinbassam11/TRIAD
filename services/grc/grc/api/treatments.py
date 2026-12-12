@@ -14,14 +14,14 @@ from __future__ import annotations
 import hmac
 import os
 import re
-import threading
 from dataclasses import asdict, dataclass
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 
-from grc.risk.treatment import Auditor, NotAllowed, Treatment, TreatmentError, WrongState, propose, sign
+from grc.risk.treatment import Auditor, NotAllowed, TreatmentError, WrongState, propose, sign
+from grc.risk.treatment_store import MemoryTreatmentStore, Step, UnknownRisk
 
 ROLES = {"red_operator", "soc_analyst", "ciso", "admin"}  # console/roles.py (H-11)
 USER = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
@@ -62,29 +62,26 @@ class SignBody(BaseModel):
     rationale: str
 
 
-def treatments_router(risk_ids: list[str], audit: Auditor) -> APIRouter:
+def treatments_router(store: MemoryTreatmentStore, audit: Auditor) -> APIRouter:
+    """`store` is MemoryTreatmentStore or PostgresTreatmentStore: both run one change per risk at a time."""
     router = APIRouter(prefix="/internal/v1/risks", tags=["treatment"])
-    records = {rid: Treatment(rid, "assessed") for rid in risk_ids}  # every scenario has been scored (A-05)
-    lock = threading.Lock()  # read, check and write one risk at a time: two clicks cannot both sign
 
-    def change(risk_id: str, step) -> dict:
-        with lock:
-            if risk_id not in records:
-                raise HTTPException(404, f"no risk {risk_id}")
-            try:
-                records[risk_id] = step(records[risk_id])
-            except TreatmentError as error:
-                raise HTTPException(422, str(error)) from error
-            except NotAllowed as error:
-                raise HTTPException(403, str(error)) from error
-            except WrongState as error:
-                raise HTTPException(409, str(error)) from error
-            return asdict(records[risk_id])
+    def change(risk_id: str, step: Step) -> dict:
+        """Run a rule step on one risk and turn the rule errors into HTTP answers."""
+        try:
+            return asdict(store.change(risk_id, step))
+        except UnknownRisk as error:
+            raise HTTPException(404, f"no risk {risk_id}") from error
+        except TreatmentError as error:
+            raise HTTPException(422, str(error)) from error
+        except NotAllowed as error:
+            raise HTTPException(403, str(error)) from error
+        except WrongState as error:
+            raise HTTPException(409, str(error)) from error
 
     @router.get("/treatments")
     def list_treatments(_: Console) -> list[dict]:
-        with lock:
-            return [asdict(t) for t in records.values()]
+        return [asdict(t) for t in store.all()]
 
     @router.post("/{risk_id}/treatment", status_code=201)
     def post_treatment(risk_id: str, body: ProposeBody, who: Console) -> dict:

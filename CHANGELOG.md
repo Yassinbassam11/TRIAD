@@ -7,7 +7,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ### 2026-12-12 — feature — GRC risk treatment and CISO sign-off (A-08, SRS M11-01, M11-03)
 
-- `grc/risk/treatment.py` + `/internal/v1/risks/...`: every risk gets Mitigate, Transfer, Avoid or Accept; a proposal is `PENDING_CISO_APPROVAL` until the CISO role signs with a written rationale (longer for Accept), never their own proposal; others get 403. Every step is written to the audit log first (`common.audit_log` with a database).
+- `grc/risk/treatment.py` + `/internal/v1/risks/...`: every risk gets Mitigate, Transfer, Avoid or Accept; a proposal is `PENDING_CISO_APPROVAL` until the CISO role signs with a written rationale (longer for Accept), never their own proposal; others get 403. Every step is written to the audit log first (`common.audit_log` with a database). With a database the current state is kept in `grc.risk_treatments` (row lock per risk).
 
 ### 2026-12-11 — feature — GRC risk engine part 1: scenarios, plug-in interface, ISO 27005 / NIST 800-30 and OCTAVE Allegro (A-05)
 
