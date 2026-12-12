@@ -78,7 +78,7 @@ Rules:
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | Ahmed | — | P0 | 🟦 In Progress | W3 | M3 | 11 h | A-01 | — | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | Ahmed | — | P0 | ⬜ Not Started | W3-W4 | M4 | 5 h | A-05, Y-10, O-06 | — | — |
 | [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | Ahmed | — | P0 | ✅ Completed | W3 | M3 | 5 h | A-01 | — | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in service |
-| [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | Ahmed | — | P0 | ⬜ Not Started | W4 | M4 | 6 h | A-05 | — | — |
+| [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | A-05 | — | — |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | Ahmed | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | A-03 | — | — |
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | Ahmed | — | P2 | ⬜ Not Started | W5 | M5 | 3 h | A-06 | — | — |
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | Ganna | — | P0 | ⬜ Not Started | W2 | M2 | 6 h | G-01 | — | — |
@@ -1806,7 +1806,7 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | GRC |
 | Estimated effort | 6 h |

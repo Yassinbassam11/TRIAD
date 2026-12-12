@@ -16,8 +16,11 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from grc.api.treatments import treatments_router
 from grc.assets import load_register, profile_response
 from grc.intake import check_finding, check_incident, utc_now
+from grc.risk.scenarios import load_scenarios
+from grc.risk.treatment import MemoryAuditor
 from grc.sarif import SarifError, sarif_to_findings
 from grc.store import MemoryStore
 
@@ -46,15 +49,16 @@ def app_from_env() -> FastAPI:
     url = os.environ.get("GRC_DATABASE_URL")
     if url:
         from grc.pg_store import PostgresStore  # imported here so tests without psycopg still run
+        from triad_common.audit_log import AuditLog
 
-        return create_app(store=PostgresStore(url))
+        return create_app(store=PostgresStore(url), auditor=AuditLog(url))  # common.audit_log, hash chain
     if os.environ.get("GRC_STORE") == "memory":
-        log.warning("GRC_STORE=memory: findings and incidents are lost when the service stops")
+        log.warning("GRC_STORE=memory: findings, incidents and audit entries are lost when the service stops")
         return create_app(store=MemoryStore())
     raise RuntimeError("set GRC_DATABASE_URL, or GRC_STORE=memory to run without a database")
 
 
-def create_app(register_path: Path | None = None, store=None) -> FastAPI:
+def create_app(register_path: Path | None = None, store=None, auditor=None) -> FastAPI:
     register = load_register(register_path)  # checked once at start: a bad register stops the service
     store = store or MemoryStore()
     log.info("loaded %d assets (profile_version %s)", len(register["assets"]), register["profile_version"])
@@ -66,6 +70,9 @@ def create_app(register_path: Path | None = None, store=None) -> FastAPI:
 
     app = FastAPI(title="TRIAD GRC API", version="1.0.0", lifespan=lifespan)
     app.state.store = store
+    app.state.auditor = auditor or MemoryAuditor()
+    risk_ids = [s["risk_id"] for s in load_scenarios(register=register)["scenarios"]]
+    app.include_router(treatments_router(risk_ids, app.state.auditor))  # A-08 treatment + CISO sign-off
 
     @app.get("/healthz")
     def healthz() -> dict:
