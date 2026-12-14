@@ -16,6 +16,7 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from grc.api.risks import risks_router
 from grc.api.treatments import treatments_router
 from grc.assets import load_register, profile_response
 from grc.intake import check_finding, check_incident, utc_now
@@ -76,10 +77,12 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     app = FastAPI(title="TRIAD GRC API", version="1.0.0", lifespan=lifespan)
     app.state.store = store
     app.state.auditor = auditor or MemoryAuditor()
+    scenarios = load_scenarios(register=register)
     if treatment_store is None:
-        treatment_store = MemoryTreatmentStore([s["risk_id"] for s in load_scenarios(register=register)["scenarios"]])
+        treatment_store = MemoryTreatmentStore([s["risk_id"] for s in scenarios["scenarios"]])
     app.state.treatment_store = treatment_store
     app.include_router(treatments_router(treatment_store, app.state.auditor))  # A-08 treatment + CISO sign-off
+    app.include_router(risks_router(scenarios, treatment_store))  # A-10 risk register for the console
 
     @app.get("/healthz")
     def healthz() -> dict:
