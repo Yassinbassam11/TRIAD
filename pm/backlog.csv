@@ -13,7 +13,7 @@ A-11,"CNC 419 report, video, README (lead, with Ganna)",Ahmed,,P0,Not Started,M5
 A-12,Policy-to-Proof loop (stretch),Ahmed,,P2,Not Started,M5,W5,GRC,3,A-06,priority:P2;module:grc;week:W5
 A-13,Review and confirm my rows in the team SRS (Gate 1),Ahmed,,P0,Completed,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
 G-01,Local LLM serving (Ollama) + model benchmark,Ganna,,P0,Completed,M1,W1,AI-ML,7,,priority:P0;module:ai-ml;week:W1
-G-02,Mock peer services + example payloads,Ganna,,P0,In Review,M1,W1,INTEGRATION,4,Y-02,priority:P0;module:integration;week:W1
+G-02,Mock peer services + example payloads,Ganna,,P0,Completed,M1,W1,INTEGRATION,4,Y-02,priority:P0;module:integration;week:W1
 G-03,Labelled dataset from the lab (split by run),Ganna,,P0,Not Started,M3,W2-W3,AI-ML,8,O-02;H-06,priority:P0;module:ai-ml;week:W2-W3
 G-04,ML anomaly detector with SHAP explanations,Ganna,,P0,Not Started,M3,W3,AI-ML,8,G-03,priority:P0;module:ai-ml;week:W3
 G-05,"Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant",Ganna,,P0,Not Started,M4,W4,QA,6,G-04;O-03,priority:P0;module:qa;week:W4
