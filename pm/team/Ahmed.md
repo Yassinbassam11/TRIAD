@@ -254,7 +254,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 10 h |
 | Depends on | [A-03](../TASKS.md#a-03), [G-06](../TASKS.md#g-06) |
 | Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 88, 89 |
 | Completion evidence | — |
 
 **Objective.** Cross-framework mapping, gaps and conflicts
