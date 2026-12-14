@@ -4,7 +4,7 @@ A-02,"GRC API: asset profile, findings, incidents",Ahmed,,P0,In Review,M2,W1-W2,
 A-03,Regulation upload: clauses -> obligations (LLM) with quote check,Ahmed,,P0,Not Started,M2,W2,GRC,8,A-02,priority:P0;module:grc;week:W2
 A-04,"Cross-framework mapping, gaps and conflicts",Ahmed,,P0,In Progress,M3,W2-W3,GRC,10,A-03;G-06,priority:P0;module:grc;week:W2-W3
 A-05,ISRM engine: 5 pluggable methods + STRIDE / single points of failure,Ahmed,,P0,Not Started,M3,W3,GRC,11,A-01,priority:P0;module:grc;week:W3
-A-06,Live risk updates from Red findings and Blue incidents,Ahmed,,P0,Not Started,M4,W3-W4,GRC,5,A-05;Y-10;O-06,priority:P0;module:grc;week:W3-W4
+A-06,Live risk updates from Red findings and Blue incidents,Ahmed,,P0,In Progress,M4,W3-W4,GRC,5,A-05;Y-10;O-06,priority:P0;module:grc;week:W3-W4
 A-07,"BIA validator, recovery strategy, SLA audit",Ahmed,,P0,Completed,M3,W3,GRC,5,A-01,priority:P0;module:grc;week:W3
 A-08,"CISO sign-off, after-action review, breach-notification timeline",Ahmed,,P0,Not Started,M4,W4,GRC,6,A-05,priority:P0;module:grc;week:W4
 A-09,Policy hierarchy + AI model governance register,Ahmed,,P1,Not Started,M4,W4,GRC,4,A-03,priority:P1;module:grc;week:W4

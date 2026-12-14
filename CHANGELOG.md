@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — Compliance drift from verified Red findings (A-06, SRS M09-03)
+
+- `grc/mapping/drift.py`: a verified Red finding (or each verified step of a chain) flags every implemented or partial control in `controls.yaml` that lists the attacked asset (rule A, decided by Ahmed); planned controls are not flagged. One flag per control and asset with all findings behind it, plus the clauses per framework whose evidence is now in doubt. Logic only: the endpoint and console view come after #86 and #88 merge.
+
 ### 2026-12-14 — feature — GRC control catalog for cross-framework mapping (A-04 step 1, SRS M09-01)
 
 - `data/horusmart/controls.yaml`: 27 synthetic HorusMart controls (GRC estimate), each with the ISO 27001, NIST SP 800-53, PCI DSS and GDPR clause IDs it meets (IDs only, D-015; no PDPL or ISO 42001 yet). `grc/mapping/controls.py` refuses a catalog with a bad ID, unknown asset or framework, or a clause that does not exist.
