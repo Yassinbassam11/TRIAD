@@ -1656,7 +1656,7 @@ Rules:
 | Estimated effort | 10 h |
 | Depends on | [A-03](#a-03), [G-06](#g-06) |
 | Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 88, 89 |
 | Completion evidence | — |
 
 **Objective.** Cross-framework mapping, gaps and conflicts
