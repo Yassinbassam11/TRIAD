@@ -1,0 +1,61 @@
+# CNC 419 live demo: executive workflow, 5–7 min (A-11, 419-R4D)
+
+Driver: Ahmed (CISO page). Narrator: Ganna. Clock: one teammate. Video version (3–5 min): [DELIVERABLES.md](../DELIVERABLES.md) §3.
+Every step below is something the code does today. **Ready** means it ran in a test against the real GRC app;
+it has **not** been rehearsed on the Docker lab yet.
+
+## Before the panel arrives
+
+```powershell
+docker compose --profile grc up -d
+```
+
+- Console: `http://127.0.0.1:8501` (or `CONSOLE_PORT`). GRC API: `http://127.0.0.1:8003`.
+- Start from a clean GRC database, so the live risk history is empty.
+- Keep the two event files ready: `contracts/examples/valid/envelope_finding.json` (Red) and
+  `envelope_incident.json` with `residual_status` set to `contained` (Blue). Use a real Red run instead if the lab is up.
+
+## Script
+
+| Time | Do (on the CISO page, user `c.owner`) | Say | Needs |
+|---|---|---|---|
+| 0:00–0:40 | Sign in as `c.owner`; show that the Red Operator cannot open this page | One console, four roles; every action goes to the audit log first | ✅ H-11 |
+| 0:40–1:40 | **Assets and BIA** tab; switch budget medium → high | Rule 1 RTO + WRT ≤ MTD and rule 2 backup ≤ RPO are checked separately; the site is the cheapest that meets the RTO; over budget = CISO decision; the vague SLA is flagged | ✅ A-07; endpoint 🟡 #92 |
+| 1:40–2:40 | **Risk register**; switch ISO 27005 / NIST 800-30 ↔ OCTAVE Allegro | Same 8 scenarios, two methods, each shows its working; scales from Lecture 3 | 🟡 #75, #93 |
+| 2:40–3:40 | Send Red's verified finding; refresh the register | RSK-MOBILE-API-001 inherent and residual 16 → 20; "What changed and why" names the finding | 🟡 #100 |
+| 3:40–4:30 | Send Blue's incident (contained); refresh | Residual back to 16, inherent stays 20: blocked, not fixed. `open` or `failed_containment` would change nothing | 🟡 #100 |
+| 4:30–5:30 | **Sign-off queue**: `r.owner` proposes *mitigate*, then `c.owner` approves with a rationale | No treatment without a CISO signature; nobody signs their own proposal; two audit lines per decision | 🟡 #86, #92; `r.owner` needs Hamza |
+| 5:30–6:30 | **After-action review** for the Blue incident | MTTD/MTTC vs our tier targets, MTTR vs RTO and SLA; suggestions are rules, not a model; status draft | 🟡 #87, #92 |
+| 6:30–7:00 | Summary | The AI proposes, deterministic code and the CISO decide | — |
+
+Not in the live demo yet, add when built: regulation upload + mapping report with a flagged conflict (419-V1, V2),
+optimizer (419-V5), breach-notification countdown.
+
+## Sending the events (PowerShell, lab keys from `.env`)
+
+```powershell
+$red  = @{ "X-TRIAD-Key" = $env:RED_API_KEY;  "Content-Type" = "application/json" }
+$blue = @{ "X-TRIAD-Key" = $env:BLUE_API_KEY; "Content-Type" = "application/json" }
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8003/api/v1/findings -Headers $red -InFile contracts/examples/valid/envelope_finding.json
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8003/api/v1/incidents -Headers $blue -InFile incident_contained.json
+```
+
+`incident_contained.json`: a copy of `envelope_incident.json` with a new `event_id` and `"residual_status": "contained"`.
+Sending the same file twice returns `duplicate` and changes nothing: show this if the panel asks about replays.
+
+## If the panel injects something
+
+| Inject | What happens, and what to say |
+|---|---|
+| Resend the same finding | `duplicate`; risk unchanged (idempotent intake) |
+| Blue reports `failed_containment` | Residual stays high (SRS M10-04) |
+| Stop GRC | Each tab says "GRC not reachable" instead of crashing; restart and the risk history comes back (events are replayed) |
+| CISO signs own proposal | GRC refuses with 403, and the page shows why |
+| Audit log offline | The console refuses to sign: an action that cannot be audited is not carried out |
+
+## Open before rehearsal
+
+1. Merge order so all of this is on `main`: #71–#76 → #75 → #86 → #93 → #100; #87 → #92.
+2. Second CISO user `r.owner` in `console/roles.py` (asked Hamza).
+3. A BIA violation to show (the real register has none): see open question 1 in [REPORT_419.md](REPORT_419.md).
+4. One full rehearsal on the lab, timed.
