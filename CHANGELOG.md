@@ -10,6 +10,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `data/horusmart/controls.yaml`: 27 synthetic HorusMart controls (GRC estimate), each with the ISO 27001, NIST SP 800-53, PCI DSS and GDPR clause IDs it meets (IDs only, D-015; no PDPL or ISO 42001 yet). `grc/mapping/controls.py` refuses a catalog with a bad ID, unknown asset or framework, or a clause that does not exist.
 - `grc/mapping/links.py` (step 2): many-to-many obligation -> control links typed equivalent / overlapping / partially overlapping, or an obligation marked framework-specific. Each needs a rationale and a word-for-word quote (3+ words) from both sides; a broken proposal is kept in `rejected` with its reason.
 - `grc/mapping/gaps.py` (step 3): each obligation is met / partly met / not met / not reviewed, with reasons; asset gaps (a framework the asset must follow that no implemented control cites) and control gaps (419-C5: a control meets one of its assets' frameworks but not another). Today: Egypt PDPL and ISO 42001.
+- `grc/mapping/propose.py` + `report.py` (step 4): the local `grc` model proposes links per obligation (schema allows only catalog control IDs); `check_links` decides; a failed call leaves the obligation not reviewed. The Markdown mapping report shows verdicts, both quotes, the other frameworks reached through each control, refused proposals and gaps. Tested with a fake model only.
 
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
