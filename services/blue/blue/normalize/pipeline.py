@@ -7,6 +7,7 @@ only in blue.raw_events and is counted as unparsed, never guessed.
 
 from collections.abc import Callable
 
+from blue.normalize.cisco import parse_cisco_asa
 from blue.normalize.linux import parse_auditd, parse_auth, parse_syslog
 from blue.normalize.network import parse_fortigate, parse_opnsense
 from blue.normalize.windows import parse_windows
@@ -19,6 +20,7 @@ PARSERS: dict[str, Parser] = {
     "opnsense": parse_opnsense,     # filterlog, suricata and unbound share the OPNsense syslog stream
     "suricata": parse_opnsense,
     "fortigate": parse_fortigate,
+    "cisco_asa": parse_cisco_asa,   # simulated until a real ASA sends (H-04, D-008)
     "linux_auth": parse_auth,
     "linux_syslog": parse_syslog,
     "auditd": parse_auditd,

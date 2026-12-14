@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — Cisco ASA syslog parser, simulated (H-04, H-06; D-008, SRS M05-01)
+
+- `services/blue/blue/normalize/cisco.py`: Cisco ASA / FTD syslog -> normalized_event (source `cisco_asa`). ACL denies and permits (106001, 106023, 106100), built connections with the right direction (302013/302015), management and AAA logins (605004, 605005, 113015), threat detection (733100); any other message keeps its ID only.
+- Aggregator listens on 5516 UDP/TCP (tag `cisco_asa.syslog`, already planned in LAB_SETUP §7); `send_test_events.py` sends two ASA lines.
+- No Cisco device in the lab, so the parser is tested on sample lines written in the formats of Cisco's message guide (`tests/fixtures/cisco_asa/`) and is reported as **simulated**.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
