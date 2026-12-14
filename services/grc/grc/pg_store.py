@@ -37,6 +37,7 @@ INSERT INTO grc.events (event_id, event_type, object_id, source_system, envelope
 VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING
 """
 INSERT_DEAD = "INSERT INTO grc.dead_letter (path, errors, body) VALUES (%s, %s, %s)"
+SELECT_EVENTS = "SELECT envelope FROM grc.events ORDER BY received_at, event_id"
 
 
 class PostgresStore:
@@ -55,6 +56,11 @@ class PostgresStore:
                envelope["source_system"], Jsonb(envelope))
         with psycopg.connect(self.url) as conn:
             return conn.execute(INSERT_EVENT, row).rowcount == 1
+
+    def events(self) -> list[dict]:
+        """Every accepted event in the order it arrived (event_id breaks ties). Used to replay live risk."""
+        with psycopg.connect(self.url) as conn:
+            return [row[0] for row in conn.execute(SELECT_EVENTS)]
 
     def save_dead_letter(self, path: str, errors: list[str], body: object) -> None:
         with psycopg.connect(self.url) as conn:

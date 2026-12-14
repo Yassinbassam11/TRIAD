@@ -66,3 +66,32 @@ def test_postgres_store_detects_duplicates_and_keeps_dead_letter():
     retry = {**envelope, "event_id": str(uuid.uuid4())}
     assert store.save_event(retry) is False  # same finding_id, new event_id
     store.save_dead_letter("/api/v1/findings", ["<root>: test"], "{not json")
+
+
+@pytest.mark.unit
+def test_memory_store_lists_events_oldest_first():
+    store = MemoryStore()
+    first, second = example("envelope_finding"), example("envelope_incident")
+    store.save_event(first)
+    store.save_event(second)
+    store.save_event(first)                                  # a duplicate is not listed twice
+    assert [e["event_id"] for e in store.events()] == [first["event_id"], second["event_id"]]
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not os.environ.get("GRC_DATABASE_URL"), reason="needs GRC_DATABASE_URL (Postgres, grc_svc)")
+def test_postgres_store_lists_events_oldest_first():
+    """A-06 replays these on start; the order must be the order they arrived."""
+    from grc.pg_store import PostgresStore
+
+    store = PostgresStore(os.environ["GRC_DATABASE_URL"])
+    store.create_tables()
+    ids = []
+    for _ in range(2):
+        envelope = example("envelope_finding")
+        envelope["event_id"] = str(uuid.uuid4())
+        envelope["payload"]["finding_id"] = "FND-TEST-" + uuid.uuid4().hex[:8].upper()
+        assert store.save_event(envelope) is True
+        ids.append(envelope["event_id"])
+    listed = [e["event_id"] for e in store.events()]
+    assert ids[0] in listed and ids[1] in listed and listed.index(ids[0]) < listed.index(ids[1])
