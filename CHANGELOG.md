@@ -14,6 +14,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `grc/risk/live.py`: a verified Red finding (or every verified step of a chain) sets the asset's inherent and residual likelihood to 5; Blue `residual_status` contained returns residual to the estimate, remediated to 1; other statuses change nothing and Blue never raises residual. TEAM ASSUMPTION (Ahmed), not from a standard. Every change names its event.
 - GRC applies the rules to each newly accepted finding or incident (duplicates change nothing) and replays the stored events on start, so values and history survive a restart. `events()` added to both stores.
 - `GET /internal/v1/risks` now gives estimate, inherent and residual scores; `GET /internal/v1/risks/history` lists the changes, newest first.
+- Review fix (Hamza, #100): the result no longer depends on which event reaches GRC first. Each risk keeps the time of Blue's last containment (`contained_at`) or remediation (`recovered_at`); a finding verified before that time (`verified_at`, else `event_time`) raises only inherent likelihood, not residual.
 
 ### 2026-12-14 — feature — Risk register endpoint for the CISO console (A-10)
 

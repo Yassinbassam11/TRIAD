@@ -6,7 +6,7 @@ import json
 
 import pytest
 from grc.contracts import find_contracts_dir
-from grc.risk.live import apply_finding, apply_incident, finding_assets, start
+from grc.risk.live import LiveRisk, apply_finding, apply_incident, finding_assets, start
 from grc.risk.scenarios import load_scenarios
 
 pytestmark = pytest.mark.unit
@@ -109,6 +109,80 @@ def test_a_new_finding_after_remediation_raises_it_again():
     rid = risk_of("AST-MOBILE-API")
     state, _ = apply_finding(start(SCENARIOS), proven("AST-MOBILE-API"), "evt-1", AT)
     state, _ = apply_incident(state, incident("remediated"), "evt-3", AT)
-    state, changes = apply_finding(state, proven("AST-MOBILE-API"), "evt-5", AT)
+    again = {**proven("AST-MOBILE-API"), "verified_at": "2026-12-15T11:00:00.000Z"}   # verified after the fix
+    state, changes = apply_finding(state, again, "evt-5", AT)
     assert [(c.field, c.before, c.after) for c in changes] == [("residual", 1, 5)]   # inherent was already 5
     assert state[rid].residual == 5
+
+
+# Order (Hamza's review on #100): what happened first decides, not which event reached GRC first.
+# The examples: finding verified 10:02:05.480, incident contained 10:04:25.320.
+def envelope(kind: str, payload: dict, event_id: str, event_time: str) -> dict:
+    return {"event_type": f"{kind}.created", "event_id": event_id, "event_time": event_time, "payload": payload}
+
+
+FOUND = envelope("finding", proven("AST-MOBILE-API"), "evt-f", "2026-12-15T10:30:00.000Z")   # late: outbox retry
+CONTAINED = envelope("incident", incident("contained"), "evt-i", "2026-12-15T10:04:25.400Z")
+
+
+@pytest.mark.parametrize("order", [[FOUND, CONTAINED], [CONTAINED, FOUND]], ids=["finding-first", "incident-first"])
+def test_arrival_order_does_not_change_the_result(order):
+    rid = risk_of("AST-MOBILE-API")
+    live = LiveRisk(SCENARIOS)
+    live.replay(order)
+    estimate = live.state[rid].estimate
+    assert (live.state[rid].inherent, live.state[rid].residual) == (5, estimate)   # proven, but Blue contained it
+
+
+def test_finding_verified_before_the_containment_only_raises_inherent():
+    rid = risk_of("AST-MOBILE-API")
+    state, _ = apply_incident(start(SCENARIOS), incident("contained"), "evt-i", AT)
+    state, changes = apply_finding(state, proven("AST-MOBILE-API"), "evt-f", AT)
+    assert [(c.field, c.after) for c in changes] == [("inherent", 5)]
+    assert state[rid].residual == state[rid].estimate
+
+
+def test_finding_verified_after_the_containment_raises_residual_too():
+    rid = risk_of("AST-MOBILE-API")
+    state, _ = apply_incident(start(SCENARIOS), incident("contained"), "evt-i", AT)
+    later = {**proven("AST-MOBILE-API"), "verified_at": "2026-12-15T10:04:25.321Z"}   # 1 ms after containment
+    state, _ = apply_finding(state, later, "evt-f", AT)
+    assert state[rid].residual == 5
+
+
+def test_without_verified_at_the_event_time_is_used():
+    rid = risk_of("AST-MOBILE-API")
+    state, _ = apply_incident(start(SCENARIOS), incident("contained"), "evt-i", AT)
+    finding = proven("AST-MOBILE-API")
+    finding.pop("verified_at")
+    state, _ = apply_finding(state, finding, "evt-f", "2026-12-15T10:04:00.000Z")   # sent before containment
+    assert state[rid].residual == state[rid].estimate
+    state, _ = apply_finding(state, finding, "evt-g", "2026-12-15T10:05:00.000Z")   # sent after it
+    assert state[rid].residual == 5
+
+
+def test_remediation_time_is_the_recovery_time():
+    rid = risk_of("AST-MOBILE-API")
+    fixed = {**incident("remediated"), "recovered_at": "2026-12-15T12:00:00.000Z"}
+    state, _ = apply_incident(start(SCENARIOS), fixed, "evt-i", AT)
+    between = {**proven("AST-MOBILE-API"), "verified_at": "2026-12-15T11:00:00.000Z"}   # after contained_at
+    state, _ = apply_finding(state, between, "evt-f", AT)
+    assert state[rid].residual == 1                                                   # but before recovery
+
+
+def test_an_older_incident_never_moves_the_containment_time_back():
+    rid = risk_of("AST-MOBILE-API")
+    new = {**incident("contained"), "contained_at": "2026-12-15T11:00:00.000Z"}
+    state, _ = apply_incident(start(SCENARIOS), new, "evt-1", AT)
+    state, _ = apply_incident(state, incident("contained"), "evt-2", AT)               # contained 10:04, arrives late
+    between = {**proven("AST-MOBILE-API"), "verified_at": "2026-12-15T10:30:00.000Z"}
+    state, _ = apply_finding(state, between, "evt-f", AT)
+    assert state[rid].residual == state[rid].estimate
+
+
+def test_same_millisecond_counts_as_contained():
+    rid = risk_of("AST-MOBILE-API")
+    state, _ = apply_incident(start(SCENARIOS), incident("contained"), "evt-i", AT)
+    tie = {**proven("AST-MOBILE-API"), "verified_at": INCIDENT["contained_at"]}
+    state, _ = apply_finding(state, tie, "evt-f", AT)
+    assert state[rid].residual == state[rid].estimate                                # only "later" re-raises it
