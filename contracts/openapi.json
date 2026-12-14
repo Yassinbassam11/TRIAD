@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TRIAD cross-course API (API-01..API-04)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Contract between Red (CNC 418), Blue (CNC 411) and GRC (CNC 419). SRS v2.0 module M01. Bodies use the JSON Schemas in contracts/schemas (JSON Schema 2020-12; OpenAPI 3.1 uses the same dialect, so one schema file serves both). Times are UTC ISO 8601 with milliseconds and Z. Draft until the Gate 1 freeze (Y-02, DEP-01)."
   },
   "servers": [
@@ -163,6 +163,48 @@
           },
           "422": {
             "description": "Schema validation failed (malformed JSON, missing field, unverified finding). The event goes to the dead-letter list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trace/{exercise_run_id}": {
+      "get": {
+        "tags": [
+          "BONUS-3D"
+        ],
+        "operationId": "getTrace",
+        "summary": "Trace graph of one exercise run (GRC): asset -> finding -> detection -> incident -> containment -> risk update -> decision / AAR, each node with its provenance.",
+        "parameters": [
+          {
+            "name": "exercise_run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^EXR-[0-9]{8}-[A-Z0-9]{3,8}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trace graph",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/trace.schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "GRC has no finding or incident for this exercise_run_id",
             "content": {
               "application/json": {
                 "schema": {
