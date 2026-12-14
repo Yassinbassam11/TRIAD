@@ -48,6 +48,9 @@ class GrcClient:
     def risks(self, method: str) -> dict:
         return self.call("GET", "/internal/v1/risks", params={"method": method})
 
+    def risk_history(self) -> list:
+        return self.call("GET", "/internal/v1/risks/history")
+
     def treatments(self) -> list:
         return self.call("GET", "/internal/v1/risks/treatments")
 
@@ -100,11 +103,23 @@ def aar_rows(aar: dict) -> list[dict]:
 
 
 def risk_rows(data: dict) -> list[dict]:
-    """Highest score first, so the CISO reads the worst risks at the top."""
-    return [{"risk": r["risk_id"], "asset": r["asset_id"], "threat": r["threat"], "score": r["score"],
-             "level": r["level"], "state": r["state"], "treatment": r.get("treatment") or "-",
-             "approval": r.get("approval") or "-"}
-            for r in sorted(data["risks"], key=lambda r: r["score"], reverse=True)]
+    """Worst current (residual) risk first. Inherent and residual come from A-06; before A-06 only the estimate."""
+    rows = []
+    for r in data["risks"]:
+        row = {"risk": r["risk_id"], "asset": r["asset_id"], "threat": r["threat"],
+               "estimate": f"{r['score']} {r['level']}"}
+        if "residual_score" in r:
+            row["inherent"] = f"{r['inherent_score']} {r['inherent_level']}"
+            row["residual"] = f"{r['residual_score']} {r['residual_level']}"
+            row["change"] = r["residual_score"] - r["score"]   # + raised by Red, back to 0 or - after Blue
+        row.update(state=r["state"], treatment=r.get("treatment") or "-", approval=r.get("approval") or "-")
+        rows.append((r.get("residual_score", r["score"]), row))
+    return [row for _, row in sorted(rows, key=lambda pair: pair[0], reverse=True)]
+
+
+def history_rows(history: list[dict]) -> list[dict]:
+    return [{"time": h["at"], "risk": h["risk_id"], "value": h["field"], "likelihood": f"{h['before']} -> {h['after']}",
+             "because": h["reason"], "event": h["event_id"]} for h in history]
 
 
 def obligation_rows(regulation: dict) -> list[dict]:

@@ -17,6 +17,7 @@ from console.grc_client import (
     aar_rows,
     bia_rows,
     decisions_needed,
+    history_rows,
     obligation_rows,
     queue,
     risk_rows,
@@ -61,10 +62,19 @@ with risk_tab:
     try:
         risks = grc.risks(method)
         st.dataframe(risk_rows(risks), hide_index=True, width="stretch")
-        st.caption(f"Scale: {risks['scale']}. Estimates in data/horusmart/risks.yaml; updates from Red findings "
-                   "and Blue incidents come with A-06.")
+        st.caption(f"Scale: {risks['scale']}. Estimate from data/horusmart/risks.yaml. Inherent rises when Red "
+                   "verifies an attack; residual drops when Blue contains or remediates it (A-06).")
     except GrcError as error:
         show_error(error, "the risk engine (#75) and the risk register endpoint (A-10)")
+    st.subheader("What changed and why")
+    try:
+        history = grc.risk_history()
+        if history:
+            st.dataframe(history_rows(history), hide_index=True, width="stretch")
+        else:
+            st.caption("No change yet: no verified Red finding or Blue containment received.")
+    except GrcError as error:
+        show_error(error, "live risk updates (A-06)")
 
 with signoff_tab:
     try:

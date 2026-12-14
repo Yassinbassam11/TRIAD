@@ -9,7 +9,16 @@ from pathlib import Path
 import httpx
 import pytest
 from console import grc_client
-from console.grc_client import GrcClient, GrcError, bia_rows, decisions_needed, obligation_rows, queue, risk_rows
+from console.grc_client import (
+    GrcClient,
+    GrcError,
+    bia_rows,
+    decisions_needed,
+    history_rows,
+    obligation_rows,
+    queue,
+    risk_rows,
+)
 from streamlit.testing.v1 import AppTest
 
 pytestmark = pytest.mark.unit
@@ -110,7 +119,7 @@ PROPOSED = {"risk_id": "RSK-SHOP-WEB-001", "state": "treatment_proposed", "treat
             "proposed_at": "2026-12-14T10:00:00Z", "signed_by": None, "signed_at": None, "rationale": None}
 
 
-FAKE = {"risks": None}  # answers of endpoints from other PRs that a test may switch on
+FAKE = {"risks": None, "history": None}  # answers of endpoints from other PRs that a test may switch on
 
 
 @pytest.fixture
@@ -128,6 +137,10 @@ def fake_grc(monkeypatch):
         calls.append((method, path, kwargs.get("json")))
         if path == "/internal/v1/risks/treatments":
             return [PROPOSED]
+        if path == "/internal/v1/risks/history":  # missing unless the test sets FAKE["history"]
+            if FAKE["history"] is None:
+                raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
+            return FAKE["history"]
         if path == "/internal/v1/risks":  # missing unless the test sets FAKE["risks"]
             if FAKE["risks"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
@@ -198,3 +211,36 @@ def test_page_lists_risks_worst_first(fake_grc, monkeypatch):
     table = next(d.value for d in app.dataframe if "risk" in d.value.columns)
     assert list(table["risk"]) == ["RSK-HIGH", "RSK-LOW"] and list(table["approval"]) == ["PENDING_CISO_APPROVAL", "-"]
     assert any("0-25" in c.value for c in app.caption)
+
+
+LIVE = {"method": "iso27005_nist80030", "scale": "0-25", "source": "Lec. 3", "risks": [
+    {"risk_id": "RSK-A", "asset_id": "AST-A", "threat": "t", "score": 12, "level": "High", "state": "assessed",
+     "inherent_score": 20, "inherent_level": "Extreme", "residual_score": 12, "residual_level": "High"},
+    {"risk_id": "RSK-B", "asset_id": "AST-B", "threat": "t", "score": 9, "level": "Medium", "state": "assessed",
+     "inherent_score": 15, "inherent_level": "High", "residual_score": 15, "residual_level": "High"}]}
+HISTORY = [{"risk_id": "RSK-B", "field": "residual", "before": 3, "after": 5, "reason": "verified Red finding FND-1",
+            "source": "finding", "source_id": "FND-1", "event_id": "evt-1", "at": "2026-12-15T10:02:05Z"}]
+
+
+def test_live_rows_sort_by_residual_and_show_the_change():
+    rows = risk_rows(LIVE)
+    assert [r["risk"] for r in rows] == ["RSK-B", "RSK-A"]          # RSK-B is worse now, though its estimate is lower
+    assert (rows[0]["inherent"], rows[0]["residual"], rows[0]["change"]) == ("15 High", "15 High", 6)
+    assert rows[1]["change"] == 0                                    # contained: back to the estimate
+    assert history_rows(HISTORY)[0]["likelihood"] == "3 -> 5" and history_rows(HISTORY)[0]["event"] == "evt-1"
+
+
+def test_page_shows_live_risk_and_why_it_changed(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "risks", LIVE)
+    monkeypatch.setitem(FAKE, "history", HISTORY)
+    app = open_ciso_page()
+    tables = [d.value for d in app.dataframe]
+    register = next(t for t in tables if "residual" in t.columns)
+    assert list(register["risk"]) == ["RSK-B", "RSK-A"]
+    why = next(t for t in tables if "because" in t.columns)
+    assert list(why["because"]) == ["verified Red finding FND-1"]
+
+
+def test_page_says_when_live_risk_is_not_deployed(fake_grc):
+    app = open_ciso_page()
+    assert any("waiting for live risk updates (A-06)" in i.value for i in app.info)
