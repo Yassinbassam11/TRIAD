@@ -9,7 +9,7 @@ pytest.importorskip("fastapi")
 from grc.api.app import create_app  # noqa: E402
 from grc.contracts import find_contracts_dir  # noqa: E402
 
-GRC_TAGS = {"API-01", "API-03", "API-04"}  # GRC's endpoints in CONTRACTS.md section 2; approvals is Blue's
+GRC_TAGS = {"API-01", "API-03", "API-04", "GRC"}  # GRC's endpoints in CONTRACTS.md section 2; approvals is Blue's
 METHODS = {"get", "post", "put", "patch", "delete"}
 
 
@@ -25,9 +25,9 @@ OURS = operations(create_app().openapi())
 
 
 @pytest.mark.contract
-def test_contract_lists_the_three_grc_endpoints():
+def test_contract_lists_the_four_grc_endpoints():
     assert set(CONTRACT_GRC) == {("GET", "/api/v1/assets/profile"), ("POST", "/api/v1/findings"),
-                                 ("POST", "/api/v1/incidents")}
+                                 ("POST", "/api/v1/incidents"), ("GET", "/api/v1/trace/{exercise_run_id}")}
 
 
 @pytest.mark.contract
