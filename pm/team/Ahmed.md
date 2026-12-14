@@ -333,7 +333,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 5 h |
 | Depends on | [A-05](../TASKS.md#a-05), [Y-10](../TASKS.md#y-10), [O-06](../TASKS.md#o-06) |
 | Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B, M10-03, M10-04, M09-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 100, 101 |
 | Completion evidence | — |
 
 **Objective.** Live risk updates from Red findings and Blue incidents
