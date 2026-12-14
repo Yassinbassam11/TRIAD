@@ -15,9 +15,11 @@ from console.grc_client import (
     bia_rows,
     decisions_needed,
     history_rows,
+    link_rows,
     obligation_rows,
     queue,
     risk_rows,
+    trace_rows,
 )
 from streamlit.testing.v1 import AppTest
 
@@ -119,7 +121,7 @@ PROPOSED = {"risk_id": "RSK-SHOP-WEB-001", "state": "treatment_proposed", "treat
             "proposed_at": "2026-12-14T10:00:00Z", "signed_by": None, "signed_at": None, "rationale": None}
 
 
-FAKE = {"risks": None, "history": None}  # answers of endpoints from other PRs that a test may switch on
+FAKE = {"risks": None, "history": None, "trace": None}  # answers of endpoints from other PRs that a test may switch on
 
 
 @pytest.fixture
@@ -137,6 +139,10 @@ def fake_grc(monkeypatch):
         calls.append((method, path, kwargs.get("json")))
         if path == "/internal/v1/risks/treatments":
             return [PROPOSED]
+        if path.startswith("/api/v1/trace/"):  # missing unless the test sets FAKE["trace"]
+            if FAKE["trace"] is None:
+                raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
+            return FAKE["trace"]
         if path == "/internal/v1/risks/history":  # missing unless the test sets FAKE["history"]
             if FAKE["history"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
@@ -244,3 +250,38 @@ def test_page_shows_live_risk_and_why_it_changed(fake_grc, monkeypatch):
 def test_page_says_when_live_risk_is_not_deployed(fake_grc):
     app = open_ciso_page()
     assert any("waiting for live risk updates (A-06)" in i.value for i in app.info)
+
+
+GRAPH = {"exercise_run_id": "EXR-20261215-001", "generated_at": "2026-12-15T10:30:00.000Z", "nodes": [
+    {"id": "RU-1", "kind": "risk_update", "label": "inherent 4 -> 5", "provenance": "deterministic",
+     "source_system": "grc", "time": "2026-12-15T10:02:05.500Z"},
+    {"id": "FND-1", "kind": "finding", "label": "BOLA", "provenance": "verified", "source_system": "red",
+     "time": "2026-12-15T10:02:05.480Z", "evidence_refs": ["evidence/req.txt", "evidence/resp.txt"]},
+    {"id": "DET-1", "kind": "detection", "label": "LLM thinks it is BOLA", "provenance": "ai_generated",
+     "source_system": "blue"},
+    {"id": "DEC-1", "kind": "decision", "label": "mitigate approved by c.owner", "provenance": "human_approved",
+     "source_system": "grc"}],
+    "links": [{"from": "RU-1", "to": "FND-1", "relation": "caused_by"}]}
+
+
+def test_trace_rows_follow_the_chain_and_spell_out_who_concluded():
+    rows = trace_rows(GRAPH)
+    assert [r["step"] for r in rows] == ["finding", "detection", "risk_update", "decision"]
+    assert [r["concluded by"] for r in rows] == ["Verified observation", "AI conclusion (not checked)",
+                                                 "Rule (deterministic)", "Human decision"]
+    assert rows[0]["evidence"] == "evidence/req.txt, evidence/resp.txt"
+    assert link_rows(GRAPH) == [{"from": "RU-1", "relation": "caused_by", "to": "FND-1"}]
+
+
+def test_page_shows_the_trace_of_a_run(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "trace", GRAPH)
+    app = open_ciso_page()
+    app.text_input(key="trace_run").input("EXR-20261215-001").run()
+    table = next(d.value for d in app.dataframe if "concluded by" in d.value.columns)
+    assert "AI conclusion (not checked)" in list(table["concluded by"])
+
+
+def test_page_says_when_the_trace_is_not_deployed(fake_grc):
+    app = open_ciso_page()
+    app.text_input(key="trace_run").input("EXR-20261215-001").run()
+    assert any("waiting for the trace endpoint (BONUS-3D)" in i.value for i in app.info)

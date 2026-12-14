@@ -18,9 +18,11 @@ from console.grc_client import (
     bia_rows,
     decisions_needed,
     history_rows,
+    link_rows,
     obligation_rows,
     queue,
     risk_rows,
+    trace_rows,
 )
 
 user, role = require("ciso")
@@ -36,8 +38,8 @@ def show_error(error: GrcError, waiting_for: str) -> None:
         st.warning(str(error))
 
 
-assets_tab, risk_tab, signoff_tab, aar_tab, reg_tab, optimizer_tab = st.tabs(
-    ["Assets and BIA", "Risk register", "Sign-off queue", "After-action review", "Regulations", "Optimizer"])
+assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, reg_tab, optimizer_tab = st.tabs(
+    ["Assets and BIA", "Risk register", "Sign-off queue", "After-action review", "Trace", "Regulations", "Optimizer"])
 
 with assets_tab:
     budget = st.radio("Recovery budget", ["low", "medium", "high"], index=1, horizontal=True)
@@ -130,6 +132,19 @@ with aar_tab:
                 st.markdown(f"- **{s['text']}**: {s['reason']}")
         except GrcError as error:
             show_error(error, "the after-action review (#87)")
+
+with trace_tab:
+    run_id = st.text_input("Exercise run ID", placeholder="EXR-20261215-001", key="trace_run")
+    if run_id:
+        try:
+            graph = grc.trace(run_id.strip())
+            st.dataframe(trace_rows(graph), hide_index=True, width="stretch")
+            st.caption("Concluded by: verified observation (Red proof), rule, AI conclusion (not checked) or human "
+                       "decision, as each producer labelled it (BONUS-3D).")
+            with st.expander("Links"):
+                st.dataframe(link_rows(graph), hide_index=True, width="stretch")
+        except GrcError as error:
+            show_error(error, "the trace endpoint (BONUS-3D)")
 
 with reg_tab:
     code = st.text_input("Regulation code", placeholder="GDPR")

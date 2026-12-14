@@ -64,6 +64,9 @@ class GrcClient:
     def aar(self, incident_id: str) -> dict:
         return self.call("GET", f"/internal/v1/incidents/{incident_id}/aar")
 
+    def trace(self, run_id: str) -> dict:
+        return self.call("GET", f"/api/v1/trace/{run_id}")
+
     def regulation(self, code: str) -> dict:
         return self.call("GET", f"/internal/v1/regulations/{code}")
 
@@ -126,3 +129,21 @@ def obligation_rows(regulation: dict) -> list[dict]:
     return [{"obligation": o["obligation_id"], "clause": o["clause_id"], "actor": o["actor"],
              "quote (checked word for word)": o["quote"], "restated by model (not checked)": o["obligation"],
              "by": o["extracted_by"]} for o in regulation.get("obligations", [])]
+
+
+WHO = {"verified": "Verified observation", "deterministic": "Rule (deterministic)",
+       "ai_generated": "AI conclusion (not checked)", "human_approved": "Human decision"}
+ORDER = ("asset", "finding", "detection", "incident", "containment", "risk", "risk_update", "decision", "aar")
+
+
+def trace_rows(graph: dict) -> list[dict]:
+    """One row per node, in the order of the chain (BONUS-3D): who concluded it is spelled out, not a code."""
+    nodes = sorted(graph["nodes"], key=lambda n: (ORDER.index(n["kind"]) if n["kind"] in ORDER else 99,
+                                                  n.get("time") or ""))
+    return [{"step": n["kind"], "what": n["label"], "concluded by": WHO.get(n["provenance"], n["provenance"]),
+             "from": n["source_system"], "time": n.get("time", ""), "evidence": ", ".join(n.get("evidence_refs", [])),
+             "id": n["id"]} for n in nodes]
+
+
+def link_rows(graph: dict) -> list[dict]:
+    return [{"from": lk["from"], "relation": lk["relation"], "to": lk["to"]} for lk in graph["links"]]
