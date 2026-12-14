@@ -19,7 +19,7 @@
 | `GET /api/v1/assets/profile` (`?asset_id=` optional) | GRC | `asset_profile_response` | 200 |
 | `POST /api/v1/findings` | GRC **and** Blue | envelope(`finding.verified` / `finding.updated`) or bare `finding` | 202 accepted · 202 duplicate · 422 invalid (dead-lettered) |
 | `POST /api/v1/incidents` | GRC | envelope(`incident.opened` / `incident.updated`) or bare `incident` | 202 · 422 |
-| `GET /api/v1/trace/{exercise_run_id}` | GRC | trace graph (nodes + links + provenance) | 200 · 404 |
+| `GET /api/v1/trace/{exercise_run_id}` | GRC | `trace` (nodes + links + provenance) | 200 · 404 |
 | `GET /api/v1/audit/verify` | GRC | `{ok, broken_at}` | 200 |
 | `POST /api/v1/approvals/{decision_id}` | Blue | `{approver, decision, comment}` | 200 · 403 |
 
@@ -100,3 +100,4 @@ Normalized events use Elastic Common Schema names. Minimum fields:
 | 0.2.0-draft | 2026-11-30 | Incident: non-empty explanation arrays, UTC timestamp pattern, approval rules + `decision_id`, optional `gate` and `related_technique_ids`, `false_positive` status (Blue review for Y-02 / O-01, see `reviews/O-01_blue_review.md`) |
 | 1.0.0 | 2026-12-10 | Contracts v1 frozen (D-025): all schemas in `contracts/schemas/` and `contracts/openapi.json` set to 1.0.0, no field changes |
 | 1.0.0 | 2026-12-11 | Example only, no schema change: `valid/asset_profiles.json` AST-LNX-APP01 now passes both BIA rules (`rto_minutes` 300 -> 240, `backup_interval_minutes` 60 -> 30); a GRC contract test checks that valid asset examples pass BIA |
+| 1.1.0 | 2026-12-15 | New `trace.schema.json` (1.0.0) for the already-listed `GET /api/v1/trace/{exercise_run_id}`, and the path in `openapi.json`: nodes (asset, finding, detection, incident, containment, risk, risk_update, decision, aar) each with `provenance` and `source_system`; links with a fixed `relation` list. Additive: no existing field changes (BONUS-3D, A-10) |

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://triad.local/contracts/trace.schema.json",
+  "title": "GET /api/v1/trace/{exercise_run_id} response",
+  "description": "Trace graph of one exercise run (BONUS-3D, ARCHITECTURE.md 5.3): asset -> finding -> detection -> incident -> containment -> risk update -> decision / AAR. Every node says who concluded it (provenance), so AI conclusions, verified observations, deterministic rules and human decisions can be told apart.",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["exercise_run_id", "generated_at", "nodes", "links"],
+  "additionalProperties": true,
+  "properties": {
+    "exercise_run_id": {
+      "type": "string",
+      "pattern": "^EXR-[0-9]{8}-[A-Z0-9]{3,8}$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
+      "description": "UTC ISO 8601 with milliseconds and Z, e.g. 2026-12-15T10:02:03.120Z"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/node"}
+    },
+    "links": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/link"}
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["id", "kind", "label", "provenance", "source_system"],
+      "additionalProperties": true,
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "description": "Unique in this graph, e.g. the finding_id, incident_id or risk_id"},
+        "kind": {
+          "type": "string",
+          "enum": ["asset", "finding", "detection", "incident", "containment", "risk", "risk_update", "decision", "aar"]
+        },
+        "label": {"type": "string", "minLength": 1, "description": "Short text for people"},
+        "provenance": {
+          "type": "string",
+          "enum": ["ai_generated", "deterministic", "verified", "human_approved"],
+          "description": "Same values as the envelope (CONTRACTS.md section 3)"
+        },
+        "source_system": {"type": "string", "enum": ["red", "blue", "grc", "mock", "external"]},
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it happened (producer clock), UTC ISO 8601 with milliseconds and Z"
+        },
+        "source_event_id": {"type": "string", "description": "event_id of the envelope this node comes from"},
+        "evidence_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "details": {"type": "object", "additionalProperties": true}
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["from", "to", "relation"],
+      "additionalProperties": true,
+      "properties": {
+        "from": {"type": "string", "minLength": 1},
+        "to": {"type": "string", "minLength": 1},
+        "relation": {
+          "type": "string",
+          "enum": ["targets", "detected", "raised", "contains", "on_asset", "changes", "caused_by", "decides", "reviews"],
+          "description": "finding targets asset; detection detected finding; detection raised incident; containment contains incident; risk on_asset asset; risk_update changes risk; risk_update caused_by finding or incident; decision decides risk; aar reviews incident"
+        },
+        "source_event_id": {"type": "string"}
+      }
+    }
+  }
+}

@@ -23,6 +23,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `data/horusmart/risks.yaml`: 8 synthetic risk scenarios (one per asset), likelihood and impact 0-5 in the five OCTAVE impact areas (CNC 419 Lec. 3 scales); `grc/risk/scenarios.py` checks them.
 - `grc/risk/methods/`: one `RiskScore` shape (score, scale, level, steps, source) and `METHODS` by name; `iso27005_nist80030` (likelihood x worst impact, slide 17 matrix) and `octave_allegro` (sum of area priority x Low/Moderate/High).
+### 2026-12-15 — contract — Trace graph schema for GET /api/v1/trace/{exercise_run_id} (BONUS-3D, A-10)
+
+- New `contracts/schemas/trace.schema.json` (1.0.0) and the path in `openapi.json` (1.0.0 -> 1.1.0) for the endpoint CONTRACTS.md already lists: nodes (asset, finding, detection, incident, containment, risk, risk_update, decision, aar), each with `provenance` and `source_system`, and links with a fixed `relation` list. One valid and three invalid examples. Additive only: no existing field changes. Needs Red, Blue and GRC owner approval (`contract-change`).
 
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
