@@ -92,3 +92,11 @@ def test_only_the_console_key_may_read(client, key, code):
 def test_no_console_key_configured_is_500(client, monkeypatch):
     monkeypatch.delenv("GRC_API_KEY")
     assert client.get(AAR_URL, headers=CONSOLE).status_code == 500
+
+
+@pytest.mark.unit
+def test_open_incident_is_409_not_ready(client):
+    post(client, update("2a6c8e0b-4d1f-4e3a-9b5c-6d8f0a2c4e57", "2026-12-15T10:07:00.000Z",
+                        status="triaged", residual_status="open", containment_action="none"))
+    response = client.get(AAR_URL, headers=CONSOLE)
+    assert response.status_code == 409 and "still open" in response.json()["detail"]

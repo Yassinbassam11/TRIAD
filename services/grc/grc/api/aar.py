@@ -13,7 +13,7 @@ from dataclasses import asdict
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 
-from grc.aar import AarError, build_aar
+from grc.aar import AarError, AarNotReady, build_aar
 
 log = logging.getLogger("grc.api")
 
@@ -44,6 +44,8 @@ def aar_router(store, register: dict, targets: dict, slas: list[dict]) -> APIRou
             aar = build_aar(incident, register, targets, slas)
         except AarError as error:  # e.g. Blue sent a target_asset that is not in our register
             raise HTTPException(422, str(error)) from error
+        except AarNotReady as error:  # still open: nothing to review yet
+            raise HTTPException(409, str(error)) from error
         log.info("AAR %s: %s", incident_id, ", ".join(f"{c.metric}/{c.basis}={c.verdict}" for c in aar.checks))
         return asdict(aar)
 

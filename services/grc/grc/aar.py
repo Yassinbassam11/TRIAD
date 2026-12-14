@@ -7,6 +7,11 @@ Input: one incident payload (contracts/schemas/incident.schema.json), the asset 
     restore time of every SLA that covers the asset (A-07 check_mttr). Verdict met | missed | not_yet;
   - policy-update suggestions, each from a fixed rule with its reason;
   - status "draft": an AAR is an artifact a human approves (CONVENTIONS.md section 5).
+Two cases change this (review by Hamza on #87):
+  - false positive (status or residual_status): there was no real attack, so detection and recovery times mean
+    nothing. No checks; one suggestion: tune the rule that fired.
+  - not finished yet (residual_status "open" and status not recovered / closed): Blue may simply not have acted,
+    so there is nothing to review yet. build_aar raises AarNotReady (the API answers 409).
 """
 from __future__ import annotations
 
@@ -26,6 +31,13 @@ SLA_VERDICT = {"met": "met", "breached": "missed", "not_recovered": "not_yet"}  
 
 class AarError(ValueError):
     """The incident or the targets cannot be used (unknown asset, bad targets file)."""
+
+
+class AarNotReady(Exception):
+    """The incident is still open: no AAR until Blue reports an outcome."""
+
+
+FINISHED = ("recovered", "closed")
 
 
 @dataclass(frozen=True)
@@ -98,6 +110,15 @@ def build_aar(incident: dict, register: dict, targets: dict[int, dict], slas: li
     if asset is None:
         raise AarError(f"{incident['incident_id']}: target_asset {asset_id} is not in the asset register")
     tier, technique = asset["criticality_tier"], incident["mitre_technique_id"]
+    timeline = [(label, incident[key]) for key, label in TIMELINE if incident.get(key)]
+    if "false_positive" in (incident.get("status"), incident["residual_status"]):
+        rule = (incident.get("explanation") or {}).get("rule_id")
+        return Aar(incident["incident_id"], asset_id, tier, technique, timeline, [],
+                   [Suggestion(f"Tune the detection rule that fired{f' ({rule})' if rule else ''}",
+                               "Blue marked it a false positive: no real attack, so no response times to judge")])
+    if incident["residual_status"] == "open" and incident.get("status") not in FINISHED:
+        raise AarNotReady(f"{incident['incident_id']} is still open (status {incident.get('status')}): "
+                          "the AAR is made once Blue reports an outcome")
     goal = targets[tier]
     mttd, mttc, mttr = (minutes(incident[k]) for k in ("mttd_sec", "mttc_sec", "mttr_sec"))
 
@@ -111,7 +132,6 @@ def build_aar(incident: dict, register: dict, targets: dict[int, dict], slas: li
             checks.append(Check("MTTR", "sla", f"{sla['sla_id']} restore time", mttr, sla["restore_minutes"],
                                 SLA_VERDICT[result.status]))
 
-    timeline = [(label, incident[key]) for key, label in TIMELINE if incident.get(key)]
     return Aar(incident["incident_id"], asset_id, tier, technique, timeline, checks,
                suggest(incident, checks, technique, asset_id))
 
