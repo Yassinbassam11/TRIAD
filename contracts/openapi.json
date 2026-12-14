@@ -26,6 +26,10 @@
       "name": "API-04"
     },
     {
+      "name": "GRC",
+      "description": "GRC endpoints outside API-01..04: the trace graph of a run (BONUS-3D)"
+    },
+    {
       "name": "Blue"
     }
   ],
@@ -177,7 +181,7 @@
     "/api/v1/trace/{exercise_run_id}": {
       "get": {
         "tags": [
-          "BONUS-3D"
+          "GRC"
         ],
         "operationId": "getTrace",
         "summary": "Trace graph of one exercise run (GRC): asset -> finding -> detection -> incident -> containment -> risk update -> decision / AAR, each node with its provenance.",
