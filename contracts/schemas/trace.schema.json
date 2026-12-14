@@ -65,7 +65,7 @@
         "relation": {
           "type": "string",
           "enum": ["targets", "detected", "raised", "contains", "on_asset", "changes", "caused_by", "decides", "reviews"],
-          "description": "finding targets asset; detection detected finding; detection raised incident; containment contains incident; risk on_asset asset; risk_update changes risk; risk_update caused_by finding or incident; decision decides risk; aar reviews incident"
+          "description": "finding or incident targets asset; detection detected finding; detection raised incident; containment contains incident; risk on_asset asset; risk_update changes risk; risk_update caused_by finding or incident; decision decides risk; aar reviews incident"
         },
         "source_event_id": {"type": "string"}
       }
