@@ -9,6 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `data/horusmart/control_tests.yaml` (GRC estimate): how Red can try to break a control; first plan CTL-ACC-03 (object-level authorisation) on AST-MOBILE-API, CWE-639 / T1190, the BOLA of the demo.
 - `grc/proof.py`: `load_plans` refuses unknown controls, assets the control does not cover, bad CWE/technique IDs and duplicates; `build_request` gives a `proposed` test request (Red runs it only after a human approves) and refuses planned controls (a gap, not a test).
+- `proof_status` (step 2): walks the matching stored events in time order: Red verified finding -> failed; Blue remediated -> fixed, waiting for retest; Blue's `virtual_patch_validation` replay of that PoC blocked -> proven (not blocked -> failed); Red rejected retest after the fix -> proven. Each step keeps its evidence refs. Contained is not a fix; a rejected attempt with no fix since the attack proves nothing.
 
 ### 2026-12-14 — feature — GRC control catalog for cross-framework mapping (A-04 step 1, SRS M09-01)
 
