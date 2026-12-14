@@ -24,7 +24,7 @@ run on the EVE host), so the lab and the Compose services meet over a cable:
 ```
  Hamza's laptop (services host)              Omar's laptop (EVE host)
  Ethernet  10.10.99.10/24  ── cable ──  Ethernet (no IP for Windows)
- Docker: postgres, blue-api, fluent-bit,           │ VMware VMnet2, bridged to this Ethernet only
+ Docker: postgres, blue-api, fluent-bit,           │ VMware bridged NIC, Ethernet only (section 3.2)
  normalizer, grc-api, console                      │
                                               EVE VM eth1 = pnet1 = EVE "Cloud1"
                                                    │
@@ -46,10 +46,20 @@ run on the EVE host), so the lab and the Compose services meet over a cable:
 
 1. **Windows:** in the Ethernet adapter's properties, untick IPv4 and IPv6 (keep "VMware Bridge Protocol"). Windows
    itself then has no address in the lab, only the bridge.
-2. **VMware → Edit → Virtual Network Editor → Change Settings:** add `VMnet2`, type **Bridged**, bridged to the
-   Realtek/Intel *Ethernet* adapter by name (not "Automatic").
-3. **EVE VM settings** (VM powered off): add a second network adapter on `Custom: VMnet2`. Start the VM.
-   In the EVE shell, `ip link show eth1` must show the new NIC; `brctl show pnet1` must list `eth1`.
+2. **Second network adapter of the EVE VM, bridged to the Ethernet card only** (VM powered off). The first adapter
+   (NAT, EVE's web page) stays as it is. Which steps depend on the VMware edition:
+   - **VMware Workstation Player** (no Virtual Network Editor; Omar's laptop): VM → Settings → Add → Network Adapter.
+     Select it → **Bridged**, untick "Replicate physical network connection state" → **Configure Adapters** → tick
+     **only** the Ethernet card (untick Wi-Fi, VirtualBox, VPN and any other adapter) → OK.
+   - **VMware Workstation Pro**: Edit → Virtual Network Editor → Change Settings → add `VMnet2`, type **Bridged**,
+     bridged to the Ethernet card by name (not "Automatic"); then VM → Settings → Add → Network Adapter →
+     `Custom: VMnet2`.
+
+   Either way the result is the same: the EVE VM's second NIC sits on the Ethernet wire and nowhere else. In Player,
+   "Configure Adapters" sets the list for bridged networking on this laptop, so another bridged VM there would also
+   use only the Ethernet card. With Wi-Fi unticked the bridge never falls back to Wi-Fi, even when the cable is out.
+3. **Start the EVE VM and check:** in the EVE shell, `ip link show eth1` must show the new NIC; `brctl show pnet1`
+   must list `eth1`.
 4. **EVE lab `TRIAD-Blue`:** stop OPNsense (and FortiGate, if built). Edit network `lab-mgmt` → type **Cloud1**
    (keep the name). Start the nodes again (EVE applies link changes only after a node restart, LAB_TOPOLOGY §3.6).
 5. **OPNsense → Firewall → Rules → OPT3** (today OPT3 has no rule, so everything from lab-mgmt is dropped). Add, in
