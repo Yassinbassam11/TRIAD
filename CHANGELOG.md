@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — HorusMart policy hierarchy (A-09 part 2, SRS M08-03)
+
+- `data/horusmart/policy.yaml` (our wording) + `grc/governance/policies.py`: Executive Policy POL-ISMS-01 -> 13 control standards (one per control domain) -> 27 SOPs (one per control, fixed template). Each item names its parent; `trace()` goes from an SOP up to the policy and down to framework clauses. Draft until the CISO approves. Output `docs/grc/POLICY_HIERARCHY.md`; a test fails if it is out of date or edited by hand.
+
 ### 2026-12-14 — feature — GRC control catalog for cross-framework mapping (A-04 step 1, SRS M09-01)
 
 - `data/horusmart/controls.yaml`: 27 synthetic HorusMart controls (GRC estimate), each with the ISO 27001, NIST SP 800-53, PCI DSS and GDPR clause IDs it meets (IDs only, D-015; no PDPL or ISO 42001 yet). `grc/mapping/controls.py` refuses a catalog with a bad ID, unknown asset or framework, or a clause that does not exist.
