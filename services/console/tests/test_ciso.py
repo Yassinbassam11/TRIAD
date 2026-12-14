@@ -110,6 +110,9 @@ PROPOSED = {"risk_id": "RSK-SHOP-WEB-001", "state": "treatment_proposed", "treat
             "proposed_at": "2026-12-14T10:00:00Z", "signed_by": None, "signed_at": None, "rationale": None}
 
 
+FAKE = {"risks": None}  # answers of endpoints from other PRs that a test may switch on
+
+
 @pytest.fixture
 def fake_grc(monkeypatch):
     """Real GRC for the BIA; a proposed treatment for the queue; 'Not Found' for routes from other PRs."""
@@ -125,6 +128,10 @@ def fake_grc(monkeypatch):
         calls.append((method, path, kwargs.get("json")))
         if path == "/internal/v1/risks/treatments":
             return [PROPOSED]
+        if path == "/internal/v1/risks":  # missing unless the test sets FAKE["risks"]
+            if FAKE["risks"] is None:
+                raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
+            return FAKE["risks"]
         if path.endswith("/signoff"):
             return {**PROPOSED, "state": "treatment_approved"}
         response = real.request(method, path, headers={"X-TRIAD-Key": "console-key"}, **kwargs)
@@ -136,6 +143,12 @@ def fake_grc(monkeypatch):
 
     monkeypatch.setattr(grc_client.GrcClient, "call", call)
     return calls
+
+
+RISKS = {"method": "iso27005_nist80030", "scale": "0-25 (likelihood x impact)", "source": "Lec. 3", "risks": [
+    {"risk_id": "RSK-LOW", "asset_id": "AST-A", "threat": "t", "score": 4, "level": "Low", "state": "assessed"},
+    {"risk_id": "RSK-HIGH", "asset_id": "AST-B", "threat": "t", "score": 20, "level": "Extreme",
+     "state": "treatment_proposed", "treatment": "mitigate", "approval": "PENDING_CISO_APPROVAL"}]}
 
 
 def open_ciso_page() -> AppTest:
@@ -177,3 +190,11 @@ def test_signoff_goes_to_grc_after_the_audit_entry(fake_grc, monkeypatch):
     method, path, body = next(c for c in fake_grc if c[1].endswith("/signoff"))
     assert body == {"decision": "approve", "rationale": "Plan fixes the injection; checked by Red retest"}
     assert any("approved" in s.value for s in app.success)
+
+
+def test_page_lists_risks_worst_first(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "risks", RISKS)
+    app = open_ciso_page()
+    table = next(d.value for d in app.dataframe if "risk" in d.value.columns)
+    assert list(table["risk"]) == ["RSK-HIGH", "RSK-LOW"] and list(table["approval"]) == ["PENDING_CISO_APPROVAL", "-"]
+    assert any("0-25" in c.value for c in app.caption)

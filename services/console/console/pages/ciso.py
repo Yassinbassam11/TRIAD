@@ -42,7 +42,7 @@ with assets_tab:
     budget = st.radio("Recovery budget", ["low", "medium", "high"], index=1, horizontal=True)
     try:
         bia = grc.bia(budget)
-        st.dataframe(bia_rows(bia), hide_index=True, use_container_width=True)
+        st.dataframe(bia_rows(bia), hide_index=True, width="stretch")
         st.caption("Minutes. BIA rules: RTO + WRT <= MTD, backup interval <= RPO (A-07). Site = cheapest that "
                    "meets the RTO; over budget means the CISO must approve more budget or a longer RTO.")
         for line in decisions_needed(bia):
@@ -60,7 +60,7 @@ with risk_tab:
     method = st.selectbox("Method", ["iso27005_nist80030", "octave_allegro"])
     try:
         risks = grc.risks(method)
-        st.dataframe(risk_rows(risks), hide_index=True, use_container_width=True)
+        st.dataframe(risk_rows(risks), hide_index=True, width="stretch")
         st.caption(f"Scale: {risks['scale']}. Estimates in data/horusmart/risks.yaml; updates from Red findings "
                    "and Blue incidents come with A-06.")
     except GrcError as error:
@@ -106,14 +106,14 @@ with signoff_tab:
 
         st.subheader(f"Decided ({len(groups['decided'])})")
         st.dataframe([{k: t[k] for k in ("risk_id", "treatment", "approval", "signed_by", "signed_at", "rationale")}
-                      for t in groups["decided"]], hide_index=True, use_container_width=True)
+                      for t in groups["decided"]], hide_index=True, width="stretch")
 
 with aar_tab:
     incident_id = st.text_input("Blue incident ID", placeholder="INC-...")
     if incident_id:
         try:
             aar = grc.aar(incident_id.strip())
-            st.dataframe(aar_rows(aar), hide_index=True, use_container_width=True)
+            st.dataframe(aar_rows(aar), hide_index=True, width="stretch")
             st.caption(f"{aar['asset_id']} (tier {aar['tier']}) · {aar['technique']} · {aar['status']}, "
                        f"{aar['provenance']}: rules only, no model")
             for s in aar["suggestions"]:
@@ -128,7 +128,7 @@ with reg_tab:
             regulation = grc.regulation(code.strip())
             st.markdown(f"**{regulation['code']}** · {regulation['filename']} · {regulation['status']}"
                         + (f" ({regulation['reason']})" if regulation.get("reason") else ""))
-            st.dataframe(obligation_rows(regulation), hide_index=True, use_container_width=True)
+            st.dataframe(obligation_rows(regulation), hide_index=True, width="stretch")
             if regulation.get("rejected"):
                 st.caption(f"{len(regulation['rejected'])} model quotes refused: not found word for word in the law.")
         except GrcError as error:
