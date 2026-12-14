@@ -344,7 +344,7 @@
   acceptance:
   - Both outputs in the repo and the 419 report.
   issue: ''
-  pr: '90'
+  pr: '90, 91'
   evidence: ''
 - id: A-10
   title: GRC dashboard (Streamlit)

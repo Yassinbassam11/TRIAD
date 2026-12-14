@@ -453,7 +453,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 4 h |
 | Depends on | [A-03](../TASKS.md#a-03) |
 | Requirements | 419-P1, M08-03, M08-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 90 |
+| GitHub issue / PR | — / 90, 91 |
 | Completion evidence | — |
 
 **Objective.** Policy hierarchy + AI model governance register
