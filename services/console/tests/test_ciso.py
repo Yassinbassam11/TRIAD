@@ -1,0 +1,179 @@
+"""A-10: the CISO / Risk Owner workspace. The GRC client, its table rows, and the page itself (Streamlit AppTest).
+
+For the page, GrcClient.call is replaced by a fake GRC: real GRC answers for the BIA (its code is in this repo),
+canned answers for endpoints from other pull requests. No database: the console audit log is offline.
+"""
+
+from pathlib import Path
+
+import httpx
+import pytest
+from console import grc_client
+from console.grc_client import GrcClient, GrcError, bia_rows, decisions_needed, obligation_rows, queue, risk_rows
+from streamlit.testing.v1 import AppTest
+
+pytestmark = pytest.mark.unit
+APP = str(Path(__file__).resolve().parents[1] / "console" / "app.py")
+
+
+def client(handler) -> GrcClient:
+    return GrcClient("http://grc", "console-key", "c.owner", "ciso", transport=httpx.MockTransport(handler))
+
+
+# ---- the client
+def test_client_sends_the_key_and_who_is_acting():
+    seen = {}
+
+    def grc(request):
+        seen.update(request.headers)
+        return httpx.Response(200, json={"budget": "low", "assets": [], "slas": []})
+
+    client(grc).bia("low")
+    assert (seen["x-triad-key"], seen["x-triad-user"], seen["x-triad-role"]) == ("console-key", "c.owner", "ciso")
+
+
+def test_a_missing_route_is_told_apart_from_a_refusal():
+    with pytest.raises(GrcError) as missing:
+        client(lambda r: httpx.Response(404, json={"detail": "Not Found"})).risks("octave_allegro")
+    assert missing.value.missing_route                                   # endpoint not in this GRC build
+    with pytest.raises(GrcError) as unknown:
+        client(lambda r: httpx.Response(404, json={"detail": "no incident INC-1"})).aar("INC-1")
+    assert not unknown.value.missing_route and "no incident INC-1" in str(unknown.value)
+    with pytest.raises(GrcError) as refused:
+        client(lambda r: httpx.Response(403, json={"detail": "you cannot sign your own proposal"})).signoff(
+            "RSK-1", True, "long enough rationale")
+    assert refused.value.status == 403 and "your own proposal" in str(refused.value)
+
+
+def test_grc_down_is_a_grc_error():
+    def down(request):
+        raise httpx.ConnectError("refused")
+
+    with pytest.raises(GrcError, match="not reachable"):
+        client(down).treatments()
+
+
+def test_signoff_body():
+    sent = {}
+
+    def grc(request):
+        sent["path"], sent["body"] = request.url.path, request.read()
+        return httpx.Response(200, json={})
+
+    client(grc).signoff("RSK-SHOP-WEB-001", False, "plan does not cover the API")
+    assert sent["path"] == "/internal/v1/risks/RSK-SHOP-WEB-001/treatment/signoff"
+    assert b'"decision":"reject"' in sent["body"].replace(b" ", b"")
+
+
+# ---- rows
+BIA = {"budget": "medium", "slas": [], "assets": [
+    {"asset_id": "AST-A", "criticality_tier": 1, "mtd_minutes": 240, "rto_minutes": 120, "wrt_minutes": 60,
+     "rpo_minutes": 15, "backup_interval_minutes": 10, "violations": [],
+     "site": {"site": "mirrored", "within_budget": False, "reason": "RTO 120 min; over the medium budget"}},
+    {"asset_id": "AST-B", "criticality_tier": 3, "mtd_minutes": 60, "rto_minutes": 60, "wrt_minutes": 30,
+     "rpo_minutes": 60, "backup_interval_minutes": 60, "violations": [{"rule": "RTO_WRT_WITHIN_MTD",
+                                                                      "message": "90 > 60"}],
+     "site": {"site": "hot", "within_budget": True, "reason": "ok"}}]}
+
+
+def test_bia_rows_and_the_decisions_the_ciso_must_make():
+    rows = bia_rows(BIA)
+    assert [(r["asset"], r["BIA rules"], r["site"]) for r in rows] == [("AST-A", "ok", "mirrored"),
+                                                                       ("AST-B", "90 > 60", "hot")]
+    assert decisions_needed(BIA) == ["AST-B: 90 > 60", "AST-A: RTO 120 min; over the medium budget"]
+
+
+def test_queue_splits_by_state():
+    groups = queue([{"state": "assessed"}, {"state": "treatment_proposed"}, {"state": "treatment_approved"},
+                    {"state": "assessed"}])
+    assert [len(groups[k]) for k in ("to_propose", "to_sign", "decided")] == [2, 1, 1]
+
+
+def test_risks_are_listed_worst_first():
+    data = {"scale": "0-25", "risks": [
+        {"risk_id": "R-LOW", "asset_id": "A", "threat": "t", "score": 4, "level": "Low", "state": "assessed"},
+        {"risk_id": "R-HIGH", "asset_id": "A", "threat": "t", "score": 20, "level": "High", "state": "assessed"}]}
+    assert [r["risk"] for r in risk_rows(data)] == ["R-HIGH", "R-LOW"]
+
+
+def test_obligation_rows_keep_checked_quote_and_model_text_apart():
+    row = obligation_rows({"obligations": [{"obligation_id": "OBL-GDPR-0001", "clause_id": "Article 33",
+                                            "actor": "controller", "quote": "without undue delay",
+                                            "obligation": "Report breaches fast", "extracted_by": "llm:m"}]})[0]
+    assert row["quote (checked word for word)"] == "without undue delay"
+    assert row["restated by model (not checked)"] == "Report breaches fast"
+
+
+# ---- the page
+PROPOSED = {"risk_id": "RSK-SHOP-WEB-001", "state": "treatment_proposed", "treatment": "mitigate",
+            "plan": "Parameterise the search query", "approval": "PENDING_CISO_APPROVAL", "proposed_by": "r.owner",
+            "proposed_at": "2026-12-14T10:00:00Z", "signed_by": None, "signed_at": None, "rationale": None}
+
+
+@pytest.fixture
+def fake_grc(monkeypatch):
+    """Real GRC for the BIA; a proposed treatment for the queue; 'Not Found' for routes from other PRs."""
+    from fastapi.testclient import TestClient
+    from grc.api.app import create_app
+
+    monkeypatch.setenv("GRC_API_KEY", "console-key")
+    monkeypatch.delenv("CONSOLE_DATABASE_URL", raising=False)
+    real = TestClient(create_app())
+    calls = []
+
+    def call(self, method, path, **kwargs):
+        calls.append((method, path, kwargs.get("json")))
+        if path == "/internal/v1/risks/treatments":
+            return [PROPOSED]
+        if path.endswith("/signoff"):
+            return {**PROPOSED, "state": "treatment_approved"}
+        response = real.request(method, path, headers={"X-TRIAD-Key": "console-key"}, **kwargs)
+        if response.status_code >= 400:
+            detail = response.json().get("detail")
+            raise GrcError(f"GRC answered {response.status_code}: {detail}", response.status_code,
+                           response.status_code == 404 and detail == "Not Found")
+        return response.json()
+
+    monkeypatch.setattr(grc_client.GrcClient, "call", call)
+    return calls
+
+
+def open_ciso_page() -> AppTest:
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.session_state["user_picker"] = "c.owner"
+    app.run()
+    app.switch_page("pages/ciso.py")
+    app.run()
+    return app
+
+
+def test_page_shows_bia_and_says_what_it_waits_for(fake_grc):
+    app = open_ciso_page()
+    assert not app.exception
+    assert [t.label for t in app.tabs][:3] == ["Assets and BIA", "Risk register", "Sign-off queue"]
+    assert len(app.dataframe[0].value) == 8                                       # 8 HorusMart assets
+    assert any("AST-SHOP-WEB" in w.value and "over the medium budget" in w.value for w in app.warning)
+    assert any("SLA-IT-SUPPORT" in e.value for e in app.error)                    # the vague SLA
+    assert any("waiting for the risk engine" in i.value for i in app.info)         # no risk route on this build
+
+
+def test_signoff_is_not_sent_when_the_audit_log_is_offline(fake_grc):
+    app = open_ciso_page()
+    app.text_area(key="why-RSK-SHOP-WEB-001").input("Plan fixes the injection; checked by Red retest")
+    next(b for b in app.button if b.label == "Approve").click()
+    app.run()
+    assert any("Audit log offline" in e.value for e in app.error)
+    assert not any(path.endswith("/signoff") for _, path, _ in fake_grc)           # GRC was never asked
+
+
+def test_signoff_goes_to_grc_after_the_audit_entry(fake_grc, monkeypatch):
+    written = []
+    monkeypatch.setattr("console.context.record", lambda action, **kw: written.append((action, kw)) or True)
+    app = open_ciso_page()
+    app.text_area(key="why-RSK-SHOP-WEB-001").input("Plan fixes the injection; checked by Red retest")
+    next(b for b in app.button if b.label == "Approve").click()
+    app.run()
+    assert written[-1][0] == "risk.signoff" and written[-1][1]["details"]["decision"] == "approve"
+    method, path, body = next(c for c in fake_grc if c[1].endswith("/signoff"))
+    assert body == {"decision": "approve", "rationale": "Plan fixes the injection; checked by Red retest"}
+    assert any("approved" in s.value for s in app.success)

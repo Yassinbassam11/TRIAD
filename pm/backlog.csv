@@ -8,7 +8,7 @@ A-06,Live risk updates from Red findings and Blue incidents,Ahmed,,P0,Not Starte
 A-07,"BIA validator, recovery strategy, SLA audit",Ahmed,,P0,Completed,M3,W3,GRC,5,A-01,priority:P0;module:grc;week:W3
 A-08,"CISO sign-off, after-action review, breach-notification timeline",Ahmed,,P0,Not Started,M4,W4,GRC,6,A-05,priority:P0;module:grc;week:W4
 A-09,Policy hierarchy + AI model governance register,Ahmed,,P1,Not Started,M4,W4,GRC,4,A-03,priority:P1;module:grc;week:W4
-A-10,GRC dashboard (Streamlit),Ahmed,,P0,Not Started,M4,W4,UI,5,A-04;A-05,priority:P0;module:ui;week:W4
+A-10,GRC dashboard (Streamlit),Ahmed,,P0,In Progress,M4,W4,UI,5,A-04;A-05,priority:P0;module:ui;week:W4
 A-11,"CNC 419 report, video, README (lead, with Ganna)",Ahmed,,P0,Not Started,M5,W4-W5,DOCS,10,A-08,priority:P0;module:docs;week:W4-W5
 A-12,Policy-to-Proof loop (stretch),Ahmed,,P2,Not Started,M5,W5,GRC,3,A-06,priority:P2;module:grc;week:W5
 A-13,Review and confirm my rows in the team SRS (Gate 1),Ahmed,,P0,Completed,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1

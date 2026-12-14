@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — CISO / Risk Owner workspace in the console (A-10)
+
+- `console/pages/ciso.py` replaces the H-11 placeholder: tabs for assets and BIA, risk register, sign-off queue, after-action review, regulations and optimizer. Reads GRC over HTTP (`console/grc_client.py`); a tab whose endpoint is in an unmerged GRC PR says what it waits for. Proposals and sign-offs write the console audit entry first and call GRC only if that worked.
+- GRC `GET /internal/v1/bia?budget=low|medium|high` (`grc/api/bia.py`, console key only): the A-07 BIA rule checks, recommended resumption site and SLA audit findings per asset.
+
 ### 2026-12-12 — feature — GRC after-action review from a Blue incident (A-08, SRS M12-04)
 
 - `grc/aar.py`: timeline from Blue's timestamps; MTTD/MTTC against GRC targets per tier (`data/horusmart/response_targets.yaml`, GRC estimate, not a standard), MTTR against the asset's RTO and any covering SLA; met / missed / not yet; fixed-rule policy-update suggestions with their reason; status draft. The console reads it at `GET /internal/v1/incidents/{incident_id}/aar` (`GRC_API_KEY` only; Red/Blue keys get 403), built from the newest stored incident update by `event_time`.

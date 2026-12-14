@@ -63,7 +63,7 @@ Completed effort: 109 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 24 | 8 | 1 | 0 | 41 |
+| 74 | 24 | 9 | 1 | 0 | 40 |
 
 ## Progress per team member
 
@@ -73,7 +73,7 @@ Completed effort: 109 h of 397 h.
 | [Omar Sameh](team/Omar.md) | 73 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 75 h | 11 h | █░░░░░░░░░ 15% | 15 | 2 | 0 | 0 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 10 h | █░░░░░░░░░ 13% | 12 | 3 | 6 | 0 | 0 | 0 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 0 | 1 | 0 | 3 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 1 | 1 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 79 h).
 
@@ -159,5 +159,6 @@ Completed effort: 109 h of 397 h.
 - 🟦 **H-08** Reliable delivery: retries, duplicates, bad events, GRC down — Hamza — In Progress
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
 - 🟨 **A-02** GRC API: asset profile, findings, incidents — Ahmed — In Review
+- 🟦 **A-10** GRC dashboard (Streamlit) — Ahmed — In Progress
 
 <!-- AUTO:END -->

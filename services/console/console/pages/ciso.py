@@ -1,19 +1,140 @@
-"""CISO / Risk Owner workspace. Built by Ahmed in A-10; this is the slot in the shared console (H-11)."""
+"""CISO / Risk Owner workspace (A-10, SRS M01-06, 419-R4D). Built on the shared console (H-11).
+
+Every tab reads GRC over HTTP (console/grc_client.py). GRC decides; this page only shows and asks.
+Before a proposal or sign-off, the console writes its own audit entry and calls GRC only if that worked (H-11 rule);
+GRC then writes its own entry when it applies the change, so each decision has two lines: "clicked" and "applied".
+A tab whose GRC endpoint is not in this build says which task it is waiting for instead of failing.
+"""
+
+import os
 
 import streamlit as st
-from console.context import require
+from console.context import record, require
+from console.grc_client import (
+    TREATMENTS,
+    GrcClient,
+    GrcError,
+    aar_rows,
+    bia_rows,
+    decisions_needed,
+    obligation_rows,
+    queue,
+    risk_rows,
+)
 
-require("ciso")
+user, role = require("ciso")
 st.title("GRC and sign-off")
-st.info("Ahmed builds these pages in A-10: assets, mapping report, live risk register, BIA, optimizer, sign-off queue.")
-st.markdown("""
-How to plug in:
-- Keep this file (or add more pages in `console/roles.py`, roles `{"ciso"}`) and the `require(...)` line.
-- Before a sign-off (A-08, SRS M11-03), write the audit entry and act only if it worked:
+grc = GrcClient(os.environ.get("GRC_BASE_URL", "http://grc-api:8000"), os.environ.get("GRC_API_KEY", ""), user, role)
+st.caption(f"GRC at {grc.base_url} · signed in as {user} ({role})")
 
-```python
-if record("risk.signoff", target=risk_id, reason=signed_rationale,
-          details={"treatment": "accept"}, source="console/grc"):
-    ...  # call GRC
-```
-""")
+
+def show_error(error: GrcError, waiting_for: str) -> None:
+    if error.missing_route:
+        st.info(f"Not in this GRC build yet: waiting for {waiting_for}.")
+    else:
+        st.warning(str(error))
+
+
+assets_tab, risk_tab, signoff_tab, aar_tab, reg_tab, optimizer_tab = st.tabs(
+    ["Assets and BIA", "Risk register", "Sign-off queue", "After-action review", "Regulations", "Optimizer"])
+
+with assets_tab:
+    budget = st.radio("Recovery budget", ["low", "medium", "high"], index=1, horizontal=True)
+    try:
+        bia = grc.bia(budget)
+        st.dataframe(bia_rows(bia), hide_index=True, use_container_width=True)
+        st.caption("Minutes. BIA rules: RTO + WRT <= MTD, backup interval <= RPO (A-07). Site = cheapest that "
+                   "meets the RTO; over budget means the CISO must approve more budget or a longer RTO.")
+        for line in decisions_needed(bia):
+            st.warning(line)
+        st.subheader("Third-party SLAs")
+        for sla in bia["slas"]:
+            if sla["findings"]:
+                st.error(f"{sla['sla_id']} ({sla['provider']}): " + "; ".join(f["message"] for f in sla["findings"]))
+            else:
+                st.success(f"{sla['sla_id']} ({sla['provider']}): no audit findings")
+    except GrcError as error:
+        show_error(error, "the BIA endpoint (A-10)")
+
+with risk_tab:
+    method = st.selectbox("Method", ["iso27005_nist80030", "octave_allegro"])
+    try:
+        risks = grc.risks(method)
+        st.dataframe(risk_rows(risks), hide_index=True, use_container_width=True)
+        st.caption(f"Scale: {risks['scale']}. Estimates in data/horusmart/risks.yaml; updates from Red findings "
+                   "and Blue incidents come with A-06.")
+    except GrcError as error:
+        show_error(error, "the risk engine (#75) and the risk register endpoint (A-10)")
+
+with signoff_tab:
+    try:
+        groups = queue(grc.treatments())
+    except GrcError as error:
+        show_error(error, "risk treatment and sign-off (#86)")
+        groups = None
+    if groups is not None:
+        st.subheader(f"Waiting for your signature ({len(groups['to_sign'])})")
+        for t in groups["to_sign"]:
+            with st.form(f"sign-{t['risk_id']}"):
+                st.markdown(f"**{t['risk_id']}**: {t['treatment']}, proposed by {t['proposed_by']}  \n{t['plan']}")
+                rationale = st.text_area("Rationale (written to the audit log)", key=f"why-{t['risk_id']}")
+                approve, reject = st.columns(2)
+                decision = ("approve" if approve.form_submit_button("Approve")
+                            else "reject" if reject.form_submit_button("Reject") else None)
+            if decision and record("risk.signoff", target=t["risk_id"], reason=rationale,
+                                   details={"decision": decision, "treatment": t["treatment"]}, source="console/grc"):
+                try:
+                    grc.signoff(t["risk_id"], decision == "approve", rationale)
+                    st.success(f"{t['risk_id']}: {decision}d.")
+                except GrcError as error:  # GRC's rules: CISO only, not your own proposal, rationale length
+                    st.error(str(error))
+
+        st.subheader(f"Propose a treatment ({len(groups['to_propose'])} assessed)")
+        if groups["to_propose"]:
+            with st.form("propose"):
+                risk_id = st.selectbox("Risk", [t["risk_id"] for t in groups["to_propose"]])
+                treatment = st.selectbox("Treatment", TREATMENTS)
+                plan = st.text_area("Plan (for accept: why nothing will be done)")
+                sent = st.form_submit_button("Propose")
+            if sent and record("risk.treatment_propose", target=risk_id, reason=plan,
+                               details={"treatment": treatment}, source="console/grc"):
+                try:
+                    grc.propose(risk_id, treatment, plan)
+                    st.success(f"{risk_id}: {treatment} proposed. Another CISO / Risk Owner must sign it.")
+                except GrcError as error:
+                    st.error(str(error))
+
+        st.subheader(f"Decided ({len(groups['decided'])})")
+        st.dataframe([{k: t[k] for k in ("risk_id", "treatment", "approval", "signed_by", "signed_at", "rationale")}
+                      for t in groups["decided"]], hide_index=True, use_container_width=True)
+
+with aar_tab:
+    incident_id = st.text_input("Blue incident ID", placeholder="INC-...")
+    if incident_id:
+        try:
+            aar = grc.aar(incident_id.strip())
+            st.dataframe(aar_rows(aar), hide_index=True, use_container_width=True)
+            st.caption(f"{aar['asset_id']} (tier {aar['tier']}) · {aar['technique']} · {aar['status']}, "
+                       f"{aar['provenance']}: rules only, no model")
+            for s in aar["suggestions"]:
+                st.markdown(f"- **{s['text']}**: {s['reason']}")
+        except GrcError as error:
+            show_error(error, "the after-action review (#87)")
+
+with reg_tab:
+    code = st.text_input("Regulation code", placeholder="GDPR")
+    if code:
+        try:
+            regulation = grc.regulation(code.strip())
+            st.markdown(f"**{regulation['code']}** · {regulation['filename']} · {regulation['status']}"
+                        + (f" ({regulation['reason']})" if regulation.get("reason") else ""))
+            st.dataframe(obligation_rows(regulation), hide_index=True, use_container_width=True)
+            if regulation.get("rejected"):
+                st.caption(f"{len(regulation['rejected'])} model quotes refused: not found word for word in the law.")
+        except GrcError as error:
+            show_error(error, "regulation upload and obligations (#82)")
+    st.info("Control mapping and gap report: built in A-04 (#88, #89); shown here once GRC stores a mapping run.")
+
+with optimizer_tab:
+    st.info("Waiting for G-07 (Ganna): the safeguard optimizer. Agreed on #75: ROI = risk points reduced per EGP, "
+            "at most one safeguard per risk, the CISO approves the numbers.")

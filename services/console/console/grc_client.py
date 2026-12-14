@@ -1,0 +1,113 @@
+"""GRC calls and table rows for the CISO / Risk Owner workspace (A-10), without Streamlit so it can be unit-tested.
+
+The console talks to GRC only over HTTP (CLAUDE.md: services talk through REST). GRC-internal endpoints need the
+console key GRC_API_KEY; the sign-off endpoints also need who is acting (X-TRIAD-User, X-TRIAD-Role), which GRC
+uses for its CISO-only and "not your own proposal" rules (A-08).
+
+Some endpoints are in GRC pull requests that may not be deployed yet. A 404 with FastAPI's default "Not Found"
+means the route does not exist in this GRC build; the page then says which task it is waiting for.
+"""
+
+import httpx
+
+TREATMENTS = ("mitigate", "transfer", "avoid", "accept")
+
+
+class GrcError(Exception):
+    def __init__(self, message: str, status: int = 0, missing_route: bool = False) -> None:
+        super().__init__(message)
+        self.status = status
+        self.missing_route = missing_route  # the endpoint is not in this GRC build yet
+
+
+class GrcClient:
+    def __init__(self, base_url: str, api_key: str, user: str, role: str,
+                 transport: httpx.BaseTransport | None = None) -> None:
+        self.base_url, self.transport = base_url, transport
+        self.headers = {"X-TRIAD-Key": api_key, "X-TRIAD-User": user, "X-TRIAD-Role": role}
+
+    def call(self, method: str, path: str, **kwargs) -> dict | list:
+        try:
+            with httpx.Client(base_url=self.base_url, timeout=5, transport=self.transport,
+                              headers=self.headers) as client:
+                response = client.request(method, path, **kwargs)
+        except httpx.HTTPError as error:
+            raise GrcError(f"GRC not reachable at {self.base_url}: {error}") from error
+        if response.status_code >= 400:
+            try:
+                detail = response.json().get("detail", response.text)
+            except ValueError:
+                detail = response.text
+            missing = response.status_code == 404 and detail == "Not Found"
+            raise GrcError(f"GRC answered {response.status_code}: {detail}", response.status_code, missing)
+        return response.json()
+
+    def bia(self, budget: str) -> dict:
+        return self.call("GET", "/internal/v1/bia", params={"budget": budget})
+
+    def risks(self, method: str) -> dict:
+        return self.call("GET", "/internal/v1/risks", params={"method": method})
+
+    def treatments(self) -> list:
+        return self.call("GET", "/internal/v1/risks/treatments")
+
+    def propose(self, risk_id: str, treatment: str, plan: str) -> dict:
+        return self.call("POST", f"/internal/v1/risks/{risk_id}/treatment", json={"treatment": treatment, "plan": plan})
+
+    def signoff(self, risk_id: str, approve: bool, rationale: str) -> dict:
+        return self.call("POST", f"/internal/v1/risks/{risk_id}/treatment/signoff",
+                         json={"decision": "approve" if approve else "reject", "rationale": rationale})
+
+    def aar(self, incident_id: str) -> dict:
+        return self.call("GET", f"/internal/v1/incidents/{incident_id}/aar")
+
+    def regulation(self, code: str) -> dict:
+        return self.call("GET", f"/internal/v1/regulations/{code}")
+
+
+# ---- table rows (plain dicts for st.dataframe)
+
+def bia_rows(data: dict) -> list[dict]:
+    rows = []
+    for a in data["assets"]:
+        site = a.get("site") or {}
+        rows.append({"asset": a["asset_id"], "tier": a["criticality_tier"], "MTD": a["mtd_minutes"],
+                     "RTO": a["rto_minutes"], "WRT": a["wrt_minutes"], "RPO": a["rpo_minutes"],
+                     "backup every": a["backup_interval_minutes"],
+                     "BIA rules": "ok" if not a["violations"] else "; ".join(v["message"] for v in a["violations"]),
+                     "site": site.get("site", "-"), "within budget": site.get("within_budget")})
+    return rows
+
+
+def decisions_needed(data: dict) -> list[str]:
+    """BIA lines the CISO must act on: rule violations and sites over the chosen budget."""
+    lines = [f"{a['asset_id']}: {v['message']}" for a in data["assets"] for v in a["violations"]]
+    lines += [f"{a['asset_id']}: {a['site']['reason']}" for a in data["assets"]
+              if a.get("site") and not a["site"]["within_budget"]]
+    return lines
+
+
+def queue(treatments: list[dict]) -> dict[str, list[dict]]:
+    """Split treatments by what the workspace can do with them."""
+    return {"to_propose": [t for t in treatments if t["state"] == "assessed"],
+            "to_sign": [t for t in treatments if t["state"] == "treatment_proposed"],
+            "decided": [t for t in treatments if t["state"] == "treatment_approved"]}
+
+
+def aar_rows(aar: dict) -> list[dict]:
+    return [{"metric": c["metric"], "against": c["against"], "value (min)": c["value_minutes"],
+             "target (min)": c["target_minutes"], "verdict": c["verdict"]} for c in aar["checks"]]
+
+
+def risk_rows(data: dict) -> list[dict]:
+    """Highest score first, so the CISO reads the worst risks at the top."""
+    return [{"risk": r["risk_id"], "asset": r["asset_id"], "threat": r["threat"], "score": r["score"],
+             "level": r["level"], "state": r["state"], "treatment": r.get("treatment") or "-",
+             "approval": r.get("approval") or "-"}
+            for r in sorted(data["risks"], key=lambda r: r["score"], reverse=True)]
+
+
+def obligation_rows(regulation: dict) -> list[dict]:
+    return [{"obligation": o["obligation_id"], "clause": o["clause_id"], "actor": o["actor"],
+             "quote (checked word for word)": o["quote"], "restated by model (not checked)": o["obligation"],
+             "by": o["extracted_by"]} for o in regulation.get("obligations", [])]
