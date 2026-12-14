@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — docs — FortiGate placement and setup steps (H-04)
+
+- `docs/lab/LAB_TOPOLOGY.md` section 5: FortiGate-VM as a virtual wire between Kali (e0) and lab-attack, so attack traffic passes FortiGate and OPNsense with no IP changes; trial activation once on `setup-nat`; mgmt 10.10.99.2, hostname `fortigate`, syslog to 10.10.99.10:5515, REST API user for the SOAR quarantine driver (token only in `.env`). Items still to confirm on the device are listed there.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
