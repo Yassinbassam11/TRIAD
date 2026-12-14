@@ -85,7 +85,7 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
         treatment_store = MemoryTreatmentStore([s["risk_id"] for s in scenarios["scenarios"]])
     app.state.treatment_store = treatment_store
     app.include_router(treatments_router(treatment_store, app.state.auditor))  # A-08 treatment + CISO sign-off
-    app.include_router(risks_router(scenarios, treatment_store))  # A-10 risk register for the console
+    app.include_router(risks_router(scenarios, treatment_store, live))  # A-10 / A-06 risk register for the console
 
     @app.get("/healthz")
     def healthz() -> dict:

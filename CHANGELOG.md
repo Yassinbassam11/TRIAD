@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — Live risk from Red findings and Blue incidents (A-06, SRS M10-03, M10-04)
+
+- `grc/risk/live.py`: a verified Red finding (or every verified step of a chain) sets the asset's inherent and residual likelihood to 5; Blue `residual_status` contained returns residual to the estimate, remediated to 1; other statuses change nothing and Blue never raises residual. TEAM ASSUMPTION (Ahmed), not from a standard. Every change names its event.
+- GRC applies the rules to each newly accepted finding or incident (duplicates change nothing) and replays the stored events on start, so values and history survive a restart. `events()` added to both stores.
+- `GET /internal/v1/risks` now gives estimate, inherent and residual scores; `GET /internal/v1/risks/history` lists the changes, newest first.
+
 ### 2026-12-14 — feature — Risk register endpoint for the CISO console (A-10)
 
 - GRC `GET /internal/v1/risks?method=iso27005_nist80030|octave_allegro` (`grc/api/risks.py`, console key plus user and role): every scenario in `risks.yaml` scored by the chosen A-05 method, with its working steps and its current A-08 treatment state. Score changes from Red findings and Blue incidents come with A-06.

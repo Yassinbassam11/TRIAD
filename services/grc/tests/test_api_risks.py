@@ -1,11 +1,16 @@
 """Tests for GET /internal/v1/risks (A-10): the A-05 scores with the A-08 treatment state, for the CISO console."""
 from __future__ import annotations
 
+import copy
+import json
+import uuid
+
 import pytest
 
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 from grc.api.app import create_app  # noqa: E402
+from grc.contracts import find_contracts_dir  # noqa: E402
 
 pytestmark = pytest.mark.unit
 URL = "/internal/v1/risks"
@@ -54,3 +59,39 @@ def test_treatment_state_is_current(client):
     shop = by_id(client.get(URL, headers=CISO).json())["RSK-SHOP-WEB-001"]
     assert (shop["state"], shop["treatment"], shop["approval"]) == ("treatment_proposed", "mitigate",
                                                                     "PENDING_CISO_APPROVAL")
+
+
+# ---- A-06: the register shows the change after a Red finding and after Blue containment (A-06 acceptance)
+def test_register_shows_red_raise_and_blue_drop_with_history(client):
+    examples = find_contracts_dir() / "examples" / "valid"
+    finding = json.loads((examples / "envelope_finding.json").read_text(encoding="utf-8"))   # AST-MOBILE-API
+    incident = json.loads((examples / "envelope_incident.json").read_text(encoding="utf-8"))
+    rid = "RSK-MOBILE-API-001"
+
+    before = by_id(client.get(URL, headers=CISO).json())[rid]
+    assert before["inherent_score"] == before["residual_score"] == before["score"]         # nothing happened yet
+
+    client.post("/api/v1/findings", json=finding, headers={"X-TRIAD-Key": "test-red-key"})
+    raised = by_id(client.get(URL, headers=CISO).json())[rid]
+    assert raised["likelihood"] == {"estimate": before["likelihood"]["estimate"], "inherent": 5, "residual": 5}
+    assert raised["inherent_score"] > before["score"] and raised["residual_score"] == raised["inherent_score"]
+
+    contained = copy.deepcopy(incident)
+    contained["event_id"] = str(uuid.uuid4())
+    contained["payload"]["residual_status"] = "contained"
+    client.post("/api/v1/incidents", json=contained, headers={"X-TRIAD-Key": "test-blue-key"})
+    after = by_id(client.get(URL, headers=CISO).json())[rid]
+    assert after["inherent_score"] == raised["inherent_score"] and after["residual_score"] == before["score"]
+
+    history = client.get(f"{URL}/history", params={"risk_id": rid}, headers=CISO).json()
+    assert [(h["field"], h["source"], h["event_id"]) for h in history] == [          # newest first
+        ("residual", "incident", contained["event_id"]), ("residual", "finding", finding["event_id"]),
+        ("inherent", "finding", finding["event_id"])]
+    other = copy.deepcopy(finding)                                  # a second finding, on another asset
+    other["event_id"] = str(uuid.uuid4())
+    other["payload"].update(finding_id="FND-EXR-20261215-001-099", target_asset="AST-SHOP-WEB")
+    client.post("/api/v1/findings", json=other, headers={"X-TRIAD-Key": "test-red-key"})
+    assert len(client.get(f"{URL}/history", params={"risk_id": rid}, headers=CISO).json()) == 3   # filter works
+    assert len(client.get(f"{URL}/history", headers=CISO).json()) == 5
+    assert client.get(f"{URL}/history", params={"risk_id": "RSK-NOPE"}, headers=CISO).status_code == 404
+    assert client.get(f"{URL}/history", headers=KEY).status_code == 401                    # console user needed
