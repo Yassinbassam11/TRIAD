@@ -12,12 +12,19 @@ TEAM ASSUMPTION (Ahmed, 2026-12-14; not from a standard):
   - Blue incident residual_status "contained": residual goes back to the estimate (path blocked, not fixed).
     "remediated": residual goes to 1 ("rare"). Any other status leaves it unchanged (SRS M10-04).
     Blue can only lower residual risk, never raise it, and never touches inherent risk.
+  - Order (Hamza's review on #100): what counts is when things happened, not which event reached GRC first. Red
+    sends a finding only after verifying it, and its outbox retries, so Blue's "contained" often arrives first.
+    So each risk keeps the time of Blue's last containment/remediation, and a finding raises RESIDUAL only if
+    it was verified after that time. Inherent is always raised: the attack worked either way.
+    Times: finding verified_at (else event_time); incident contained_at / recovered_at (else event_time).
+    All lab hosts share one NTP source (LAB_SETUP P7), so comparing them is fair.
 Every change is returned as a Change naming the event that caused it, so the history can be stored.
 """
 from __future__ import annotations
 
 import threading
 from dataclasses import dataclass, replace
+from datetime import datetime
 
 PROVEN = 5      # "almost certain"
 REMEDIATED = 1  # "rare"
@@ -30,6 +37,7 @@ class Live:
     estimate: int       # likelihood from risks.yaml
     inherent: int
     residual: int
+    lowered_at: str | None = None   # when Blue last contained or remediated it (not when GRC heard of it)
 
 
 @dataclass(frozen=True)
@@ -49,6 +57,14 @@ def start(scenarios: dict) -> dict[str, Live]:
     """Live values before any event: both equal the estimate."""
     return {s["risk_id"]: Live(s["risk_id"], s["asset_id"], s["likelihood"], s["likelihood"], s["likelihood"])
             for s in scenarios["scenarios"]}
+
+
+def moment(text: str) -> datetime:
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def later(a: str | None, b: str) -> str:
+    return b if a is None or moment(b) > moment(a) else a
 
 
 def finding_assets(finding: dict) -> set[str]:
@@ -75,11 +91,13 @@ def apply_finding(state: dict[str, Live], finding: dict, event_id: str,
     assets = finding_assets(finding)
     kind = "chain" if finding.get("chain") or finding.get("chain_steps") else "finding"
     reason = f"verified Red {kind} {finding['finding_id']} on {', '.join(sorted(assets))}: the attack worked"
+    proven_at = finding.get("verified_at") or at
     state, changes = dict(state), []
     for risk_id, live in state.items():
         if live.asset_id not in assets:
             continue
-        for field in ("inherent", "residual"):
+        after_blue = live.lowered_at is None or moment(proven_at) > moment(live.lowered_at)
+        for field in ("inherent", "residual") if after_blue else ("inherent",):  # Blue's later fix still holds
             live, change = set_value(live, field, PROVEN, reason, "finding", finding["finding_id"], event_id, at)
             changes += [change] if change else []
         state[risk_id] = live
@@ -93,6 +111,8 @@ def apply_incident(state: dict[str, Live], incident: dict, event_id: str,
     if status not in ("contained", "remediated"):
         return state, []
     reason = f"Blue incident {incident['incident_id']} reports {status}"
+    done_at = (incident.get("contained_at") if status == "contained"
+               else incident.get("recovered_at") or incident.get("contained_at")) or at
     state, changes = dict(state), []
     for risk_id, live in state.items():
         if live.asset_id != incident["target_asset"]:
@@ -100,6 +120,7 @@ def apply_incident(state: dict[str, Live], incident: dict, event_id: str,
         goal = live.estimate if status == "contained" else REMEDIATED
         live, change = set_value(live, "residual", min(live.residual, goal), reason, "incident",
                                  incident["incident_id"], event_id, at)
+        live = replace(live, lowered_at=later(live.lowered_at, done_at))
         state[risk_id] = live
         changes += [change] if change else []
     return state, changes
