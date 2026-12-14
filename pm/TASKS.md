@@ -2353,7 +2353,7 @@ Rules:
 | Estimated effort | 5 h |
 | Depends on | [A-04](#a-04), [A-05](#a-05) |
 | Requirements | 419-R4D, 419-R5, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 92, 93 |
+| GitHub issue / PR | — / 92, 93, 104, 105 |
 | Completion evidence | — |
 
 **Objective.** GRC dashboard (Streamlit)

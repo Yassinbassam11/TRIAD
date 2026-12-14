@@ -377,7 +377,7 @@
   acceptance:
   - Full executive workflow can be shown in 5-7 min.
   issue: ''
-  pr: '92, 93'
+  pr: '92, 93, 104, 105'
   evidence: ''
 - id: A-11
   title: CNC 419 report, video, README (lead, with Ganna)
