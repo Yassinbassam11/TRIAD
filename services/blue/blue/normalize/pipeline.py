@@ -2,16 +2,18 @@
 
 `source` and `host` come from the Fluent Bit tag stored with the record (`<source>.<host>`, see
 lab/collectors/README.md). A parser returns None when the record is not in a format it knows; the record then stays
-only in blue.raw_events and is counted as unparsed, never guessed.
+only in blue.raw_events and is counted as unparsed, never guessed. IGNORED means "recognised, not an event".
 """
 
 from collections.abc import Callable
 
+from blue.normalize.event import Ignored
 from blue.normalize.linux import parse_auditd, parse_auth, parse_syslog
 from blue.normalize.network import parse_fortigate, parse_opnsense
+from blue.normalize.web import parse_web_proxy
 from blue.normalize.windows import parse_windows
 
-Parser = Callable[[dict, str], dict | None]
+Parser = Callable[[dict, str], dict | Ignored | None]
 
 PARSERS: dict[str, Parser] = {
     "windows_security": parse_windows,
@@ -22,9 +24,10 @@ PARSERS: dict[str, Parser] = {
     "linux_auth": parse_auth,
     "linux_syslog": parse_syslog,
     "auditd": parse_auditd,
+    "web_proxy": parse_web_proxy,   # access.json and modsec.json of the Red targets proxy (Y-04)
 }
 
 
-def normalize(source: str, host: str, record: dict) -> dict | None:
+def normalize(source: str, host: str, record: dict) -> dict | Ignored | None:
     parser = PARSERS.get(source)
     return parser(record, host) if parser else None

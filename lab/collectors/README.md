@@ -8,6 +8,7 @@ Owner: Hamza. Path of every log (D-007): Fluent Bit → `POST /ingest/raw` on bl
 | `aggregator/fluent-bit.conf` | services host, `fluent-bit` service in `docker-compose.yml` (profile `blue`) | OPNsense + Suricata syslog (5514) and FortiGate syslog (5515), UDP and TCP |
 | `windows/fluent-bit.conf` | DC01 | Security and Sysmon event logs |
 | `linux/fluent-bit.conf` | LNX-APP01 | `auth.log`, `syslog`, `audit/audit.log` |
+| `proxy/fluent-bit.conf` | next to the Red targets proxy, `proxy-forwarder` service (profiles `targets`, `all`) | proxy `access.json` and ModSecurity `modsec.json` (tags `web_proxy.access`, `web_proxy.modsec`) |
 
 ## Rules
 
@@ -37,3 +38,19 @@ python scripts/lab/send_test_events.py     # synthetic syslog + DC01 fixtures, t
   On OPNsense tick **RFC5424** in the remote logging target: the normalizer reads only that format.
 
 Measure the agent's CPU and RAM on DC01 for SRS M05-02 (`Get-Process fluent-bit` during an attack run).
+
+## Web proxy logs (Red targets, Y-04)
+
+Red attacks the web targets only through the proxy (nginx + ModSecurity CRS), so its two logs are where Blue sees
+them, with the `X-Exercise-Run-ID` and `X-Attack-Stage` headers Red sends (SRS M01-03).
+
+- `proxy-forwarder` starts with the targets (`python scripts/lab/targets.py up` or `docker compose --profile targets up -d`)
+  and reads the `proxy-logs` volume read-only. It is on the `platform` network only, never on `lab_targets`.
+- `BLUE_INGEST_HOST` in `.env`: `blue-api` when Blue runs in the same Compose project, `10.10.99.10` when the targets
+  run on Yassin's laptop and Blue on the services host. `INGEST_TOKEN` must be the services host's value.
+- Read positions and unsent chunks are kept in the `proxy-forwarder-state` volume, so restarts lose nothing; lines
+  sent twice are dropped by the normalizer.
+- Parsing (`services/blue/blue/normalize/web.py`): every access line becomes an `http_request` event on the target
+  behind the proxy port (`juice-shop`, `crapi-web`, `assist-llm`). A ModSecurity transaction becomes a `waf_alert`
+  (or `deny` when blocked) only when CRS's own inbound anomaly score passed its threshold (rule 949110); the rest is
+  counted as `ignored`, not dead-lettered.

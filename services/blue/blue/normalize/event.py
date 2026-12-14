@@ -18,7 +18,19 @@ RUN_ID = re.compile(r"\bEXR-[0-9]{8}-[A-Z0-9]{3,8}\b")
 ATTACK_STAGE = re.compile(r"(?i)x-attack-stage[\"'=:\s]+(recon|exploit|verify|cleanup|chain-[0-9]+)\b")
 EMPTY = {"", "-", "N/A", "null"}
 # Extra fields the schema allows (additionalProperties: true) and the rules need. Proposed for the schema in Y-02.
-EXTRA_FIELDS = {"dns_query", "rule_name", "stale_context"}
+# url, http_method, user_agent: web proxy requests (ECS url.original, http.request.method, user_agent.original).
+EXTRA_FIELDS = {"dns_query", "rule_name", "stale_context", "url", "http_method", "user_agent"}
+
+
+class Ignored:
+    """A parser returns IGNORED for a line it recognised but that is not an event on purpose (for example a ModSecurity
+    transaction below CRS's anomaly threshold). Unlike None (unknown format), it does not go to the dead letter."""
+
+    def __repr__(self) -> str:
+        return "IGNORED"
+
+
+IGNORED = Ignored()
 
 
 def utc_text(moment: datetime) -> str:

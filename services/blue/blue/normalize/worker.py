@@ -9,6 +9,8 @@ Run: python -m blue.normalize.worker
 - Duplicates: event_id is the primary key of blue.events, so the same raw line sent twice is stored once and counted.
 - Bad events go to blue.dead_letter with the reason: no parser for the source, a format the parser does not know, a
   parser error, or an event that fails normalized_event.schema.json. The raw row stays in blue.raw_events.
+- A line the parser recognised but that is not an event on purpose (IGNORED, for example a ModSecurity transaction
+  below CRS's anomaly threshold) is only counted; it is neither an event nor a dead letter.
 - Late or out-of-order events keep their own timestamp_utc; ingested_at says when we saw them. Later steps (rules,
   windows, timelines) order by timestamp_utc, never by arrival.
 - If Postgres or GRC is down the worker waits with back-off instead of crashing (H-08).
@@ -29,7 +31,7 @@ from jsonschema import Draft202012Validator
 from psycopg.types.json import Jsonb
 
 from blue.normalize.enrich import AssetEnricher, fetch_profiles
-from blue.normalize.event import utc_text
+from blue.normalize.event import IGNORED, Ignored, utc_text
 from blue.normalize.pipeline import PARSERS, normalize
 from triad_common.reliability import backoff_delay, retry
 
@@ -92,13 +94,14 @@ class BatchResult:
     read: int = 0
     normalized: int = 0
     duplicates: int = 0
+    ignored: int = 0
     dead: list[tuple[int, str, str, dict | None]] = field(default_factory=list)   # raw_id, source, reason, body
     last_raw_id: int = 0
     events: list[tuple[int, dict]] = field(default_factory=list)
 
 
-def run_parser(source: str, host: str, record: dict) -> tuple[str, dict | None]:
-    """Run the parser; return (reason, None) if it gives no event, ('', event) if it does."""
+def run_parser(source: str, host: str, record: dict) -> tuple[str, dict | Ignored | None]:
+    """Run the parser; return (reason, None) if it gives no event, ('', event) or ('', IGNORED) if it does."""
     if source not in PARSERS:
         return f"no parser for source {source}", None
     try:
@@ -118,6 +121,9 @@ def process(rows: list[tuple], enricher: AssetEnricher, after: int,
         result.last_raw_id = raw_id
         host = tag.split(".", 1)[1] if "." in tag else tag
         reason, event = run_parser(source, host, record)
+        if event is IGNORED:
+            result.ignored += 1
+            continue
         if event is None:
             result.dead.append((raw_id, source, reason, None))
             continue
@@ -182,9 +188,9 @@ def main() -> None:
             continue
         failures = 0
         if result.read:
-            log.info("read=%d normalized=%d duplicates=%d dead_letter=%d last_raw_id=%d stale_context=%s",
-                     result.read, result.normalized, result.duplicates, len(result.dead), result.last_raw_id,
-                     enricher.stale)
+            log.info("read=%d normalized=%d duplicates=%d ignored=%d dead_letter=%d last_raw_id=%d stale_context=%s",
+                     result.read, result.normalized, result.duplicates, result.ignored, len(result.dead),
+                     result.last_raw_id, enricher.stale)
         if result.read < BATCH:
             time.sleep(interval)
 

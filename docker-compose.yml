@@ -75,8 +75,6 @@ services:
     ports:
       - "${PLATFORM_BIND_IP:-127.0.0.1}:8002:8000"
       - "${PLATFORM_BIND_IP:-127.0.0.1}:8090:8090"   # 8090 = /ingest/raw for Fluent Bit agents in the lab
-    volumes:
-      - proxy-logs:/var/log/triad-proxy:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=2)"]
       interval: 10s
@@ -156,6 +154,19 @@ services:
     networks:
       lab_targets: { ipv4_address: 172.30.0.10 }
       targets_edge: {}                    # needed to publish ports; an internal network cannot
+
+  proxy-forwarder:                        # H-05: proxy access + ModSecurity logs -> blue-api /ingest/raw (parsed in H-06)
+    image: fluent/fluent-bit:4.0.14
+    profiles: [targets, all]
+    restart: unless-stopped
+    environment:
+      INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
+      BLUE_INGEST_HOST: ${BLUE_INGEST_HOST:-blue-api}   # 10.10.99.10 when Blue runs on the services host
+    volumes:
+      - ./lab/collectors/proxy/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - proxy-logs:/logs:ro
+      - proxy-forwarder-state:/fluent-bit/state      # read positions + unsent chunks survive a restart
+    networks: [platform]                  # never on lab_targets: the targets must not reach the platform
 
   juice-shop:
     image: bkimminich/juice-shop:latest
@@ -449,6 +460,7 @@ networks:
 volumes:
   pgdata:
   proxy-logs:
+  proxy-forwarder-state:
   crapi-pg:
   crapi-mongo:
   ollama-models:
