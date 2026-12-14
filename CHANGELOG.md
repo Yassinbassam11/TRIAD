@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — infra — Plan for the EVE lab ↔ services host link (H-03, H-05; issue #95 point 4)
+
+- `docs/lab/LAB_LINK.md`: one Ethernet cable extends lab-mgmt (EVE Cloud1 / pnet1 bridged to Omar's wired NIC) to the services host at 10.10.99.10, so lab logs reach the Compose Blue stack and SOAR reaches the lab devices, as Dr. Hataba's 14 Dec notice requires (EVE = network + victims only). Steps on both laptops, the OPNsense OPT3 rules SOAR needs, a link test L1-L8, and the open question of attack ingress (waits for #95).
+- `lab/services-host/lab_link.ps1`: `-Check` (read-only), `-Apply`, `-Remove` for the services host address, routes to the lab segments via OPNsense and collector firewall rules on the wired adapter only.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
