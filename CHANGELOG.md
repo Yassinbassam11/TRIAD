@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — infra — Step-by-step rebuild guide and fuller isolation check (H-09)
+
+- `docs/lab/LAB_SETUP.md` section 9: empty laptop to a running, checked stack, with the expected output of each step, the manual P3 check for lab VMs, the pre-exercise checklist and the problems we have hit. Section 4 now lists the Red allowlist exactly as `scope.py` has it.
+- `scripts/lab/make_env.py`: `.env` from `.env.example` with random passwords that match their `*_DATABASE_URL`, plus `RED_API_KEY` and `BLUE_API_KEY`; prints names only, never overwrites.
+- `scripts/preflight.py`: P4 (Red allowlist in `scope.py` equals the approved list, read as text) and P7 (NTP offset to `PREFLIGHT_NTP_SERVER` under 2 s); honours `COMPOSE_PROJECT_NAME`; first line gives UTC time and commit for evidence.
+- `pm/tasks/30_hamza_blue.yaml`: `pr` filled for H-05, H-06, H-07, H-08 and H-11.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.

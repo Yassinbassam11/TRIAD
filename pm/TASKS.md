@@ -45,7 +45,7 @@ Rules:
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 6 h | — | — | PR #10 merged 2026-12-05, CI green on main (bda25d2). docs/e |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | — | P0 | 🟦 In Progress | W1-W2 | M2 | 12 h | H-02 | — | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4 |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | — | P1 | ⬜ Not Started | W2 | M2 | 6 h | H-03 | — | — |
-| [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | H-07 | — | — |
+| [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | H-07 | — | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-ho |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | 🟦 In Progress | W3 | M3 | 5 h | Y-02 | — | — |
@@ -503,14 +503,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INFRA |
 | Estimated effort | 4 h |
 | Depends on | [H-07](#h-07) |
 | Requirements | 418-R5, 411-R5, 419-R5, 418-R4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt |
 
 **Objective.** Reproducible setup guide + isolation check
 
@@ -622,7 +622,7 @@ Rules:
 | Estimated effort | 5 h |
 | Depends on | [Y-02](#y-02) |
 | Requirements | BONUS-3C, BONUS-8, 411-I3, E08-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #45 |
 | Completion evidence | — |
 
 **Objective.** Reliable delivery: retries, duplicates, bad events, GRC down
@@ -1185,7 +1185,7 @@ Rules:
 | Estimated effort | 6 h |
 | Depends on | [H-03](#h-03) |
 | Requirements | 411-R1, 411-Q-A, M05-01, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #30 |
 | Completion evidence | — |
 
 **Objective.** Log collection with Fluent Bit (Windows, Linux, firewalls)
@@ -1224,7 +1224,7 @@ Rules:
 | Estimated effort | 10 h |
 | Depends on | [H-05](#h-05), [Y-02](#y-02) |
 | Requirements | 411-R1, 411-Q-A, 411-I1, M05-04, DEP-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #45 |
 | Completion evidence | — |
 
 **Objective.** Normalizer: one common schema + GRC asset enrichment
@@ -1263,7 +1263,7 @@ Rules:
 | Estimated effort | 10 h |
 | Depends on | [H-06](#h-06) |
 | Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #36 |
 | Completion evidence | — |
 
 **Objective.** SOAR containment adapters with rollback
@@ -2428,7 +2428,7 @@ Rules:
 | Estimated effort | 7 h |
 | Depends on | [H-02](#h-02), [G-02](#g-02) |
 | Requirements | M01-06, E04-01, E05-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #46 |
 | Completion evidence | — |
 
 **Objective.** Shared console: role workspaces, audited action log, Red Operator and Admin pages

@@ -301,4 +301,6 @@ Save the output (screenshot or text) in `docs/evidence/lab/` with the date in th
 | Blue normalizer log: `GRC rejected our X-TRIAD-Key (401): check BLUE_API_KEY` | `BLUE_API_KEY` differs between the Blue and GRC hosts | same key on both hosts (9.3) |
 | GRC answers 503 `GRC has no API keys configured` | `RED_API_KEY` or `BLUE_API_KEY` empty on the GRC host | fill both (9.3) |
 | preflight FAIL `ports of ... not on all interfaces: 0.0.0.0` | `PLATFORM_BIND_IP=0.0.0.0` or a port written without an address | use `127.0.0.1` or `10.10.99.10` |
+| `invalid pool request: Pool overlaps with other one on this address space` | another Docker network already uses 172.29, 172.30 or 172.31.0.0/24 (another project, or an old copy of this one) | `docker network ls`, then `docker network rm <name>` for the unused one (only networks without containers) |
+| `--build` shows no progress for many minutes at `load metadata for docker.io/library/python:3.12-slim` | a stuck request to Docker Hub (seen once, internet was fine) | Ctrl+C, build the stuck image alone (`docker compose --profile grc build console`), then run the `up` command again |
 | VMware VMs in EVE-NG fail to start | Docker Desktop / Hyper-V on the EVE-NG host | do not install Docker on that laptop (section 2) |

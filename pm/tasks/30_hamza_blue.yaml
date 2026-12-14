@@ -179,7 +179,7 @@
   acceptance:
   - Events from every host type land in Postgres within seconds.
   issue: ''
-  pr: ''
+  pr: '#30'
   evidence: ''
 - id: H-06
   title: 'Normalizer: one common schema + GRC asset enrichment'
@@ -216,7 +216,7 @@
   acceptance:
   - Parser tests pass for every source; each event has asset_id.
   issue: ''
-  pr: ''
+  pr: '#45'
   evidence: ''
 - id: H-07
   title: SOAR containment adapters with rollback
@@ -255,7 +255,7 @@
   acceptance:
   - Each adapter blocks and then rolls back in the lab; never-block list is respected.
   issue: ''
-  pr: ''
+  pr: '#36'
   evidence: ''
 - id: H-08
   title: 'Reliable delivery: retries, duplicates, bad events, GRC down'
@@ -288,14 +288,14 @@
   acceptance:
   - Tests for duplicate, malformed, out-of-order and GRC-down cases pass.
   issue: ''
-  pr: ''
+  pr: '#45'
   evidence: ''
 - id: H-09
   title: Reproducible setup guide + isolation check
   owner: Hamza
   support: []
   priority: P1
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -321,7 +321,7 @@
   - Another member rebuilds the stack from the guide.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt
 - id: H-10
   title: CNC 411 report and video sections (lab, logs, SOAR)
   owner: Hamza
@@ -392,7 +392,7 @@
   acceptance:
   - Switching role changes the visible pages; every approval and sign-off appears in the audit log.
   issue: ''
-  pr: ''
+  pr: '#46'
   evidence: ''
 - id: H-12
   title: Review and confirm my rows in the team SRS (Gate 1)
