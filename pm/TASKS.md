@@ -100,7 +100,7 @@ Rules:
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ⬜ Not Started | W5 | M5 | 5 h | G-05, G-07 | — | — |
 | [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | Ganna | — | P0 | ⬜ Not Started | W1 | M2 | 1 h | — | — | — |
-| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | ⬜ Not Started | W4-W5 | M5 | 6 h | H-07 | — | — |
+| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | 🟦 In Progress | W4-W5 | M5 | 6 h | H-07 | — | — |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | Hamza | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #26 merged 2026-12-08 (CI lint, contracts, pm-check, secr |
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | O-06 | — | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | Yassin, Hamza, Ganna, Ahmed | P0 | 🟦 In Progress | W1-W2 | M2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — | Review status table, data-flow diagram (docs/srs/dataflow.do |
@@ -2655,7 +2655,7 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 6 h |

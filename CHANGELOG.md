@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-15 — docs — CNC 411 report and video sections, first draft (H-10)
+
+- `docs/blue/REPORT_411_HAMZA.md`: architecture and lab, §4-A log schema and artifacts, §4-C containment, for Omar's report (O-10). Each claim points to code or evidence; status markers per part; unmeasured numbers left as `TODO(result)`.
+- `docs/blue/DEMO_411_HAMZA.md`: video parts A (0:00–0:40, topology and logs) and B (2:40–3:40, containment and safety) with what to show and say.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
