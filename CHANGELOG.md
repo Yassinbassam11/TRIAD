@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-15 — feature — Policy-to-Proof test request for a control (A-12 step 1, PROPOSAL-A5)
+
+- `data/horusmart/control_tests.yaml` (GRC estimate): how Red can try to break a control; first plan CTL-ACC-03 (object-level authorisation) on AST-MOBILE-API, CWE-639 / T1190, the BOLA of the demo.
+- `grc/proof.py`: `load_plans` refuses unknown controls, assets the control does not cover, bad CWE/technique IDs and duplicates; `build_request` gives a `proposed` test request (Red runs it only after a human approves) and refuses planned controls (a gap, not a test).
+
 ### 2026-12-14 — feature — GRC control catalog for cross-framework mapping (A-04 step 1, SRS M09-01)
 
 - `data/horusmart/controls.yaml`: 27 synthetic HorusMart controls (GRC estimate), each with the ISO 27001, NIST SP 800-53, PCI DSS and GDPR clause IDs it meets (IDs only, D-015; no PDPL or ISO 42001 yet). `grc/mapping/controls.py` refuses a catalog with a bad ID, unknown asset or framework, or a clause that does not exist.
