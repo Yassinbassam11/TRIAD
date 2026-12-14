@@ -1,6 +1,7 @@
 """Unit tests for the decision logic of scripts/preflight.py (H-02). No Docker needed."""
 
 import importlib.util
+import struct
 from pathlib import Path
 
 import pytest
@@ -97,3 +98,85 @@ def test_read_env_file(tmp_path):
 def test_offline_check_skipped_outside_exercise():
     [(state, _, _)] = preflight.check_offline({}, exercise=False)
     assert state == "SKIP"
+
+
+# ---------------------------------------------------------------- P4: Red allowlist (H-09)
+
+SCOPE_SOURCE = '''
+ALLOWED_NETWORKS: Final = (
+    ip_network("127.0.0.1/32"),
+    ip_network("10.10.10.0/24"),
+    ip_network("10.10.20.0/24"),
+    ip_network("172.30.0.0/24"),
+)
+PINNED_HOSTS: Final = MappingProxyType({"localhost": IPv4Address("127.0.0.1")})
+'''
+
+
+def test_red_allowlist_is_read_from_the_source():
+    networks, pinned = preflight.red_allowlist(SCOPE_SOURCE)
+    assert networks == preflight.APPROVED_RED_NETWORKS
+    assert pinned == {"localhost": "127.0.0.1"}
+    assert preflight.allowlist_problems(networks, pinned) == []
+
+
+def test_real_red_scope_file_passes():
+    state, _, detail = preflight.check_red_allowlist()
+    assert state == "PASS", detail
+
+
+@pytest.mark.parametrize("change, problem", [
+    ('ip_network("10.10.20.0/24"),', 'ip_network("10.10.20.0/24"), ip_network("10.10.30.0/24"),'),  # Kali segment
+    ('ip_network("172.30.0.0/24"),', 'ip_network("0.0.0.0/0"),'),
+    ('ip_network("127.0.0.1/32"),', 'ip_network("127.0.0.0/8"),'),   # the wider form needs a decision first
+])
+def test_unapproved_network_fails(change, problem):
+    networks, pinned = preflight.red_allowlist(SCOPE_SOURCE.replace(change, problem))
+    assert any(p.startswith("NOT APPROVED") for p in preflight.allowlist_problems(networks, pinned))
+
+
+def test_missing_network_and_extra_pinned_name_are_reported():
+    extra = '"x.edu": IPv4Address("1.2.3.4"), "localhost"'
+    source = SCOPE_SOURCE.replace('    ip_network("10.10.10.0/24"),\n', "").replace('"localhost"', extra)
+    networks, pinned = preflight.red_allowlist(source)
+    assert preflight.allowlist_problems(networks, pinned) == [
+        "missing: 10.10.10.0/24", "pinned name NOT APPROVED: x.edu -> 1.2.3.4"]
+
+
+# ---------------------------------------------------------------- P7: clock skew (H-09)
+
+def ntp_reply(server_received: float, server_sent: float, mode: int = 4) -> bytes:
+    def stamp(t: float) -> bytes:
+        seconds = int(t)
+        return struct.pack("!II", seconds + preflight.NTP_EPOCH_OFFSET, int((t - seconds) * 2**32))
+    return bytes([0x20 | mode]) + bytes(31) + stamp(server_received) + stamp(server_sent)
+
+
+def test_ntp_request_is_a_client_request():
+    request = preflight.ntp_request()
+    assert len(request) == 48 and request[0] & 0x07 == 3
+
+
+@pytest.mark.parametrize("server_ahead", [0.0, 1.5, -3.0])
+def test_ntp_offset(server_ahead):
+    sent, received = 1_765_700_000.0, 1_765_700_000.2   # 0.2 s round trip, 0.1 s each way
+    reply = ntp_reply(sent + 0.1 + server_ahead, sent + 0.1 + server_ahead)
+    assert preflight.ntp_offset(reply, sent, received) == pytest.approx(server_ahead, abs=1e-3)
+
+
+def test_ntp_offset_rejects_bad_replies():
+    with pytest.raises(ValueError):
+        preflight.ntp_offset(b"\x24" + bytes(10), 0, 0)
+    with pytest.raises(ValueError):
+        preflight.ntp_offset(ntp_reply(1.0, 1.0, mode=3), 0, 0)   # an echoed client packet
+
+
+def test_clock_check_skipped_without_server(monkeypatch):
+    monkeypatch.delenv("PREFLIGHT_NTP_SERVER", raising=False)
+    assert preflight.check_clock({})[0] == "SKIP"
+
+
+def test_clock_check_fails_when_no_server_answers(monkeypatch):
+    monkeypatch.delenv("PREFLIGHT_NTP_SERVER", raising=False)
+    state, _, detail = preflight.check_clock({"PREFLIGHT_NTP_SERVER": "127.0.0.1"})   # nothing on udp/123 here
+    assert state == "FAIL" and "no valid NTP reply" in detail

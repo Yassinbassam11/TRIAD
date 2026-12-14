@@ -5,24 +5,37 @@
 
 Prints PASS / FAIL / SKIP for each check and exits with 1 if any check fails.
 SKIP means the check does not apply on this host (for example, the Red targets run on another laptop).
-Check list and lab address plan: docs/lab/LAB_SETUP.md sections 4 and 8.
+Check list and lab address plan: docs/lab/LAB_SETUP.md sections 4 and 8; step-by-step setup: section 9.
 """
 
 import argparse
+import ast
 import ipaddress
 import json
 import os
 import socket
+import struct
 import subprocess
 import sys
+import time
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECT = "triad"
+DEFAULT_PROJECT = "triad"  # `name:` in docker-compose.yml; COMPOSE_PROJECT_NAME overrides it, as in docker compose
 
-# Docker networks that must have no internet access.
-INTERNAL_NETWORKS = [f"{PROJECT}_lab_targets"]
+# Docker networks (without the project prefix) that must have no internet access.
+INTERNAL_NETWORKS = ["lab_targets"]
+
+# P4: the Red allowlist approved in CLAUDE.md (Y-03). preflight reads scope.py as text and compares.
+RED_SCOPE_FILE = ROOT / "services" / "red" / "red" / "scope.py"
+APPROVED_RED_NETWORKS = frozenset({"127.0.0.1/32", "10.10.10.0/24", "10.10.20.0/24", "172.30.0.0/24"})
+APPROVED_RED_PINNED = {"localhost": "127.0.0.1"}
+
+# P7: clocks of the lab hosts must agree, or timelines and MTTD/MTTC are wrong.
+MAX_CLOCK_SKEW_S = 2.0
+NTP_EPOCH_OFFSET = 2_208_988_800  # seconds from 1900-01-01 (NTP) to 1970-01-01 (Unix)
 # Image used for the throwaway probe container (it has bash and timeout). Never pulled by this script.
 PROBE_IMAGE = "pgvector/pgvector:pg16"
 
@@ -108,6 +121,56 @@ def role_problems(rows: list[str]) -> list[str]:
     return problems
 
 
+def red_allowlist(source: str) -> tuple[set[str], dict[str, str]]:
+    """Networks in ALLOWED_NETWORKS and names in PINNED_HOSTS of red/scope.py, read without importing it."""
+    networks: set[str] = set()
+    pinned: dict[str, str] = {}
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.AnnAssign | ast.Assign):
+            continue
+        targets = [node.target] if isinstance(node, ast.AnnAssign) else node.targets
+        names = {t.id for t in targets if isinstance(t, ast.Name)}
+        calls = [c for c in ast.walk(node) if isinstance(c, ast.Call) and c.args
+                 and isinstance(c.args[0], ast.Constant) and isinstance(c.args[0].value, str)]
+        if "ALLOWED_NETWORKS" in names:
+            networks |= {str(ipaddress.ip_network(c.args[0].value)) for c in calls}
+        if "PINNED_HOSTS" in names:
+            for d in (d for d in ast.walk(node) if isinstance(d, ast.Dict)):
+                for key, value in zip(d.keys, d.values, strict=True):
+                    address = value.args[0].value if isinstance(value, ast.Call) and value.args else "?"
+                    pinned[key.value if isinstance(key, ast.Constant) else "?"] = address
+    return networks, pinned
+
+
+def allowlist_problems(networks: set[str], pinned: dict[str, str]) -> list[str]:
+    """Anything in the Red allowlist that is not approved, and anything approved that is missing."""
+    problems = [f"NOT APPROVED: {n}" for n in sorted(networks - APPROVED_RED_NETWORKS)]
+    problems += [f"missing: {n}" for n in sorted(APPROVED_RED_NETWORKS - networks)]
+    problems += [f"pinned name NOT APPROVED: {name} -> {address}" for name, address in sorted(pinned.items())
+                 if APPROVED_RED_PINNED.get(name) != address]
+    return problems
+
+
+def ntp_request() -> bytes:
+    """48-byte SNTP client request: leap 0, version 4, mode 3 (client)."""
+    return b"\x23" + bytes(47)
+
+
+def ntp_offset(reply: bytes, sent: float, received: float) -> float:
+    """Clock offset in seconds (server minus this host), RFC 4330 formula. sent/received are Unix times."""
+    if len(reply) < 48:
+        raise ValueError(f"NTP reply is {len(reply)} bytes, expected 48")
+    if reply[0] & 0x07 != 4:
+        raise ValueError("NTP reply is not in server mode")
+
+    def unix(offset: int) -> float:
+        seconds, fraction = struct.unpack("!II", reply[offset:offset + 8])
+        return seconds - NTP_EPOCH_OFFSET + fraction / 2**32
+
+    server_received, server_sent = unix(32), unix(40)
+    return ((server_received - sent) + (server_sent - received)) / 2
+
+
 def parse_host_ports(value: str) -> list[tuple[str, int]]:
     """'10.0.0.1:443, example.edu:80' -> [('10.0.0.1', 443), ('example.edu', 80)]"""
     pairs = []
@@ -154,8 +217,35 @@ def check_soar_hosts(env: dict[str, str]) -> list[Result]:
     return results
 
 
-def project_containers() -> list[dict]:
-    ids = run(["docker", "ps", "--quiet", "--filter", f"label=com.docker.compose.project={PROJECT}"]).stdout.split()
+def check_red_allowlist() -> Result:
+    name = "Red allowlist holds only the approved lab ranges (P4)"
+    if not RED_SCOPE_FILE.exists():
+        return "SKIP", name, f"{RED_SCOPE_FILE.relative_to(ROOT)} not found"
+    networks, pinned = red_allowlist(RED_SCOPE_FILE.read_text(encoding="utf-8"))
+    problems = allowlist_problems(networks, pinned)
+    return verdict(not problems), name, "; ".join(problems) or ", ".join(sorted(networks)) + " + localhost"
+
+
+def check_clock(env: dict[str, str]) -> Result:
+    name = f"clock within {MAX_CLOCK_SKEW_S:.0f} s of the lab NTP server (P7)"
+    server = setting(env, "PREFLIGHT_NTP_SERVER")
+    if not server:
+        return "SKIP", name, "PREFLIGHT_NTP_SERVER not set (DC01 10.10.20.10 on the lab switch)"
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.settimeout(3)
+            sent = time.time()
+            sock.sendto(ntp_request(), (server, 123))
+            reply = sock.recv(512)
+            received = time.time()
+        offset = ntp_offset(reply, sent, received)
+    except (OSError, ValueError) as error:
+        return "FAIL", name, f"{server}: no valid NTP reply ({error})"
+    return verdict(abs(offset) < MAX_CLOCK_SKEW_S), name, f"{server}: offset {offset:+.3f} s"
+
+
+def project_containers(project: str) -> list[dict]:
+    ids = run(["docker", "ps", "--quiet", "--filter", f"label=com.docker.compose.project={project}"]).stdout.split()
     return json.loads(run(["docker", "inspect", *ids]).stdout) if ids else []
 
 
@@ -188,9 +278,9 @@ def egress_probe(network: str) -> Result:
     return "FAIL", name, f"probe could not run (exit {out.returncode}): {out.stderr.strip()[:200]}"
 
 
-def check_internal_networks() -> list[Result]:
+def check_internal_networks(project: str) -> list[Result]:
     results = []
-    for network in INTERNAL_NETWORKS:
+    for network in (f"{project}_{name}" for name in INTERNAL_NETWORKS):
         out = run(["docker", "network", "inspect", network])
         if out.returncode != 0:
             results.append(("SKIP", f"{network} is internal", "network not on this host"))
@@ -251,15 +341,21 @@ def main(argv: list[str] | None = None) -> int:
                         help="also check that this host cannot reach the internet or the university network")
     args = parser.parse_args(argv)
     env = read_env_file(ROOT / ".env")
+    project = setting(env, "COMPOSE_PROJECT_NAME", DEFAULT_PROJECT)
 
-    results: list[Result] = [check_env_not_tracked(), check_bind_setting(env), *check_soar_hosts(env)]
+    results: list[Result] = [check_env_not_tracked(), check_bind_setting(env), *check_soar_hosts(env),
+                             check_red_allowlist()]
     if run(["docker", "info"]).returncode == 0:
-        containers = project_containers()
-        results += [*check_internal_networks(), *check_published_ports(containers), *check_database(env, containers)]
+        containers = project_containers(project)
+        results += [*check_internal_networks(project), *check_published_ports(containers),
+                    *check_database(env, containers)]
     else:
         results.append(("SKIP", "Docker checks", "Docker is not installed or not running on this host"))
-    results += check_offline(env, args.exercise)
+    results += [check_clock(env), *check_offline(env, args.exercise)]
 
+    commit = run(["git", "rev-parse", "--short", "HEAD"]).stdout.strip() or "unknown"
+    print(f"TRIAD preflight  {datetime.now(UTC):%Y-%m-%d %H:%M:%S} UTC  "
+          f"commit {commit}  project {project}{'  --exercise' if args.exercise else ''}\n")
     for state, name, detail in results:
         print(f"{state:<4}  {name}: {detail}")
     counts = {state: sum(r[0] == state for r in results) for state in ("PASS", "FAIL", "SKIP")}
