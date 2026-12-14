@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — infra — OPNsense and LNX-APP01 built in EVE-NG (H-03)
+
+- Built on Omar's laptop: OPNsense 26.7.11p1 (rules, Suricata ET Open, Unbound query log, NTP from DC01, remote syslog) and LNX-APP01 (Ubuntu 24.04.5, `setup_lnx_app01.sh` verify passes, P3 PASS). Evidence: `docs/evidence/lab/H-03/2026-12-14_opnsense-lnx-app01_omar-laptop.md`.
+- `docs/lab/LAB_TOPOLOGY.md`: OPNsense RAM 2 → 3 GB (Suricata with all ET Open rules used 90 % of 2 GB); LAN rule order; Unbound added to remote logging; install notes.
+- `lab/windows/01_dc_prepare.ps1`: DC01 announces its clock as reliable (`LocalClockDispersion` 0, `w32tm /reliable:yes`); without it OPNsense's ntpd never syncs to DC01.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
