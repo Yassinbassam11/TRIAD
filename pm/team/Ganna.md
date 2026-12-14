@@ -38,12 +38,12 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 75 h** · Completed: 7 h · Progress: █░░░░░░░░░ 9% · P2 stretch: 0 h
+**Planned effort (P0+P1): 75 h** · Completed: 11 h · Progress: █░░░░░░░░░ 15% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | P0 | ✅ Completed | W1 | 7 h | — | — |
-| [G-02](#g-02) | Mock peer services + example payloads | P0 | 🟨 In Review | W1 | 4 h | Y-02 | — |
+| [G-02](#g-02) | Mock peer services + example payloads | P0 | ✅ Completed | W1 | 4 h | Y-02 | — |
 | [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ⬜ Not Started | W1 | 1 h | — | — |
 | [G-03](#g-03) | Labelled dataset from the lab (split by run) | P0 | ⬜ Not Started | W2-W3 | 8 h | O-02, H-06 | — |
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | P0 | ⬜ Not Started | W2 | 6 h | G-01 | — |
@@ -68,7 +68,6 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 ### ⚠️ Teammates waiting for my work
 
-- **G-02** → blocks H-11 (Hamza)
 - **G-15** → blocks O-11 (Omar)
 - **G-06** → blocks A-04 (Ahmed)
 - **G-12** → blocks T-03 (Yassin)
@@ -132,14 +131,14 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M1 / W1 |
 | Module | INTEGRATION |
 | Estimated effort | 4 h |
 | Depends on | [Y-02](../TASKS.md#y-02) |
 | Requirements | 418-R5, 411-R5, 419-R5, BONUS-3C, ASM-04, GATE-2 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), mock_red and mock_blue CLIs with scenarios normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live mock_grc (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27 passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker: compose profile mocks builds triad-mock-grc; in containers mock_red malformed -> 422 dead-lettered, duplicate -> 202 duplicate; runs as non-root user. |
+| GitHub issue / PR | — / #13 |
+| Completion evidence | PR #13 merged to main. Branch feature/int-mocks. tests/mocks: mock_grc (FastAPI), mock_red and mock_blue CLIs with scenarios normal, duplicate, malformed, late (+ chain for Red). All 9 scenarios answered as expected against a live mock_grc (exit 0); mock_red --scenario malformed rejected with 422 and dead-lettered. pytest tests/mocks: 27 passed, 2 skipped (13 schema tests also run without fastapi, as in CI). Docker: compose profile mocks builds triad-mock-grc; in containers mock_red malformed -> 422 dead-lettered, duplicate -> 202 duplicate; runs as non-root user. |
 
 **Objective.** Mock peer services + example payloads
 

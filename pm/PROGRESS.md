@@ -58,12 +58,12 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): █████░░░░░░░░░░░░░░░ 26%**  
-Completed effort: 105 h of 397 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): █████░░░░░░░░░░░░░░░ 27%**  
+Completed effort: 109 h of 397 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 23 | 9 | 2 | 0 | 40 |
+| 74 | 24 | 9 | 1 | 0 | 40 |
 
 ## Progress per team member
 
@@ -71,7 +71,7 @@ Completed effort: 105 h of 397 h.
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 73 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 75 h | 7 h | █░░░░░░░░░ 9% | 15 | 1 | 0 | 1 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 75 h | 11 h | █░░░░░░░░░ 15% | 15 | 2 | 0 | 0 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 76 h | 10 h | █░░░░░░░░░ 13% | 12 | 3 | 6 | 0 | 0 | 0 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 1 | 1 | 0 | 3 h |
 
@@ -83,7 +83,7 @@ Completed effort: 105 h of 397 h.
 |---|---|---|---|---|
 | PM | 5 | 6 h | 0 h | ░░░░░░░░░░ 0% |
 | INFRA | 5 | 31 h | 9 h | ███░░░░░░░ 29% |
-| INTEGRATION | 5 | 20 h | 6 h | ███░░░░░░░ 30% |
+| INTEGRATION | 5 | 20 h | 10 h | █████░░░░░ 50% |
 | RED | 10 | 69 h | 69 h | ██████████ 100% |
 | BLUE | 9 | 70 h | 0 h | ░░░░░░░░░░ 0% |
 | GRC | 11 | 73 h | 10 h | █░░░░░░░░░ 14% |
@@ -97,7 +97,7 @@ Completed effort: 105 h of 397 h.
 | Milestone | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
-| M1 — Foundations ready (end W1) | 10 | 39 h | 35 h | █████████░ 90% |
+| M1 — Foundations ready (end W1) | 10 | 39 h | 39 h | ██████████ 100% |
 | M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 22 h | ███░░░░░░░ 29% |
 | M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 18 | 135 h | 42 h | ███░░░░░░░ 31% |
 | M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 94 h | 6 h | █░░░░░░░░░ 6% |
@@ -107,7 +107,7 @@ Completed effort: 105 h of 397 h.
 
 | Phase | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
-| W1 Foundations | 23 | 96 h | 47 h | █████░░░░░ 49% |
+| W1 Foundations | 23 | 96 h | 51 h | █████░░░░░ 53% |
 | W2 Core engines 1 | 12 | 99 h | 35 h | ████░░░░░░ 35% |
 | W3 Core engines 2 | 16 | 100 h | 23 h | ██░░░░░░░░ 23% |
 | W4 Integration + evaluation | 17 | 93 h | 0 h | ░░░░░░░░░░ 0% |
@@ -124,7 +124,6 @@ Completed effort: 105 h of 397 h.
 | A-02 GRC API: asset profile, findings, incidents | Ahmed | 🟨 In Review | W1-W2 | O-06 (Omar), G-13 (Ganna) |
 | O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | ⬜ Not Started | W1-W3 | G-03 (Ganna) |
 | H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | 🟦 In Progress | W1-W2 | O-02 (Omar) |
-| G-02 Mock peer services + example payloads | Ganna | 🟨 In Review | W1 | H-11 (Hamza) |
 | G-15 Review and confirm my rows in the team SRS (Gate 1) | Ganna | ⬜ Not Started | W1 | O-11 (Omar) |
 | H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | 🟦 In Progress | W2-W3 | O-03 (Omar), G-03 (Ganna) |
 | O-03 Detection rules mapped to ATT&CK, severity weighted by  | Omar | ⬜ Not Started | W2-W3 | G-05 (Ganna) |
@@ -158,7 +157,6 @@ Completed effort: 105 h of 397 h.
 - 🟦 **H-07** SOAR containment adapters with rollback — Hamza — In Progress
 - 🟦 **H-08** Reliable delivery: retries, duplicates, bad events, GRC down — Hamza — In Progress
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
-- 🟨 **G-02** Mock peer services + example payloads — Ganna — In Review
 - 🟨 **A-02** GRC API: asset profile, findings, incidents — Ahmed — In Review
 - 🟦 **A-05** ISRM engine: 5 pluggable methods + STRIDE / single points of failure — Ahmed — In Progress
 
