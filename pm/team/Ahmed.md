@@ -54,7 +54,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | P1 | ⬜ Not Started | W4 | 4 h | A-03 | — |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | P0 | ⬜ Not Started | W4 | 5 h | A-04, A-05 | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | P0 | ⬜ Not Started | W4-W5 | 10 h | A-08 | — |
-| [A-12](#a-12) | Policy-to-Proof loop (stretch) | P2 | ⬜ Not Started | W5 | 3 h | A-06 | — |
+| [A-12](#a-12) | Policy-to-Proof loop (stretch) | P2 | 🟦 In Progress | W5 | 3 h | A-06 | — |
 
 ### Tasks where I support someone else
 
@@ -561,13 +561,13 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P2 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W5 Finish + defend / M5 / W5 |
 | Module | GRC |
 | Estimated effort | 3 h |
 | Depends on | [A-06](../TASKS.md#a-06) |
 | Requirements | PROPOSAL-A5 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 107 |
 | Completion evidence | — |
 
 **Objective.** Policy-to-Proof loop (stretch)

@@ -422,7 +422,7 @@
   owner: Ahmed
   support: []
   priority: P2
-  status: Not Started
+  status: In Progress
   phase: W5 Finish + defend
   milestone: M5
   week: W5
@@ -443,7 +443,7 @@
   acceptance:
   - One control shows test + evidence.
   issue: ''
-  pr: ''
+  pr: '107'
   evidence: ''
 - id: A-13
   title: Review and confirm my rows in the team SRS (Gate 1)
