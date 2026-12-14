@@ -1855,7 +1855,7 @@ Rules:
 | Estimated effort | 4 h |
 | Depends on | [A-03](#a-03) |
 | Requirements | 419-P1, M08-03, M08-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 90 |
 | Completion evidence | — |
 
 **Objective.** Policy hierarchy + AI model governance register
