@@ -30,6 +30,7 @@
 | D-020 | 8-week relative roadmap with milestones M1–M6 | Proposed | Yassin | PM |
 | D-021 | Lab host placement (filled after INF-03) | Open | Hamza | INFRA |
 | D-025 | Contracts v1 frozen (schemas + OpenAPI at 1.0.0) | Approved | Yassin | INTEGRATION |
+| D-026 | Live risk rules: fixed likelihood values from verified findings and Blue outcomes, ordered by when they happened | Proposed | Ahmed | GRC, BLUE |
 
 ---
 
@@ -169,6 +170,49 @@
 - **Choice:** B. Every schema in `contracts/schemas/` and `contracts/openapi.json` is version `1.0.0`. No fields change in this step; only the version moves. From now on the rules in `docs/integration/CONTRACTS.md` apply: optional field = minor, rename/remove/make required = major, and every change is a `contract-change` PR approved by the Red, Blue and GRC owners. D-010 (handout names, tolerant reader) still applies.
 - **Consequences:** Red (findings), Blue (incidents, normalized events) and GRC (asset profile) code and the mocks (G-02) target 1.0.0. Y-02 can be closed once this is approved and merged.
 - **Status:** Approved. Merged on 2026-12-10 by team-lead override (Yassin, PR #47) **without** the Blue (Omar/Hamza) and GRC (Ahmed) approvals that a `contract-change` PR needs. Approved on 2026-12-10: the Blue (Omar/Hamza) and GRC (Ahmed) owners confirmed it to Yassin outside GitHub (there are no GitHub reviews on PR #47). Later changes go in a new `contract-change` PR.
+
+## D-026 — Live risk rules (A-06)
+
+- **Date / author:** 2026-12-15, Ahmed
+- **Context:** SRS M10-03 / M10-04: Red findings and Blue incidents must change risk live. ARCHITECTURE.md §8.1 has a draft rule table ("finalize in GRC-08", now A-06). The A-06 code (PR #100) does not follow that draft in three places, so the team should choose on purpose instead of the code deciding silently.
+- **Options considered:**
+  - **A) §8.1 as written.**
+    - Likelihood = max(current, f(CVSS exploitability, exposure)): f is not defined anywhere, and it would need its own tuning and defence.
+    - Containment leaves residual risk unchanged.
+    - Remediation lowers it only after a passing retest: there was no retest source when A-06 was written.
+    - In the M10-04 demo, Blue's containment would show no effect on the CISO page.
+  - **B) Fixed values (in PR #100).**
+    - Simple to compute, test and explain.
+    - Loses the difference between a weak and a severe verified finding: both go to 5.
+  - **C) B now, then require the A-12 proof for remediation.**
+    - Same as B, but "remediated" lowers residual to 1 only when the A-12 proof status of the matching control is *proven*.
+    - That status comes from Blue's replay of Red's PoC (`virtual_patch_validation.poc_blocked`) or a rejected Red retest.
+    - This is the "passing retest" that §8.1 asks for.
+- **Choice:** B now; C as a follow-up if the team agrees.
+  - Likelihood uses the 0-5 scale of `risks.yaml` (Lec. 3 slide 15); impact never changes here. Rules, per risk on the asset:
+    - **Red finding `verified`:** inherent AND residual likelihood go to 5 ("almost certain"): the attack worked, so the controls did not stop it. A chain does the same for every asset of its verified steps. There is no separate chain-length step, because 5 is already the top.
+    - **Blue `residual_status: contained`:** residual goes back to the estimate from `risks.yaml` (path blocked, not fixed).
+    - **Blue `residual_status: remediated`:** residual goes to 1 ("rare").
+    - **Other Blue outcomes:** no change.
+    - **Blue never raises risk and never changes inherent risk.**
+  - **Order:**
+    - What counts is when things happened, not which event reached GRC first (Hamza's review on #100: Red's outbox retries, so Blue's containment often arrives first).
+    - Each risk keeps the time Blue last contained (`contained_at`) or remediated (`recovered_at`) it.
+    - A finding verified (`verified_at`, else `event_time`) at or before that time raises inherent only.
+    - Clocks: LAB_SETUP check P7 keeps the skew between hosts under 2 s. So two events less than 2 s apart on different hosts may be ordered wrongly; this is a known limit.
+  - **Unchanged from §8.1:**
+    - duplicates change nothing;
+    - risk acceptance needs CISO sign-off in the audit log (A-08, PR #86);
+    - a verified finding flags compliance drift on the mapped controls (PR #101).
+  - **Record:**
+    - Every change is stored with its reason, source event and event time.
+    - The values are rebuilt by replaying the stored events, so the same events always give the same history.
+- **Consequences:**
+  - ARCHITECTURE.md §8.1 points here.
+  - If approved, the CNC 419 report (A-11) describes these rules as a team assumption, not a standard.
+  - If C is approved, A-12 step 3 links the proof status into the remediation rule, and the tests in `test_live_risk.py` change with it.
+  - Blue (Omar, Hamza) should confirm that `contained_at` / `recovered_at` are set when `residual_status` changes.
+- **Status:** Proposed.
 
 ---
 
