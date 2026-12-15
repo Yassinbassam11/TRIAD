@@ -17,7 +17,8 @@ TEAM ASSUMPTION (Ahmed, 2026-12-14; not from a standard):
     So each risk keeps the time of Blue's last containment/remediation, and a finding raises RESIDUAL only if
     it was verified after that time. Inherent is always raised: the attack worked either way.
     Times: finding verified_at (else event_time); incident contained_at / recovered_at (else event_time).
-    All lab hosts share one NTP source (LAB_SETUP P7), so comparing them is fair.
+    Clocks: LAB_SETUP check P7 keeps the skew between hosts under 2 s, so events less than 2 s apart on
+    different hosts may be ordered wrongly (a known limit, written in D-026).
 Every change is returned as a Change naming the event that caused it, so the history can be stored.
 """
 from __future__ import annotations
