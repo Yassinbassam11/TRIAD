@@ -47,6 +47,11 @@ DC01, LNX_APP01, KALI_TARGET = "10.10.20.10", "10.10.20.30", "10.10.30.50"
 TEST_ACCOUNT = "helpdesk01"       # a normal user on DC01 (LAB_SETUP.md section 5), never an admin
 WAIT_SECONDS = 60                 # how long to wait for a log line to arrive
 OUTAGE_WAIT_SECONDS = 180         # after the cable is back
+SILENCE_OUTAGE_MINUTES = 4        # > 3 min heartbeat limit + 30 s check (#110), so the silence monitor must notice
+RESUME_WAIT_SECONDS = 90          # pipeline_resumed / source_resumed after data is back (check every 30 s)
+HEARTBEAT_HOSTS = ("DC01", "LNX-APP01")
+SILENCE_EVENTS = ("SELECT event->>'event_code', host_id, coalesce(event->>'mitre_hint', '') FROM blue.events "
+                  "WHERE source = 'other' AND timestamp_utc >= '{since}' ORDER BY timestamp_utc")
 SOAR_LINE = re.compile(r"^(?P<id>ACT-\S+) (?P<status>\w+): (?P<detail>.*)$", re.MULTILINE)
 R1_SUMMARY = ("SELECT r.source, count(DISTINCT r.id), count(DISTINCT e.event_id), count(DISTINCT d.id) "
               "FROM blue.raw_events r LEFT JOIN blue.events e ON e.raw_id = r.id "
@@ -109,6 +114,26 @@ def select(steps: list, only: str | None) -> list:
     if unknown:
         raise SystemExit(f"unknown step(s): {', '.join(sorted(unknown))}")
     return [s for s in steps if s[0] in wanted]
+
+
+def judge_outage(events: list[list[str]]) -> tuple[bool, str]:
+    """Cable out (#110 rules agreed with Omar): ONE pipeline_silent, then pipeline_resumed, no per-host silence."""
+    found = [code for code, _, _ in events]
+    per_host = [host for code, host, _ in events if code == "source_silent" and host in HEARTBEAT_HOSTS]
+    if found.count("pipeline_silent") != 1 or per_host:
+        ok = False
+    else:
+        ok = "pipeline_resumed" in found[found.index("pipeline_silent"):]   # came back after the outage
+    return ok, f"silence events: {', '.join(f'{c} {h}' for c, h, _ in events) or 'none'}"
+
+
+def judge_agent_stop(events: list[list[str]], host: str) -> tuple[bool, str]:
+    """Agent stopped on one host: source_silent with T1562.006, then source_resumed, and no pipeline event."""
+    codes = [(code, h, hint) for code, h, hint in events]
+    silent = [i for i, (c, h, hint) in enumerate(codes) if c == "source_silent" and h == host and hint == "T1562.006"]
+    resumed = [i for i, (c, h, _) in enumerate(codes) if c == "source_resumed" and h == host]
+    ok = bool(silent and resumed and resumed[-1] > silent[0]) and not any(c.startswith("pipeline") for c, _, _ in codes)
+    return ok, f"silence events: {', '.join(f'{c} {h}' for c, h, _ in codes) or 'none'}"
 
 
 def render(run: Run, results: list[Result], commit: str) -> str:
@@ -286,8 +311,17 @@ def l6(run: Run, r: Result) -> Result:
     return r
 
 
+def silence_events(run: Run, since: datetime) -> list[list[str]]:
+    return sql(run, SILENCE_EVENTS.format(since=since.isoformat()))  # noqa: S608 - our own timestamp
+
+
+def wait_for_code(run: Run, since: datetime, code: str, host: str) -> None:
+    wait_for(lambda: any(c == code and h == host for c, h, _ in silence_events(run, since)), RESUME_WAIT_SECONDS)
+
+
 def l7(run: Run, r: Result) -> Result:
     marker = f"triad-outage-{uuid.uuid4().hex[:12]}"
+    since = datetime.now(timezone.utc)
     if run.rehearse:   # the outage is blue-api down; the aggregator must keep the line and resend it
         sh([*COMPOSE, "stop", "blue-api"])
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
@@ -298,15 +332,38 @@ def l7(run: Run, r: Result) -> Result:
         sh([*COMPOSE, "start", "blue-api"])
     else:
         print("\nL7: unplug the cable now.")
-        if run.ask(f"Omar: while unplugged, on LNX-APP01 run   logger {marker}   then wait 2 minutes and plug "
-                   "the cable back. Plugged back?") is None:
+        if run.ask(f"Omar: while unplugged, on LNX-APP01 run   logger {marker}   then wait {SILENCE_OUTAGE_MINUTES} "
+                   "minutes and plug the cable back. Plugged back?") is None:
             return answer_result(r, None, "Omar")
     seconds = wait_for(lambda: has_text(run, "raw_events", "record", marker), OUTAGE_WAIT_SECONDS)
-    r.status = "PASS" if seconds is not None else "FAIL"
-    r.detail = (f"line sent during the outage ({marker}) arrived {seconds} s after reconnect" if seconds is not None
+    delivered = seconds is not None
+    r.detail = (f"line sent during the outage ({marker}) arrived {seconds} s after reconnect" if delivered
                 else f"line sent during the outage ({marker}) not in blue.raw_events after {OUTAGE_WAIT_SECONDS} s")
-    if seconds is not None:
+    if delivered:
         run.numbers["Outage line delivered after reconnect"] = f"{seconds} s"
+    if run.rehearse:   # 20 s outage: far below the silence limit, so only delivery is checked here
+        r.status = "PASS" if delivered else "FAIL"
+        r.detail += "; silence events not checked in a rehearsal (needs a 4 min outage)"
+        return r
+    wait_for_code(run, since, "pipeline_resumed", "PIPELINE")
+    silence_ok, silence_detail = judge_outage(silence_events(run, since))
+    r.status = "PASS" if delivered and silence_ok else "FAIL"
+    r.detail += f"; {silence_detail} (expected one pipeline_silent, then pipeline_resumed, no per-host silence)"
+    return r
+
+
+def l9(run: Run, r: Result) -> Result:
+    if run.rehearse:
+        r.detail = "needs DC01"
+        return r
+    since = datetime.now(timezone.utc)
+    if run.ask(f"Omar: on DC01 run   Stop-Service fluent-bit   wait {SILENCE_OUTAGE_MINUTES} minutes, then   "
+               "Start-Service fluent-bit   Started again?") is None:
+        return answer_result(r, None, "Omar")
+    wait_for_code(run, since, "source_resumed", "DC01")
+    ok, detail = judge_agent_stop(silence_events(run, since), "DC01")
+    r.status = "PASS" if ok else "FAIL"
+    r.detail = f"{detail} (expected source_silent DC01 T1562.006, then source_resumed DC01, no pipeline event)"
     return r
 
 
@@ -415,8 +472,9 @@ STEPS = [   # (id, title, expected, function)
     ("L4", "OPNsense syslog reaches Postgres", "opnsense count grows", l4),
     ("L5", "LNX-APP01 agent line end to end", "raw and normalized, host_id LNX-APP01", l5),
     ("L6", "SOAR paths open", "443, 5985, 22 open", l6),
-    ("L7", "cable out 2 min, line sent meanwhile", "line arrives after reconnect", l7),
+    ("L7", "cable out 4 min, line sent meanwhile", "line arrives; one pipeline_silent, then resumed (#110)", l7),
     ("L8", "EVE laptop has no IPv4 on Ethernet", "no address", l8),
+    ("L9", "Fluent Bit stopped on DC01 for 4 min", "source_silent DC01 (T1562.006), then resumed (#110)", l9),
     ("S1", f"OPNsense block_ip {KALI_TARGET}", "ping stops; rollback brings it back", s1),
     ("S2", f"FortiGate block_ip {KALI_TARGET} (quarantine, ttl 2 min)", "Kali cut off; rollback restores", s2),
     ("S3", f"AD disable_account {TEST_ACCOUNT}", "logon fails; rollback, logon works", s3),

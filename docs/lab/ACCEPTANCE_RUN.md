@@ -13,11 +13,12 @@ fills the `TODO(result)` items of `docs/blue/REPORT_411_HAMZA.md` (sections 2.2,
    `FORTIGATE_API_TOKEN`, `WINRM_USERNAME` / `_PASSWORD`, `LINUX_SSH_USERNAME` / `_KEY_PATH`, `SOAR_CA_BUNDLE`.
    A step whose adapter is missing is reported as SKIP, not FAIL.
 4. Cable and addresses as in `docs/lab/LAB_LINK.md` sections 3 and 4.
+5. L7 and L9 need the silence monitor (#110) and the `SILENCE_*` lines in `.env` (see `.env.example`).
 
 **Omar (EVE laptop):** all lab VMs running; Fluent Bit agents on DC01 and LNX-APP01; the `helpdesk01` user can log on
 to WS01; a Kali terminal open.
 
-## During the meeting (about 45 minutes)
+## During the meeting (about 55 minutes)
 
 ```powershell
 python scripts/lab/acceptance.py
@@ -32,7 +33,8 @@ Automatic steps measure by themselves. For the others, Omar does what the prompt
 | L2, L8 | OPNsense pings the services host; EVE laptop has no IPv4 on Ethernet | Omar, answer y/n |
 | L3 | `preflight.py --exercise` (offline check, clock offset) | script |
 | L4, L5 | OPNsense line and a `logger` marker from LNX-APP01 must land in `blue.raw_events` and `blue.events`; times measured | Omar makes the line, script waits |
-| L7 | cable out, Omar sends a marker line, cable back: the line must arrive (H-08) | both |
+| L7 | cable out **4 minutes**, Omar sends a marker line, cable back: the line must arrive (H-08), and the silence monitor must write **one** `pipeline_silent`, then `pipeline_resumed`, with no per-host event (#110) | both |
+| L9 | `Stop-Service fluent-bit` on DC01 for 4 minutes: `source_silent` DC01 with T1562.006, then `source_resumed`, no pipeline event (#110) | Omar on DC01 |
 | S1, S2 | OPNsense, then FortiGate, block Kali (10.10.30.50) while Kali pings DC01; rollback | script runs SOAR, Omar watches the ping |
 | S3 | AD disables `helpdesk01`; logon on WS01 fails; rollback | script, Omar logs on |
 | S4 | Linux isolates LNX-APP01; Kali cannot reach it, lab-mgmt still can; rollback | script, Omar tests from Kali |

@@ -51,7 +51,7 @@ def test_select_steps_and_reject_unknown():
     assert [s[0] for s in acceptance.select(steps, "s5, l1")] == ["L1", "S5"]
     assert acceptance.select(steps, None) == steps
     with pytest.raises(SystemExit):
-        acceptance.select(steps, "L9")
+        acceptance.select(steps, "L99")
 
 
 def test_rehearsal_never_passes_execute(monkeypatch):
@@ -123,3 +123,30 @@ def test_render_counts_and_marks_a_rehearsal():
     text = acceptance.render(run, results, "abc123")
     assert "REHEARSAL" in text and "1 PASS, 0 FAIL, 1 SKIP" in text
     assert "a/b" in text and "- x: 1 s" in text
+
+
+PIPE_OUT = [["pipeline_silent", "PIPELINE", ""], ["pipeline_resumed", "PIPELINE", ""]]
+
+
+@pytest.mark.parametrize("events, ok", [
+    (PIPE_OUT, True),
+    ([["source_silent", "DC01", "T1562.006"], *PIPE_OUT], False),      # per-host event during a cable outage
+    ([["pipeline_silent", "PIPELINE", ""]], False),                     # never came back
+    ([PIPE_OUT[0], PIPE_OUT[0], PIPE_OUT[1]], False),                   # two pipeline events for one outage
+    ([["source_silent", "FGT-LAB", "T1562.006"], *PIPE_OUT], True),    # a quiet firewall is not a heartbeat host
+    ([], False),
+])
+def test_cable_outage_judgement(events, ok):
+    assert acceptance.judge_outage(events)[0] is ok
+
+
+@pytest.mark.parametrize("events, ok", [
+    ([["source_silent", "DC01", "T1562.006"], ["source_resumed", "DC01", ""]], True),
+    ([["source_silent", "DC01", ""], ["source_resumed", "DC01", ""]], False),          # hint missing
+    ([["source_silent", "DC01", "T1562.006"]], False),                                 # never resumed
+    ([["source_silent", "DC01", "T1562.006"], ["source_resumed", "DC01", ""], ["pipeline_silent", "PIPELINE", ""]],
+     False),
+    ([["source_silent", "LNX-APP01", "T1562.006"], ["source_resumed", "LNX-APP01", ""]], False),  # wrong host
+])
+def test_agent_stop_judgement(events, ok):
+    assert acceptance.judge_agent_stop(events, "DC01")[0] is ok
