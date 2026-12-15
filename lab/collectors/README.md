@@ -16,6 +16,8 @@ Owner: Hamza. Path of every log (D-007): Fluent Bit → `POST /ingest/raw` on bl
 - **No parsing in Fluent Bit.** Records are stored as they arrive; the normalizer owns every vendor format.
 - **Token:** every request carries `X-Ingest-Token` = `INGEST_TOKEN` from the services host's `.env`. On the lab
   hosts it is an environment variable, never in a file in git.
+- **Heartbeat:** the DC01 and LNX-APP01 agents also send `{"triad_heartbeat": "<host>"}` with tag `other.<host>`
+  every 60 s. The normalizer drops it; the silence monitor (H-08) uses it to see that the agent is still running.
 - **Sender address:** on Docker Desktop (Windows) UDP syslog arrives from the Docker gateway (`172.31.0.1`), not the
   firewall's IP. The normalizer takes the device from the message (OPNsense host name, FortiGate `devname`).
 

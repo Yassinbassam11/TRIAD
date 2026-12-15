@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-15 — feature — Alert source when a log source goes quiet (H-08, for Omar's R-SILENT-01)
+
+- `services/blue/blue/normalize/silence.py`: per-host `source_silent` / `source_resumed` events, or one `pipeline_silent` / `pipeline_resumed` when everything goes quiet at once; source `other`, contract 1.0.0 unchanged. Runs in the normalizer loop; settings `SILENCE_*` in `.env`.
+- Windows and Linux Fluent Bit agents send a heartbeat every 60 s (`dummy` input, tag `other.<host>`); the normalizer counts and drops it.
+- 18 unit tests; live test with two real Fluent Bit agents: `docs/evidence/blue/2026-12-15_h08-source-silence_services-host.md`.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
