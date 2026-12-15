@@ -8,6 +8,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-15 — decision — D-026 proposed: live risk rules (A-06)
 
 - `docs/DECISIONS.md` D-026 (Proposed): the A-06 rules as built in PR #100 (fixed likelihood values, Blue lowers residual only, ordered by when things happened), the options against the ARCHITECTURE.md §8.1 draft, and a follow-up option to require the A-12 proof before "remediated" lowers residual risk. §8.1 now points to D-026; its table is unchanged.
+- D-027 (word-for-word quote check, no similarity), D-028 (stored events are the record, replayed on start) and D-029 (console-only endpoints under `/internal/v1/`, outside the frozen contract), all Proposed: decisions already in the GRC code, written down for review (GATE-3 decision records).
 
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
