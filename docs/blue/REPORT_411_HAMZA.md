@@ -199,12 +199,12 @@ actions on tier 3–4 assets, analyst approval otherwise, denial for the never-b
 
 ### 3.4 Results
 
-`TODO(result)`, all 🔬 after the cable link (H-07 acceptance):
+`TODO(result)`, all 🔬 after the cable link (H-07 acceptance, one command: `scripts/lab/acceptance.py`, #109):
 
 | Test | Expected | Result |
 |---|---|---|
 | OPNsense `block_ip` 10.10.30.50 while Kali pings | ping stops; rollback → ping back | |
-| FortiGate `block_ip` on a DMZ target | blocked, expires after TTL | |
+| FortiGate `block_ip` 10.10.30.50 (quarantine of Kali, #94) | Kali cut off; rollback → back | |
 | AD `disable_account helpdesk01` | logon fails; rollback → works | |
 | Linux `isolate_host 10.10.20.30` | only lab-mgmt reaches it; rollback → normal | |
 | `block_ip 10.10.20.10` (DC01) with `--execute` | denied by the guard, nothing sent | |
