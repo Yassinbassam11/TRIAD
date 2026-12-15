@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-15 — feature — One-command lab acceptance run for the cable meeting (H-07, H-03, H-05, H-08)
+
+- `scripts/lab/acceptance.py`: runs LAB_LINK tests L1-L8, SOAR block -> person check -> rollback on OPNsense, FortiGate, AD and Linux (S1-S4), the DC01 guard (S5), Fluent Bit cost on DC01 (P1) and "every device's lines parse" (R1); writes one evidence file. `--rehearse` runs on the local stack only, SOAR dry-run, no prompts.
+- `docs/lab/ACCEPTANCE_RUN.md`: who does what before and during the meeting. 16 unit tests in `tests/infra/test_acceptance.py`.
+- Rehearsal evidence `docs/evidence/blue/2026-12-15_lab-acceptance-rehearsal_services-host.md`: 10 PASS, 0 FAIL, 5 SKIP (lab-only steps).
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.

@@ -1,0 +1,125 @@
+"""Unit tests for scripts/lab/acceptance.py (H-07 lab acceptance run). No Docker, no lab."""
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "lab" / "acceptance.py"
+spec = importlib.util.spec_from_file_location("acceptance", SCRIPT)
+acceptance = importlib.util.module_from_spec(spec)
+sys.modules["acceptance"] = acceptance   # dataclasses look the module up by name
+spec.loader.exec_module(acceptance)
+
+pytestmark = pytest.mark.unit
+
+
+def make_run(rehearse=False, answers=()):
+    queue = list(answers)
+    return acceptance.Run(rehearse=rehearse, env={}, ask=lambda _q: queue.pop(0) if queue else None)
+
+
+def blank(step_id="S1"):
+    return acceptance.Result(step_id, "title", "expected")
+
+
+def test_parse_soar_takes_the_last_result_line():
+    out = "2026-12-15 INFO ACT-1 execute running ...\nACT-20261215-abc contained: effect confirmed on the device\n"
+    assert acceptance.parse_soar(out) == ("ACT-20261215-abc", "contained", "effect confirmed on the device")
+
+
+def test_parse_soar_without_result_line():
+    assert acceptance.parse_soar("adapter 'ad' is not configured in .env (configured: none)") is None
+
+
+def test_parse_rows():
+    assert acceptance.parse_rows("opnsense\t3\t3\t0\nlinux_syslog\t1\t1\t0\n\n") == [
+        ["opnsense", "3", "3", "0"], ["linux_syslog", "1", "1", "0"]]
+
+
+@pytest.mark.parametrize("answer, status", [(True, "PASS"), (False, "FAIL"), (None, "SKIP")])
+def test_a_person_answer_is_labelled_as_seen_not_measured(answer, status):
+    result = acceptance.answer_result(blank(), answer, "Omar")
+    assert result.status == status
+    if answer is not None:
+        assert "not measured" in result.detail
+
+
+def test_select_steps_and_reject_unknown():
+    steps = acceptance.STEPS
+    assert [s[0] for s in acceptance.select(steps, "s5, l1")] == ["L1", "S5"]
+    assert acceptance.select(steps, None) == steps
+    with pytest.raises(SystemExit):
+        acceptance.select(steps, "L9")
+
+
+def test_rehearsal_never_passes_execute(monkeypatch):
+    commands = []
+    monkeypatch.setattr(acceptance, "sh", lambda command, timeout=120: (commands.append(command) or (0, "")))
+    acceptance.soar(make_run(rehearse=True), "block_ip", "10.10.30.50", "--adapter", "opnsense", execute=True)
+    acceptance.soar(make_run(rehearse=False), "block_ip", "10.10.30.50", "--adapter", "opnsense", execute=True)
+    assert "--execute" not in commands[0]
+    assert commands[0][:4] == ["docker", "compose", "exec", "-e"]          # placeholders go to exec, not the CLI
+    assert "--execute" in commands[1]
+    assert not any("placeholder" in part for part in commands[1])        # the real run uses .env only
+
+
+def fake_soar(outputs):
+    queue = list(outputs)
+
+    def soar(run, *args, execute=False):
+        code, out = queue.pop(0)
+        return code, out, acceptance.parse_soar(out), 1.5
+    return soar
+
+
+def test_contain_passes_only_with_effect_rollback_and_restore(monkeypatch):
+    monkeypatch.setattr(acceptance, "soar", fake_soar([
+        (0, "ACT-1 contained: effect confirmed on the device"), (0, "ACT-1 rolled_back: removed")]))
+    run = make_run(answers=[True, True])
+    result = acceptance.s1(run, blank())
+    assert result.status == "PASS"
+    assert "opnsense block_ip: command to verified on the device" in run.numbers
+
+
+def test_contain_fails_when_the_person_saw_no_effect(monkeypatch):
+    monkeypatch.setattr(acceptance, "soar", fake_soar([
+        (0, "ACT-1 contained: effect confirmed on the device"), (0, "ACT-1 rolled_back: removed")]))
+    assert acceptance.s1(make_run(answers=[False, True]), blank()).status == "FAIL"
+
+
+def test_contain_fails_when_not_verified_and_asks_nothing(monkeypatch):
+    monkeypatch.setattr(acceptance, "soar", fake_soar([(1, "ACT-1 failed_containment: device does not show it")]))
+    run = make_run(answers=[True, True])
+    assert acceptance.s1(run, blank()).status == "FAIL"
+    assert run.numbers == {}
+
+
+def test_contain_skips_an_adapter_missing_from_env(monkeypatch):
+    monkeypatch.setattr(acceptance, "soar", fake_soar([(2, "adapter 'ad' is not configured in .env")]))
+    assert acceptance.s3(make_run(), blank("S3")).status == "SKIP"
+
+
+def test_rehearsal_contain_is_a_dry_run_plan(monkeypatch):
+    monkeypatch.setattr(acceptance, "soar", fake_soar([(0, "ACT-1 dry_run: would block_ip 10.10.30.50; nothing sent")]))
+    result = acceptance.s1(make_run(rehearse=True), blank())
+    assert result.status == "PASS" and "dry-run only" in result.detail
+
+
+@pytest.mark.parametrize("code, out, status", [
+    (1, "ACT-1 denied: 10.10.20.10 is on the never-block list", "PASS"),
+    (0, "ACT-1 contained: effect confirmed on the device", "FAIL"),   # the guard let DC01 through
+])
+def test_dc01_block_must_be_denied(monkeypatch, code, out, status):
+    monkeypatch.setattr(acceptance, "soar", fake_soar([(code, out)]))
+    assert acceptance.s5(make_run(), blank("S5")).status == status
+
+
+def test_render_counts_and_marks_a_rehearsal():
+    run = make_run(rehearse=True)
+    run.numbers["x"] = "1 s"
+    results = [acceptance.Result("L1", "t", "e", "PASS", "a|b"), acceptance.Result("L2", "t", "e", "SKIP")]
+    text = acceptance.render(run, results, "abc123")
+    assert "REHEARSAL" in text and "1 PASS, 0 FAIL, 1 SKIP" in text
+    assert "a/b" in text and "- x: 1 s" in text
