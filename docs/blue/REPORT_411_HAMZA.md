@@ -141,9 +141,24 @@ We collect the events that the five handout techniques leave behind, not everyth
 
 - **Agent cost:** `TODO(result)`: CPU and RAM of Fluent Bit on DC01 during an attack run (SRS M05-02,
   `Get-Process fluent-bit`, 🔬).
-- **Stealth coverage:** the agents read the OS logs, so an attacker who stops the agent leaves a gap but cannot
-  forge past events: they are already stored with their hash as `event_id`. `TODO(Omar)`: an alert when a host stops
-  sending (heartbeat), if built.
+- **Stealth coverage:** the agents read the OS logs. An attacker who stops the agent cannot change past events,
+  because they are already stored on the services host. What the attacker does leave is a gap, and the gap itself is
+  detected (H-08, 🟡 #110):
+  - The DC01 and LNX-APP01 agents send a heartbeat every 60 s. A host with no row for 3 minutes becomes one
+    `source_silent` event (`mitre_hint` T1562.006, Indicator Blocking), and `source_resumed` when it is back.
+    Firewalls send syslog only, so they get 15 minutes. All limits are settings.
+  - If every source goes quiet at once, that is the cable or the collector, not an attack on one host. It becomes
+    one `pipeline_silent` event instead of one per host.
+  - Omar's rules (O-03) split the two: R-SILENT-01 turns `source_silent` into a security alert through the policy
+    gate, with no automatic containment (there is no attacker address, and it may be a reboot). R-HEALTH-01 turns
+    `pipeline_silent` into a pipeline-health notice, kept out of the detection metrics, so a cable test never
+    counts as a detected attack.
+  - Live test with two real Fluent Bit agents: stopping the DC01 agent gave `source_silent` for DC01 with asset
+    AST-DC01 (tier 1); stopping both gave exactly one `pipeline_silent`
+    ([evidence](../evidence/blue/2026-12-15_h08-source-silence_services-host.md)). `TODO(result)`: the same with the
+    real 60 s / 3 min timing on DC01 (acceptance steps L7 and L9, 🔬).
+  - Known limit: firewall syslog is UDP, so lines sent during a cable outage are lost; `pipeline_silent` makes that
+    window visible instead of silent.
 
 ---
 
