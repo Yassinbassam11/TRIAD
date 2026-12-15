@@ -9,7 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `scripts/lab/acceptance.py`: runs LAB_LINK tests L1-L8, SOAR block -> person check -> rollback on OPNsense, FortiGate, AD and Linux (S1-S4), the DC01 guard (S5), Fluent Bit cost on DC01 (P1) and "every device's lines parse" (R1); writes one evidence file. `--rehearse` runs on the local stack only, SOAR dry-run, no prompts.
 - `docs/lab/ACCEPTANCE_RUN.md`: who does what before and during the meeting. 16 unit tests in `tests/infra/test_acceptance.py`.
-- Rehearsal evidence `docs/evidence/blue/2026-12-15_lab-acceptance-rehearsal_services-host.md`: 10 PASS, 0 FAIL, 5 SKIP (lab-only steps).
+- Rehearsal evidence `docs/evidence/blue/2026-12-15_lab-acceptance-rehearsal_services-host.md`: 6 PASS, 0 FAIL, 4 DRY (SOAR planned only), 6 SKIP (lab-only steps). Fixed after Omar's review: S3 network logon on DC01, L4 sure filterlog line, rollback always runs, DRY status, setup list for the lab accounts.
 
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 

@@ -9,14 +9,30 @@ fills the `TODO(result)` items of `docs/blue/REPORT_411_HAMZA.md` (sections 2.2,
 
 1. Stack up: `docker compose --profile blue --profile grc up -d --build --wait`.
 2. Rehearse: `python scripts/lab/acceptance.py --rehearse` must end with `0 FAIL`.
-3. Fill in `.env` yourself (never paste it in chat or in a commit): `OPNSENSE_API_KEY` / `_SECRET`,
-   `FORTIGATE_API_TOKEN`, `WINRM_USERNAME` / `_PASSWORD`, `LINUX_SSH_USERNAME` / `_KEY_PATH`, `SOAR_CA_BUNDLE`.
-   A step whose adapter is missing is reported as SKIP, not FAIL.
+3. Generate the SSH key pair for `triad-soar` on this laptop (`ssh-keygen -t ed25519`); give Omar only the
+   **public** key. The private key path goes into `LINUX_SSH_KEY_PATH`. A step whose adapter is missing in `.env` is
+   reported as SKIP, not FAIL.
 4. Cable and addresses as in `docs/lab/LAB_LINK.md` sections 3 and 4.
 5. L7 and L9 need the silence monitor (#110) and the `SILENCE_*` lines in `.env` (see `.env.example`).
 
-**Omar (EVE laptop):** all lab VMs running; Fluent Bit agents on DC01 and LNX-APP01; the `helpdesk01` user can log on
-to WS01; a Kali terminal open.
+**Omar (EVE laptop), set up once before the meeting.** These are the accounts the adapters expect (see the
+docstrings of `services/blue/blue/soar/firewall.py` and `hosts.py`). Without them S1-S4 and L5 are SKIP.
+
+| What | Where | Least privilege | Needed by |
+|---|---|---|---|
+| Aliases `TRIAD_BLOCK`, `TRIAD_ISOLATE` and their floating rules | OPNsense | rules as in `firewall.py` | S1 |
+| API user, key and secret | OPNsense: System > Access > Users | only "Firewall: Alias: Edit" and "Diagnostics: Alias" | S1 |
+| Export the OPNsense web certificate (self-signed) | OPNsense: System > Trust > Certificates | public certificate only, saved as the file in `SOAR_CA_BUNDLE` | S1 |
+| REST API admin and token, trusted host 10.10.99.10 only | FortiGate | may change user quarantine only | S2 |
+| WinRM on (default on Server 2022) and a SOAR account | DC01 | member of "Account Operators" (can disable normal users, not admins) and "Remote Management Users"; never Domain Admin | S3 |
+| User `triad-soar` with Hamza's **public** key | LNX-APP01 | one sudoers line: `triad-soar ALL=(root) NOPASSWD: /usr/sbin/iptables` | S4 |
+| Fluent Bit agents with the 60 s heartbeat (#110) | DC01, LNX-APP01 | install steps in `lab/collectors/README.md`; Omar installs them, Hamza checks with L5 | L5, L7, L9, P1 |
+| `helpdesk01` exists and its password is known | DC01 | normal domain user | S3 |
+
+**Secrets never go through chat.** At the meeting Omar types the OPNsense key and secret, the FortiGate token and the
+WinRM password into Hamza's `.env` himself. The SSH private key never leaves Hamza's laptop.
+
+**Also open:** a Kali terminal for S1, S2 and S4.
 
 ## During the meeting (about 55 minutes)
 
@@ -32,15 +48,36 @@ Automatic steps measure by themselves. For the others, Omar does what the prompt
 | L1, L6 | ping and TCP from the services host to OPNsense, DC01 (5985), LNX-APP01 (22) | script |
 | L2, L8 | OPNsense pings the services host; EVE laptop has no IPv4 on Ethernet | Omar, answer y/n |
 | L3 | `preflight.py --exercise` (offline check, clock offset) | script |
-| L4, L5 | OPNsense line and a `logger` marker from LNX-APP01 must land in `blue.raw_events` and `blue.events`; times measured | Omar makes the line, script waits |
+| L4, L5 | L4: `ping -c1 10.10.99.10` from LNX-APP01 hits the logged LAN -> lab-mgmt block rule (#96), so OPNsense writes a filterlog line (a ping from OPNsense itself is not logged). L5: a `logger` marker from LNX-APP01 must land in `blue.raw_events` and `blue.events`; times measured | Omar makes the line, script waits |
 | L7 | cable out **4 minutes**, Omar sends a marker line, cable back: the line must arrive (H-08), and the silence monitor must write **one** `pipeline_silent`, then `pipeline_resumed`, with no per-host event (#110) | both |
 | L9 | `Stop-Service fluent-bit` on DC01 for 4 minutes: `source_silent` DC01 with T1562.006, then `source_resumed`, no pipeline event (#110) | Omar on DC01 |
 | S1, S2 | OPNsense, then FortiGate, block Kali (10.10.30.50) while Kali pings DC01; rollback | script runs SOAR, Omar watches the ping |
-| S3 | AD disables `helpdesk01`; logon on WS01 fails; rollback | script, Omar logs on |
-| S4 | Linux isolates LNX-APP01; Kali cannot reach it, lab-mgmt still can; rollback | script, Omar tests from Kali |
+| S3 | AD disables `helpdesk01`; on DC01 a network logon `net use \\DC01\IPC$ /user:HORUSMART\helpdesk01 *` fails (Kerberos failure 4768 or 4771 on DC01); rollback, it works again. There is no WS01, and a normal user cannot log on to a DC interactively | script, Omar runs `net use` |
+| S4 | Linux isolates LNX-APP01; Kali cannot reach it. Lab-mgmt stays open (the adapter keeps `10.10.99.0/24` in both directions, `hosts.py`), so SSH from the services host and the rollback still work; rollback | script, Omar tests from Kali |
 | S5 | `block_ip` DC01 with `--execute` must be denied by the guard | script |
 | P1 | Fluent Bit CPU and RAM on DC01 during an attack run (the script prints the PowerShell line) | Omar runs it, Hamza types the result |
 | R1 | every source seen in this run: raw, normalized, dead letters (must be 0); 2 sample raw lines per source saved | script |
+
+If the run stops after a block (Ctrl+C, an error), the script still sends the rollback for that action before it
+stops. Check `blue.soar_actions` afterwards: every `contained` row has a `rolled_back` row with the same action ID.
+
+## Open before the meeting
+
+- **Kali is on hold** until Dr. Hataba answers #95. S1, S2 and S4 use Kali (10.10.30.50) as the attacker. If Kali
+  cannot run in EVE, these three need another host in lab-attack as the source, and the script's `KALI_TARGET` and
+  questions change. Decide this before the meeting, not during it.
+- L7, L9 and the heartbeat need #110 merged.
+
+## Known limits
+
+- **UDP syslog sent during the cable outage is lost.** OPNsense and FortiGate send syslog over UDP, which has no
+  buffering, so their lines from the outage minutes never arrive. Only the Fluent Bit agents on DC01 and LNX-APP01
+  keep their lines and resend them (L7 proves this with the marker). This lost window is exactly what
+  `pipeline_silent` reports, so the gap is visible in `blue.events` instead of silent.
+- **The L7 rehearsal is a stand-in.** It stops blue-api for 20 s and sends UDP syslog to the aggregator on the same
+  laptop, so it tests the aggregator's retry, not the agents' retry over a pulled cable. Only the real run proves L7.
+- **DRY in a rehearsal** means the SOAR CLI only planned the action. It proves the CLI and the settings, not the
+  device.
 
 ## Output
 

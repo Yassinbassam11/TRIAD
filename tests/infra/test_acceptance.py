@@ -104,7 +104,7 @@ def test_contain_skips_an_adapter_missing_from_env(monkeypatch):
 def test_rehearsal_contain_is_a_dry_run_plan(monkeypatch):
     monkeypatch.setattr(acceptance, "soar", fake_soar([(0, "ACT-1 dry_run: would block_ip 10.10.30.50; nothing sent")]))
     result = acceptance.s1(make_run(rehearse=True), blank())
-    assert result.status == "PASS" and "dry-run only" in result.detail
+    assert result.status == "DRY" and "dry-run only" in result.detail       # a plan is not a PASS
 
 
 @pytest.mark.parametrize("code, out, status", [
@@ -119,9 +119,10 @@ def test_dc01_block_must_be_denied(monkeypatch, code, out, status):
 def test_render_counts_and_marks_a_rehearsal():
     run = make_run(rehearse=True)
     run.numbers["x"] = "1 s"
-    results = [acceptance.Result("L1", "t", "e", "PASS", "a|b"), acceptance.Result("L2", "t", "e", "SKIP")]
+    results = [acceptance.Result("L1", "t", "e", "PASS", "a|b"), acceptance.Result("L2", "t", "e", "SKIP"),
+               acceptance.Result("S1", "t", "e", "DRY")]
     text = acceptance.render(run, results, "abc123")
-    assert "REHEARSAL" in text and "1 PASS, 0 FAIL, 1 SKIP" in text
+    assert "REHEARSAL" in text and "1 PASS, 0 FAIL, 1 DRY, 1 SKIP" in text
     assert "a/b" in text and "- x: 1 s" in text
 
 
@@ -150,3 +151,29 @@ def test_cable_outage_judgement(events, ok):
 ])
 def test_agent_stop_judgement(events, ok):
     assert acceptance.judge_agent_stop(events, "DC01")[0] is ok
+
+
+def test_rollback_runs_even_when_the_run_is_stopped_after_the_block(monkeypatch):
+    calls = []
+
+    def soar(run, *args, execute=False):
+        calls.append(args)
+        out = "ACT-1 contained: effect confirmed" if len(calls) == 1 else "ACT-1 rolled_back: removed"
+        return 0, out, acceptance.parse_soar(out), 1.0
+
+    def stop(_question):
+        raise KeyboardInterrupt   # Ctrl+C while Omar looks at Kali
+    monkeypatch.setattr(acceptance, "soar", soar)
+    run = acceptance.Run(rehearse=False, env={}, ask=stop)
+    with pytest.raises(KeyboardInterrupt):
+        acceptance.s4(run, blank("S4"))
+    assert "--rollback" in calls[-1] and "ACT-1" in calls[-1]
+
+
+def test_s3_uses_a_network_logon_on_dc01_not_a_workstation(monkeypatch):
+    questions = []
+    monkeypatch.setattr(acceptance, "soar", fake_soar([(0, "ACT-1 contained: ok"), (0, "ACT-1 rolled_back: ok")]))
+    run = acceptance.Run(rehearse=False, env={}, ask=lambda q: questions.append(q) or True)
+    assert acceptance.s3(run, blank("S3")).status == "PASS"
+    assert r"net use \\DC01\IPC$ /user:HORUSMART\helpdesk01 *" in questions[0]
+    assert "WS01" not in " ".join(questions)

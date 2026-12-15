@@ -43,8 +43,11 @@ SOAR = [*COMPOSE, "exec", "-T", "blue-api", "python", "-m", "blue.soar"]
 REHEARSAL_ADAPTERS = ["OPNSENSE_API_KEY", "OPNSENSE_API_SECRET", "FORTIGATE_API_TOKEN", "WINRM_USERNAME",
                       "WINRM_PASSWORD", "LINUX_SSH_USERNAME", "LINUX_SSH_KEY_PATH"]
 GATEWAY = "10.10.99.1"             # OPNsense on lab-mgmt (LAB_LINK.md)
+SERVICES_HOST = "10.10.99.10"      # this laptop on lab-mgmt
 DC01, LNX_APP01, KALI_TARGET = "10.10.20.10", "10.10.20.30", "10.10.30.50"
 TEST_ACCOUNT = "helpdesk01"       # a normal user on DC01 (LAB_SETUP.md section 5), never an admin
+# Network logon (no WS01 in the lab, and a normal user cannot log on to a DC interactively). Leaves 4768/4771 on DC01.
+NET_LOGON = rf"net use \\DC01\IPC$ /user:HORUSMART\{TEST_ACCOUNT} *"
 WAIT_SECONDS = 60                 # how long to wait for a log line to arrive
 OUTAGE_WAIT_SECONDS = 180         # after the cable is back
 SILENCE_OUTAGE_MINUTES = 4        # > 3 min heartbeat limit + 30 s check (#110), so the silence monitor must notice
@@ -68,7 +71,7 @@ class Result:
     id: str
     title: str
     expected: str
-    status: str = "SKIP"   # PASS | FAIL | SKIP
+    status: str = "SKIP"   # PASS | FAIL | SKIP | DRY (rehearsal: SOAR only planned, nothing proven on a device)
     detail: str = ""
 
 
@@ -138,14 +141,15 @@ def judge_agent_stop(events: list[list[str]], host: str) -> tuple[bool, str]:
 
 def render(run: Run, results: list[Result], commit: str) -> str:
     mode = "REHEARSAL on the local Docker stack (no lab, SOAR dry-run)" if run.rehearse else "lab run"
-    counts = {s: sum(r.status == s for r in results) for s in ("PASS", "FAIL", "SKIP")}
+    counts = {s: sum(r.status == s for r in results) for s in ("PASS", "FAIL", "DRY", "SKIP")}
     lines = [
         f"# Lab acceptance run, {run.started:%Y-%m-%d %H:%M} UTC: {mode}",
         "",
         f"- Script: `scripts/lab/acceptance.py{' --rehearse' if run.rehearse else ''}`, commit `{commit}`.",
         f"- Host: services host ({platform.system()}). Result: {counts['PASS']} PASS, {counts['FAIL']} FAIL, "
-        f"{counts['SKIP']} SKIP.",
+        f"{counts['DRY']} DRY, {counts['SKIP']} SKIP.",
         "- PASS from a y/n question means a person saw it; the detail column says so.",
+        "- DRY = the SOAR command only planned the action (rehearsal). It proves the CLI and settings, not the device.",
         "",
         "| Step | Test | Expected | Result | Detail |",
         "|---|---|---|---|---|",
@@ -275,7 +279,8 @@ def l4(run: Run, r: Result) -> Result:
             udp.sendto((f"<134>1 {datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%S}.000Z opnsense.horusmart.lab "
                         "filterlog 1 - - 96,,,b7e1,vtnet2,match,block,in,4,0x0,,64,0,0,DF,6,tcp,60,"
                         "10.10.30.50,10.10.20.10,51234,445,0,S,1,,64240,,mss").encode(), ("127.0.0.1", 5514))
-    elif run.ask("Omar: make OPNsense log one line (Diagnostics > Ping, or a blocked packet from Kali). Done?") is None:
+    elif run.ask(f"Omar: on LNX-APP01 run   ping -c1 {SERVICES_HOST}   (hits the logged LAN -> lab-mgmt block rule, "
+                 "#96, so OPNsense writes a filterlog line). Done?") is None:
         return answer_result(r, None, "Omar")
     seconds = wait_for(lambda: count_raw(run, "opnsense") > before, WAIT_SECONDS)
     r.status = "PASS" if seconds is not None else "FAIL"
@@ -384,15 +389,19 @@ def contain(run: Run, r: Result, kind: str, target: str, adapter: str, seen: str
         return r
     action_id, status, detail = parsed
     if run.rehearse:
-        r.status = "PASS" if status == "dry_run" else "FAIL"
-        r.detail = f"dry-run only: {status}: {detail}"
+        r.status = "DRY" if status == "dry_run" else "FAIL"
+        r.detail = f"dry-run only, nothing sent: {status}: {detail}"
         return r
     if status != "contained":
         r.status, r.detail = "FAIL", f"{action_id} {status}: {detail}"
         return r
     run.numbers[f"{adapter} {kind}: command to verified on the device"] = f"{seconds} s (includes docker exec)"
-    effect = run.ask(seen)
-    _, _, undone, _ = soar(run, kind, target, "--adapter", adapter, "--rollback", "--action-id", action_id)
+    effect = None
+    try:
+        effect = run.ask(seen)
+    finally:   # Ctrl+C, a crash or any answer: never leave a device blocked or a host isolated
+        print(f"    rolling back {action_id} ...", flush=True)
+        _, _, undone, _ = soar(run, kind, target, "--adapter", adapter, "--rollback", "--action-id", action_id)
     restored = run.ask(back)
     rolled = undone is not None and undone[1] == "rolled_back"
     r.status = "PASS" if effect and restored and rolled else "FAIL"
@@ -415,7 +424,8 @@ def s2(run: Run, r: Result) -> Result:
 
 def s3(run: Run, r: Result) -> Result:
     return contain(run, r, "disable_account", TEST_ACCOUNT, "ad",
-                   f"Omar: log on as {TEST_ACCOUNT} on WS01. Does the logon FAIL?", "Omar: does the logon work again?")
+                   f"Omar: on DC01 run   {NET_LOGON}   (password of {TEST_ACCOUNT}). Does it FAIL?",
+                   "Omar: run it again. Does it work now? (then   net use \\\\DC01\\IPC$ /delete)")
 
 
 def s4(run: Run, r: Result) -> Result:
