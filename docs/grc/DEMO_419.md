@@ -25,11 +25,12 @@ docker compose --profile grc up -d
 | 2:40–3:40 | Send Red's verified finding; refresh the register | RSK-MOBILE-API-001 inherent and residual 16 → 20; "What changed and why" names the finding | 🟡 #100 |
 | 3:40–4:30 | Send Blue's incident (contained); refresh | Residual back to 16, inherent stays 20: blocked, not fixed. `open` or `failed_containment` would change nothing | 🟡 #100 |
 | 4:30–5:30 | **Sign-off queue**: `r.owner` proposes *mitigate*, then `c.owner` approves with a rationale | No treatment without a CISO signature; nobody signs their own proposal; two audit lines per decision | 🟡 #86, #92; `r.owner` needs Hamza |
-| 5:30–6:30 | **After-action review** for the Blue incident | MTTD/MTTC vs our tier targets, MTTR vs RTO and SLA; suggestions are rules, not a model; status draft | 🟡 #87, #92 |
-| 6:30–7:00 | Summary | The AI proposes, deterministic code and the CISO decide | — |
+| 5:30–6:10 | **After-action review** for the Blue incident | MTTD/MTTC vs our tier targets, MTTR vs RTO and SLA; suggestions are rules, not a model; status draft | 🟡 #87, #92 |
+| 6:10–6:45 | **Trace** tab, run `EXR-20261215-001` | The whole run on one screen; each step says who concluded it: Red's proof is *verified*, a model's guess would say *AI conclusion (not checked)*, the containment and sign-off are *human decisions* | 🟡 #104, #105, #92 |
+| 6:45–7:00 | Summary | The AI proposes, deterministic code and the CISO decide | — |
 
 Not in the live demo yet, add when built: regulation upload + mapping report with a flagged conflict (419-V1, V2),
-optimizer (419-V5), breach-notification countdown.
+optimizer (419-V5), breach-notification countdown, Policy-to-Proof view for CTL-ACC-03 (A-12 step 3; the logic is in #107).
 
 ## Sending the events (PowerShell, lab keys from `.env`)
 
@@ -48,6 +49,8 @@ Sending the same file twice returns `duplicate` and changes nothing: show this i
 | Inject | What happens, and what to say |
 |---|---|
 | Resend the same finding | `duplicate`; risk unchanged (idempotent intake) |
+| Send Blue's incident **before** Red's finding | Same result: residual back to the estimate. GRC compares when the attack was verified with when Blue contained it, not which message came first (Hamza's review on #100) |
+| Ask for an AAR of an incident Blue has not finished | GRC answers "still open": no AAR until Blue reports an outcome (409) |
 | Blue reports `failed_containment` | Residual stays high (SRS M10-04) |
 | Stop GRC | Each tab says "GRC not reachable" instead of crashing; restart and the risk history comes back (events are replayed) |
 | CISO signs own proposal | GRC refuses with 403, and the page shows why |
@@ -55,7 +58,8 @@ Sending the same file twice returns `duplicate` and changes nothing: show this i
 
 ## Open before rehearsal
 
-1. Merge order so all of this is on `main`: #71–#76 → #75 → #86 → #93 → #100; #87 → #92.
+1. Merge order so all of this is on `main`: contract changes #72, #73, #76, #104 → #71, #75, #87 → #86 → #93 → #100 → #105; #87 → #92
+   (stacked PRs need their base switched to `main` first).
 2. Second CISO user `r.owner` in `console/roles.py` (asked Hamza).
 3. A BIA violation to show (the real register has none): see open question 1 in [REPORT_419.md](REPORT_419.md).
 4. One full rehearsal on the lab, timed.

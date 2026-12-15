@@ -9,6 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/grc/REPORT_419.md`: the report skeleton with every CNC 419 handout label, its answer, code and status (merged / open PR / missing with reason), the results and screenshots still needed, and open questions (no BIA violation in the real register; optimizer owner; conflict without PDPL).
 - `docs/grc/DEMO_419.md`: 5–7 min executive walkthrough built only from what the code does, event-sending commands, inject answers, and what must merge before a rehearsal.
+- Update 2026-12-15: outline adds the trace (BONUS-3D, #104/#105), Policy-to-Proof (A-12, #107), compliance drift (#101), D-026 (#108) and both review fixes; demo adds the Trace tab and two injects (incident before finding, AAR of an open incident).
 
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
