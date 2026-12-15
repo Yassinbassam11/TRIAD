@@ -1735,7 +1735,7 @@ Rules:
 | Estimated effort | 5 h |
 | Depends on | [A-05](#a-05), [Y-10](#y-10), [O-06](#o-06) |
 | Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B, M10-03, M10-04, M09-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 100, 101 |
+| GitHub issue / PR | — / 100, 101, 108 |
 | Completion evidence | — |
 
 **Objective.** Live risk updates from Red findings and Blue incidents
