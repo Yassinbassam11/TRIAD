@@ -283,7 +283,7 @@
   - Use the last cached asset profile if GRC is down (mark it 'stale').
   - Normalize timestamps to UTC and accept late/out-of-order events by event time.
   - 'Silence monitor: 60 s agent heartbeat; source_silent / source_resumed per host, one pipeline_silent when all
-    go quiet (agreed with Omar for R-SILENT-01).'
+    go quiet (agreed with Omar: R-SILENT-01 / R-HEALTH-01).'
   tools: []
   learn: []
   deliverable: Tests for duplicate, malformed, out-of-order and GRC-down cases pass.

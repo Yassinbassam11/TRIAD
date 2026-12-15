@@ -1,6 +1,7 @@
 # H-08 silence monitor: live test on the services host (2026-12-15)
 
-Rules agreed with Omar for his O-03 rule R-SILENT-01:
+Rules agreed with Omar for his O-03 rules: R-SILENT-01 (`source_silent`, security alert) and R-HEALTH-01
+(`pipeline_silent`, pipeline-health notice, kept out of the detection metrics):
 - Blue writes `source_silent` and `source_resumed`, or a single `pipeline_silent` / `pipeline_resumed` when everything
   goes quiet at once.
 - Contract 1.0.0: source `other`, the type in `event_code`, `mitre_hint` T1562.006 on `source_silent` only.

@@ -5,7 +5,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
-### 2026-12-15 — feature — Alert source when a log source goes quiet (H-08, for Omar's R-SILENT-01)
+### 2026-12-15 — feature — Alert source when a log source goes quiet (H-08, for Omar's R-SILENT-01 and R-HEALTH-01)
 
 - `services/blue/blue/normalize/silence.py`: per-host `source_silent` / `source_resumed` events, or one `pipeline_silent` / `pipeline_resumed` when everything goes quiet at once; source `other`, contract 1.0.0 unchanged. Runs in the normalizer loop; settings `SILENCE_*` in `.env`.
 - Windows and Linux Fluent Bit agents send a heartbeat every 60 s (`dummy` input, tag `other.<host>`); the normalizer counts and drops it.

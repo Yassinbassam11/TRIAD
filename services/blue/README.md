@@ -42,7 +42,9 @@ services/blue/
   `source_silent` event (source `other`, `mitre_hint` T1562.006), and `source_resumed` when it is back. If every
   watched source is quiet at once (the cable or the collector), one `pipeline_silent` / `pipeline_resumed` event is
   written instead of one per host. DC01 and LNX-APP01 send a heartbeat every 60 s and are silent after 3 minutes;
-  firewalls (syslog only) after 15. Omar's rule R-SILENT-01 (O-03) turns the events into alerts. Settings
+  firewalls (syslog only) after 15. Omar's rules (O-03): R-SILENT-01 turns `source_silent` into a security
+  alert (through O-05, no automatic action); R-HEALTH-01 turns `pipeline_silent` into a pipeline-health notice,
+  kept out of the detection metrics. Settings
   `SILENCE_*` in `.env` (empty = off). State: `SELECT * FROM blue.silence_state;`
 
 The normalizer sends `BLUE_API_KEY` (`.env`) to GRC as `X-TRIAD-Key`. GRC must list the same key; a wrong key (401)

@@ -1,4 +1,4 @@
-"""Log-source silence monitor (H-08, agreed with Omar for his rule R-SILENT-01 in O-03).
+"""Log-source silence monitor (H-08, agreed with Omar for his O-03 rules R-SILENT-01 and R-HEALTH-01).
 
 An attacker who stops a log agent leaves a gap, not an event. This monitor turns the gap into events:
 
@@ -6,6 +6,9 @@ An attacker who stops a log agent leaves a gap, not an event. This monitor turns
 - `source_resumed` : it sends again.
 - `pipeline_silent` / `pipeline_resumed`: every watched source is quiet at once. That is the cable, the collector or
   the services host, not an attack on one host, so it is ONE event instead of one per host, and no hint.
+
+Omar's rules: R-SILENT-01 matches only `source_silent` (security alert); R-HEALTH-01 matches `pipeline_silent` as a
+pipeline-health notice, kept out of the detection metrics so a cable test is never a "detected attack".
 
 What is watched (settings, all in .env):
 - Hosts with a Fluent Bit heartbeat every 60 s (SILENCE_HEARTBEAT_HOSTS, the host part of the tag, e.g. dc01):
