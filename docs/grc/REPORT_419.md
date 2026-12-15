@@ -74,9 +74,15 @@ Beyond the handout labels (bonus and team aims):
 | **PROPOSAL-A5** Policy-to-Proof (A-12) | CTL-ACC-03 on AST-MOBILE-API: proposed test → Red's BOLA verified (failed) → Blue's replay of the PoC blocked (proven), each step with evidence | `grc/proof.py`, `data/horusmart/control_tests.yaml` | 🟡 #107 steps 1–2; ❌ approval + console (step 3, needs #86, #100) |
 | Compliance drift (M09-03) | A verified finding flags the implemented / partial controls on the attacked asset and the clauses in doubt | `grc/mapping/drift.py` | 🟡 #101 |
 
-Also needed here: 3–4 ADRs for GATE-3. Candidates (each must be a real decision in [DECISIONS.md](../DECISIONS.md) or
-a new one): word-for-word quote check instead of similarity; replaying stored events instead of a risk table;
-GRC-internal endpoints under `/internal/v1/`; live risk rules (**written as D-026, Proposed, #108**). `TODO(Ahmed)`: pick the others and write them.
+Also needed here: 3–4 ADRs for GATE-3. Written in [DECISIONS.md](../DECISIONS.md), all **Proposed** in #108 (the team
+must approve them before the report calls them decisions):
+
+| ADR | Decision | Labels it supports |
+|---|---|---|
+| D-026 | Live risk rules: fixed likelihood values, ordered by when things happened | 419-P2, 419-I2, 419-I3 |
+| D-027 | LLM quote kept only if found word for word; no similarity | 419-P1, 419-C3, 419-G2 |
+| D-028 | Stored events are the record; live risk rebuilt by replay | 419-P2, 419-A3, BONUS-3D |
+| D-029 | Console-only endpoints under `/internal/v1/`, outside the frozen contract | 419-A2, 419-I1–I3 |
 
 ## 5. Results and evaluation (2 p)
 
