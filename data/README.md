@@ -12,8 +12,5 @@ Never place real personal or corporate data here.
 
 ## ML windows (G-03)
 
-- Web proxy events: through Docker Desktop the proxy logs the Docker gateway (e.g. `172.17.0.1`) as the client, not
-  Kali. The ML windows therefore group `web_proxy` events by the attacked target (`host_id`). `target_hosts` in
-  `runs.jsonl` must name it (`juice-shop`, `crapi-web`), or web attacks are labelled benign. All web traffic to a
-  target during an attack run is labelled malicious, including normal requests (label noise).
-- Events with source `other` (silence monitor) are pipeline health and make no window.
+- Events with source `web_proxy` (no HTTP feature) and `other` (silence monitor) make no window.
+- The labelling rule is in `DATASHEET_blue_windows.md`.

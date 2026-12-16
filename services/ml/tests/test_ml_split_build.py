@@ -80,7 +80,7 @@ def test_build_from_gzipped_files(tmp_path, capsys):
         assert tuple(features[0]) == FEATURE_COLUMNS and len(features) - 1 == len(side_labels) == 2
         assert (stats["splits"][side]["malicious"], stats["splits"][side]["benign"]) == (1, 1)
         labels += side_labels
-    assert sorted(row["stage"] for row in labels) == ["", "", "", "spray"]
+    assert sorted(row["stage"] for row in labels) == ["", "", "attack", "spray"]
     assert not stats["attack_runs_without_malicious_windows"]
 
 
@@ -110,6 +110,21 @@ def test_overlapping_event_files_count_each_event_once(tmp_path, capsys):
     assert failures == [3.0] * 4   # one window per run, nothing counted twice
     stats = json.loads((tmp_path / "two" / "stats.json").read_text(encoding="utf-8"))
     assert set(stats["sha256"]) == {"runs.jsonl", "first.jsonl", "second.jsonl.gz"}
+
+
+def test_stats_count_ambiguous_windows_per_scenario_and_run(tmp_path, capsys):
+    rows = [run_row(0), run_row(1), run_row(2, "benign")]
+    events = [event(600 * n + 30, "logon_failure") for n in range(3)]
+    events += [event(600 * n + 90, "process_start", src_ip=None) for n in (0, 1, 1)]   # background on DC01
+    events += [event(150, "process_start", src_ip=None)]
+    for name, items in (("runs.jsonl", rows), ("events.jsonl", events)):
+        (tmp_path / name).write_text("".join(json.dumps(item) + "\n" for item in items), encoding="utf-8")
+    main(["--runs", str(tmp_path / "runs.jsonl"), "--events", str(tmp_path / "events.jsonl"), "--out", str(tmp_path)])
+    capsys.readouterr()
+    stats = json.loads((tmp_path / "stats.json").read_text(encoding="utf-8"))
+    assert stats["ambiguous_windows"] == {"ad": {"EXR-20260101-R000": 2, "EXR-20260101-R001": 1}}
+    assert stats["dropped_windows"] == {"ambiguous": 3}
+    assert sum(side["windows"] for side in stats["splits"].values()) == 3
 
 
 def test_a_bad_event_line_is_reported_without_its_content(tmp_path):
