@@ -430,10 +430,11 @@
   milestone: M3
   week: W3
   module: QA
-  effort_h: 2
+  effort_h: 3
   deps:
   - G-02
   - A-02
+  - H-14
   req:
   - GATE-2
   - ASM-04
@@ -448,6 +449,7 @@
   - 'Script: GET asset profiles -> POST a finding -> POST an incident; all answers 2xx; one malformed payload gets
     422.'
   - Save the log as evidence for Gate 2.
+  - The smoke test also starts from a clean clone with docker compose --profile all up and shows every service healthy (D-031).
   tools: []
   learn: []
   deliverable: Smoke-test log in docs/evidence/ shows all three calls pass and the 422 case.
@@ -466,7 +468,7 @@
   milestone: M4
   week: W3
   module: AI-ML
-  effort_h: 4
+  effort_h: 5
   deps:
   - G-01
   req:
@@ -483,6 +485,8 @@
   - 'Fallback on timeout: retry once, then a smaller local model or queue (E06-01).'
   - 'Report table: tokens, latency and an estimated API cost per Red run, Blue triage and GRC document (for the
     Canvas and the reports).'
+  - The shared LLM client reads LLM_BASE_URL. The default is the compose llm service. A laptop that cannot run Docker (Omar's)
+    may point it at a native Ollama; record this in an ADR (D-031).
   tools: []
   learn: []
   deliverable: Unit tests for metering, budget stop and fallback pass; the Admin page (H-11) shows the numbers.
