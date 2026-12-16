@@ -68,6 +68,29 @@ def test_postgres_store_detects_duplicates_and_keeps_dead_letter():
     store.save_dead_letter("/api/v1/findings", ["<root>: test"], "{not json")
 
 
+# ---------------------------------------------------------------- key setup checked at start (Omar, PR 71 review)
+
+@pytest.mark.unit
+@pytest.mark.parametrize("red,blue,message", [("", "", "set RED_API_KEY and BLUE_API_KEY"),
+                                              ("same", "same", "must differ")])
+def test_bad_key_setup_refuses_to_start(monkeypatch, red, blue, message):
+    monkeypatch.setenv("GRC_STORE", "memory")
+    monkeypatch.delenv("GRC_DATABASE_URL", raising=False)
+    monkeypatch.setenv("RED_API_KEY", red)
+    monkeypatch.setenv("BLUE_API_KEY", blue)
+    with pytest.raises(RuntimeError, match=message):
+        app_from_env()
+
+
+@pytest.mark.unit
+def test_one_key_missing_still_starts_with_a_warning(monkeypatch, caplog):
+    monkeypatch.setenv("GRC_STORE", "memory")
+    monkeypatch.delenv("GRC_DATABASE_URL", raising=False)
+    monkeypatch.setenv("BLUE_API_KEY", "")
+    app_from_env()
+    assert "BLUE_API_KEY is empty" in caplog.text
+
+
 @pytest.mark.integration
 @pytest.mark.skipif(not os.environ.get("GRC_DATABASE_URL"), reason="needs GRC_DATABASE_URL (Postgres, grc_svc)")
 def test_postgres_latest_incident_is_newest_by_event_time():

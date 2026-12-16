@@ -5,7 +5,7 @@ import json
 
 import pytest
 import yaml
-from grc.aar import AarError, build_aar, load_slas, load_targets
+from grc.aar import AarError, AarNotReady, build_aar, load_slas, load_targets
 from grc.assets import load_register
 from grc.contracts import find_contracts_dir
 
@@ -62,16 +62,42 @@ def test_sla_between_rto_and_restore_time():
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("action,residual,expected", [
-    ("block_ip", "failed_containment", ["Fix or replace the containment playbook (block_ip) for T1190"]),
-    ("none", "open", ["Add a containment playbook for T1190"]),
-    ("none", "failed_containment", ["Fix or replace the containment playbook (none) for T1190",
-                                    "Add a containment playbook for T1190"]),
-    ("none", "false_positive", []),
+@pytest.mark.parametrize("action,residual,status,expected", [
+    ("block_ip", "failed_containment", "contained", ["Fix or replace the containment playbook (block_ip) for T1190"]),
+    ("none", "open", "closed", ["Add a containment playbook for T1190"]),       # closed without any containment
+    ("none", "failed_containment", "contained", ["Fix or replace the containment playbook (none) for T1190",
+                                                 "Add a containment playbook for T1190"]),
 ])
-def test_containment_rules(action, residual, expected):
-    aar = build_aar(incident(containment_action=action, residual_status=residual), REGISTER, TARGETS, SLAS)
+def test_containment_rules(action, residual, status, expected):
+    aar = build_aar(incident(containment_action=action, residual_status=residual, status=status),
+                    REGISTER, TARGETS, SLAS)
     assert [s.text for s in aar.suggestions] == expected
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("field", ["residual_status", "status"])
+def test_false_positive_has_no_checks_and_one_tuning_suggestion(field):
+    """Hamza's case 1 on #87: no real attack, so a late detection is not a coverage gap."""
+    aar = build_aar(incident(**{field: "false_positive"}, mttd_sec=3600, containment_action="none"),
+                    REGISTER, TARGETS, SLAS)
+    assert aar.checks == []
+    assert [(s.text, s.reason.split(":")[0]) for s in aar.suggestions] == [
+        ("Tune the detection rule that fired (WEB-BOLA-001)", "Blue marked it a false positive")]
+    assert aar.status == "draft" and aar.timeline                                # still a draft, timeline kept
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("status", ["open", "triaged", "contained"])
+def test_no_aar_while_the_incident_is_still_open(status):
+    """Hamza's case 2 on #87: Blue may simply not have acted yet."""
+    with pytest.raises(AarNotReady, match="still open"):
+        build_aar(incident(status=status, residual_status="open", containment_action="none"), REGISTER, TARGETS, SLAS)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("status,residual", [("recovered", "open"), ("closed", "open"), ("triaged", "monitoring")])
+def test_finished_or_with_an_outcome_gets_an_aar(status, residual):
+    assert build_aar(incident(status=status, residual_status=residual), REGISTER, TARGETS, SLAS).checks
 
 
 @pytest.mark.unit
