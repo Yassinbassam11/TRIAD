@@ -14,9 +14,11 @@ from __future__ import annotations
 import hmac
 import logging
 import os
+import threading
 from collections.abc import Callable
 
 from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.routing import APIRoute
 
 from grc.ingest.clauses import Clause, split_clauses
@@ -65,6 +67,16 @@ class GuardedRoute(APIRoute):
         return guarded
 
 
+PARSE_LOCK = threading.Lock()  # PyMuPDF is not thread-safe: one file is parsed at a time
+
+
+def parse(data: bytes) -> tuple[int, list[Clause]]:
+    """(page count, clauses). Slow for a long law, so the API runs it in a worker thread."""
+    with PARSE_LOCK:
+        pages = read_document(data)
+        return len(pages), split_clauses(pages)
+
+
 def default_llm() -> LLMLike:
     """The real client (local Ollama by default). Imported here so tests run without openai."""
     from triad_common.llm import LLMClient
@@ -92,17 +104,16 @@ def regulations_router(store: MemoryRegulationStore, llm_factory: Callable[[], L
         if len(data) > MAX_UPLOAD_BYTES:
             raise HTTPException(413, f"file is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB")
         try:
-            pages = read_document(data)
+            page_count, clauses = await run_in_threadpool(parse, data)
         except ReadError as error:
             raise HTTPException(422, str(error)) from error
-        clauses = split_clauses(pages)
         try:
-            store.start(code, file.filename or "upload.pdf", len(pages), len(clauses))
+            store.start(code, file.filename or "upload.pdf", page_count, len(clauses))
         except RegulationBusy as error:
             raise HTTPException(409, str(error)) from error
         background.add_task(run_extraction, code, clauses)
-        log.info("regulation %s uploaded: %s, %d pages, %d clauses", code, file.filename, len(pages), len(clauses))
-        return {"code": code, "status": "processing", "pages": len(pages), "clause_count": len(clauses)}
+        log.info("regulation %s uploaded: %s, %d pages, %d clauses", code, file.filename, page_count, len(clauses))
+        return {"code": code, "status": "processing", "pages": page_count, "clause_count": len(clauses)}
 
     @router.get("/{code}")
     def status(code: str) -> dict:

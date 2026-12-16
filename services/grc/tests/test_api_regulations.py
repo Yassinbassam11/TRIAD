@@ -179,3 +179,19 @@ def post_without_reading(headers: dict[str, str]) -> tuple[int, int]:
 ])
 def test_key_and_size_are_checked_before_the_body_is_read(headers, status):
     assert post_without_reading(headers) == (status, 0)
+
+
+def test_the_file_is_parsed_outside_the_event_loop(monkeypatch):
+    """Parsing a big file takes seconds; on the event loop it would stop every other GRC request."""
+    where, real = [], regulations.read_document
+
+    def spy(data):
+        try:
+            asyncio.get_running_loop()
+            where.append("event loop")
+        except RuntimeError:
+            where.append("worker thread")
+        return real(data)
+    monkeypatch.setattr(regulations, "read_document", spy)
+    assert upload(client()).status_code == 202
+    assert where == ["worker thread"]
