@@ -1,0 +1,79 @@
+# HorusMart risk scenarios (A-05). SYNTHETIC: invented for the lab, not data about a real company.
+# Owner: Ahmed (GRC). Every ISRM method in services/grc/grc/risk/methods/ scores these same scenarios, so the
+# methods can be compared on the same asset (SRS M10-01).
+#
+# Scales (CNC 419, Lec. 3, Dr. M. Hataba; slide numbers only, the slides are not in the repo):
+#   likelihood 0-5 (slide 15): 0 not applicable, 1 rare (5%), 2 unlikely (25%), 3 moderate (50%),
+#                              4 likely (75%), 5 almost certain (100%), each "in the next 12 months".
+#   impact 0-5 per area (slide 16): 0 not applicable, 1 insignificant, 2 minor, 3 moderate, 4 major, 5 severe.
+#   impact areas = the five OCTAVE Allegro areas of slide 7.
+# The numbers are GRC estimates for the lab (Ahmed, 2026-12-11). Live updates from Red findings and Blue incidents
+# come later (A-06).
+
+risk_version: 1
+impact_areas: [reputation, financial, productivity, safety_health, fines_legal]
+
+scenarios:
+  - risk_id: RSK-SHOP-WEB-001
+    asset_id: AST-SHOP-WEB
+    threat: External attacker steals customer data through SQL injection in product search
+    weakness: Search input reaches the database query without parameters
+    stride_category: Information Disclosure
+    likelihood: 4
+    impact: {reputation: 5, financial: 4, productivity: 2, safety_health: 0, fines_legal: 4}
+
+  - risk_id: RSK-MOBILE-API-001
+    asset_id: AST-MOBILE-API
+    threat: Logged-in user reads other customers' vehicle and location data (broken object-level authorization)
+    weakness: API trusts the object ID in the URL without checking the owner
+    stride_category: Information Disclosure
+    likelihood: 4
+    impact: {reputation: 4, financial: 3, productivity: 1, safety_health: 2, fines_legal: 4}
+
+  - risk_id: RSK-ASSIST-LLM-001
+    asset_id: AST-ASSIST-LLM
+    threat: Prompt injection makes the support chatbot reveal internal documents
+    weakness: Retrieved documents and user text are mixed in one prompt without filtering
+    stride_category: Information Disclosure
+    likelihood: 3
+    impact: {reputation: 3, financial: 1, productivity: 1, safety_health: 0, fines_legal: 2}
+
+  - risk_id: RSK-WAF-PROXY-001
+    asset_id: AST-WAF-PROXY
+    threat: Flood of requests makes the reverse proxy stop serving the shop
+    weakness: No rate limit per client address
+    stride_category: Denial of Service
+    likelihood: 2
+    impact: {reputation: 3, financial: 4, productivity: 3, safety_health: 0, fines_legal: 0}
+
+  - risk_id: RSK-DC01-001
+    asset_id: AST-DC01
+    threat: Attacker cracks a service account password taken with Kerberoasting and gains domain admin
+    weakness: Service account with a weak password and an SPN
+    stride_category: Elevation of Privilege
+    likelihood: 3
+    impact: {reputation: 4, financial: 4, productivity: 5, safety_health: 0, fines_legal: 3}
+
+  - risk_id: RSK-LNX-APP01-001
+    asset_id: AST-LNX-APP01
+    threat: Password guessing over SSH gives a shell on the internal application server
+    weakness: SSH open to the attack segment with password login allowed
+    stride_category: Spoofing
+    likelihood: 3
+    impact: {reputation: 2, financial: 2, productivity: 3, safety_health: 0, fines_legal: 1}
+
+  - risk_id: RSK-FW-OPNSENSE-001
+    asset_id: AST-FW-OPNSENSE
+    threat: Firewall rule changed without approval opens the internal segment
+    weakness: Shared admin account and no change log review
+    stride_category: Tampering
+    likelihood: 2
+    impact: {reputation: 3, financial: 3, productivity: 4, safety_health: 0, fines_legal: 2}
+
+  - risk_id: RSK-FW-FORTIGATE-001
+    asset_id: AST-FW-FORTIGATE
+    threat: Admin action on the edge firewall cannot be traced to a person
+    weakness: Logs are kept only on the device and are overwritten
+    stride_category: Repudiation
+    likelihood: 2
+    impact: {reputation: 2, financial: 1, productivity: 1, safety_health: 0, fines_legal: 3}

@@ -164,7 +164,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -384,7 +384,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M5
   week: W4-W5
@@ -415,7 +415,7 @@
   acceptance:
   - All members reviewed; PDF within page limit.
   issue: ''
-  pr: ''
+  pr: '103'
   evidence: ''
 - id: A-12
   title: Policy-to-Proof loop (stretch)

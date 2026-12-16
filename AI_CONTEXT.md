@@ -1,7 +1,7 @@
 # AI_CONTEXT.md — Context for AI Assistants
 
 > Paste or attach this file when you start a session with Claude, ChatGPT, Codex or any other assistant. Keep it short and current — the leader updates "Current state" weekly.
-> **Last updated:** 2026-12-06 · **Plan version:** 2.1 — final 5-week plan aligned with the instructor's Enterprise SRS v2.0 (see `docs/PLAN.md` section 10; D-023 proposed, D-024 accepted)
+> **Last updated:** 2026-12-16 · **Plan version:** 2.2 — final 5-week plan aligned with the instructor's Enterprise SRS v2.0, plus D-030 (workflow tools) and D-031 (EVE-NG scope) (see `docs/PLAN.md` section 10; D-023 proposed, D-024 accepted)
 
 ## 1. Project in five lines
 
@@ -20,6 +20,7 @@
 5. Do not silently change approved decisions (`docs/DECISIONS.md`); propose a new decision instead.
 6. Task status changes go into `pm/tasks/*.yaml` and are followed by `python scripts/pm/generate.py`. A task can be Completed only with evidence.
 7. Write simple English, short sentences, explain unfamiliar terms; students must be able to defend the code.
+8. Only the CNC 411 lab VMs run in EVE-NG. Everything else runs from docker-compose.yml (D-031). Workflow tools such as n8n are glue only (D-030).
 
 ## 3. Team (strict roles)
 
@@ -27,7 +28,7 @@
 |---|---|---|
 | Yassin Bassam | Leader + Red Team only | Y-01..Y-16 (scope guard, targets, tools, web/API/LLM attacks, planner, SARIF, chains, SRS check, report) |
 | Omar Sameh | Blue: detection, triage, response + team SRS lead | O-01..O-13 (attack scripts, rules, LLM triage, gate, incidents, virtual patch, team SRS, Business Canvas) |
-| Hamza Ahmed | Blue: lab, logs, containment + shared console | H-01..H-12 (GitHub/CI, Compose, EVE-NG lab, FortiGate, Fluent Bit, normalizer, SOAR, role workspaces + audit log) |
+| Hamza Ahmed | Blue: lab, logs, containment + shared console | H-01..H-14 (GitHub/CI, Compose, compose completeness, EVE-NG lab, FortiGate, Fluent Bit, normalizer, SOAR, role workspaces + audit log) |
 | Ganna Mokhtar | AI/ML, Data & QA Lead + GRC support | G-01..G-15 (Ollama, mocks, dataset, ML+SHAP, evaluation, KB, optimizer, fault tests, Purple runner, Gate 2 smoke test, FinOps metering) |
 | Ahmed Mohammed | GRC | A-01..A-13 (HorusMart, GRC API, mapping, five-method risk engine, BIA, sign-off, dashboard, report) |
 | Team-wide | T-01..T-05 | install tools, proposal, evidence pack, explain-code round, stretch round |
@@ -42,9 +43,9 @@ Old 8-week IDs (RED-xx, BLU-xx, GRC-xx, INF-xx, INT-xx, AI-xx, QA-xx, UI-xx, DOC
 - Blue: Fluent Bit → ingest → normalizer (`normalized_event` schema: timestamp_utc, src_ip, dst_ip, host_id, user, process, mitre_hint, raw_log; run ID only in `labels`, never an ML feature) → Sigma-style rules + GBM/IsolationForest with SHAP → LLM triage with evidence-ID validator → policy gate (auto only on Tier 3/4 above a confidence threshold; Tier 1/2 need approval; never-block list) → SOAR adapters (FortiGate, OPNsense, iptables over SSH, AD disable, ModSecurity virtual patch) with verify + rollback.
 - GRC: parse → clause split (page/article kept) → LLM obligation extraction with quote check → pgvector + LLM judge (Equivalent / Overlapping / Partially Overlapping / Framework-Specific) → review queue; conflict screen with both citations; five ISRM plug-ins (ISO 27005 / NIST 800-30 and OCTAVE Allegro in full; CRAMM, MEHARI, EBIOS RM lighter), STRIDE, SPOF; live risk updates; knapsack/ILP optimizer; BIA (RTO+WRT≤MTD, backup≤RPO); `PENDING_CISO_APPROVAL` sign-off; breach-clock countdown; AARs.
 - AI FinOps (G-14): token use, latency and estimated cost per run and role, token budgets, fallback on timeout.
-- Lab: EVE-NG in VMware Workstation on Omar's laptop; Windows DC (+ client if disk allows) with Sysmon, Ubuntu (auditd), OPNsense + Suricata, FortiGate-VM permanent trial, Kali; Cisco ASA only as an optional log parser (H-04); Docker targets Juice Shop, crAPI, own RAG chatbot behind nginx + ModSecurity.
+- Lab: EVE-NG in VMware Workstation on Omar's laptop; Windows DC (+ client if disk allows) with Sysmon, Ubuntu (auditd), OPNsense + Suricata, FortiGate-VM permanent trial, Kali; Cisco ASA only as an optional log parser (H-04); Docker targets Juice Shop, crAPI, own RAG chatbot behind nginx + ModSecurity. Only the Blue lab VMs run in EVE-NG; the rest is docker-compose.
 
-Details: `docs/ARCHITECTURE.md` (written for the old plan; `docs/PLAN.md` wins where they differ). Team SRS for Gate 1: `docs/srs/SRS.md` (draft). Decisions: `docs/DECISIONS.md` (D-001…D-021, all **Proposed** except D-001) plus D-022, D-023 and D-024 in `docs/PLAN.md` sections 9 and 10.
+Details: `docs/ARCHITECTURE.md` (written for the old plan; `docs/PLAN.md` wins where they differ). Team SRS for Gate 1: `docs/srs/SRS.md` (draft). Decisions: `docs/DECISIONS.md` (D-001…D-021, all **Proposed** except D-001) plus D-022, D-023 and D-024 in `docs/PLAN.md` sections 9 and 10, and D-030 and D-031 (`docs/PLAN.md` section 10).
 
 ## 5. Timeline
 

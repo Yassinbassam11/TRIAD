@@ -12,6 +12,8 @@ Run: python -m blue.normalize.worker
 - Late or out-of-order events keep their own timestamp_utc; ingested_at says when we saw them. Later steps (rules,
   windows, timelines) order by timestamp_utc, never by arrival.
 - If Postgres or GRC is down the worker waits with back-off instead of crashing (H-08).
+- Agent heartbeats (source other, key triad_heartbeat, every 60 s) are counted and dropped: they only feed the
+  silence monitor (blue.normalize.silence), which runs every SILENCE_CHECK_SECONDS in this same loop.
 """
 
 import json
@@ -31,6 +33,8 @@ from psycopg.types.json import Jsonb
 from blue.normalize.enrich import AssetEnricher, fetch_profiles
 from blue.normalize.event import utc_text
 from blue.normalize.pipeline import PARSERS, normalize
+from blue.normalize.silence import CREATE_TABLE as CREATE_SILENCE_TABLE
+from blue.normalize.silence import Settings, SilenceMonitor, is_heartbeat
 from triad_common.reliability import backoff_delay, retry
 
 log = logging.getLogger(__name__)
@@ -92,6 +96,7 @@ class BatchResult:
     read: int = 0
     normalized: int = 0
     duplicates: int = 0
+    heartbeats: int = 0
     dead: list[tuple[int, str, str, dict | None]] = field(default_factory=list)   # raw_id, source, reason, body
     last_raw_id: int = 0
     events: list[tuple[int, dict]] = field(default_factory=list)
@@ -117,6 +122,9 @@ def process(rows: list[tuple], enricher: AssetEnricher, after: int,
         result.read += 1
         result.last_raw_id = raw_id
         host = tag.split(".", 1)[1] if "." in tag else tag
+        if is_heartbeat(source, record):
+            result.heartbeats += 1
+            continue
         reason, event = run_parser(source, host, record)
         if event is None:
             result.dead.append((raw_id, source, reason, None))
@@ -142,6 +150,11 @@ class PostgresEvents:
     def create_tables(self) -> None:
         with psycopg.connect(self.url) as conn:
             conn.execute(CREATE_TABLES)
+            conn.execute(CREATE_SILENCE_TABLE)
+
+    def check_silence(self, monitor: SilenceMonitor) -> None:
+        with psycopg.connect(self.url) as conn:   # one transaction: signals and state together
+            monitor.check(conn)
 
     def run_once(self, enricher: AssetEnricher, batch: int = BATCH) -> BatchResult:
         with psycopg.connect(self.url) as conn, conn.cursor() as cur:   # one transaction
@@ -169,11 +182,16 @@ def main() -> None:
         log.warning("BLUE_API_KEY is empty: asset profiles are requested without X-TRIAD-Key")
     store = PostgresEvents()
     retry(store.create_tables, retry_on=(psycopg.OperationalError,), attempts=8, base=1)
+    monitor = SilenceMonitor(Settings.from_env())
+    if monitor.settings.enabled:
+        log.info("silence monitor on: %s", monitor.settings)
     enricher = AssetEnricher(lambda: retry(lambda: fetch_profiles(grc, key), retry_on=(httpx.TransportError,)))
     failures = 0
     while True:
         try:
             result = store.run_once(enricher)
+            if monitor.due(time.monotonic()):
+                store.check_silence(monitor)
         except psycopg.OperationalError as error:                       # Postgres restarting: wait, do not crash
             failures += 1
             delay = backoff_delay(failures, base=1, max_delay=30)
@@ -182,9 +200,9 @@ def main() -> None:
             continue
         failures = 0
         if result.read:
-            log.info("read=%d normalized=%d duplicates=%d dead_letter=%d last_raw_id=%d stale_context=%s",
-                     result.read, result.normalized, result.duplicates, len(result.dead), result.last_raw_id,
-                     enricher.stale)
+            log.info("read=%d normalized=%d duplicates=%d heartbeats=%d dead_letter=%d last_raw_id=%d "
+                     "stale_context=%s", result.read, result.normalized, result.duplicates, result.heartbeats,
+                     len(result.dead), result.last_raw_id, enricher.stale)
         if result.read < BATCH:
             time.sleep(interval)
 
