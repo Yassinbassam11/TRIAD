@@ -106,6 +106,7 @@ def test_dep02_labels_ips_and_user_names_do_not_change_the_matrix():
         if copy.get("user"):
             copy["user"] = "renamed-" + copy["user"]
         changed.append(copy)
+    assert len(matrix_of(mixed_events())[0]) == 3   # not two empty matrices
     assert matrix_of(changed)[0] == matrix_of(mixed_events())[0]
     assert feature_input(changed[0]) == feature_input(dict(mixed_events()[0], user="renamed-user0"))
 

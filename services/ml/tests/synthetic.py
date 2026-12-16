@@ -9,7 +9,8 @@ def event(second: float, action: str | None = None, src_ip: str | None = "10.10.
     minute, rest = divmod(second, 60)
     time = f"2026-01-01T10:{int(minute):02d}:{rest:06.3f}Z"
     return {"event_id": f"EVT-{time}-{action}-{src_ip}-{host}-{sorted(fields.items())}", "timestamp_utc": time,
-            "source": "other", "host_id": host, "raw_log": "synthetic", "src_ip": src_ip, "action": action, **fields}
+            "source": "windows_security", "host_id": host, "raw_log": "synthetic",
+            "src_ip": src_ip, "action": action, **fields}
 
 
 def attack_run() -> Run:
