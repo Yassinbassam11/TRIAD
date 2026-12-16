@@ -10,6 +10,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `console/roles.py`: second synthetic CISO `r.owner`. With one CISO nothing could be signed, because nobody signs their own proposal.
 - Typed IDs are checked before they become part of a URL path (letters, digits, `.`, `_`, `-`), so `../` cannot reach another GRC endpoint with the console key.
 - Text written by users or other services (plans, AAR suggestions, file names, GRC errors) is escaped: no Markdown links or images.
+- Follow-up (Yassin): escaping still let bare web and email addresses become links, so that text is now shown inside an inline code span, where nothing is formatted or linked.
 
 ### 2026-12-14 — feature — CISO / Risk Owner workspace in the console (A-10)
 

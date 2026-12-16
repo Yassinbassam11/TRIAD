@@ -34,11 +34,15 @@ def segment(value: str) -> str:
 
 
 def plain(text: object) -> str:
-    """Escape Markdown in text that people or other services wrote, so it shows as typed: no links, no images."""
-    return MARKDOWN.sub(r"\\\1", str(text))
-
-
-MARKDOWN = re.compile(r"([\\`*_{}\[\]()<>#+!|~$:.-])")
+    """Text that people or other services wrote, shown as typed, as an inline code span. Markdown never formats,
+    links or loads anything inside one. Escaping characters is not enough: bare web and email addresses would
+    still become links. Line breaks become spaces, because a blank line would end the span."""
+    line = " ".join(str(text).split())
+    if not line:
+        return ""
+    fence = "`" * (max((len(run) for run in re.findall("`+", line)), default=0) + 1)  # longer than any inside
+    pad = " " if line.startswith("`") or line.endswith("`") else ""                   # Markdown strips one space
+    return f"{fence}{pad}{line}{pad}{fence}"
 
 
 class GrcClient:

@@ -326,14 +326,23 @@ def test_real_ids_are_accepted(good):
     assert segment(good) == good
 
 
-def test_text_from_others_is_not_rendered_as_markdown():
-    shown = plain("![x](http://evil/p.png)")
-    assert "![x](" not in shown and shown.startswith(r"\!\[x\]\(")
-    assert plain("**bold** <b> $x$") == r"\*\*bold\*\* \<b\> \$x\$"
+@pytest.mark.parametrize("typed", ["![x](http://evil.example/p.png)", "see http://evil.example/a", "www.evil.example",
+                                   "<http://evil.example>", "boss@evil.example", "**bold** <b> $x$ :red[x]"])
+def test_text_from_others_is_kept_inside_a_code_span(typed):
+    """Review of #92: inside a code span Markdown formats and links nothing, bare addresses included."""
+    assert plain(typed) == f"`{typed}`"
+
+
+def test_backticks_cannot_close_the_code_span_early():
+    assert plain("a ` http://evil.example") == "``a ` http://evil.example``"
+    assert plain("`x``") == "``` `x`` ```"
+    assert plain("one\n\n![x](http://evil.example)") == "`one ![x](http://evil.example)`"   # no blank line to escape by
+    assert plain("  ") == ""
 
 
 def test_page_shows_a_users_plan_as_text(fake_grc, monkeypatch):
-    monkeypatch.setitem(PROPOSED, "plan", "![x](http://evil.example/p.png)")
+    monkeypatch.setitem(PROPOSED, "plan", "see http://evil.example and boss@evil.example")
+    monkeypatch.setitem(PROPOSED, "proposed_by", "www.evil.example")
     app = open_ciso_page()
     shown = next(m.value for m in app.markdown if "proposed by" in m.value)
-    assert "![x](" not in shown and r"\!\[x\]\(" in shown
+    assert "`see http://evil.example and boss@evil.example`" in shown and "`www.evil.example`" in shown
