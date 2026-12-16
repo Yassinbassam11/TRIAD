@@ -9,6 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - New package `services/ml/` (owner Ganna). `ml/runs.py` checks `data/datasets/runs.jsonl` and returns completed runs; `ml/windows.py` makes 60 s windows per source IP or host; `ml/labels.py` labels them by attacker IP or target host and drops windows that are near a run, outside every run or over two runs.
 - Tested with synthetic rows only. No features, split or real dataset yet.
+- After Hamza's review: `web_proxy` events are grouped by target host (the proxy sees only the Docker gateway address), and silence-monitor events (source `other`) make no window.
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.

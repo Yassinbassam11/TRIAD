@@ -38,6 +38,25 @@ def test_entity_is_source_ip_else_host():
     assert [(w.entity, len(w.events)) for w in windows] == [(ATTACKER, 1), ("DC01", 2), ("LNX-APP01", 1)]
 
 
+def test_web_proxy_events_belong_to_the_target_not_the_docker_gateway():
+    web = event("10:01:00", src_ip="172.17.0.1", host="juice-shop") | {"source": "web_proxy"}
+    attack = parse_run({
+        "run_id": "EXR-20260101-WEB1", "kind": "attack", "scenario": "network", "variant": False,
+        "start_utc": "2026-01-01T10:00:00Z", "end_utc": "2026-01-01T10:05:00Z",
+        "attacker_ips": [ATTACKER], "target_hosts": ["juice-shop"], "status": "completed",
+    })
+    labelled, _ = label_windows(make_windows([web]), [attack])
+    assert [(w.window.entity, w.malicious) for w in labelled] == [("juice-shop", True)]
+
+
+def test_silence_monitor_events_make_no_window():
+    monitor = [event("10:00:01", src_ip=None, host=host) | {"source": "other", "event_code": code}
+               for host, code in [("PIPELINE", "pipeline_silent"), ("DC01", "source_silent")]]
+    assert make_windows(monitor) == []
+    real = event("10:00:02", src_ip=None) | {"source": "windows_security"}
+    assert [w.events for w in make_windows([*monitor, real])] == [(real,)]
+
+
 def test_input_order_and_repeated_events_do_not_change_the_windows():
     events = [event("10:00:05"), event("10:00:01"), event("10:02:00", src_ip=None)]
     assert make_windows(events) == make_windows(events[::-1] + events)
