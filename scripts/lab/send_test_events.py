@@ -3,7 +3,7 @@
     docker compose --profile blue up -d --build --wait
     python scripts/lab/send_test_events.py
 
-1. Synthetic firewall syslog lines (UDP) to the aggregator: OPNsense filterlog and Suricata on 5514, FortiGate on 5515.
+1. Synthetic firewall syslog lines (UDP) to the aggregator: OPNsense filterlog and Suricata on 5514, FortiGate on 5515, Cisco ASA (simulated) on 5516.
 2. Omar's DC01 exports (tests/fixtures/windows/*.jsonl, real lab events) straight to /ingest/raw, like the DC agent.
 3. GET /ingest/stats: events per source in the last 10 minutes.
 
@@ -33,6 +33,12 @@ SYSLOG = {
         f"<189>date={NOW[:10]} time={NOW[11:]} devname=\"FGT-LAB\" logid=\"0000000013\" type=\"traffic\" "
         "subtype=\"forward\" level=\"notice\" srcip=10.10.30.50 srcport=40001 dstip=10.10.10.20 dstport=80 "
         "action=\"deny\" policyid=0 service=\"HTTP\"",
+    ],
+    5516: [  # Cisco ASA (simulated, H-04): one ACL deny and one login failure
+        f"<164>{NOW}Z ASA-LAB : %ASA-4-106023: Deny tcp src outside:10.10.30.50/40000 dst inside:10.10.20.10/445 "
+        "by access-group \"OUTSIDE_IN\" [0x0, 0x0]",
+        f"<166>{NOW}Z ASA-LAB : %ASA-6-605004: Login denied from 10.10.30.50/40004 to outside:10.10.30.2/ssh "
+        "for user \"admin\"",
     ],
 }
 FIXTURES = {"windows_security.dc01": "DC01_h03-verify_security.jsonl", "sysmon.dc01": "DC01_h03-verify_sysmon.jsonl"}

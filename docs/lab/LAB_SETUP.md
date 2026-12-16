@@ -140,7 +140,7 @@ rules; keep both in sync.
 |---|---|---|
 | OPNsense filterlog + Suricata | syslog UDP/TCP | 5514 |
 | FortiGate | syslog | 5515 |
-| Cisco ASA | syslog | 5516 |
+| Cisco ASA (simulated: no device yet, D-008) | syslog | 5516 |
 | Fluent Bit agents → blue-api | HTTP(S) `/ingest/raw` | 8090 |
 
 Configs, tag rules and install steps: [lab/collectors/README.md](../../lab/collectors/README.md). Every request carries
@@ -164,3 +164,15 @@ automated yet (P4 is covered by Y-03's scope tests).
 | P6 | Platform ports not on 0.0.0.0 | `docker compose ps` shows 127.0.0.1 bindings |
 | P7 | Clock skew between hosts < 2 s | compare `date -u` / NTP offset |
 | P8 | `.env` not tracked by git | `git ls-files .env` empty |
+
+## 9. What runs where (D-031)
+
+| In EVE-NG | In docker-compose |
+|---|---|
+| OPNsense + Suricata | red-api |
+| FortiGate-VM | blue stages (each its own service) |
+| Windows AD DC + Sysmon | grc-api, console |
+| Ubuntu + auditd | postgres, fluent-bit |
+| Kali (optional) | targets, mocks, llm, attack-runner |
+
+Kali is optional and for manual use only.
