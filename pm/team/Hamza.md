@@ -42,7 +42,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 76 h** · Completed: 10 h · Progress: █░░░░░░░░░ 13% · P2 stretch: 0 h
+**Planned effort (P0+P1): 78 h** · Completed: 10 h · Progress: █░░░░░░░░░ 13% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -50,14 +50,16 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | P0 | ✅ Completed | W1 | 6 h | — | — |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | P0 | 🟦 In Progress | W1-W2 | 12 h | H-02 | — |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
-| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | ⬜ Not Started | W2 | 6 h | H-03 | — |
+| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | 🟦 In Progress | W2 | 6 h | H-03 | — |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | 🟦 In Progress | W2 | 6 h | H-03 | — |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | 🟦 In Progress | W2-W3 | 10 h | H-05, Y-02 | — |
+| [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | P0 | ⬜ Not Started | W2-W3 | 2 h | H-02 | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | P0 | 🟦 In Progress | W3-W4 | 10 h | H-06 | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | 🟦 In Progress | W3 | 5 h | Y-02 | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | 🟦 In Progress | W3-W4 | 7 h | H-02, G-02 | — |
-| [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | ⬜ Not Started | W4 | 4 h | H-07 | — |
-| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | ⬜ Not Started | W4-W5 | 6 h | H-07 | — |
+| [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟦 In Progress | W4 | 4 h | H-07 | — |
+| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | 🟦 In Progress | W4-W5 | 6 h | H-07 | — |
+| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | P2 | ⬜ Not Started | W4-W5 | 4 h | O-05, H-07 | — |
 
 ### Tasks where I support someone else
 
@@ -69,11 +71,12 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 - **H-03** → blocks O-02 (Omar)
 - **H-06** → blocks O-03 (Omar), G-03 (Ganna)
+- **H-14** → blocks G-13 (Ganna)
 - **H-07** → blocks O-07 (Omar)
 
 ### What I am waiting for (dependencies owned by others)
 
-- Nothing.
+- H-13 needs **O-05** (Omar, Not Started)
 
 ## Task details
 
@@ -242,7 +245,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | INFRA |
 | Estimated effort | 6 h |
@@ -285,7 +288,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 6 h |
 | Depends on | [H-03](../TASKS.md#h-03) |
 | Requirements | 411-R1, 411-Q-A, M05-01, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #30 |
 | Completion evidence | — |
 
 **Objective.** Log collection with Fluent Bit (Windows, Linux, firewalls)
@@ -324,7 +327,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 10 h |
 | Depends on | [H-05](../TASKS.md#h-05), [Y-02](../TASKS.md#y-02) |
 | Requirements | 411-R1, 411-Q-A, 411-I1, M05-04, DEP-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #45 |
 | Completion evidence | — |
 
 **Objective.** Normalizer: one common schema + GRC asset enrichment
@@ -348,6 +351,47 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 - [ ] Parser tests pass for every source; each event has asset_id.
 
+<a id="h-14"></a>
+
+### H-14 — Compose completeness and EVE-NG scope (D-031)
+
+| Field | Value |
+|---|---|
+| Owner | **Hamza** |
+| Support | Ganna |
+| Priority | P0 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
+| Module | INFRA |
+| Estimated effort | 2 h |
+| Depends on | [H-02](../TASKS.md#h-02) |
+| Requirements | BONUS-6, 411-G3, GATE-2 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** Compose completeness and EVE-NG scope (D-031)
+
+**What needs to be done.** Compose completeness and EVE-NG scope (D-031)
+
+**Why it is necessary.** Covers: BONUS-6, 411-G3, GATE-2 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Add an llm (Ollama) service to docker-compose.yml on the platform network (profile llm, optional GPU) and add LLM_BASE_URL to .env.example.
+- [ ] Check that every service of the SRS five-layer table has a compose entry or a documented placeholder. Blue stages are separate services, not one container.
+- [ ] Write the clean-clone steps in README.md: git clone, copy .env.example, docker compose --profile all up.
+- [ ] Add a CI step that runs docker compose --profile all config -q.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** A clean clone starts the whole platform (everything except the EVE-NG lab VMs) with one compose command.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] docker compose --profile all config passes in CI.
+- [ ] Clean-clone steps are in README.md and tested by one other member.
+- [ ] docs/lab/LAB_SETUP.md lists exactly what runs in EVE-NG and what runs in compose.
+
 <a id="h-07"></a>
 
 ### H-07 — SOAR containment adapters with rollback
@@ -363,7 +407,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 10 h |
 | Depends on | [H-06](../TASKS.md#h-06) |
 | Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #36 |
 | Completion evidence | — |
 
 **Objective.** SOAR containment adapters with rollback
@@ -378,6 +422,8 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 - [ ] Dry-run mode and rollback for each.
 - [ ] Every action is logged with who/what/why.
 - [ ] Driver list for OQ-03: FortiGate REST API, OPNsense API, iptables over SSH, AD account disable (LDAP/PowerShell). Windows Firewall only if time allows.
+- [ ] This stage runs as its own compose service with its own Dockerfile (D-031).
+- [ ] Decision logic, tier checks, the never-block list and the drivers stay in our code. A workflow tool such as n8n (D-030) may only carry the approval request and the answer.
 
 **Tools and knowledge.** —
 
@@ -402,7 +448,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 5 h |
 | Depends on | [Y-02](../TASKS.md#y-02) |
 | Requirements | BONUS-3C, BONUS-8, 411-I3, E08-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #45 |
 | Completion evidence | — |
 
 **Objective.** Reliable delivery: retries, duplicates, bad events, GRC down
@@ -416,6 +462,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 - [ ] Shared helper: retry with backoff, reject duplicate event_id, store invalid events in a dead-letter table.
 - [ ] Use the last cached asset profile if GRC is down (mark it 'stale').
 - [ ] Normalize timestamps to UTC and accept late/out-of-order events by event time.
+- [ ] Silence monitor: 60 s agent heartbeat; source_silent / source_resumed per host, one pipeline_silent when all go quiet (agreed with Omar: R-SILENT-01 / R-HEALTH-01).
 
 **Tools and knowledge.** —
 
@@ -440,7 +487,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 7 h |
 | Depends on | [H-02](../TASKS.md#h-02), [G-02](../TASKS.md#g-02) |
 | Requirements | M01-06, E04-01, E05-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #46 |
 | Completion evidence | — |
 
 **Objective.** Shared console: role workspaces, audited action log, Red Operator and Admin pages
@@ -475,14 +522,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INFRA |
 | Estimated effort | 4 h |
 | Depends on | [H-07](../TASKS.md#h-07) |
 | Requirements | 418-R5, 411-R5, 419-R5, 418-R4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt |
 
 **Objective.** Reproducible setup guide + isolation check
 
@@ -512,7 +559,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 6 h |
@@ -538,5 +585,47 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 **Acceptance criteria (how to verify)**
 
 - [ ] Sections merged into Omar's report.
+
+<a id="h-13"></a>
+
+### H-13 — n8n approval and alert flow (stretch, D-030)
+
+| Field | Value |
+|---|---|
+| Owner | **Hamza** |
+| Support | Omar |
+| Priority | P2 |
+| Status | ⬜ Not Started |
+| Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
+| Module | BLUE |
+| Estimated effort | 4 h |
+| Depends on | [O-05](../TASKS.md#o-05), [H-07](../TASKS.md#h-07) |
+| Requirements | M07-02 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | — |
+
+**Objective.** n8n approval and alert flow (stretch, D-030)
+
+**What needs to be done.** n8n approval and alert flow (stretch, D-030)
+
+**Why it is necessary.** Covers: M07-02 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Add an n8n service to docker-compose.yml: pinned image, lab network only, telemetry off, no cloud nodes.
+- [ ] Build one flow: Blue's approval gate (O-05) posts an approval request to an n8n webhook; n8n waits for the analyst; n8n posts the answer back to O-05. No answer in time means deny.
+- [ ] Export every flow JSON to lab/n8n/ and commit it. Keep secrets in .env and n8n credentials, never in the JSON.
+- [ ] Test approve, reject and timeout.
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** One n8n approval flow works in docker compose and its JSON is in GitHub.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Tier 1/2 request waits for approval and defaults to deny on timeout.
+- [ ] Flow JSONs are committed in lab/n8n/.
+- [ ] No decision logic lives in n8n (tier checks, never-block list, drivers stay in our code).
+- [ ] Hamza and Omar can explain the flow at the oral defense.
 
 <!-- AUTO:END -->

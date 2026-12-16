@@ -1,12 +1,16 @@
 """Where GRC keeps accepted events and rejected ones (dead-letter).
 
-MemoryStore is used by the tests and on a laptop without Postgres. The Postgres store (A-02.5) will have the
-same three methods, so the API code does not change.
+MemoryStore is used by the tests and on a laptop without Postgres. PostgresStore (pg_store.py) has the same
+methods, so the API code does not change.
 """
 from __future__ import annotations
 
 # Event types that create a new object, and the payload field that names it.
 CREATE_EVENTS = {"finding.verified": "finding_id", "incident.opened": "incident_id"}
+
+
+class StoreUnavailable(RuntimeError):
+    """The database cannot be reached. The API answers 503, so the sender keeps the event and retries later."""
 
 
 def created_object_id(envelope: dict) -> str | None:
@@ -26,6 +30,9 @@ class MemoryStore:
     def create_tables(self) -> None:
         """Nothing to create in memory; here so both stores have the same methods."""
 
+    def ping(self) -> None:
+        """Memory is always reachable."""
+
     def save_event(self, envelope: dict) -> bool:
         """Store an accepted event. Return False for a duplicate (idempotency, CONTRACTS.md rule 4):
         the same event_id, or a second 'create' event for an ID we already have.
@@ -37,6 +44,15 @@ class MemoryStore:
         if object_id:
             self.created_ids.add(object_id)
         return True
+
+    def latest_incident(self, incident_id: str) -> dict | None:
+        """The payload of the newest event for this incident (opened or updated), by the producer's event_time,
+        so a late retry of an older update does not win. Ties: the one received last."""
+        events = [e for e in self.accepted.values()
+                  if e["event_type"].startswith("incident.") and e["payload"]["incident_id"] == incident_id]
+        if not events:
+            return None
+        return max(enumerate(events), key=lambda pair: (pair[1]["event_time"], pair[0]))[1]["payload"]
 
     def save_dead_letter(self, path: str, errors: list[str], body: object) -> None:
         """Keep every rejected request with its reasons, so nothing is lost silently."""
