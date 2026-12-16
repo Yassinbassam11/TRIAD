@@ -167,3 +167,10 @@ def test_a_blue_decision_id_cannot_take_over_a_red_finding_node(client):
     [finding] = kinds(graph)["finding"]
     assert finding["id"] == fid and finding["provenance"] == "verified"
     assert kinds(graph)["containment"][0]["id"] == f"CON-{iid}"
+
+
+def test_a_key_with_non_ascii_bytes_is_401_not_500(monkeypatch):
+    monkeypatch.setenv("GRC_API_KEY", "test-grc-key")
+    client = TestClient(create_app(), raise_server_exceptions=False)
+    response = client.get(f"/api/v1/trace/{RUN}", headers={"X-TRIAD-Key": "kéy".encode("latin-1")})
+    assert response.status_code == 401, response.text

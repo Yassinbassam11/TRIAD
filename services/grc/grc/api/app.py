@@ -59,7 +59,7 @@ def require_reader(request: Request, x_triad_key: str | None = Header(default=No
     """GET /api/v1/trace: Red, Blue and the console may read the shared trace of a run."""
     keys = {caller: os.environ[name] for caller, name in READER_KEYS.items() if os.environ.get(name)}
     for caller, key in keys.items():
-        if x_triad_key and hmac.compare_digest(x_triad_key, key):
+        if x_triad_key and hmac.compare_digest(x_triad_key.encode(), key.encode()):  # str needs ASCII
             log.info("caller=%s %s %s", caller, request.method, request.url.path)
             return caller
     raise HTTPException(401, "missing or wrong X-TRIAD-Key")
