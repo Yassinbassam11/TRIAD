@@ -52,8 +52,9 @@ def _article_block(page: str, number: int) -> str:
     start = page.find(f'id="art_{number}"')
     if start < 0:
         raise ValueError(f"GDPR Article {number} not found in the HTML")
-    # The next article starts at id="art_<digits>". Not just 'id="art_': titles use id="art_32.tit_1".
-    nxt = re.compile(r'id="art_\d+"').search(page, start + 10)
+    # The next article starts with <div ... id="art_<digits>">. Not just 'id="art_': titles use id="art_32.tit_1".
+    # Cut where that tag opens: cutting at the id would leave half a tag ('<div class=...') that _TAG cannot remove.
+    nxt = re.compile(r'<div\b[^<>]*\sid="art_\d+"').search(page, start + 10)
     return page[start : nxt.start() if nxt else len(page)]
 
 
