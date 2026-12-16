@@ -95,6 +95,15 @@ The index is also stale if the recipe in the `.json` differs from the one in `st
   return the token count. Then `embedder.py` can call `LLMClient.embed` directly. Marked `TODO(G-14)` in the code.
 - Questions are not checked: a very long question is cut by the server like any other input.
 
+## Known limits
+
+- `retrieve()` and `build_index` work from a repository checkout, or with `GRC_DATA_DIR` set to a data folder that
+  holds `standards/` (and `index/`). Otherwise they stop with "data/standards was not found".
+- `services/grc/Dockerfile` copies only `data/horusmart`, so `data/standards` and `data/index` are **not in the
+  container yet**. To be solved with Hamza and Ahmed.
+- `data/grc/ai_register.yaml` and `.env.example` still name `nomic-embed-text` as the embedding model. Both must be
+  updated if the D-006 follow-up is approved (the register's drift check compares only these two, not this code).
+
 ## Test questions
 
 `services/grc/tests/kb_questions.yaml` is the list of questions for the G-06 acceptance ("the right clause for 10 test

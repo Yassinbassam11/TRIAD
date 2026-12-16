@@ -92,9 +92,19 @@ class Index:
 
 
 def data_dir() -> Path:
-    """The data/ folder: GRC_DATA_DIR if set, else the repo's data/ (services/grc/grc/kb -> repo root)."""
+    """The data/ folder: GRC_DATA_DIR if set, else the repo's data/ (services/grc/grc/kb -> repo root).
+
+    Raises KBIndexError if it has no standards/ folder, for example in a container that does not copy it.
+    """
     env = os.getenv("GRC_DATA_DIR", "").strip()
-    return Path(env) if env else Path(__file__).resolve().parents[4] / "data"
+    parents = Path(__file__).resolve().parents  # too short outside a repo checkout, e.g. /app/grc/kb/store.py
+    root = Path(env) if env else (parents[4] / "data" if len(parents) > 4 else None)
+    if root is None or not (root / "standards").is_dir():
+        where = f"in {root}" if root else "next to this code"
+        raise KBIndexError(
+            f"data/standards was not found {where}. Set GRC_DATA_DIR to the data folder that holds standards/."
+        )
+    return root
 
 
 def norm_model(name: str) -> str:

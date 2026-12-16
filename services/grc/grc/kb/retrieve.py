@@ -104,10 +104,9 @@ def retrieve(
         raise ValueError(f"unknown standard(s) {sorted(wanted - STANDARDS)}; valid: {sorted(STANDARDS)}")
     model = norm_model(model or DEFAULT_MODEL)
 
-    root = data_dir()
-    by_id, index = _load(
-        Path(standards_dir or root / "standards"), Path(index_dir or root / "index"), model, prefix_mode
-    )
+    standards_path = Path(standards_dir) if standards_dir else data_dir() / "standards"
+    index_path = Path(index_dir) if index_dir else data_dir() / "index"
+    by_id, index = _load(standards_path, index_path, model, prefix_mode)
 
     embed = embedder or _default_embedder(model)
     query_prefix = PREFIXES[prefix_mode][1]

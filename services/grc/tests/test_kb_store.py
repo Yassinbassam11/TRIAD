@@ -201,3 +201,19 @@ def test_real_standards_fit_the_row_cap_for_both_models():
         assert len(rows) >= len(clauses) + with_arabic
         assert {r.clause_id for r in rows} == {c.clause_id for c in clauses}
         assert all(est_tokens(r.text, r.kind, ratios) <= MAX_ROW_TOKENS for r in rows)
+
+
+@pytest.mark.parametrize("code_file", ["/app/grc/kb/store.py", "/a/b/c/d/e/grc/kb/store.py"])
+def test_data_dir_without_a_repo_layout_says_to_set_grc_data_dir(monkeypatch, code_file):
+    monkeypatch.delenv("GRC_DATA_DIR", raising=False)
+    monkeypatch.setattr(store, "__file__", code_file)  # like the container: no data/ folder around the code
+    with pytest.raises(KBIndexError, match="data/standards was not found.*GRC_DATA_DIR"):
+        store.data_dir()
+
+
+def test_data_dir_from_environment(monkeypatch, tmp_path):
+    monkeypatch.setenv("GRC_DATA_DIR", str(tmp_path))
+    with pytest.raises(KBIndexError, match="GRC_DATA_DIR"):
+        store.data_dir()  # no standards/ in it
+    (tmp_path / "standards").mkdir()
+    assert store.data_dir() == tmp_path

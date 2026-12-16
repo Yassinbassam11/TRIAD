@@ -43,10 +43,11 @@ def main(argv: list[str] | None = None) -> int:
     if not model:
         print("error: --model is empty", file=sys.stderr)
         return 2
-    root = data_dir()
-    clauses = load_clauses(args.standards_dir or root / "standards")
-    print(f"{len(clauses)} clauses, model {model}, prefix {args.prefix}", flush=True)
     try:
+        standards_dir = args.standards_dir or data_dir() / "standards"
+        out_dir = args.out_dir or data_dir() / "index"
+        clauses = load_clauses(standards_dir)
+        print(f"{len(clauses)} clauses, model {model}, prefix {args.prefix}", flush=True)
         index = build_index(
             clauses,
             ollama_embedder(model, data_class="public"),  # standards text is public (D-015 keeps licensed text out)
@@ -58,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     except KBIndexError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    npz, js = save_index(index, args.out_dir or root / "index")
+    npz, js = save_index(index, out_dir)
     meta = index.meta
     print(f"time:  {meta['build_seconds']} s")
     print(f"rows:  {meta['n_rows']} ({meta['n_extra_rows_from_split']} extra from splitting long rows)")
