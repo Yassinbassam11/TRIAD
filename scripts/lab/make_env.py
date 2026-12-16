@@ -4,8 +4,8 @@
     python scripts/lab/make_env.py --console-port 8650
 
 Every placeholder that starts with 'change-me' gets one random value, used everywhere it appears, so a
-password and the *_DATABASE_URL that contains it always match. RED_API_KEY and BLUE_API_KEY get random
-values too (GRC refuses requests while they are empty). Nothing else is changed.
+password and the *_DATABASE_URL that contains it always match. RED_API_KEY, BLUE_API_KEY and GRC_API_KEY get
+random values too (GRC refuses requests while they are empty). Nothing else is changed.
 
 Never prints a value, only the names it filled. Refuses to overwrite an existing .env: the database
 passwords are read only on the first Postgres start, so a new .env would no longer match the volume.
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDER = re.compile(r"change-me[a-z0-9-]*")
 # Empty in .env.example but required by the APIs. The same values must be used on every laptop (section 10.3).
-GENERATED_KEYS = ("RED_API_KEY", "BLUE_API_KEY")
+GENERATED_KEYS = ("RED_API_KEY", "BLUE_API_KEY", "GRC_API_KEY")
 
 
 def new_secret() -> str:

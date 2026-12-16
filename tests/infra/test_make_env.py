@@ -48,10 +48,11 @@ def test_only_placeholders_and_api_keys_change():
     env = parsed(text)
     assert "change-me" not in "".join(env.values())
     assert env["RED_API_KEY"] and env["BLUE_API_KEY"] and env["RED_API_KEY"] != env["BLUE_API_KEY"]
-    assert env["GRC_API_KEY"] == "" and env["LLM_PROVIDER"] == "ollama"   # not read by GRC / not a secret
+    assert env["GRC_API_KEY"] and len({env["RED_API_KEY"], env["BLUE_API_KEY"], env["GRC_API_KEY"]}) == 3
+    assert env["LLM_PROVIDER"] == "ollama"   # not a secret
     assert "# comment with change-me stays" in text
     assert filled == ["POSTGRES_PASSWORD", "RED_DB_PASSWORD", "DATABASE_URL", "RED_DATABASE_URL",
-                      "RED_API_KEY", "BLUE_API_KEY"]
+                      "RED_API_KEY", "BLUE_API_KEY", "GRC_API_KEY"]
 
 
 def test_real_example_has_no_placeholder_left_and_values_are_url_safe():

@@ -227,7 +227,7 @@ python scripts/lab/make_env.py --console-port 8650
   example `8431-8530`), give the console another free port with `--console-port`; otherwise leave the option out.
   Also check that 5432, 8003, 8090, 5514 and 5515 are not inside a range.
 - `make_env.py` copies `.env.example` to `.env` and replaces every `change-me` with a random value (the same value in
-  a password and in its `*_DATABASE_URL`), and fills `RED_API_KEY` and `BLUE_API_KEY`. It prints only the names.
+  a password and in its `*_DATABASE_URL`), and fills `RED_API_KEY`, `BLUE_API_KEY` and `GRC_API_KEY`. It prints only the names.
   It refuses to overwrite an existing `.env`.
 - **Integrated runs:** all hosts need the same `RED_API_KEY`, `BLUE_API_KEY` and `INGEST_TOKEN`. One person
   generates them; the others copy those three lines into their own `.env`. Share them privately, never in git.
