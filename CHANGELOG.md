@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — infra — Plan for the EVE lab ↔ services host link (H-03, H-05; issue #95 point 4)
+
+- `docs/lab/LAB_LINK.md`: one Ethernet cable extends lab-mgmt (EVE Cloud1 / pnet1 bridged to Omar's wired NIC) to the services host at 10.10.99.10, so lab logs reach the Compose Blue stack and SOAR reaches the lab devices, as Dr. Hataba's 14 Dec notice requires (EVE = network + victims only). Steps on both laptops, the OPNsense OPT3 rules SOAR needs, a link test L1-L8, and the open question of attack ingress (waits for #95).
+- `lab/services-host/lab_link.ps1`: `-Check` (read-only), `-Apply`, `-Remove` for the services host address, routes to the lab segments via OPNsense and collector firewall rules on the wired adapter only.
+
 ### 2026-12-14 — feature — Cisco ASA syslog parser, simulated (H-04, H-06; D-008, SRS M05-01)
 
 - `services/blue/blue/normalize/cisco.py`: Cisco ASA / FTD syslog -> normalized_event (source `cisco_asa`). ACL denies and permits (106001, 106023, 106100), built connections with the right direction (302013/302015), management and AAA logins (605004, 605005, 113015), threat detection (733100); any other message keeps its ID only.
