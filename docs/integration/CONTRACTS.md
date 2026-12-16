@@ -17,13 +17,19 @@
 | Method + path | Owner | Body / response | Status codes |
 |---|---|---|---|
 | `GET /api/v1/assets/profile` (`?asset_id=` optional) | GRC | `asset_profile_response` | 200 |
-| `POST /api/v1/findings` | GRC **and** Blue | envelope(`finding.verified` / `finding.updated`) or bare `finding` | 202 accepted · 202 duplicate · 422 invalid (dead-lettered) |
-| `POST /api/v1/incidents` | GRC | envelope(`incident.opened` / `incident.updated`) or bare `incident` | 202 · 422 |
+| `POST /api/v1/findings` | GRC **and** Blue | envelope(`finding.verified` / `finding.updated`) or bare `finding` | 202 accepted · 202 duplicate · 422 invalid (dead-lettered) · 401 · 403 · 503 |
+| `POST /api/v1/incidents` | GRC | envelope(`incident.opened` / `incident.updated`) or bare `incident` (read as `incident.opened` only) | 202 · 422 · 401 · 403 · 503 |
 | `GET /api/v1/trace/{exercise_run_id}` | GRC | trace graph (nodes + links + provenance) | 200 · 404 |
 | `GET /api/v1/audit/verify` | GRC | `{ok, broken_at}` | 200 |
 | `POST /api/v1/approvals/{decision_id}` | Blue | `{approver, decision, comment}` | 200 · 403 |
 
 Authentication: header `X-TRIAD-Key: <per-service key>` (from `.env`). In "peer mode" a separate key is issued to the visiting team.
+
+- **401**: key missing or wrong. **403**: valid key, but that service may not call the endpoint (GRC takes findings only from Red and incidents only from Blue). Nothing is stored for either.
+- **503** + `Retry-After`: the receiver cannot store the event now (for example its database is down). Keep the event and retry; with the same `event_id`, a retry that did get through is answered `duplicate`.
+- **Retry rule (senders):** retry **only on 503** (or when no reply arrives), always with the **same `event_id`**, after `Retry-After` seconds. Never retry 401, 403 or 422: the same request would fail again. Updates (`finding.updated`, `incident.updated`) are de-duplicated by `event_id` only, so a retry with a new `event_id` would be stored twice.
+- `GET /api/v1/assets/profile`: the key is optional for now (the console does not send one yet).
+- **Bare incidents mean `incident.opened` only.** To update a known incident (`mttc_sec`, `mttr_sec`, `residual_status`), send an `incident.updated` envelope; a second bare incident with the same `incident_id` is a duplicate and changes nothing.
 
 ## 3. Envelope
 
@@ -100,3 +106,4 @@ Normalized events use Elastic Common Schema names. Minimum fields:
 | 0.2.0-draft | 2026-11-30 | Incident: non-empty explanation arrays, UTC timestamp pattern, approval rules + `decision_id`, optional `gate` and `related_technique_ids`, `false_positive` status (Blue review for Y-02 / O-01, see `reviews/O-01_blue_review.md`) |
 | 1.0.0 | 2026-12-10 | Contracts v1 frozen (D-025): all schemas in `contracts/schemas/` and `contracts/openapi.json` set to 1.0.0, no field changes |
 | 1.0.0 | 2026-12-11 | Example only, no schema change: `valid/asset_profiles.json` AST-LNX-APP01 now passes both BIA rules (`rto_minutes` 300 -> 240, `backup_interval_minutes` 60 -> 30); a GRC contract test checks that valid asset examples pass BIA |
+| 1.0.0 | 2026-12-11 | No schema or field change: `openapi.json` now documents the `X-TRIAD-Key` header (`securitySchemes.TriadKey`) and the 401 / 403 / 503 replies of the POST endpoints; section 2 says a bare incident means `incident.opened` only and that senders retry only on 503 with the same `event_id` (reviews of PRs 64, 65 and 72) |

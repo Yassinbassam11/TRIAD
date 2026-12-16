@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — contract — document X-TRIAD-Key and the 401 / 403 / 503 replies (contract-change, no field change)
+
+- `contracts/openapi.json`: `securitySchemes.TriadKey`; `POST /api/v1/findings` and `/incidents` list 401, 403, 503 (with `Retry-After`); the key is optional on `GET /api/v1/assets/profile`. CONTRACTS.md section 2: a bare incident means `incident.opened` only.
+
 ### 2026-12-11 — fix — GRC API hardening after the reviews of PRs 64 and 65 (A-02)
 
 - Bad input is 422 + dead-letter, never a 500: malformed SARIF results, invalid UTF-8, the NUL character; a missing SARIF `step_index` stays missing (was 0). A non-ASCII `X-TRIAD-Key` is 401.
