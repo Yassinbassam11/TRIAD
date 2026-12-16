@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — Compliance drift from verified Red findings (A-06, SRS M09-03)
+
+- `grc/mapping/drift.py`: a verified Red finding (or each verified step of a chain) flags every implemented or partial control in `controls.yaml` that lists the attacked asset (rule A, decided by Ahmed); planned controls are not flagged. One flag per control and asset with all findings behind it, plus the clauses per framework whose evidence is now in doubt. Logic only: the endpoint and console view come after #86 and #88 merge.
+
 ### 2026-12-14 — feature — HorusMart policy hierarchy (A-09 part 2, SRS M08-03)
 
 - `data/horusmart/policy.yaml` (our wording) + `grc/governance/policies.py`: Executive Policy POL-ISMS-01 -> 13 control standards (one per control domain) -> 27 SOPs (one per control, fixed template). Each item names its parent; `trace()` goes from an SOP up to the policy and down to framework clauses. Draft until the CISO approves. Output `docs/grc/POLICY_HIERARCHY.md`; a test fails if it is out of date or edited by hand.

@@ -200,7 +200,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -231,7 +231,7 @@
   acceptance:
   - Dashboard shows a risk change after a Red finding and after Blue containment.
   issue: ''
-  pr: ''
+  pr: '100, 101, 108'
   evidence: ''
 - id: A-07
   title: BIA validator, recovery strategy, SLA audit
