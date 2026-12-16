@@ -5,6 +5,15 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — feature — GRC reads DOCX regulations (A-03)
+
+- `grc/ingest/readers.py`: `read_docx()` (python-docx, D-013) keeps paragraphs and tables in order and takes page numbers from Word's page-break hints; zip bombs and non-Word zips are refused. `read_document()` picks PDF or DOCX from the file's first bytes; the upload endpoint now accepts both.
+
+### 2026-12-12 — feature — GRC regulation upload endpoint (A-03, SRS M08-02)
+
+- `POST /internal/v1/regulations` (PDF + code) reads and splits at once, then extracts quote-checked obligations in the background; `GET /internal/v1/regulations/{code}` returns status, obligations and rejected quotes. GRC-internal (console only, `GRC_API_KEY`), documented in `services/grc/README.md`. GRC now pins `openai` and `python-multipart`.
+- Review fixes: the key and size are checked before the body is read (411 without `Content-Length`); files are parsed in a worker thread; an unpacked DOCX is limited to 40 MB; GRC refuses to start when `GRC_API_KEY` equals the Red or Blue key; a database outage gives 503.
+
 ### 2026-12-14 — feature — Live risk from Red findings and Blue incidents (A-06, SRS M10-03, M10-04)
 
 - `grc/risk/live.py`: a verified Red finding (or every verified step of a chain) sets the asset's inherent and residual likelihood to 5; Blue `residual_status` contained returns residual to the estimate, remediated to 1; other statuses change nothing and Blue never raises residual. TEAM ASSUMPTION (Ahmed), not from a standard. Every change names its event.

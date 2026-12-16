@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 
 import pytest
 
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
-from grc.api.app import create_app  # noqa: E402
+from grc.api.app import check_keys, create_app  # noqa: E402
 from grc.contracts import find_contracts_dir  # noqa: E402
 from grc.sarif import SarifError, sarif_to_findings  # noqa: E402
 from grc.store import MemoryStore, StoreUnavailable  # noqa: E402
@@ -220,3 +221,12 @@ def test_a_stored_event_with_a_bad_time_does_not_stop_the_restart():
     later["event_id"] = "7d3c1a52-0000-4000-8000-000000000001"
     later["event_type"] = "finding.updated"
     assert client.post(URL, json=later, headers=RED_HEADERS).status_code == 202
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("same_as", ["RED_API_KEY", "BLUE_API_KEY"])
+def test_the_console_key_must_differ_from_the_red_and_blue_keys(monkeypatch, same_as):
+    """With equal keys, that producer could upload regulations and sign treatments as the GRC console."""
+    monkeypatch.setenv("GRC_API_KEY", os.environ[same_as])
+    with pytest.raises(RuntimeError, match="GRC_API_KEY must differ"):
+        check_keys()

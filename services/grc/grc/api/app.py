@@ -18,9 +18,11 @@ from fastapi.responses import JSONResponse
 
 from grc.aar import load_slas, load_targets
 from grc.api.aar import aar_router
+from grc.api.regulations import default_llm, regulations_router
 from grc.api.risks import risks_router
 from grc.api.treatments import treatments_router
 from grc.assets import load_register, profile_response
+from grc.ingest.registry import MemoryRegulationStore
 from grc.intake import check_finding, check_incident, utc_now
 from grc.risk.live import LiveRisk
 from grc.risk.scenarios import load_scenarios
@@ -98,6 +100,10 @@ def check_keys() -> None:
         raise RuntimeError("set RED_API_KEY and BLUE_API_KEY: without them GRC cannot accept findings or incidents")
     if keys["RED_API_KEY"] and keys["RED_API_KEY"] == keys["BLUE_API_KEY"]:
         raise RuntimeError("RED_API_KEY and BLUE_API_KEY must differ: GRC tells callers apart by their key")
+    console_key = os.environ.get("GRC_API_KEY", "")
+    if console_key and console_key in keys.values():
+        raise RuntimeError("GRC_API_KEY must differ from RED_API_KEY and BLUE_API_KEY: it opens the GRC-internal "
+                           "endpoints")
     for name, value in keys.items():
         if not value:
             log.warning("%s is empty: that service's POSTs will get 401", name)
@@ -111,33 +117,40 @@ def app_from_env() -> FastAPI:
     check_keys()
     url = os.environ.get("GRC_DATABASE_URL")
     if url:
+        from grc.ingest.pg_registry import PostgresRegulationStore
         from grc.pg_store import PostgresStore  # imported here so tests without psycopg still run
         from grc.risk.pg_treatment_store import PostgresTreatmentStore
         from triad_common.audit_log import AuditLog
 
         risk_ids = [s["risk_id"] for s in load_scenarios()["scenarios"]]
         return create_app(store=PostgresStore(url), auditor=AuditLog(url),  # common.audit_log, hash chain
-                          treatment_store=PostgresTreatmentStore(url, risk_ids))
+                          treatment_store=PostgresTreatmentStore(url, risk_ids),
+                          regulation_store=PostgresRegulationStore(url))
     if os.environ.get("GRC_STORE") == "memory":
         log.warning("GRC_STORE=memory: findings, incidents and audit entries are lost when the service stops")
         return create_app(store=MemoryStore())
     raise RuntimeError("set GRC_DATABASE_URL, or GRC_STORE=memory to run without a database")
 
 
-def create_app(register_path: Path | None = None, store=None, auditor=None, treatment_store=None) -> FastAPI:
+def create_app(register_path: Path | None = None, store=None, auditor=None, treatment_store=None,
+               llm_factory=default_llm, regulation_store=None) -> FastAPI:
     register = load_register(register_path)  # checked once at start: a bad register stops the service
     store = store or MemoryStore()
+    regulation_store = regulation_store or MemoryRegulationStore()
     log.info("loaded %d assets (profile_version %s)", len(register["assets"]), register["profile_version"])
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         store.create_tables()  # CREATE ... IF NOT EXISTS: safe on every start
+        regulation_store.create_tables()  # also marks uploads cut off by a restart as failed
         treatment_store.create_tables()  # adds a row for any new risk
         log.info("live risk: replayed stored events, %d changes", live.replay(store.events()))  # A-06
         yield
 
     app = FastAPI(title="TRIAD GRC API", version="1.0.0", lifespan=lifespan)
     app.state.store = store
+    app.state.regulation_store = regulation_store
+    app.include_router(regulations_router(regulation_store, llm_factory))  # A-03 regulation upload
     # A-08 after-action review. Targets and SLAs are read once at start: a bad targets file stops the service.
     app.include_router(aar_router(store, register, load_targets(), load_slas()))
     app.state.auditor = auditor or MemoryAuditor()
