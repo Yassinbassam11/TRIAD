@@ -11,6 +11,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - GRC applies the rules to each newly accepted finding or incident (duplicates change nothing) and replays the stored events on start, so values and history survive a restart. `events()` added to both stores.
 - `GET /internal/v1/risks` now gives estimate, inherent and residual scores; `GET /internal/v1/risks/history` lists the changes, newest first.
 - Review fix (Hamza, #100): the result no longer depends on which event reaches GRC first. Each risk keeps the time of Blue's last containment (`contained_at`) or remediation (`recovered_at`); a finding verified before that time (`verified_at`, else `event_time`) raises only inherent likelihood, not residual.
+- Review fixes: a Blue result older than the newest proof no longer lowers residual, however late it arrives. GRC now refuses an impossible or zone-less `date-time` with 422 (Red and Blue see this; their current payloads pass), and skips a stored event with a bad time on restart instead of failing to start.
 
 ### 2026-12-14 — infra — Step-by-step rebuild guide and fuller isolation check (H-09)
 

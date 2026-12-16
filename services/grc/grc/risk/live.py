@@ -25,10 +25,12 @@ Every change is returned as a Change naming the event that caused it, so the his
 """
 from __future__ import annotations
 
+import logging
 import threading
 from dataclasses import dataclass, replace
 from datetime import datetime
 
+log = logging.getLogger("grc.risk")
 PROVEN = 5      # "almost certain"
 REMEDIATED = 1  # "rare"
 
@@ -64,7 +66,11 @@ def start(scenarios: dict) -> dict[str, Live]:
 
 
 def moment(text: str) -> datetime:
-    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+    """The time as a comparable value, or ValueError. A time without a zone cannot be compared with one that has."""
+    value = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    if value.tzinfo is None:
+        raise ValueError(f"time without a zone: {text!r}")
+    return value
 
 
 def later(a: str | None, b: str) -> str:
@@ -96,6 +102,7 @@ def apply_finding(state: dict[str, Live], finding: dict, event_id: str,
     kind = "chain" if finding.get("chain") or finding.get("chain_steps") else "finding"
     reason = f"verified Red {kind} {finding['finding_id']} on {', '.join(sorted(assets))}: the attack worked"
     proven_at = finding.get("verified_at") or at
+    moment(proven_at)   # a bad time stops here, before anything is stored in the state
     state, changes = dict(state), []
     for risk_id, live in state.items():
         if live.asset_id not in assets:
@@ -117,6 +124,7 @@ def apply_incident(state: dict[str, Live], incident: dict, event_id: str,
     reason = f"Blue incident {incident['incident_id']} reports {status}"
     done_at = (incident.get("contained_at") if status == "contained"
                else incident.get("recovered_at") or incident.get("contained_at")) or at
+    moment(done_at)     # as above
     state, changes = dict(state), []
     for risk_id, live in state.items():
         if live.asset_id != incident["target_asset"]:
@@ -154,5 +162,14 @@ class LiveRisk:
         return changes
 
     def replay(self, envelopes: list[dict]) -> int:
-        """Rebuild from the stored events, oldest first. Returns how many changes they made."""
-        return sum(len(self.on_event(envelope)) for envelope in envelopes)
+        """Rebuild from the stored events, oldest first. Returns how many changes they made.
+
+        A stored event with an unreadable time (accepted before GRC checked times) is skipped and logged, so that
+        one bad record cannot stop the service from starting."""
+        changes = 0
+        for envelope in envelopes:
+            try:
+                changes += len(self.on_event(envelope))
+            except (ValueError, TypeError) as error:
+                log.warning("live risk: skipped stored event %s: %s", envelope.get("event_id"), error)
+        return changes
