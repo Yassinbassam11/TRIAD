@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — fix — mock-grc rejects non-verified findings (M01-04)
+
+- `tests/mocks/mock_grc.py`: `POST /api/v1/findings` answers 422 and dead-letters any finding whose `exploit_status` is not `verified` (envelope or bare payload), with the same reason text as the real GRC. Tests and the mock README updated.
+
 ### 2026-12-14 — infra — Plan for the EVE lab ↔ services host link (H-03, H-05; issue #95 point 4)
 
 - `docs/lab/LAB_LINK.md`: one Ethernet cable extends lab-mgmt (EVE Cloud1 / pnet1 bridged to Omar's wired NIC) to the services host at 10.10.99.10, so lab logs reach the Compose Blue stack and SOAR reaches the lab devices, as Dr. Hataba's 14 Dec notice requires (EVE = network + victims only). Steps on both laptops, the OPNsense OPT3 rules SOAR needs, a link test L1-L8, and the open question of attack ingress (waits for #95).
