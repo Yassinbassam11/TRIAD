@@ -96,3 +96,20 @@ def test_postgres_store_two_sign_offs_at_once_only_one_wins():
     store = pg_store(risk_id)
     store.create_tables()
     assert race(store, risk_id) == ["already decided", "signed"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("method, args", [
+    ("create_tables", ()), ("all", ()), ("change", ("RSK-TEST-001", lambda treatment: treatment)),
+])
+def test_a_failed_connection_becomes_store_unavailable(monkeypatch, method, args):
+    psycopg = pytest.importorskip("psycopg")
+    from grc.risk.pg_treatment_store import PostgresTreatmentStore
+    from grc.store import StoreUnavailable
+
+    def refuse(*_args, **_kwargs):
+        raise psycopg.OperationalError("connection refused")
+
+    monkeypatch.setattr(psycopg, "connect", refuse)
+    with pytest.raises(StoreUnavailable):
+        getattr(PostgresTreatmentStore("postgresql://unused", ["RSK-TEST-001"]), method)(*args)
