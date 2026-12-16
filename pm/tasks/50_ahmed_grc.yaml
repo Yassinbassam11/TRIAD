@@ -318,7 +318,7 @@
   owner: Ahmed
   support: []
   priority: P1
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -344,7 +344,7 @@
   acceptance:
   - Both outputs in the repo and the 419 report.
   issue: ''
-  pr: ''
+  pr: '90, 91'
   evidence: ''
 - id: A-10
   title: GRC dashboard (Streamlit)

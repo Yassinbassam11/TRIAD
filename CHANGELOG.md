@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — AI model governance register (A-09 part 1, SRS M08-04)
+
+- `data/grc/ai_register.yaml`: one entry per AI component (Red planner, Blue triage, GRC analyst, shared embeddings, ML anomaly detector, and HorusMart's customer chatbot): purpose, data minimization, autonomy, privilege limits, prompt-injection controls, output checks, GDPR / PDPL status and open issues. `grc/governance/ai_register.py` refuses an incomplete entry and reports drift when an LLM role or the embedding model in `.env.example` is not registered with the same model name.
+
 ### 2026-12-12 — feature — GRC regulation reading, clauses and quote-checked obligations (A-03, SRS M08-02)
 
 - `grc/ingest/`: PDF reader (PyMuPDF, D-013), clause splitter keeping article and pages (running headers removed; paragraph fallback when a document has no headings), and LLM obligation extraction kept only when the quote is in the source word for word. Evidence: GDPR (seen) and NIST SP 800-53 r5 (unseen) in `docs/evidence/grc/`.
