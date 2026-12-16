@@ -36,6 +36,9 @@ There is no real login in the lab. The sidebar picks a synthetic user; the role 
 (`console/roles.py`). Each role sees Home and its own workspace only. The rule is enforced twice: the navigation lists
 only allowed pages, and every page starts with `require("<page key>")`.
 
+In the lab users pick their own identity, so this only demonstrates separation of duties.
+Nobody may sign their own proposal, but one person can pick one CISO user to propose and the other to sign.
+
 ## Audit log
 
 `common.audit_log` (created by `lab/postgres-init/03_audit_log.sh`) is shared by the console and the services:
