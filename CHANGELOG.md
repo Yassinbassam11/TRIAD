@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — feature — ML dataset part 2: features and DEP-02 guard (G-03, SRS M06-02)
+
+- `ml/features.py`: 19 fixed features per window (authentication, DNS, lateral movement, host activity). Feature code reads only a few copied fields, never labels, run ID, attack stage, raw log or source IP; `check_matrix` refuses any other column. Run ID, entity and label go in a separate table.
+- SRS M06-02: windows are labelled by attacker IP or target host. Tested with synthetic rows only.
+
 ### 2026-12-16 — feature — ML dataset part 1: runs, windows, labels (G-03, SRS M06-02)
 
 - New package `services/ml/` (owner Ganna). `ml/runs.py` checks `data/datasets/runs.jsonl` and returns completed runs; `ml/windows.py` makes 60 s windows per source IP or host; `ml/labels.py` labels them by attacker IP or target host and drops windows that are near a run, outside every run or over two runs.
