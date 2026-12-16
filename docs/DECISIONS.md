@@ -36,6 +36,7 @@
 | D-029 | Console-only GRC endpoints live under `/internal/v1/`, outside the frozen contract | Proposed | Ahmed | GRC, UI, INTEGRATION |
 | D-030 | Workflow tools (n8n): allowed, not adopted for now (2026-12-10; docs/PLAN.md section 10.6) | Accepted | Yassin | BLUE |
 | D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
+| D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Merged by team lead, Blue confirmation pending | Yassin | INTEGRATION, GRC, BLUE |
 
 ---
 
@@ -304,6 +305,21 @@
 - **Status:** Proposed.
 
 ---
+
+## D-032 — Batch 2 contract merges without Blue confirmation
+
+- **Date / author:** 2026-12-16, Yassin
+- **Context:** A `contract-change` PR needs the Red, Blue and GRC owners (D-025). PRs #72, #76 and #73 are contract-change PRs. PR #71 (not labelled `contract-change`, no file in `contracts/`) changes which key each sender must use. All four were written by Ahmed (GRC owner).
+- **Choice:** Yassin, team lead and Red owner, merged #71, #72, #76 and #73 on 2026-12-16 by override.
+- **Reviews:** Omar approved earlier commits of #71 and #72. The newest commits of those two PRs, and PRs #76 and #73, had no Blue review.
+- **Red-side check:** Red's unit tests passed on each PR merged into main. The export script got `accepted`, then `duplicate` for the same run ID, against the merged GRC (the crAPI attack was faked; lab and integration tests were not run). The Red sender retries on 503 since PR #112.
+- **Blue must confirm or object:**
+  1. (#72) Senders retry only on 503 or when no reply arrives, with the same `event_id`. A bare incident means `incident.opened` only; updates use `incident.updated`.
+  2. (#76) An incident envelope's `exercise_run_id` equals the payload's, or is left out.
+  3. (#73) LNX-APP01 is Tier 3 and is now eligible for auto-block. #73 changed the example profile (served by the mock GRC) to match the register, which already said Tier 3; auto-containment also needs the confidence threshold (SRS M07-02).
+  4. (#71) GRC refuses to start if `RED_API_KEY` and `BLUE_API_KEY` are both empty or are equal.
+- **Consequences:** Omar and Hamza check the four points. A change Blue asks for goes in a new `contract-change` PR.
+- **Status:** Merged by team lead, Blue confirmation pending.
 
 ## Template for new decisions
 
