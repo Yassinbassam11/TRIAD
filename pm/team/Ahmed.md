@@ -52,7 +52,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | ✅ Completed | W3 | 5 h | A-01 | — |
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | 🟦 In Progress | W4 | 6 h | A-05 | — |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | P1 | 🟦 In Progress | W4 | 4 h | A-03 | — |
-| [A-10](#a-10) | GRC dashboard (Streamlit) | P0 | ⬜ Not Started | W4 | 5 h | A-04, A-05 | — |
+| [A-10](#a-10) | GRC dashboard (Streamlit) | P0 | 🟦 In Progress | W4 | 5 h | A-04, A-05 | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | P0 | 🟦 In Progress | W4-W5 | 10 h | A-08 | — |
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | P2 | 🟦 In Progress | W5 | 3 h | A-06 | — |
 
@@ -485,7 +485,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 5 h |

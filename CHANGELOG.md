@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — Risk register endpoint for the CISO console (A-10)
+
+- GRC `GET /internal/v1/risks?method=iso27005_nist80030|octave_allegro` (`grc/api/risks.py`, console key plus user and role): every scenario in `risks.yaml` scored by the chosen A-05 method, with its working steps and its current A-08 treatment state. Score changes from Red findings and Blue incidents come with A-06.
+
 ### 2026-12-12 — feature — GRC risk treatment and CISO sign-off (A-08, SRS M11-01, M11-03)
 
 - `grc/risk/treatment.py` + `/internal/v1/risks/...`: every risk gets Mitigate, Transfer, Avoid or Accept; a proposal is `PENDING_CISO_APPROVAL` until the CISO role signs with a written rationale (longer for Accept), never their own proposal; others get 403. Every step is written to the audit log first (`common.audit_log` with a database). With a database the current state is kept in `grc.risk_treatments` (row lock per risk).
