@@ -34,6 +34,8 @@
 | D-027 | An LLM quote is kept only if it appears word for word in the source (no similarity matching) | Proposed | Ahmed | GRC, AI |
 | D-028 | GRC's stored events are the record: live risk is rebuilt by replaying them, no separate risk table | Proposed | Ahmed | GRC |
 | D-029 | Console-only GRC endpoints live under `/internal/v1/`, outside the frozen contract | Proposed | Ahmed | GRC, UI, INTEGRATION |
+| D-030 | Workflow tools (n8n): allowed, not adopted for now (2026-12-10; docs/PLAN.md section 10.6) | Accepted | Yassin | BLUE |
+| D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
 
 ---
 
