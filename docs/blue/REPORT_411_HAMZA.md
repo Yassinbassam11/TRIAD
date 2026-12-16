@@ -41,7 +41,7 @@ Isolation is checked by `scripts/preflight.py` before every exercise (✅; P4 an
 is not in git, published ports bind only to the chosen address, internal Docker networks have no route out, SOAR
 device addresses are lab addresses, Red's hard-coded allowlist matches the approved one (P4), and the clock is within
 the limit of the shared NTP source (P7, needed to compare MTTD across machines). A full rebuild from a clean clone is
-documented step by step and was run once on 14 Dec ([LAB_SETUP.md](../lab/LAB_SETUP.md) §9,
+documented step by step and was run once on 14 Dec ([LAB_SETUP.md](../lab/LAB_SETUP.md) §10,
 [evidence](../evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt), 🟡 #97).
 
 ### 1.2 The Blue pipeline

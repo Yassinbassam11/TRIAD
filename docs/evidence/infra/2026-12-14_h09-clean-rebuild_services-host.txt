@@ -1,0 +1,65 @@
+H-09 clean rebuild following docs/lab/LAB_SETUP.md section 9 (services host, Hamza's laptop)
+Date: 2026-12-14. Branch feature/411-setup-guide-isolation, commit d4b032e (guide + make_env.py + preflight P4/P7).
+Fresh `git clone` into an empty folder, system Python 3.11.9 (no venv, no pip install), Docker Desktop 29.10.1.
+Only deviation from the guide: COMPOSE_PROJECT_NAME=triadcheck added to .env, so the rebuild got its own empty
+volumes and did not touch the existing `triad` database. Secrets are not shown; make_env.py prints names only.
+
+9.3  python scripts/lab/make_env.py --console-port 8650
+     -> wrote .env; generated values for: POSTGRES_PASSWORD, RED_DB_PASSWORD, BLUE_DB_PASSWORD, GRC_DB_PASSWORD,
+        DATABASE_URL, RED_DATABASE_URL, BLUE_DATABASE_URL, GRC_DATABASE_URL, RED_API_KEY, BLUE_API_KEY,
+        INGEST_TOKEN, CONSOLE_DB_PASSWORD, CONSOLE_DATABASE_URL
+     -> 0 'change-me' left in .env; a second run refused to overwrite (exit 1)
+
+9.4  docker compose --profile base up -d --wait
+     -> first try FAILED: "invalid pool request: Pool overlaps with other one on this address space"
+        (an idle network of the old `triad` stack held 172.31.0.0/24). Removed it (no containers attached),
+        added this case to section 9.10, retried:
+     -> Container triadcheck-postgres-1 Healthy
+     python scripts/preflight.py -> 11 passed, 0 failed, 3 skipped (D-004 roles ok, pgvector 0.8.7)
+
+9.5  docker compose --profile grc --profile blue up -d --build --wait
+     -> first try: the console build hung for 40 min at "load metadata for python:3.12-slim" (Docker Hub);
+        Docker Hub and PyPI answered normally when tested; rebuilding the console alone
+        (docker compose --profile grc build console) finished in about 12 s.
+     -> grc-api, blue-api, fluent-bit, blue-normalizer, console, postgres: Healthy
+     curl http://127.0.0.1:8003/healthz -> {"status":"ok","assets":8,"store":"PostgresStore"}
+     curl http://127.0.0.1:8090/healthz -> {"status":"ok"}
+     console http://127.0.0.1:8650/     -> HTTP 200
+     python scripts/lab/send_test_events.py (run twice)
+        -> per source: fortigate 2, opnsense 4, sysmon 36, windows_security 670
+     blue-normalizer log:
+        GET http://grc-api:8000/api/v1/assets/profile "HTTP/1.1 200 OK"   (BLUE_API_KEY from make_env accepted)
+        loaded 8 asset profiles (version 1)
+        read=356 normalized=356 duplicates=0 dead_letter=0 stale_context=False
+        read=356 normalized=3 duplicates=353 dead_letter=0 stale_context=False   (second send = duplicates)
+
+preflight on the full stack:
+﻿TRIAD preflight  2026-12-14 18:35:20 UTC  commit d4b032e  project triadcheck
+
+PASS  .env is not tracked by git: not tracked
+PASS  PLATFORM_BIND_IP is loopback or lab-mgmt (10.10.99.0/24): 127.0.0.1
+PASS  OPNSENSE_URL is a lab address: https://10.10.99.1
+PASS  FORTIGATE_URL is a lab address: https://10.10.99.2
+PASS  CISCO_ASA_HOST is a lab address: 10.10.99.3
+PASS  WINRM_HOST is a lab address: 10.10.20.10
+PASS  LINUX_SSH_HOST is a lab address: 10.10.20.30
+PASS  Red allowlist holds only the approved lab ranges (P4): 10.10.10.0/24, 10.10.20.0/24, 127.0.0.1/32, 172.30.0.0/24 + localhost
+SKIP  triadcheck_lab_targets is internal: network not on this host
+PASS  ports of fluent-bit not on all interfaces: ok
+PASS  ports of blue-normalizer not on all interfaces: ok
+PASS  ports of blue-api not on all interfaces: ok
+PASS  ports of grc-api not on all interfaces: ok
+PASS  ports of console not on all interfaces: ok
+PASS  ports of postgres not on all interfaces: ok
+PASS  each service role uses only its own schema (D-004): red_svc, blue_svc, grc_svc ok
+PASS  pgvector extension installed: 0.8.7
+SKIP  clock within 2 s of the lab NTP server (P7): PREFLIGHT_NTP_SERVER not set (DC01 10.10.20.10 on the lab switch)
+SKIP  this host is offline: run with --exercise when connected to the lab switch only
+
+16 passed, 0 failed, 3 skipped
+
+Not covered by this run:
+- 9.6 Red targets (Yassin's laptop) and the lab_targets egress probe: SKIP here, the targets run on another host.
+- 9.7 EVE-NG lab and P3: waits for H-03 (Omar).
+- P7 and --exercise: need the lab switch and DC01.
+- Acceptance "another member rebuilds the stack from the guide": still to do by a teammate.
