@@ -11,12 +11,24 @@ from pathlib import Path
 
 import yaml
 
+from grc.kb.store import STANDARDS
+
+FIELDS = {"id", "language", "type", "question", "expected_standard", "expected_ref", "expected_clause_id"}
+
 
 @dataclass(frozen=True)
 class Question:
-    question: str
+    id: str
     language: str  # "en" or "ar"
-    expected: tuple[str, ...]  # clause_ids; the answer is right if any of them is in the top k
+    type: str  # "idea" or "detail"
+    question: str
+    expected_standard: str
+    expected_ref: str
+    expected_clause_id: tuple[str, ...]  # first = primary answer, the rest = accepted extras
+
+    @property
+    def primary(self) -> str:
+        return self.expected_clause_id[0]
 
 
 def load_questions(path: Path) -> list[Question]:
@@ -24,22 +36,30 @@ def load_questions(path: Path) -> list[Question]:
     if not isinstance(rows, list):
         raise ValueError(f"{path}: expected a list of questions")
     out: list[Question] = []
+    seen: set[str] = set()
     for n, row in enumerate(rows, start=1):
-        if not isinstance(row, dict) or set(row) != {"question", "language", "expected"}:
-            raise ValueError(f"question {n}: needs exactly the fields question, language, expected")
-        if not isinstance(row["question"], str) or not row["question"].strip():
-            raise ValueError(f"question {n}: question is empty")
+        if not isinstance(row, dict) or set(row) != FIELDS:
+            raise ValueError(f"question {n}: needs exactly the fields {sorted(FIELDS)}")
+        ids = row["expected_clause_id"]
+        ids = [ids] if isinstance(ids, str) else ids
+        texts = [row[f] for f in FIELDS - {"expected_clause_id"}]
+        if not all(isinstance(x, str) and x.strip() for x in texts):
+            raise ValueError(f"question {n}: a field is empty")
         if row["language"] not in ("en", "ar"):
             raise ValueError(f"question {n}: language must be 'en' or 'ar'")
-        expected = row["expected"]
-        if isinstance(expected, str):
-            expected = [expected]
-        if not expected or not all(isinstance(x, str) and x for x in expected):
-            raise ValueError(f"question {n}: expected must list at least one clause_id")
-        out.append(Question(row["question"].strip(), row["language"], tuple(expected)))
+        if row["type"] not in ("idea", "detail"):
+            raise ValueError(f"question {n}: type must be 'idea' or 'detail'")
+        if row["expected_standard"] not in STANDARDS:
+            raise ValueError(f"question {n}: unknown standard {row['expected_standard']!r}")
+        if not ids or not all(isinstance(x, str) and x for x in ids):
+            raise ValueError(f"question {n}: expected_clause_id must list at least one clause_id")
+        if row["id"] in seen:
+            raise ValueError(f"question {n}: id {row['id']!r} is used twice")
+        seen.add(row["id"])
+        out.append(Question(**{**row, "expected_clause_id": tuple(ids)}))
     return out
 
 
 def missing_ids(questions: list[Question], clause_ids: set[str]) -> list[str]:
     """Expected clause_ids that do not exist in the knowledge base (a typo in the questions file)."""
-    return sorted({cid for q in questions for cid in q.expected if cid not in clause_ids})
+    return sorted({cid for q in questions for cid in q.expected_clause_id if cid not in clause_ids})
