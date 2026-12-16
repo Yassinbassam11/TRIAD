@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — feature — GRC risk engine part 1: scenarios, plug-in interface, ISO 27005 / NIST 800-30 and OCTAVE Allegro (A-05)
+
+- `data/horusmart/risks.yaml`: 8 synthetic risk scenarios (one per asset), likelihood and impact 0-5 in the five OCTAVE impact areas (CNC 419 Lec. 3 scales); `grc/risk/scenarios.py` checks them.
+- `grc/risk/methods/`: one `RiskScore` shape (score, scale, level, steps, source) and `METHODS` by name; `iso27005_nist80030` (likelihood x worst impact, slide 17 matrix) and `octave_allegro` (sum of area priority x Low/Moderate/High).
+
 ### 2026-12-14 — infra — OPNsense and LNX-APP01 built in EVE-NG (H-03)
 
 - Built on Omar's laptop: OPNsense 26.7.11p1 (rules, Suricata ET Open, Unbound query log, NTP from DC01, remote syslog) and LNX-APP01 (Ubuntu 24.04.5, `setup_lnx_app01.sh` verify passes, P3 PASS). Evidence: `docs/evidence/lab/H-03/2026-12-14_opnsense-lnx-app01_omar-laptop.md`.

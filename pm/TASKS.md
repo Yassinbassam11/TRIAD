@@ -77,7 +77,7 @@ Rules:
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-02, A-01 | — | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | ⬜ Not Started | W2 | M2 | 8 h | A-02 | — | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | Ahmed | — | P0 | ⬜ Not Started | W2-W3 | M3 | 10 h | A-03, G-06 | — | — |
-| [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | Ahmed | — | P0 | ⬜ Not Started | W3 | M3 | 11 h | A-01 | — | — |
+| [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | Ahmed | — | P0 | 🟦 In Progress | W3 | M3 | 11 h | A-01 | — | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | Ahmed | — | P0 | ⬜ Not Started | W3-W4 | M4 | 5 h | A-05, Y-10, O-06 | — | — |
 | [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | Ahmed | — | P0 | ✅ Completed | W3 | M3 | 5 h | A-01 | — | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in service |
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | Ahmed | — | P0 | ⬜ Not Started | W4 | M4 | 6 h | A-05 | — | — |
@@ -1784,7 +1784,7 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | GRC |
 | Estimated effort | 11 h |
