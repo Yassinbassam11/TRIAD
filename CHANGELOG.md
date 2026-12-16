@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — ML dataset: several event files and an RC4 ticket feature (G-03, SRS M06-02)
+
+- After Omar's review: `build_dataset --events` takes several `.jsonl` / `.jsonl.gz` files; repeated `event_id`s count once.
+- New feature `kerberos_rc4_ticket_count` (service tickets with `mitre_hint` T1558.003); 20 fixed features now.
+- Datasheet: ARP spoofing is not an ML miss; web events are grouped by target host; `other` events are dropped.
+
 ### 2026-12-17 — feature — ML dataset part 3: split, build and datasheet (G-03)
 
 - `python -m ml.build_dataset` writes train and test CSV files (features and labels apart) and `stats.json`; `ml/split.py` splits by run, per scenario, seed 42, variants always in test. `runs.jsonl` stages are now checked objects, and `.jsonl.gz` input is accepted.

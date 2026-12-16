@@ -84,6 +84,34 @@ def test_build_from_gzipped_files(tmp_path, capsys):
     assert not stats["attack_runs_without_malicious_windows"]
 
 
+def test_overlapping_event_files_count_each_event_once(tmp_path, capsys):
+    events = [event(600 * n + 30 + i, "logon_failure", user="alice") for n in range(4) for i in range(3)]
+    rows = [run_row(0), run_row(1), run_row(2, "benign"), run_row(3, "benign")]
+
+    def write(name, items):
+        opener = gzip.open if name.endswith(".gz") else open
+        with opener(tmp_path / name, "wt", encoding="utf-8") as handle:
+            handle.write("".join(json.dumps(item) + "\n" for item in items))
+        return str(tmp_path / name)
+
+    runs = write("runs.jsonl", rows)
+    first, second = write("first.jsonl", events[:8]), write("second.jsonl.gz", events[4:])   # 4 events in both
+    main(["--runs", runs, "--events", first, second, "--out", str(tmp_path / "two")])
+    main(["--runs", runs, "--events", write("all.jsonl", events), "--out", str(tmp_path / "one")])
+    capsys.readouterr()
+
+    failures = []
+    for side in ("train", "test"):
+        for kind in ("features", "labels"):
+            name = f"{side}_{kind}.csv"
+            assert (tmp_path / "two" / name).read_bytes() == (tmp_path / "one" / name).read_bytes()
+        table = csv.DictReader((tmp_path / "two" / f"{side}_features.csv").open(encoding="utf-8"))
+        failures += [float(row["auth_failure_count"]) for row in table]
+    assert failures == [3.0] * 4   # one window per run, nothing counted twice
+    stats = json.loads((tmp_path / "two" / "stats.json").read_text(encoding="utf-8"))
+    assert set(stats["sha256"]) == {"runs.jsonl", "first.jsonl", "second.jsonl.gz"}
+
+
 def test_a_bad_event_line_is_reported_without_its_content(tmp_path):
     (tmp_path / "runs.jsonl").write_text("".join(json.dumps(run_row(n)) + "\n" for n in range(2)), encoding="utf-8")
     (tmp_path / "events.jsonl").write_text('{"secret": "value"}\n', encoding="utf-8")

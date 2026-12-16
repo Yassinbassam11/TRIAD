@@ -1,9 +1,9 @@
 """Build the dataset from the run list and the normalized events (G-03).
 
-    python -m ml.build_dataset --runs runs.jsonl --events events.jsonl.gz --out data/datasets/
+    python -m ml.build_dataset --runs runs.jsonl --events events.jsonl more.jsonl.gz --out data/datasets/
 
 Writes <split>_features.csv (only FEATURE_COLUMNS), <split>_labels.csv (same row order) and stats.json.
-Error messages give a line number, never the content of an event.
+Error messages give a file name and line number, never the content of an event.
 """
 
 import argparse
@@ -33,7 +33,7 @@ def load_events(path: Path) -> list[dict]:
                 raise ValueError
             entity_of(event)   # refuses a src_ip that is not an address
         except (ValueError, KeyError, TypeError):
-            raise ValueError(f"events line {number}: not a normalized event") from None
+            raise ValueError(f"events file {path.name}, line {number}: not a normalized event") from None
         events.append(event)
     return events
 
@@ -51,16 +51,20 @@ def write_csv(path: Path, columns, rows) -> None:
         writer.writerows(rows)
 
 
-def build(runs_path: Path, events_path: Path, out: Path, seed: int = SEED) -> dict:
+def build(runs_path: Path, events_paths: list[Path], out: Path, seed: int = SEED) -> dict:
+    inputs = [runs_path, *events_paths]
+    if len({p.name for p in inputs}) != len(inputs):
+        raise ValueError("input files need different names: stats.json lists each checksum by file name")
     runs = load_runs(runs_path)
     split = split_runs(runs, seed)
     by_id = {run.run_id: run for run in runs}
-    labelled, dropped = label_windows(make_windows(load_events(events_path)), runs)
+    events = [event for path in events_paths for event in load_events(path)]
+    labelled, dropped = label_windows(make_windows(events), runs)   # make_windows drops repeated event_ids
     matrix, info = build_tables(labelled)
 
     out.mkdir(parents=True, exist_ok=True)
     stats = {"seed": seed, "dropped_windows": dict(sorted(dropped.items())), "splits": {},
-             "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (runs_path, events_path)}}
+             "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}}
     for side in ("train", "test"):
         picked = [i for i, row in enumerate(info) if split[row.run_id] == side]
         features = [matrix[i] for i in picked]
@@ -90,7 +94,7 @@ def build(runs_path: Path, events_path: Path, out: Path, seed: int = SEED) -> di
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m ml.build_dataset", description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=Path, required=True)
-    parser.add_argument("--events", type=Path, required=True)
+    parser.add_argument("--events", type=Path, nargs="+", required=True, help=".jsonl or .jsonl.gz files")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=SEED)
     args = parser.parse_args(argv)

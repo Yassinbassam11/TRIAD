@@ -22,14 +22,20 @@ def attack_run() -> Run:
 
 
 def mixed_events() -> list[dict]:
-    """A spray, DNS queries and Linux activity: at least one event for most features."""
+    """A spray, Kerberoasting, DNS queries and Linux activity: at least one event for most features."""
     return [
         *(event(i, "logon_failure", user=f"user{i}") for i in range(5)),
         event(20, "logon_success", user="user1", dst_ip="10.10.20.10", dst_port=445),
         event(30, "dns_query", src_ip="10.10.20.20", dns_query="a1b2c3d4.tunnel.example"),
+        *kerberoast(40),
         event(70, "sudo_command", src_ip=None, host="LNX-APP01", user="user2"),
         event(71, "process_start", src_ip=None, host="LNX-APP01"),
     ]
+
+
+def kerberoast(second: float) -> list[dict]:
+    """Kerberoasting-like: one account asks for RC4 service tickets for three services in three seconds."""
+    return [event(second + i, "kerberos_service_ticket", user="user1", mitre_hint="T1558.003") for i in range(3)]
 
 
 def run_row(number: int, kind: str = "attack", **changes) -> dict:
