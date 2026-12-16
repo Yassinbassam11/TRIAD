@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-15 — decision — D-026 proposed: live risk rules (A-06)
+
+- `docs/DECISIONS.md` D-026 (Proposed): the A-06 rules as built in PR #100 (fixed likelihood values, Blue lowers residual only, ordered by when things happened), the options against the ARCHITECTURE.md §8.1 draft, and a follow-up option to require the A-12 proof before "remediated" lowers residual risk. §8.1 now points to D-026; its table is unchanged.
+- D-027 (word-for-word quote check, no similarity), D-028 (stored events are the record, replayed on start) and D-029 (console-only endpoints under `/internal/v1/`, outside the frozen contract), all Proposed: decisions already in the GRC code, written down for review (GATE-3 decision records).
+
 ### 2026-12-12 — docs — Ganna's SRS rows confirmed (G-15)
 
 - `docs/srs/SRS.md`: *Draft* removed from M01-02, M01-04, M06-02, M06-05, M08-01, M09-02, M11-02, E02-01, E05-01, E06-01, E07-01, E08-01; each row has a "Differs from the draft" line. DEP-02 and OQ-01 are now *Confirmed*. Review status table updated.

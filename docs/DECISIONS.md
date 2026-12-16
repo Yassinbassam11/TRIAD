@@ -30,6 +30,10 @@
 | D-020 | 8-week relative roadmap with milestones M1–M6 | Proposed | Yassin | PM |
 | D-021 | Lab host placement (filled after INF-03) | Open | Hamza | INFRA |
 | D-025 | Contracts v1 frozen (schemas + OpenAPI at 1.0.0) | Approved | Yassin | INTEGRATION |
+| D-026 | Live risk rules: fixed likelihood values from verified findings and Blue outcomes, ordered by when they happened | Proposed | Ahmed | GRC, BLUE |
+| D-027 | An LLM quote is kept only if it appears word for word in the source (no similarity matching) | Proposed | Ahmed | GRC, AI |
+| D-028 | GRC's stored events are the record: live risk is rebuilt by replaying them, no separate risk table | Proposed | Ahmed | GRC |
+| D-029 | Console-only GRC endpoints live under `/internal/v1/`, outside the frozen contract | Proposed | Ahmed | GRC, UI, INTEGRATION |
 | D-030 | Workflow tools (n8n): allowed, not adopted for now (2026-12-10; docs/PLAN.md section 10.6) | Accepted | Yassin | BLUE |
 | D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
 
@@ -171,6 +175,133 @@
 - **Choice:** B. Every schema in `contracts/schemas/` and `contracts/openapi.json` is version `1.0.0`. No fields change in this step; only the version moves. From now on the rules in `docs/integration/CONTRACTS.md` apply: optional field = minor, rename/remove/make required = major, and every change is a `contract-change` PR approved by the Red, Blue and GRC owners. D-010 (handout names, tolerant reader) still applies.
 - **Consequences:** Red (findings), Blue (incidents, normalized events) and GRC (asset profile) code and the mocks (G-02) target 1.0.0. Y-02 can be closed once this is approved and merged.
 - **Status:** Approved. Merged on 2026-12-10 by team-lead override (Yassin, PR #47) **without** the Blue (Omar/Hamza) and GRC (Ahmed) approvals that a `contract-change` PR needs. Approved on 2026-12-10: the Blue (Omar/Hamza) and GRC (Ahmed) owners confirmed it to Yassin outside GitHub (there are no GitHub reviews on PR #47). Later changes go in a new `contract-change` PR.
+
+## D-026 — Live risk rules (A-06)
+
+- **Date / author:** 2026-12-15, Ahmed
+- **Context:** SRS M10-03 / M10-04: Red findings and Blue incidents must change risk live. ARCHITECTURE.md §8.1 has a draft rule table ("finalize in GRC-08", now A-06). The A-06 code (PR #100) does not follow that draft in three places, so the team should choose on purpose instead of the code deciding silently.
+- **Options considered:**
+  - **A) §8.1 as written.**
+    - Likelihood = max(current, f(CVSS exploitability, exposure)): f is not defined anywhere, and it would need its own tuning and defence.
+    - Containment leaves residual risk unchanged.
+    - Remediation lowers it only after a passing retest: there was no retest source when A-06 was written.
+    - In the M10-04 demo, Blue's containment would show no effect on the CISO page.
+  - **B) Fixed values (in PR #100).**
+    - Simple to compute, test and explain.
+    - Loses the difference between a weak and a severe verified finding: both go to 5.
+  - **C) B now, then require the A-12 proof for remediation.**
+    - Same as B, but "remediated" lowers residual to 1 only when the A-12 proof status of the matching control is *proven*.
+    - That status comes from Blue's replay of Red's PoC (`virtual_patch_validation.poc_blocked`) or a rejected Red retest.
+    - This is the "passing retest" that §8.1 asks for.
+- **Choice:** B now; C as a follow-up if the team agrees.
+  - Likelihood uses the 0-5 scale of `risks.yaml` (Lec. 3 slide 15); impact never changes here. Rules, per risk on the asset:
+    - **Red finding `verified`:** inherent AND residual likelihood go to 5 ("almost certain"): the attack worked, so the controls did not stop it. A chain does the same for every asset of its verified steps. There is no separate chain-length step, because 5 is already the top.
+    - **Blue `residual_status: contained`:** residual goes back to the estimate from `risks.yaml` (path blocked, not fixed).
+    - **Blue `residual_status: remediated`:** residual goes to 1 ("rare").
+    - **Other Blue outcomes:** no change.
+    - **Blue never raises risk and never changes inherent risk.**
+  - **Order:**
+    - What counts is when things happened, not which event reached GRC first (Hamza's review on #100: Red's outbox retries, so Blue's containment often arrives first).
+    - Each risk keeps the time Blue last contained (`contained_at`) or remediated (`recovered_at`) it.
+    - A finding verified (`verified_at`, else `event_time`) at or before that time raises inherent only.
+    - Clocks: LAB_SETUP check P7 keeps the skew between hosts under 2 s. So two events less than 2 s apart on different hosts may be ordered wrongly; this is a known limit.
+  - **Unchanged from §8.1:**
+    - duplicates change nothing;
+    - risk acceptance needs CISO sign-off in the audit log (A-08, PR #86);
+    - a verified finding flags compliance drift on the mapped controls (PR #101).
+  - **Record:**
+    - Every change is stored with its reason, source event and event time.
+    - The values are rebuilt by replaying the stored events, so the same events always give the same history.
+- **Consequences:**
+  - ARCHITECTURE.md §8.1 points here.
+  - If approved, the CNC 419 report (A-11) describes these rules as a team assumption, not a standard.
+  - If C is approved, A-12 step 3 links the proof status into the remediation rule, and the tests in `test_live_risk.py` change with it.
+  - Blue (Omar, Hamza) should confirm that `contained_at` / `recovered_at` are set when `residual_status` changes.
+- **Status:** Proposed.
+
+## D-027 — Word-for-word quote check for LLM output (A-03, A-04)
+
+- **Date / author:** 2026-12-15, Ahmed
+- **Context:**
+  - The LLM proposes obligations from a regulation (A-03) and obligation → control links (A-04).
+  - 419-C3 / M09-02 require rationale and clause evidence for every mapping, and "never similarity alone".
+  - An LLM can invent a rule that the text does not contain. We need a check that a person can repeat by hand.
+- **Options considered:**
+  - **A) Similarity** (embeddings or fuzzy match above a threshold):
+    - accepts paraphrases;
+    - but the threshold is a tuning choice we would have to defend;
+    - a near-miss quote can still be invented;
+    - and it is the "similarity" the handout warns against.
+  - **B) Word for word after removing typography only:**
+    - easy to explain and to test;
+    - rejects a correct obligation if the model paraphrases its quote.
+  - **C) LLM judge:** a second model call decides whether the quote supports the claim. The same kind of system would check itself.
+- **Choice:** B.
+  - **A-03:** an obligation is kept only if its quote, at least 20 characters, appears in the text given to the model. Normalization removes:
+    - spacing and line breaks;
+    - soft hyphens;
+    - a word split over a line end;
+    - curly vs straight quote marks.
+
+    Words and letter case must match.
+  - **A-04:** a link needs at least 3 words quoted exactly from the obligation AND from the control, plus a rationale.
+  - **Nothing is dropped silently:** every rejection is kept with its reason ("quote not found word for word").
+- **Consequences:**
+  - Rejected-but-correct proposals cost a human review, which we accept.
+  - The rejection count is a result to report (419-V1).
+  - Code: `grc/ingest/obligations.py` (#79), `grc/mapping/links.py` (#88).
+- **Status:** Proposed.
+
+## D-028 — Stored events are the record (A-06)
+
+- **Date / author:** 2026-12-15, Ahmed
+- **Context:**
+  - Live risk (A-06) changes with every Red finding and Blue incident, and the CISO page must show why it changed.
+  - GRC already stores every accepted event once (idempotent intake, `grc.events`).
+- **Options considered:**
+  - **A) A risk table updated in place, plus a history table:** fast reads, but two copies of the truth that can disagree, and a migration for every rule change.
+  - **B) Replay:** keep only the stored events, and rebuild the live values and their history in memory by applying fixed rules to them on start-up and to each new event:
+    - one source of truth;
+    - a rule change applies to past events too;
+    - the same events always give the same history (each change keeps the event's `event_time`);
+    - start-up time grows with the number of events.
+- **Choice:** B.
+  - On start, GRC calls `live.replay(store.events())`; a new event is applied only if it was new (duplicates change nothing).
+  - The AAR (newest incident version by `event_time`), the trace graph and the A-12 proof status read the same stored events.
+- **Consequences:**
+  - There is no risk table to migrate.
+  - Start-up time grows with the number of stored events. We have not measured it yet; a long-running production system would need snapshots, which is out of scope.
+  - CISO sign-offs are not events: they stay in their own audit-logged store (A-08).
+  - Code: `grc/risk/live.py`, `store.events()` (#100).
+- **Status:** Proposed.
+
+## D-029 — Console-only GRC endpoints under `/internal/v1/` (A-07, A-08, A-10)
+
+- **Date / author:** 2026-12-15, Ahmed
+- **Context:**
+  - The CISO page needs GRC data that no other subsystem uses: BIA, risk register and history, treatments and sign-off, AAR, regulation upload.
+  - Contracts v1 are frozen (D-025), and every `/api/v1/` change needs a `contract-change` PR approved by Red, Blue and GRC.
+- **Options considered:**
+  - **A) Add them to `contracts/openapi.json`:**
+    - fully documented;
+    - but every console tweak would need three owners' approval;
+    - and Red and Blue would review endpoints they never call.
+  - **B) Separate prefix `/internal/v1/`:**
+    - GRC and the console can change these routes together;
+    - the shared contract stays small.
+- **Choice:** B.
+  - Routes, so far:
+    - `/internal/v1/bia`;
+    - `/internal/v1/risks` (+ `/history`, treatments, sign-off);
+    - `/internal/v1/incidents/{id}/aar`;
+    - `/internal/v1/regulations`.
+  - They accept only the console's key, `GRC_API_KEY`; Red and Blue keys are refused. Routes that read or record a CISO decision (risks, treatments, sign-off) also need `X-TRIAD-User` / `X-TRIAD-Role`; BIA and AAR are read-only and need the key alone.
+  - The contract guard test (`test_api_openapi.py`) fails if any GRC route under `/api/v1/` is missing from the contract. `/internal/v1/` routes are outside it.
+  - **Anything another subsystem reads goes under `/api/v1/`**, through a `contract-change` PR. For example, the trace graph (#104): Red and Blue may read it, so it is in the contract.
+- **Consequences:**
+  - The console is the only client of `/internal/v1/`. A route moves to `/api/v1/` (through a `contract-change` PR) as soon as Red or Blue needs it.
+  - Known limit: whoever holds `GRC_API_KEY` can claim any console role, because the role is a header. This is acceptable in the isolated lab, and written in the report's limitations.
+- **Status:** Proposed.
 
 ---
 
