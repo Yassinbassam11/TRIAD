@@ -14,7 +14,9 @@ its TRIAD peers, not only its offensive traffic.
 """
 
 import logging
+import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -26,6 +28,13 @@ from triad_common.reliability import retry
 logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION = "1.0.0"  # contracts are frozen at 1.0.0 (D-025); never read from .env (CLAUDE.md contract rule)
+MAX_RETRY_AFTER_S = 30  # Retry-After comes from the receiver, so it is capped
+
+
+def _retry_after_s(response: Any) -> int:
+    """Seconds to wait after a 503. 1 if the header is missing or not a whole number of seconds."""
+    value = response.headers.get("Retry-After", "").strip()
+    return min(int(value), MAX_RETRY_AFTER_S) if value.isdecimal() else 1
 
 
 @dataclass(frozen=True)
@@ -68,16 +77,34 @@ class Reporter:
     guard: ScopeGuard | None = None
     inner: BaseTransport | None = None  # replaces the real network in tests
     timeout_s: float = 10.0
-    retry_attempts: int = 3
+    retry_attempts: int = 3  # tries in total per target, for transport errors and 503 together
+    sleep: Callable[[float], None] = time.sleep  # replaced in tests
+
+    def _send(self, client: Any, url: str, envelope: dict, headers: dict[str, str]) -> Any:
+        """Retry only when no reply arrives or on 503, always with the same envelope (same event_id).
+
+        Any other reply (202, 401, 403, 422, 500...) is returned at once: sending it again would not help.
+        """
+        used = 0
+
+        def post() -> Any:
+            nonlocal used
+            used += 1
+            return client.post(url, json=envelope, headers=headers)
+
+        while True:
+            response = retry(post, retry_on=(TransportError,), attempts=self.retry_attempts - used, sleep=self.sleep)
+            if response.status_code != 503 or used >= self.retry_attempts:
+                return response
+            delay = _retry_after_s(response)
+            logger.warning("finding_send_busy url=%s status=503 attempt=%d retry_in_s=%d", url, used, delay)
+            self.sleep(delay)
 
     def _post(self, client: Any, target: str, base_url: str, envelope: dict) -> SendResult:
         url = base_url.rstrip("/") + "/api/v1/findings"
         headers = {"X-TRIAD-Key": self.triad_key}
         try:
-            response = retry(
-                lambda: client.post(url, json=envelope, headers=headers),
-                retry_on=(TransportError,), attempts=self.retry_attempts,
-            )
+            response = self._send(client, url, envelope, headers)
         except TransportError as error:
             logger.warning("finding_send_failed target=%s url=%s error=%s", target, url, error)
             return SendResult(target, None, False, str(error))

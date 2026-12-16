@@ -249,6 +249,8 @@ flowchart TB
 
 ### 8.1 Live risk update rules (draft — finalize in GRC-08)
 
+> **Proposed in D-026 (docs/DECISIONS.md):** the A-06 code (PR #100) uses fixed values and differs from this draft on likelihood, containment and retest. This table is kept as the original draft until the team decides.
+
 | Event | Effect |
 |---|---|
 | `finding.verified` (single step) | Likelihood = max(current, f(CVSS exploitability, exposure)); compliance drift flag on mapped controls |
