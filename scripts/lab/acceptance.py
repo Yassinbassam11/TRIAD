@@ -378,8 +378,10 @@ def l8(run: Run, r: Result) -> Result:
 
 
 def contain(run: Run, r: Result, kind: str, target: str, adapter: str, seen: str, back: str,
-            extra: tuple[str, ...] = ()) -> Result:
-    """Shared S1-S4: block -> person checks -> rollback -> person checks. Rehearsal: dry-run plan only."""
+            extra: tuple[str, ...] = (), during: tuple[str, Callable[[], bool]] | None = None) -> Result:
+    """Shared S1-S4: block -> person checks -> rollback -> person checks. Rehearsal: dry-run plan only.
+
+    `during` is a (label, check) pair measured while the block is still in place; a False check fails the step."""
     code, out, parsed, seconds = soar(run, kind, target, "--adapter", adapter, *extra, execute=True)
     if not_configured(out):
         r.detail = f"adapter {adapter} not configured in .env"
@@ -396,17 +398,20 @@ def contain(run: Run, r: Result, kind: str, target: str, adapter: str, seen: str
         r.status, r.detail = "FAIL", f"{action_id} {status}: {detail}"
         return r
     run.numbers[f"{adapter} {kind}: command to verified on the device"] = f"{seconds} s (includes docker exec)"
-    effect = None
+    effect, held, measured = None, True, ""
     try:
         effect = run.ask(seen)
+        if during:   # before the rollback, or it would prove nothing about the isolation
+            held = during[1]()
+            measured = f"; while isolated, {during[0]}: {held}"
     finally:   # Ctrl+C, a crash or any answer: never leave a device blocked or a host isolated
         print(f"    rolling back {action_id} ...", flush=True)
         _, _, undone, _ = soar(run, kind, target, "--adapter", adapter, "--rollback", "--action-id", action_id)
     restored = run.ask(back)
     rolled = undone is not None and undone[1] == "rolled_back"
-    r.status = "PASS" if effect and restored and rolled else "FAIL"
+    r.status = "PASS" if effect and restored and rolled and held else "FAIL"
     r.detail = (f"{action_id}: contained in {seconds} s; effect seen: {effect}; rollback: "
-                f"{undone[1] if undone else 'no result'}; back to normal: {restored} (yes/no from a person)")
+                f"{undone[1] if undone else 'no result'}; back to normal: {restored} (yes/no from a person){measured}")
     return r
 
 
@@ -429,11 +434,9 @@ def s3(run: Run, r: Result) -> Result:
 
 
 def s4(run: Run, r: Result) -> Result:
-    result = contain(run, r, "isolate_host", LNX_APP01, "linux",
-                     f"Omar: from Kali, ssh/ping {LNX_APP01}. Blocked?", "Omar: Kali reaches it again?")
-    if not run.rehearse and result.status != "SKIP":
-        result.detail += f"; lab-mgmt still reaches {LNX_APP01}:22: {tcp(LNX_APP01, 22)}"
-    return result
+    return contain(run, r, "isolate_host", LNX_APP01, "linux",
+                   f"Omar: from Kali, ssh/ping {LNX_APP01}. Blocked?", "Omar: Kali reaches it again?",
+                   during=(f"lab-mgmt reaches {LNX_APP01}:22", lambda: tcp(LNX_APP01, 22)))
 
 
 def s5(run: Run, r: Result) -> Result:

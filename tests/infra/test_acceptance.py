@@ -177,3 +177,23 @@ def test_s3_uses_a_network_logon_on_dc01_not_a_workstation(monkeypatch):
     assert acceptance.s3(run, blank("S3")).status == "PASS"
     assert r"net use \\DC01\IPC$ /user:HORUSMART\helpdesk01 *" in questions[0]
     assert "WS01" not in " ".join(questions)
+
+
+@pytest.mark.parametrize("reachable, status", [(True, "PASS"), (False, "FAIL")])
+def test_s4_checks_lab_mgmt_while_the_host_is_still_isolated(monkeypatch, reachable, status):
+    order = []
+
+    def soar(run, *args, execute=False):
+        order.append("rollback" if "--rollback" in args else "isolate")
+        out = "ACT-1 rolled_back: removed" if "--rollback" in args else "ACT-1 contained: effect confirmed"
+        return 0, out, acceptance.parse_soar(out), 1.0
+
+    def tcp(address, port):
+        order.append("check")
+        return reachable
+    monkeypatch.setattr(acceptance, "soar", soar)
+    monkeypatch.setattr(acceptance, "tcp", tcp)
+    result = acceptance.s4(make_run(answers=[True, True]), blank("S4"))
+    assert order == ["isolate", "check", "rollback"]
+    assert result.status == status
+    assert f"while isolated, lab-mgmt reaches 10.10.20.30:22: {reachable}" in result.detail
