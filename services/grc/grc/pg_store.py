@@ -9,10 +9,13 @@ arrive at the same moment, which a "SELECT first, then INSERT" check is not.
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 import psycopg
 from psycopg.types.json import Jsonb
 
-from grc.store import created_object_id
+from grc.store import StoreUnavailable, created_object_id
 
 CREATE_TABLES = """
 CREATE TABLE IF NOT EXISTS grc.events (
@@ -51,15 +54,28 @@ class PostgresStore:
     def __init__(self, url: str):
         self.url = url  # GRC_DATABASE_URL, role grc_svc
 
+    @contextmanager
+    def _connect(self) -> Iterator[psycopg.Connection]:
+        """A connection that turns 'database down' into StoreUnavailable (503), not a 500 that loses the event."""
+        try:
+            with psycopg.connect(self.url, connect_timeout=3) as conn:
+                yield conn
+        except psycopg.OperationalError as error:
+            raise StoreUnavailable(f"database unavailable: {type(error).__name__}") from error
+
     def create_tables(self) -> None:
-        with psycopg.connect(self.url) as conn:
+        with self._connect() as conn:
             conn.execute(CREATE_TABLES)
+
+    def ping(self) -> None:
+        with self._connect() as conn:
+            conn.execute("SELECT 1")
 
     def save_event(self, envelope: dict) -> bool:
         """Return False for a duplicate (no row inserted)."""
         row = (envelope["event_id"], envelope["event_type"], created_object_id(envelope),
                envelope["source_system"], Jsonb(envelope))
-        with psycopg.connect(self.url) as conn:
+        with self._connect() as conn:
             return conn.execute(INSERT_EVENT, row).rowcount == 1
 
     def latest_incident(self, incident_id: str) -> dict | None:
@@ -69,5 +85,5 @@ class PostgresStore:
         return row[0] if row else None
 
     def save_dead_letter(self, path: str, errors: list[str], body: object) -> None:
-        with psycopg.connect(self.url) as conn:
+        with self._connect() as conn:
             conn.execute(INSERT_DEAD, (path, Jsonb(errors), Jsonb(body)))

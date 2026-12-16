@@ -88,3 +88,19 @@ def test_example_payloads_use_register_asset_ids():
         used |= set(re.findall(r"AST-[A-Z0-9]+(?:-[A-Z0-9]+)*", path.read_text(encoding="utf-8")))
     assert used, "no asset_ids found in the examples"
     assert used - BY_ID.keys() == set()
+
+
+# Fields where the contract example must agree with the register. The mock GRC (tests/mocks/mock_grc.py) serves the
+# example to Red and Blue, so a difference here means the mock and the real GRC API answer differently.
+SHARED_FIELDS = ("criticality_tier", "mtd_minutes", "rto_minutes", "wrt_minutes", "rpo_minutes",
+                 "backup_interval_minutes")
+EXAMPLE_PROFILES = json.loads((EXAMPLES_DIR / "asset_profiles.json").read_text(encoding="utf-8"))["profiles"]
+
+
+@pytest.mark.contract
+@pytest.mark.parametrize("example", EXAMPLE_PROFILES, ids=_ids)
+def test_example_profile_matches_register(example):
+    """Tier and BIA values in the asset example equal the register (Omar, 2026-12-11: LNX-APP01 was Tier 2 vs 3)."""
+    registered = BY_ID[example["asset_id"]]
+    differences = {f: (example.get(f), registered.get(f)) for f in SHARED_FIELDS if example.get(f) != registered.get(f)}
+    assert not differences, f"example vs register (example, register): {differences}"
