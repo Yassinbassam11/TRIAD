@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — feature — LLM call metering and local-host check (G-14, part 1)
+
+- `triad_common/llm_usage.py` + `llm.py`: one record per LLM attempt (module, role, model, run_id, unit, latency, outcome, token counts; `estimated` when the server sends none), never prompt, answer or error text. Callers label work with `llm_context(run_id, unit)`; file path in `LLM_USAGE_LOG`.
+- With `LLM_PROVIDER=ollama`, a base URL that is not local is now refused (D-005). **If your `.env` uses `host.docker.internal`, add `LLM_ALLOWED_HOSTS=host.docker.internal`.**
+- Budgets, fallback, prices and reports are not in this part.
+
 ### 2026-12-12 — feature — GRC reads DOCX regulations (A-03)
 
 - `grc/ingest/readers.py`: `read_docx()` (python-docx, D-013) keeps paragraphs and tables in order and takes page numbers from Word's page-break hints; zip bombs and non-Word zips are refused. `read_document()` picks PDF or DOCX from the file's first bytes; the upload endpoint now accepts both.

@@ -88,7 +88,7 @@ Rules:
 | [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | Ganna | — | P0 | ✅ Completed | W1 | M1 | 7 h | — | — | PR #1 merged to main. Branch feature/int-llm-benchmark. Benc |
 | [G-03](#g-03) | Labelled dataset from the lab (split by run) | Ganna | — | P0 | ⬜ Not Started | W2-W3 | M3 | 8 h | O-02, H-06 | — | — |
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | Ganna | — | P0 | ⬜ Not Started | W3 | M3 | 8 h | G-03 | — | — |
-| [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | Ganna | — | P1 | ⬜ Not Started | W3 | M4 | 5 h | G-01 | — | — |
+| [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | Ganna | — | P1 | 🟦 In Progress | W3 | M4 | 5 h | G-01 | — | — |
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 3 h | O-04 | — | — |
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 6 h | G-04, O-03 | — | — |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | A-04 | — | — |
@@ -2210,7 +2210,7 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3 |
 | Module | AI-ML |
 | Estimated effort | 5 h |

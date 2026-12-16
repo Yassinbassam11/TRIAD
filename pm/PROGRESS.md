@@ -63,7 +63,7 @@ Completed effort: 109 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 24 | 20 | 3 | 0 | 29 |
+| 76 | 24 | 21 | 3 | 0 | 28 |
 
 ## Progress per team member
 
@@ -71,7 +71,7 @@ Completed effort: 109 h of 402 h.
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 77 h | 11 h | █░░░░░░░░░ 14% | 15 | 2 | 0 | 2 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 77 h | 11 h | █░░░░░░░░░ 14% | 15 | 2 | 1 | 2 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 10 h | █░░░░░░░░░ 13% | 14 | 3 | 9 | 0 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 9 | 1 | 0 | 3 h |
 
@@ -145,7 +145,6 @@ Completed effort: 109 h of 402 h.
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
 - [ ] **G-06** GRC: standards knowledge base + RAG retrieval (licence-safe) — Ganna (P0, W2)
 - [ ] **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza (P0, W2-W3)
-- [ ] **G-14** LLM metering, token budgets and fallback in the shared client (FinOps) — Ganna (P1, W3)
 - [ ] **Y-13** CNC 418 report (8-10 p), video (3-5 min), README — Yassin (P0, W4-W5)
 - [ ] **T-05** Closed-loop evasion round (Red adapts to Blue) - stretch — Yassin (P2, W5)
 
@@ -163,6 +162,7 @@ Completed effort: 109 h of 402 h.
 - 🟦 **H-10** CNC 411 report and video sections (lab, logs, SOAR) — Hamza — In Progress
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
 - 🟨 **G-13** Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors — Ganna — In Review
+- 🟦 **G-14** LLM metering, token budgets and fallback in the shared client (FinOps) — Ganna — In Progress
 - 🟨 **G-15** Review and confirm my rows in the team SRS (Gate 1) — Ganna — In Review
 - 🟨 **A-02** GRC API: asset profile, findings, incidents — Ahmed — In Review
 - 🟦 **A-03** Regulation upload: clauses -> obligations (LLM) with quote check — Ahmed — In Progress

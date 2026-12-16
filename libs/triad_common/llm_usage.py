@@ -1,0 +1,127 @@
+"""Metering of LLM calls (task G-14, SRS E05-01): one record per attempt, counts and timing only.
+
+A record never holds prompt, answer or error text. Records go to the logger "triad_common.llm.usage" and, when a
+log path is set (LLM_USAGE_LOG), are appended to that file as JSON lines. A failed write never breaks the call.
+
+A caller says which run its calls belong to; nothing else in the call changes:
+
+    with llm_context(run_id="EXR-20261215-001", unit="finding"):
+        client.complete_json(role="planner", ...)
+
+The context follows async tasks, but not threads that the caller starts itself.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import re
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from functools import lru_cache
+from pathlib import Path
+
+logger = logging.getLogger("triad_common.llm.usage")
+
+MODULE_BY_ROLE = {"planner": "red", "triage": "blue", "grc": "grc"}
+_LABEL = re.compile(r"[A-Za-z0-9._:-]{1,64}")  # an ID or a short word, so free text cannot get into the log
+_write_lock = threading.Lock()
+
+
+@dataclass(frozen=True)
+class CallContext:
+    run_id: str | None = None
+    unit: str | None = None  # what the work is for, e.g. "finding", "alert", "document"
+    module: str | None = None  # only needed for calls without a role (embeddings)
+
+
+_context: ContextVar[CallContext | None] = ContextVar("llm_context", default=None)
+
+
+@dataclass(frozen=True)
+class UsageRecord:
+    time: str  # UTC, ISO 8601
+    kind: str  # "chat" or "embed"
+    module: str | None
+    role: str | None
+    model: str
+    run_id: str | None
+    unit: str | None
+    attempt: int
+    outcome: str
+    latency_s: float
+    prompt_tokens: int | None  # None when the attempt got no answer
+    output_tokens: int | None
+    estimated: bool  # True when a count was guessed because the server did not send it
+
+
+@contextmanager
+def llm_context(run_id: str | None = None, unit: str | None = None, module: str | None = None) -> Iterator[None]:
+    """Label every LLM call made inside the block. An inner block keeps the outer values it does not set."""
+    for name, value in (("run_id", run_id), ("unit", unit), ("module", module)):
+        if value is not None and not _LABEL.fullmatch(value):
+            raise ValueError(f"{name} must be 1-64 letters, digits or . _ : - (an ID, not free text)")
+    outer = _context.get() or CallContext()
+    token = _context.set(CallContext(run_id or outer.run_id, unit or outer.unit, module or outer.module))
+    try:
+        yield
+    finally:
+        _context.reset(token)
+
+
+def estimate_tokens(*texts: str) -> int:
+    """Rough guess (4 characters per token), used only when the server sends no count. Low for Arabic."""
+    return math.ceil(sum(len(t) for t in texts) / 4)
+
+
+@lru_cache(maxsize=1)  # warn once per process, not on every call
+def _warn_no_run_id() -> None:
+    logger.warning("LLM call without a run_id: it is metered, but no run budget can apply (use llm_context)")
+
+
+def record_call(
+    *,
+    path: str,
+    kind: str,
+    role: str | None,
+    model: str,
+    attempt: int,
+    outcome: str,
+    latency_s: float,
+    prompt_tokens: int | None = None,
+    output_tokens: int | None = None,
+    estimated: bool = False,
+) -> UsageRecord:
+    context = _context.get() or CallContext()
+    if context.run_id is None:
+        _warn_no_run_id()
+    record = UsageRecord(
+        time=datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        kind=kind,
+        module=context.module or MODULE_BY_ROLE.get(role or ""),
+        role=role,
+        model=model,
+        run_id=context.run_id,
+        unit=context.unit,
+        attempt=attempt,
+        outcome=outcome,
+        latency_s=round(latency_s, 3),
+        prompt_tokens=prompt_tokens,
+        output_tokens=output_tokens,
+        estimated=estimated,
+    )
+    line = json.dumps(asdict(record))
+    logger.info("llm_usage %s", line)
+    if path:
+        try:
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            with _write_lock, open(path, "a", encoding="utf-8") as handle:
+                handle.write(line + "\n")
+        except (OSError, ValueError) as exc:
+            logger.warning("LLM usage log not written (%s)", type(exc).__name__)
+    return record
