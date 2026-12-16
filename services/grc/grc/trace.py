@@ -70,9 +70,10 @@ def build_trace(run_id: str, events: list[dict], register: dict, scenarios: dict
         decision = approval.get("decision")   # approved_by is also set on a rejection
         decided = decision in ("approved", "rejected") and approval.get("approved_by")
         action = f"{i['containment_action']}" + (f", {decision} by {approval['approved_by']}" if decided else "")
-        con = approval.get("decision_id") or f"CON-{iid}"
+        con = f"CON-{iid}"   # GRC's own ID: a value Blue chooses could overwrite another node, e.g. a Red finding
         node(con, "containment", action, "human_approved" if decided and decision == "approved" else envelope["provenance"],
-             envelope["source_system"], time=i.get("contained_at"))
+             envelope["source_system"], time=i.get("contained_at"),
+             details={"decision_id": approval["decision_id"]} if approval.get("decision_id") else None)
         links.append((con, iid, "contains", None))
 
     run_event_ids = {e["event_id"] for e in events if e["payload"].get("exercise_run_id") == run_id}

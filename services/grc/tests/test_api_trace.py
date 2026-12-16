@@ -156,3 +156,14 @@ def test_a_containment_that_was_not_approved_is_not_shown_as_approved(client, de
     [containment] = kinds(trace(client))["containment"]
     assert containment["provenance"] == "deterministic" and "approved by" not in containment["label"]
     assert ("rejected by analyst.a" in containment["label"]) == (decision == "rejected")
+
+
+def test_a_blue_decision_id_cannot_take_over_a_red_finding_node(client):
+    fid, iid = FINDING["payload"]["finding_id"], INCIDENT["payload"]["incident_id"]
+    client.post("/api/v1/findings", json=FINDING, headers=RED)
+    approval = {**INCIDENT["payload"]["approval"], "decision_id": fid}
+    client.post("/api/v1/incidents", json=blue("contained", approval=approval), headers=BLUE)
+    graph = trace(client)
+    [finding] = kinds(graph)["finding"]
+    assert finding["id"] == fid and finding["provenance"] == "verified"
+    assert kinds(graph)["containment"][0]["id"] == f"CON-{iid}"
