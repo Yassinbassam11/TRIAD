@@ -46,6 +46,7 @@ SELECT envelope->'payload' FROM grc.events
 WHERE event_type LIKE 'incident.%%' AND envelope->'payload'->>'incident_id' = %s
 ORDER BY envelope->>'event_time' DESC, received_at DESC LIMIT 1
 """
+SELECT_EVENTS = "SELECT envelope FROM grc.events ORDER BY received_at, event_id"
 
 
 class PostgresStore:
@@ -83,6 +84,11 @@ class PostgresStore:
         with self._connect() as conn:
             row = conn.execute(LATEST_INCIDENT, (incident_id,)).fetchone()
         return row[0] if row else None
+
+    def events(self) -> list[dict]:
+        """Every accepted event in the order it arrived (event_id breaks ties). Used to replay live risk."""
+        with self._connect() as conn:
+            return [row[0] for row in conn.execute(SELECT_EVENTS)]
 
     def save_dead_letter(self, path: str, errors: list[str], body: object) -> None:
         with self._connect() as conn:

@@ -109,7 +109,7 @@
   acceptance:
   - Unseen regulation produces obligations with exact quotes.
   issue: ''
-  pr: '79'
+  pr: '79, 82, 85'
   evidence: ''
 - id: A-04
   title: Cross-framework mapping, gaps and conflicts
@@ -377,7 +377,7 @@
   acceptance:
   - Full executive workflow can be shown in 5-7 min.
   issue: ''
-  pr: ''
+  pr: '92, 93, 104, 105'
   evidence: ''
 - id: A-11
   title: CNC 419 report, video, README (lead, with Ganna)

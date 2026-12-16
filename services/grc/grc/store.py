@@ -54,6 +54,10 @@ class MemoryStore:
             return None
         return max(enumerate(events), key=lambda pair: (pair[1]["event_time"], pair[0]))[1]["payload"]
 
+    def events(self) -> list[dict]:
+        """Every accepted event in the order it arrived (dicts keep insertion order). Used to replay live risk."""
+        return list(self.accepted.values())
+
     def save_dead_letter(self, path: str, errors: list[str], body: object) -> None:
         """Keep every rejected request with its reasons, so nothing is lost silently."""
         self.dead_letter.append({"path": path, "errors": errors, "body": body})
