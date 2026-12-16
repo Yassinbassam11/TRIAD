@@ -1,0 +1,117 @@
+"""Training, prediction, explanations and DEP-02 (G-04). Synthetic rows only."""
+
+import importlib.util
+import json
+import os
+
+import pytest
+from ml.build_dataset import LABEL_COLUMNS, write_csv
+from ml.features import FEATURE_COLUMNS, LeakError, build_tables
+from ml.labels import LabelledWindow
+from ml.predict import FALLBACK_METHOD, SHAP_METHOD, Detector
+from ml.train import fit, main, read_split
+from ml.windows import make_windows
+from synthetic import attack_run, event
+
+pytestmark = pytest.mark.unit
+FORBIDDEN = ["exercise_run_id", "attack_stage", "labels", "run_id", "src_ip"]
+
+
+@pytest.fixture
+def sklearn():
+    """Skip on a laptop without scikit-learn. In CI it is required, so DEP-02 can never be skipped there."""
+    if not os.getenv("CI"):
+        pytest.importorskip("sklearn")
+
+
+def matrix(extra: dict | None = None):
+    """40 spray and 40 normal windows (a few mistyped passwords), built by the real feature code.
+    `extra` is added to every event."""
+    run, items, labels = attack_run(), [], []
+    for number in range(80):
+        bad = number % 2
+        events = ([event(i, "logon_failure", user=f"u{i}") for i in range(8 + number % 5)] if bad
+                  else [event(0, "logon_success"),
+                        *(event(i + 1, "logon_failure", user="u0") for i in range(number % 3))])
+        window, = make_windows([dict(item, **(extra or {})) for item in events])
+        items.append(LabelledWindow(window, run.run_id, "ad", False, bool(bad)))
+        labels.append(bad)
+    return build_tables(items)[0], labels
+
+
+def write_dataset(folder, run_id="EXR-20260101-SYN1", stage="spray"):
+    rows, labels = matrix()
+    folder.mkdir()
+    write_csv(folder / "train_features.csv", FEATURE_COLUMNS, rows)
+    write_csv(folder / "train_labels.csv", LABEL_COLUMNS,
+              [(n, run_id, "ad", 0, "10.10.30.50", "", label, stage, "") for n, label in enumerate(labels)])
+    return folder
+
+
+def trained(tmp_path, name="a", **changes) -> Detector:
+    main(["--dataset", str(write_dataset(tmp_path / f"data-{name}", **changes)), "--out", str(tmp_path / name)])
+    return Detector.load(tmp_path / name)
+
+
+@pytest.mark.parametrize("column", FORBIDDEN)
+def test_dep02_training_and_prediction_refuse_a_forbidden_column(tmp_path, column):
+    columns, rows = (*FEATURE_COLUMNS, column), [[0.0] * (len(FEATURE_COLUMNS) + 1)]
+    with pytest.raises(LeakError, match=column):
+        fit(columns, rows, [0])
+    with pytest.raises(LeakError, match=column):
+        Detector(None, None, {"feature_columns": list(FEATURE_COLUMNS)}).predict(columns, rows)
+    write_csv(tmp_path / "train_features.csv", columns, rows)
+    with pytest.raises(LeakError, match=column):
+        read_split(tmp_path, "train")
+
+
+def test_dep02_run_id_and_stage_do_not_change_predictions(tmp_path, sklearn):
+    tags = {"exercise_run_id": "EXR-20260101-ZZZ9", "attack_stage": "exploit"}
+    changed, _ = matrix({**tags, "labels": tags, "run_id": "EXR-20260101-ZZZ9", "raw_log": "EXR-20260101-ZZZ9"})
+    plain, _ = matrix()
+    model = trained(tmp_path)
+    expected = model.predict(FEATURE_COLUMNS, plain)
+    assert model.predict(FEATURE_COLUMNS, changed) == expected
+    other = trained(tmp_path, "b", run_id="EXR-20260101-ZZZ9", stage="exploit")
+    assert other.predict(FEATURE_COLUMNS, plain) == expected
+
+
+def test_train_predict_and_explain(tmp_path, sklearn):
+    model = trained(tmp_path)
+    rows, labels = matrix()
+    results = model.predict(FEATURE_COLUMNS, rows)
+    assert [int(r["malicious"]) for r in results] == labels and model.predict(FEATURE_COLUMNS, []) == []
+    top = results[1]["explanation"]["top_features"]
+    assert top[0]["feature"].startswith("auth_") and top[0]["contribution"] > 0
+    assert {part["feature"] for part in results[1]["anomaly_explanation"]["top_features"]} <= set(FEATURE_COLUMNS)
+
+
+def test_known_limit_isolation_forest_does_not_see_past_the_benign_maximum(tmp_path, sklearn):
+    model = trained(tmp_path)
+    rows, _ = matrix()
+    spray, two_typos = model.predict(FEATURE_COLUMNS, [rows[1], rows[2]])
+    assert spray["score"] > 0.5 > two_typos["score"]              # the supervised model tells them apart
+    assert spray["anomaly_score"] == two_typos["anomaly_score"]   # the Isolation Forest does not
+
+
+def test_the_fallback_explanation_says_it_is_not_shap(tmp_path, sklearn):
+    model = trained(tmp_path)
+    assert model.method == (SHAP_METHOD if importlib.util.find_spec("shap") else FALLBACK_METHOD)
+    model.method = FALLBACK_METHOD
+    result = model.predict(FEATURE_COLUMNS, matrix()[0][:2])[1]
+    assert "not SHAP" in result["explanation"]["method"] and result["explanation"]["top_features"]
+
+
+def test_metadata_has_stats_and_no_identifiers(tmp_path, sklearn):
+    trained(tmp_path)
+    text = (tmp_path / "a" / "metadata.json").read_text(encoding="utf-8")
+    metadata = json.loads(text)
+    assert metadata["feature_columns"] == list(FEATURE_COLUMNS) and metadata["seed"] == 42
+    assert (metadata["train"]["malicious"], metadata["train"]["benign"]) == (40, 40)
+    assert metadata["versions"]["scikit-learn"]
+    assert "EXR-" not in text and "10.10." not in text
+
+
+def test_one_class_is_refused():
+    with pytest.raises(ValueError, match="both"):
+        fit(FEATURE_COLUMNS, [[0.0] * len(FEATURE_COLUMNS)], [0])

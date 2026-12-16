@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — ML detectors and explanations, first part (G-04, SRS M06-02, M06-03, DEP-02)
+
+- `python -m ml.train` trains HistGradientBoosting and an Isolation Forest (benign windows only) on the train split; `ml/predict.py` returns both scores with their top features (TreeSHAP, or a named fallback without shap). Columns other than `FEATURE_COLUMNS` are refused; tests show run ID and stage do not change predictions.
+- New `services/ml/requirements.txt`. Tested with synthetic rows only: no real model or numbers yet.
+
 ### 2026-12-17 — feature — ML dataset part 3: split, build and datasheet (G-03)
 
 - `python -m ml.build_dataset` writes train and test CSV files (features and labels apart) and `stats.json`; `ml/split.py` splits by run, per scenario, seed 42, variants always in test. `runs.jsonl` stages are now checked objects, and `.jsonl.gz` input is accepted.
