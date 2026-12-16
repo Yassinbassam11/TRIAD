@@ -100,6 +100,10 @@ def check_keys() -> None:
         raise RuntimeError("set RED_API_KEY and BLUE_API_KEY: without them GRC cannot accept findings or incidents")
     if keys["RED_API_KEY"] and keys["RED_API_KEY"] == keys["BLUE_API_KEY"]:
         raise RuntimeError("RED_API_KEY and BLUE_API_KEY must differ: GRC tells callers apart by their key")
+    console_key = os.environ.get("GRC_API_KEY", "")
+    if console_key and console_key in keys.values():
+        raise RuntimeError("GRC_API_KEY must differ from RED_API_KEY and BLUE_API_KEY: it opens the GRC-internal "
+                           "endpoints")
     for name, value in keys.items():
         if not value:
             log.warning("%s is empty: that service's POSTs will get 401", name)
