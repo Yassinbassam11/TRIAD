@@ -12,6 +12,38 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Default embedding model is `qwen3-embedding:0.6b` (1024 dimensions). This differs from D-006 (`nomic-embed-text`): a follow-up proposal is in `grc/kb/README.md`, Yassin must approve.
 - Question sets: 14 (used to choose the model; 12 in the top 5) and 6 held out (6 in the top 5, 3 at rank 1). Small sets, indicative only.
 - Limit: `retrieve()` does not work in the GRC container yet (the Dockerfile copies only `data/horusmart`).
+### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
+
+- `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
+
+### 2026-12-16 — fix — CISO page: second CISO, safe IDs, plain text (A-10, review on #92)
+
+- `console/roles.py`: second synthetic CISO `r.owner`. With one CISO nothing could be signed, because nobody signs their own proposal.
+- Typed IDs are checked before they become part of a URL path (letters, digits, `.`, `_`, `-`), so `../` cannot reach another GRC endpoint with the console key.
+- Text written by users or other services (plans, AAR suggestions, file names, GRC errors) is escaped: no Markdown links or images.
+- Follow-up (Yassin): escaping still let bare web and email addresses become links, so that text is now shown inside an inline code span, where nothing is formatted or linked.
+
+### 2026-12-14 — feature — CISO / Risk Owner workspace in the console (A-10)
+
+- `console/pages/ciso.py` replaces the H-11 placeholder: tabs for assets and BIA, risk register, sign-off queue, after-action review, regulations and optimizer. Reads GRC over HTTP (`console/grc_client.py`); a tab whose endpoint is in an unmerged GRC PR says what it waits for. Proposals and sign-offs write the console audit entry first and call GRC only if that worked.
+- GRC `GET /internal/v1/bia?budget=low|medium|high` (`grc/api/bia.py`, console key only): the A-07 BIA rule checks, recommended resumption site and SLA audit findings per asset.
+
+### 2026-12-12 — feature — GRC reads DOCX regulations (A-03)
+
+- `grc/ingest/readers.py`: `read_docx()` (python-docx, D-013) keeps paragraphs and tables in order and takes page numbers from Word's page-break hints; zip bombs and non-Word zips are refused. `read_document()` picks PDF or DOCX from the file's first bytes; the upload endpoint now accepts both.
+
+### 2026-12-12 — feature — GRC regulation upload endpoint (A-03, SRS M08-02)
+
+- `POST /internal/v1/regulations` (PDF + code) reads and splits at once, then extracts quote-checked obligations in the background; `GET /internal/v1/regulations/{code}` returns status, obligations and rejected quotes. GRC-internal (console only, `GRC_API_KEY`), documented in `services/grc/README.md`. GRC now pins `openai` and `python-multipart`.
+- Review fixes: the key and size are checked before the body is read (411 without `Content-Length`); files are parsed in a worker thread; an unpacked DOCX is limited to 40 MB; GRC refuses to start when `GRC_API_KEY` equals the Red or Blue key; a database outage gives 503.
+
+### 2026-12-14 — feature — Live risk from Red findings and Blue incidents (A-06, SRS M10-03, M10-04)
+
+- `grc/risk/live.py`: a verified Red finding (or every verified step of a chain) sets the asset's inherent and residual likelihood to 5; Blue `residual_status` contained returns residual to the estimate, remediated to 1; other statuses change nothing and Blue never raises residual. TEAM ASSUMPTION (Ahmed), not from a standard. Every change names its event.
+- GRC applies the rules to each newly accepted finding or incident (duplicates change nothing) and replays the stored events on start, so values and history survive a restart. `events()` added to both stores.
+- `GET /internal/v1/risks` now gives estimate, inherent and residual scores; `GET /internal/v1/risks/history` lists the changes, newest first.
+- Review fix (Hamza, #100): the result no longer depends on which event reaches GRC first. Each risk keeps the time of Blue's last containment (`contained_at`) or remediation (`recovered_at`); a finding verified before that time (`verified_at`, else `event_time`) raises only inherent likelihood, not residual.
+- Review fixes: a Blue result older than the newest proof no longer lowers residual, however late it arrives. GRC now refuses an impossible or zone-less `date-time` with 422 (Red and Blue see this; their current payloads pass), and skips a stored event with a bad time on restart instead of failing to start.
 
 ### 2026-12-14 — infra — Step-by-step rebuild guide and fuller isolation check (H-09)
 
