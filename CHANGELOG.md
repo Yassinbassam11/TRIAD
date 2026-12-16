@@ -13,6 +13,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Question sets: 14 (used to choose the model; 12 in the top 5) and 6 held out (6 in the top 5, 3 at rank 1). Small sets, indicative only.
 - Limit: `retrieve()` does not work in the GRC container yet (the Dockerfile copies only `data/horusmart`).
 
+### 2026-12-14 — infra — Step-by-step rebuild guide and fuller isolation check (H-09)
+
+- `docs/lab/LAB_SETUP.md` section 10: empty laptop to a running, checked stack, with the expected output of each step, the manual P3 check for lab VMs, the pre-exercise checklist and the problems we have hit. Section 4 now lists the Red allowlist exactly as `scope.py` has it.
+- `scripts/lab/make_env.py`: `.env` from `.env.example` with random passwords that match their `*_DATABASE_URL`, plus `RED_API_KEY` and `BLUE_API_KEY`; prints names only, never overwrites.
+- `scripts/preflight.py`: P4 (Red allowlist in `scope.py` equals the approved list, read as text) and P7 (NTP offset to `PREFLIGHT_NTP_SERVER` under 2 s); honours `COMPOSE_PROJECT_NAME`; first line gives UTC time and commit for evidence.
+- `pm/tasks/30_hamza_blue.yaml`: `pr` filled for H-05, H-06, H-07, H-08 and H-11.
+
 ### 2026-12-12 — feature — GRC after-action review from a Blue incident (A-08, SRS M12-04)
 
 - `grc/aar.py`: timeline from Blue's timestamps; MTTD/MTTC against GRC targets per tier (`data/horusmart/response_targets.yaml`, GRC estimate, not a standard), MTTR against the asset's RTO and any covering SLA; met / missed / not yet; fixed-rule policy-update suggestions with their reason; status draft. The console reads it at `GET /internal/v1/incidents/{incident_id}/aar` (`GRC_API_KEY` only; Red/Blue keys get 403), built from the newest stored incident update by `event_time`.

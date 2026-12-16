@@ -80,7 +80,7 @@ function Show-State {
     $RuleName, $rules.Count, $Ports.Count)
   $ok = $ok -and ($rules.Count -eq $Ports.Count)
 
-  # Not changed by this script, but they must be off during an exercise (LAB_SETUP.md 9.8).
+  # Not changed by this script, but they must be off during an exercise (LAB_SETUP.md 10.8).
   Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.Name -ne $InterfaceAlias -and
       ($_.MediaType -eq 'Native 802.11' -or $_.InterfaceDescription -match 'TAP|VPN|WireGuard') } |
     ForEach-Object { Write-Host ("WARN  '{0}' is up: turn it off before an exercise" -f $_.Name) }
