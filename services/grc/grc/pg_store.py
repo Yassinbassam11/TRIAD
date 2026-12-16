@@ -1,4 +1,4 @@
-"""Postgres store for GRC events (A-02.5). Same two methods as MemoryStore, so the API does not change.
+"""Postgres store for GRC events (A-02.5). Same methods as MemoryStore, so the API does not change.
 
 Tables live in schema grc; the service logs in as grc_svc, which can use only grc and common (D-004).
 Duplicates are found by the database itself, with two unique keys:
@@ -40,6 +40,12 @@ INSERT INTO grc.events (event_id, event_type, object_id, source_system, envelope
 VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING
 """
 INSERT_DEAD = "INSERT INTO grc.dead_letter (path, errors, body) VALUES (%s, %s, %s)"
+# Newest by the producer's event_time (UTC ISO with ms and Z sorts as text), then by arrival.
+LATEST_INCIDENT = """
+SELECT envelope->'payload' FROM grc.events
+WHERE event_type LIKE 'incident.%%' AND envelope->'payload'->>'incident_id' = %s
+ORDER BY envelope->>'event_time' DESC, received_at DESC LIMIT 1
+"""
 
 
 class PostgresStore:
@@ -71,6 +77,12 @@ class PostgresStore:
                envelope["source_system"], Jsonb(envelope))
         with self._connect() as conn:
             return conn.execute(INSERT_EVENT, row).rowcount == 1
+
+    def latest_incident(self, incident_id: str) -> dict | None:
+        """Same rule as MemoryStore.latest_incident."""
+        with self._connect() as conn:
+            row = conn.execute(LATEST_INCIDENT, (incident_id,)).fetchone()
+        return row[0] if row else None
 
     def save_dead_letter(self, path: str, errors: list[str], body: object) -> None:
         with self._connect() as conn:

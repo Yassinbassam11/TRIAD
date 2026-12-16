@@ -154,3 +154,16 @@ def test_postgres_store_turns_a_refused_connection_into_store_unavailable():
     with pytest.raises(StoreUnavailable) as caught:
         store.ping()
     assert "x@" not in str(caught.value)  # the reply never shows the connection string or password
+
+
+@pytest.mark.unit
+def test_latest_incident_turns_a_failed_connection_into_store_unavailable(monkeypatch):
+    psycopg = pytest.importorskip("psycopg")
+    from grc.pg_store import PostgresStore
+
+    def refuse(*args, **kwargs):
+        raise psycopg.OperationalError("connection refused")
+
+    monkeypatch.setattr(psycopg, "connect", refuse)
+    with pytest.raises(StoreUnavailable):
+        PostgresStore("postgresql://unused").latest_incident("INC-TEST")

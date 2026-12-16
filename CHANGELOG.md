@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — feature — GRC after-action review from a Blue incident (A-08, SRS M12-04)
+
+- `grc/aar.py`: timeline from Blue's timestamps; MTTD/MTTC against GRC targets per tier (`data/horusmart/response_targets.yaml`, GRC estimate, not a standard), MTTR against the asset's RTO and any covering SLA; met / missed / not yet; fixed-rule policy-update suggestions with their reason; status draft. The console reads it at `GET /internal/v1/incidents/{incident_id}/aar` (`GRC_API_KEY` only; Red/Blue keys get 403), built from the newest stored incident update by `event_time`.
+- Review fixes (Hamza, #87): a false positive (`status` or `residual_status`) gets no MTTD/MTTC/MTTR checks and one suggestion, tune the rule that fired; an incident still open (`residual_status` open and `status` not recovered/closed) gets no AAR yet: `AarNotReady`, HTTP 409.
+
 ### 2026-12-14 — feature — Risk register endpoint for the CISO console (A-10)
 
 - GRC `GET /internal/v1/risks?method=iso27005_nist80030|octave_allegro` (`grc/api/risks.py`, console key plus user and role): every scenario in `risks.yaml` scored by the chosen A-05 method, with its working steps and its current A-08 treatment state. Score changes from Red findings and Blue incidents come with A-06.

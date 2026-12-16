@@ -45,6 +45,15 @@ class MemoryStore:
             self.created_ids.add(object_id)
         return True
 
+    def latest_incident(self, incident_id: str) -> dict | None:
+        """The payload of the newest event for this incident (opened or updated), by the producer's event_time,
+        so a late retry of an older update does not win. Ties: the one received last."""
+        events = [e for e in self.accepted.values()
+                  if e["event_type"].startswith("incident.") and e["payload"]["incident_id"] == incident_id]
+        if not events:
+            return None
+        return max(enumerate(events), key=lambda pair: (pair[1]["event_time"], pair[0]))[1]["payload"]
+
     def save_dead_letter(self, path: str, errors: list[str], body: object) -> None:
         """Keep every rejected request with its reasons, so nothing is lost silently."""
         self.dead_letter.append({"path": path, "errors": errors, "body": body})
