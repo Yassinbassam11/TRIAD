@@ -249,6 +249,9 @@
   - Every action is logged with who/what/why.
   - 'Driver list for OQ-03: FortiGate REST API, OPNsense API, iptables over SSH, AD account disable (LDAP/PowerShell).
     Windows Firewall only if time allows.'
+  - This stage runs as its own compose service with its own Dockerfile (D-031).
+  - Decision logic, tier checks, the never-block list and the drivers stay in our code. A workflow tool such as n8n (D-030)
+    may only carry the approval request and the answer.
   tools: []
   learn: []
   deliverable: Each adapter blocks and then rolls back in the lab; never-block list is respected.
@@ -426,3 +429,78 @@
   issue: ''
   pr: '#26'
   evidence: 'PR #26 merged 2026-12-08 (CI lint, contracts, pm-check, secrets, tests passed): M01-06, M05-01..M05-04, M07-01, E04-01 confirmed in docs/srs/SRS.md; OQ-03 confirmed'
+- id: H-13
+  title: n8n approval and alert flow (stretch, D-030)
+  owner: Hamza
+  support:
+  - Omar
+  priority: P2
+  status: Not Started
+  phase: W4 Integration + evaluation
+  milestone: M5
+  week: W4-W5
+  module: BLUE
+  effort_h: 4
+  deps:
+  - O-05
+  - H-07
+  req:
+  - M07-02
+  objective: n8n approval and alert flow (stretch, D-030)
+  what: n8n approval and alert flow (stretch, D-030)
+  why: 'Covers: M07-02 (see docs/REQUIREMENTS.md).'
+  steps:
+  - 'Add an n8n service to docker-compose.yml: pinned image, lab network only, telemetry off, no cloud nodes.'
+  - 'Build one flow: Blue''s approval gate (O-05) posts an approval request to an n8n webhook; n8n waits for the analyst;
+    n8n posts the answer back to O-05. No answer in time means deny.'
+  - Export every flow JSON to lab/n8n/ and commit it. Keep secrets in .env and n8n credentials, never in the JSON.
+  - Test approve, reject and timeout.
+  tools: []
+  learn: []
+  deliverable: One n8n approval flow works in docker compose and its JSON is in GitHub.
+  acceptance:
+  - Tier 1/2 request waits for approval and defaults to deny on timeout.
+  - Flow JSONs are committed in lab/n8n/.
+  - No decision logic lives in n8n (tier checks, never-block list, drivers stay in our code).
+  - Hamza and Omar can explain the flow at the oral defense.
+  issue: ''
+  pr: ''
+  evidence: ''
+- id: H-14
+  title: Compose completeness and EVE-NG scope (D-031)
+  owner: Hamza
+  support:
+  - Ganna
+  priority: P0
+  status: Not Started
+  phase: W2 Core engines 1
+  milestone: M3
+  week: W2-W3
+  module: INFRA
+  effort_h: 2
+  deps:
+  - H-02
+  req:
+  - BONUS-6
+  - 411-G3
+  - GATE-2
+  objective: Compose completeness and EVE-NG scope (D-031)
+  what: Compose completeness and EVE-NG scope (D-031)
+  why: 'Covers: BONUS-6, 411-G3, GATE-2 (see docs/REQUIREMENTS.md).'
+  steps:
+  - Add an llm (Ollama) service to docker-compose.yml on the platform network (profile llm, optional GPU) and add LLM_BASE_URL
+    to .env.example.
+  - Check that every service of the SRS five-layer table has a compose entry or a documented placeholder. Blue stages
+    are separate services, not one container.
+  - 'Write the clean-clone steps in README.md: git clone, copy .env.example, docker compose --profile all up.'
+  - Add a CI step that runs docker compose --profile all config -q.
+  tools: []
+  learn: []
+  deliverable: A clean clone starts the whole platform (everything except the EVE-NG lab VMs) with one compose command.
+  acceptance:
+  - docker compose --profile all config passes in CI.
+  - Clean-clone steps are in README.md and tested by one other member.
+  - docs/lab/LAB_SETUP.md lists exactly what runs in EVE-NG and what runs in compose.
+  issue: ''
+  pr: ''
+  evidence: ''
