@@ -1,6 +1,7 @@
 """Tests for regulation upload (A-03): key check, file checks, background extraction. Fake LLM, in-memory PDFs."""
 from __future__ import annotations
 
+import asyncio
 from types import SimpleNamespace
 
 import pytest
@@ -147,3 +148,34 @@ def test_docx_upload_works_like_pdf():
 @pytest.mark.unit
 def test_unknown_code_is_404():
     assert client().get(f"{URL}/NOPE", headers=GRC).status_code == 404
+
+
+def post_without_reading(headers: dict[str, str]) -> tuple[int, int]:
+    """Call the upload endpoint as raw ASGI. Returns (status, how many times the app asked for the body)."""
+    app = create_app(llm_factory=FakeLLM)
+    asked, sent = [], []
+
+    async def receive():
+        asked.append(1)
+        return {"type": "http.request", "body": b"--x--\r\n", "more_body": False}
+
+    async def send(message):
+        sent.append(message)
+
+    raw = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "scheme": "http",
+             "path": "/internal/v1/regulations", "raw_path": b"/internal/v1/regulations", "query_string": b"",
+             "root_path": "", "headers": [(b"content-type", b"multipart/form-data; boundary=x"), *raw],
+             "client": ("127.0.0.1", 1), "server": ("127.0.0.1", 80)}
+    asyncio.run(app(scope, receive, send))
+    return next(m["status"] for m in sent if m["type"] == "http.response.start"), len(asked)
+
+
+@pytest.mark.parametrize("headers, status", [
+    ({"Content-Length": "7"}, 401),                                                        # no key
+    ({"Content-Length": "7", "X-TRIAD-Key": "wrong"}, 401),
+    ({**GRC, "Content-Length": str(regulations.MAX_UPLOAD_BYTES + 10**6)}, 413),           # says it is too big
+    (dict(GRC), 411),                                                                      # does not say
+])
+def test_key_and_size_are_checked_before_the_body_is_read(headers, status):
+    assert post_without_reading(headers) == (status, 0)

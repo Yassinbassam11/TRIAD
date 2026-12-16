@@ -16,7 +16,8 @@ import logging
 import os
 from collections.abc import Callable
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Form, Header, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request, Response, UploadFile
+from fastapi.routing import APIRoute
 
 from grc.ingest.clauses import Clause, split_clauses
 from grc.ingest.obligations import REGULATION_CODE, LLMLike, extract
@@ -28,7 +29,7 @@ log = logging.getLogger("grc.api.regulations")
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # GDPR is 1 MB, NIST SP 800-53 is 6 MB
 
 
-def require_grc_key(x_triad_key: str | None = Header(default=None)) -> None:
+def require_grc_key(x_triad_key: str | None) -> None:
     grc_key = os.environ.get("GRC_API_KEY")
     if not grc_key:
         raise HTTPException(500, "GRC_API_KEY is not set: regulation upload is disabled")
@@ -41,6 +42,29 @@ def require_grc_key(x_triad_key: str | None = Header(default=None)) -> None:
     raise HTTPException(401, "missing or wrong X-TRIAD-Key")
 
 
+MAX_BODY_BYTES = MAX_UPLOAD_BYTES + 64 * 1024  # the file plus the multipart wrapping and the code field
+
+
+class GuardedRoute(APIRoute):
+    """Checks the key, and the declared size of an upload, BEFORE the body is read. A dependency is too late for
+    that: FastAPI reads a whole multipart body before it runs any dependency."""
+
+    def get_route_handler(self) -> Callable:
+        handler = super().get_route_handler()
+
+        async def guarded(request: Request) -> Response:
+            require_grc_key(request.headers.get("x-triad-key"))
+            if request.method == "POST":
+                length = request.headers.get("content-length", "")
+                if not length.isdigit():
+                    raise HTTPException(411, "send the upload with a Content-Length header")
+                if int(length) > MAX_BODY_BYTES:
+                    raise HTTPException(413, f"file is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB")
+            return await handler(request)
+
+        return guarded
+
+
 def default_llm() -> LLMLike:
     """The real client (local Ollama by default). Imported here so tests run without openai."""
     from triad_common.llm import LLMClient
@@ -49,8 +73,7 @@ def default_llm() -> LLMLike:
 
 
 def regulations_router(store: MemoryRegulationStore, llm_factory: Callable[[], LLMLike] = default_llm) -> APIRouter:
-    # The key is checked first, before the upload is read.
-    router = APIRouter(prefix="/internal/v1/regulations", tags=["regulations"], dependencies=[Depends(require_grc_key)])
+    router = APIRouter(prefix="/internal/v1/regulations", tags=["regulations"], route_class=GuardedRoute)
 
     def run_extraction(code: str, clauses: list[Clause]) -> None:
         """Background job. Any error ends as status 'failed' with the reason, never a stuck 'processing'."""
