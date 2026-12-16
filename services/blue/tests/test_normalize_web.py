@@ -84,11 +84,50 @@ def test_below_crs_threshold_is_ignored_not_dead_lettered():
     assert [modsec(i) for i in (0, 1, 2)] == [IGNORED, IGNORED, IGNORED]
 
 
-def test_blocked_request_is_a_deny_even_without_the_anomaly_rule():
-    transaction = json.loads(MODSEC[2])
-    transaction["transaction"]["response"]["http_code"] = 403
-    event = valid(parse_web_proxy({"log": json.dumps(transaction)}, "modsec"))
-    assert (event["action"], event["event_code"]) == ("deny", "920350")
+def changed(i: int, **fields) -> str:
+    """A fixture transaction with some top-level transaction fields changed (response code, is_interrupted)."""
+    data = json.loads(MODSEC[i])
+    for key, value in fields.items():
+        if key == "http_code":
+            data["transaction"]["response"]["http_code"] = value
+        else:
+            data["transaction"][key] = value
+    return json.dumps(data)
+
+
+def test_only_a_request_modsecurity_interrupted_is_a_deny():
+    # Engine On: ModSecurity stopped the SQL injection itself.
+    event = valid(parse_web_proxy({"log": changed(3, http_code=403, is_interrupted=True)}, "modsec"))
+    assert (event["action"], event["event_code"]) == ("deny", "942100")
+
+
+def test_detection_only_403_is_an_alert_not_a_deny():
+    # Engine DetectionOnly blocks nothing: CRS saw the attack, the 403 came from the application.
+    event = valid(parse_web_proxy({"log": changed(3, http_code=403, is_interrupted=False)}, "modsec"))
+    assert event["action"] == "waf_alert"
+
+
+def test_the_applications_own_403_is_not_a_waf_event():
+    """Yassin's review of #99: a crAPI authorization refusal must never look like Blue containment."""
+    assert parse_web_proxy({"log": changed(2, http_code=403, is_interrupted=False)}, "modsec") is IGNORED
+
+
+def test_identical_requests_in_one_second_stay_two_events():
+    """Yassin's review of #99: nginx's request_id makes each line unique, so repeated guesses are all counted."""
+    base = json.loads(ACCESS[0])
+    first, second = ({**base, "request_id": rid} for rid in ("5f1e0c9a", "b72d44e1"))
+    ids = {parse_web_proxy({"log": json.dumps(line)}, "access")["event_id"] for line in (first, second)}
+    assert len(ids) == 2
+
+
+def test_labels_come_from_the_headers_not_from_the_url():
+    """Yassin's review of #99: ?x-attack-stage=recon in a URL must not set a label."""
+    line = {**json.loads(ACCESS[4]), "uri": "/search?x-attack-stage=recon&id=EXR-20261215-ZZZ"}
+    assert "labels" not in parse_web_proxy({"log": json.dumps(line)}, "access")
+    data = json.loads(MODSEC[3])
+    data["transaction"]["request"]["uri"] = "/?x-attack-stage=recon"
+    data["transaction"]["request"]["headers"] = {"x-exercise-run-id": "EXR-20261215-AB1"}   # any header case
+    assert parse_web_proxy({"log": json.dumps(data)}, "modsec")["labels"] == {"exercise_run_id": "EXR-20261215-AB1"}
 
 
 @pytest.mark.parametrize("record", [{"log": "not json"}, {"log": "[1, 2]"}, {"message": "{}"}, {"log": 5}])
@@ -122,3 +161,21 @@ def test_worker_counts_ignored_lines_apart_from_dead_letters():
     assert (result.read, result.normalized, result.ignored, len(result.dead)) == (4, 2, 1, 1)
     assert result.dead[0][:3] == (4, "web_proxy", "format not recognised")
     assert {e["host_id"] for _, e in result.events} == {"juice-shop"}
+
+
+# Real lines from the same proxy image with MODSEC_RULE_ENGINE=On (16 Dec 2026, synthetic requests): the SQL
+# injection was blocked by ModSecurity itself (is_interrupted true, 403), and nginx wrote its request_id.
+BLOCKING = (FIXTURES / "proxy_modsec_blocking.jsonl").read_text(encoding="utf-8").strip()
+ACCESS_WITH_ID = (FIXTURES / "proxy_access_request_id.jsonl").read_text(encoding="utf-8").strip()
+
+
+def test_real_blocked_request_from_engine_on_is_a_deny():
+    event = valid(parse_web_proxy({"log": BLOCKING}, "modsec"))
+    assert (event["action"], event["event_code"], event["mitre_hint"]) == ("deny", "942100", "T1190")
+    assert event["labels"] == {"exercise_run_id": "EXR-20261216-WAF1", "attack_stage": "exploit"}
+
+
+def test_real_access_line_with_request_id_parses():
+    event = valid(parse_web_proxy({"log": ACCESS_WITH_ID}, "access"))
+    assert (event["action"], event["event_code"]) == ("http_request", "403")
+    assert '"request_id":"' in event["raw_log"]

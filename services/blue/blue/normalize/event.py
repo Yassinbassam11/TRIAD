@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 
 RUN_ID = re.compile(r"\bEXR-[0-9]{8}-[A-Z0-9]{3,8}\b")
 ATTACK_STAGE = re.compile(r"(?i)x-attack-stage[\"'=:\s]+(recon|exploit|verify|cleanup|chain-[0-9]+)\b")
+STAGES = re.compile(r"(?i)recon|exploit|verify|cleanup|chain-[0-9]+")
 EMPTY = {"", "-", "N/A", "null"}
 # Extra fields the schema allows (additionalProperties: true) and the rules need. Proposed for the schema in Y-02.
 # url, http_method, user_agent: web proxy requests (ECS url.original, http.request.method, user_agent.original).
@@ -88,7 +89,20 @@ def labels_from(raw_log: str) -> dict:
     return labels
 
 
-def make_event(*, source: str, host_id: str, timestamp: datetime, raw_log: str, **fields) -> dict:
+def labels_from_headers(run_id, stage) -> dict:
+    """Labels from the two header values a parser already read (web proxy). Each value must be exactly a valid run
+    ID or stage; text elsewhere in the request (a URL like ?x-attack-stage=recon) is never used."""
+    labels = {}
+    run_id, stage = clean(run_id), clean(stage)
+    if run_id and RUN_ID.fullmatch(run_id):
+        labels["exercise_run_id"] = run_id
+    if stage and STAGES.fullmatch(stage):
+        labels["attack_stage"] = stage.lower()
+    return labels
+
+
+def make_event(*, source: str, host_id: str, timestamp: datetime, raw_log: str, labels: dict | None = None,
+               **fields) -> dict:
     digest = hashlib.sha256(f"{source}|{host_id}|{raw_log}".encode()).hexdigest()[:20]
     event = {
         "event_id": f"EVT-{digest}",
@@ -105,6 +119,7 @@ def make_event(*, source: str, host_id: str, timestamp: datetime, raw_log: str, 
     if unknown:
         raise ValueError(f"not a normalized_event field: {sorted(unknown)}")
     event.update(fields)
-    if labels := labels_from(raw_log):
+    labels = labels_from(raw_log) if labels is None else labels   # a parser that read the headers passes them
+    if labels:
         event["labels"] = labels
     return event

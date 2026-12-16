@@ -7,16 +7,30 @@ The proxy forwarder (lab/collectors/proxy/fluent-bit.conf) sends each log line u
 - modsec.json: ModSecurity JSON audit log, one transaction per line. CRS adds a message for every rule that matched,
   including low-severity ones on almost every request (920350 "Host header is a numeric IP address", because Red
   calls 127.0.0.1). We keep a transaction only when CRS itself decided it is an attack: its inbound anomaly score
-  passed the threshold (rule 949110) or the request was blocked (403). Everything else stays in blue.raw_events.
+  passed the threshold (rule 949110), or ModSecurity blocked it. Everything else stays in blue.raw_events.
+- deny vs waf_alert: `deny` only when ModSecurity itself interrupted the request (`is_interrupted`, engine On).
+  With the engine in DetectionOnly nothing is blocked, so it is `waf_alert` even when the reply was 403. A 403 that
+  the application sent on its own (a crAPI authorization refusal) is not a WAF event at all: it stays in the
+  access log as an http_request with code 403, never as Blue containment.
 
 host_id is the target behind the proxy port, so enrichment finds the attacked asset (AST-SHOP-WEB, ...), not the proxy.
-Run ID and attack stage come from the headers Red sends and end up only in labels (DEP-02, event.labels_from).
+Run ID and attack stage come from the two headers Red sends (read field by field, never from the URL) and end up
+only in labels (DEP-02, event.labels_from_headers).
 """
 
 import json
 from datetime import datetime
 
-from blue.normalize.event import IGNORED, Ignored, clean, ip_or_none, make_event, parse_time, port_or_none
+from blue.normalize.event import (
+    IGNORED,
+    Ignored,
+    clean,
+    ip_or_none,
+    labels_from_headers,
+    make_event,
+    parse_time,
+    port_or_none,
+)
 
 # Proxy port -> target host name, as in lab/proxy/nginx/triad.conf and data/horusmart/assets.yaml.
 PORT_TARGETS = {8080: "juice-shop", 8081: "crapi-web", 8082: "assist-llm", 8088: "oob-listener"}
@@ -65,6 +79,7 @@ def parse_access(line: str, entry: dict) -> dict | None:
         src_ip=ip_or_none(entry.get("client")), dst_ip=upstream_ip,
         dst_port=upstream_port or port_or_none(entry.get("port")),
         action="http_request", event_code=clean(entry.get("status")),
+        labels=labels_from_headers(entry.get("run_id"), entry.get("x-attack-stage")),
         http_method=clean(entry.get("method")), url=clean(entry.get("uri")), user_agent=clean(entry.get("user_agent")))
 
 
@@ -85,22 +100,24 @@ def parse_modsec(line: str, entry: dict) -> dict | Ignored | None:
     if not isinstance(transaction, dict):
         return None
     messages = [m for m in transaction.get("messages") or [] if isinstance(m, dict)]
-    status = (transaction.get("response") or {}).get("http_code")
+    blocked = transaction.get("is_interrupted") is True    # ModSecurity itself stopped the request (engine On)
     exceeded = any(m.get("details", {}).get("ruleId") in ANOMALY_RULES for m in messages)
-    if not exceeded and status != 403:
-        return IGNORED                         # below CRS's own threshold: kept only as a raw event
+    if not exceeded and not blocked:
+        return IGNORED                         # below CRS's threshold, or the application's own 403: raw event only
     rule = main_rule(messages)
     request = transaction.get("request") or {}
+    headers = {str(k).lower(): v for k, v in (request.get("headers") or {}).items()}
     tags = [tag for m in messages for tag in m.get("details", {}).get("tags") or []]
     return make_event(
         source="web_proxy", host_id=target_of(transaction.get("host_port")),
         timestamp=datetime.strptime(transaction["time_stamp"], MODSEC_TIME), raw_log=line,
         src_ip=ip_or_none(transaction.get("client_ip")), src_port=port_or_none(transaction.get("client_port")),
         dst_port=port_or_none(transaction.get("host_port")),
-        action="deny" if status == 403 else "waf_alert", event_code=clean(rule.get("ruleId")),
+        action="deny" if blocked else "waf_alert", event_code=clean(rule.get("ruleId")),
         rule_name=clean(next((m.get("message") for m in messages
                               if m.get("details", {}).get("ruleId") == rule.get("ruleId")), None)),
-        mitre_hint=technique(tags), http_method=clean(request.get("method")), url=clean(request.get("uri")))
+        mitre_hint=technique(tags), http_method=clean(request.get("method")), url=clean(request.get("uri")),
+        labels=labels_from_headers(headers.get("x-exercise-run-id"), headers.get("x-attack-stage")))
 
 
 def parse_web_proxy(record: dict, host: str) -> dict | Ignored | None:

@@ -59,11 +59,11 @@ def test_unparsed_and_broken_rows_go_to_dead_letter():
     _, now = clock()
     rows = [(1, "opnsense.syslog", "opnsense", {"message": "junk"}),
             (2, "windows_security.dc01", "windows_security", {"event_id": "x", "data": {}}),   # int() fails
-            (3, "other.misc", "other", {"log": "no parser for this source"})]
+            (3, "legacy.misc", "legacy", {"log": "x"})]   # every API source has a parser now; safety net
     result = process(rows, AssetEnricher(FakeGrc(), now), 0)
     assert (result.read, result.normalized, result.last_raw_id) == (3, 0, 3)
     assert [(raw_id, reason.split(':')[0]) for raw_id, _, reason, _ in result.dead] == [
-        (1, "format not recognised"), (2, "parser error"), (3, "no parser for source other")]
+        (1, "format not recognised"), (2, "parser error"), (3, "no parser for source legacy")]
 
 
 def test_profiles_are_cached_until_valid_until():

@@ -40,6 +40,22 @@ GRC enrichment gives the attacked target's asset and tier (not the proxy's), and
 4. Result: `http_request 3`, `waf_alert 3` for EXR-20261214-PRX2; `blue.dead_letter` 0 rows. Nothing lost, nothing
    stored twice.
 
+## Run 3: engine On, after Yassin's review (16 Dec 2026)
+
+Same image and `lab/proxy/nginx/triad.conf`, a throwaway container with `MODSEC_RULE_ENGINE=On` (port 18090, removed
+afterwards). Synthetic requests with run ID EXR-20261216-WAF1: two normal searches, then one UNION SQL injection.
+
+| Line | ModSecurity | Parser result |
+|---|---|---|
+| 3 access lines | - | `http_request` (502, 502, 403), each with its own nginx `request_id`, so 3 distinct event IDs |
+| normal searches | `is_interrupted` false | IGNORED (below the CRS threshold) |
+| SQL injection | `is_interrupted` **true**, 403 | `deny`, rule 942100, T1190, labels from the two headers |
+
+Together with the DetectionOnly lines of run 1 (`is_interrupted` false and rule 949110, so `waf_alert`), this shows
+the rule now used: `deny` only when ModSecurity itself interrupted the request; a 403 with no WAF alert is the
+application's own answer and is not a WAF event. The blocked line and its access line are now test fixtures
+(`proxy_modsec_blocking.jsonl`, `proxy_access_request_id.jsonl`).
+
 ## Not covered
 
 - The targets themselves (Juice Shop, crAPI) were not running, so every request is a 502; the WAF part does not
