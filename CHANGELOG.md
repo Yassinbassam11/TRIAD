@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — feature — ML dataset part 1: runs, windows, labels (G-03, SRS M06-02)
+
+- New package `services/ml/` (owner Ganna). `ml/runs.py` checks `data/datasets/runs.jsonl` and returns completed runs; `ml/windows.py` makes 60 s windows per source IP or host; `ml/labels.py` labels them by attacker IP or target host and drops windows that are near a run, outside every run or over two runs.
+- Tested with synthetic rows only. No features, split or real dataset yet.
+
 ### 2026-12-12 — feature — GRC reads DOCX regulations (A-03)
 
 - `grc/ingest/readers.py`: `read_docx()` (python-docx, D-013) keeps paragraphs and tables in order and takes page numbers from Word's page-break hints; zip bombs and non-Word zips are refused. `read_document()` picks PDF or DOCX from the file's first bytes; the upload endpoint now accepts both.

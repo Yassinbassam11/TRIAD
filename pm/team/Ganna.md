@@ -45,7 +45,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | P0 | ✅ Completed | W1 | 7 h | — | — |
 | [G-02](#g-02) | Mock peer services + example payloads | P0 | ✅ Completed | W1 | 4 h | Y-02 | — |
 | [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
-| [G-03](#g-03) | Labelled dataset from the lab (split by run) | P0 | ⬜ Not Started | W2-W3 | 8 h | O-02, H-06 | — |
+| [G-03](#g-03) | Labelled dataset from the lab (split by run) | P0 | 🟦 In Progress | W2-W3 | 8 h | O-02, H-06 | — |
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | P0 | ⬜ Not Started | W2 | 6 h | G-01 | — |
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | P0 | ⬜ Not Started | W3 | 8 h | G-03 | — |
 | [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | P0 | ⬜ Not Started | W3 | 5 h | A-05 | — |
@@ -209,7 +209,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | AI-ML |
 | Estimated effort | 8 h |
