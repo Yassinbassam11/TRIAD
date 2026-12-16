@@ -121,15 +121,44 @@ def role_problems(rows: list[str]) -> list[str]:
     return problems
 
 
+UNREADABLE = "a value that is not written out literally"
+
+
+def literal_call(node: ast.AST) -> bool:
+    """True for ip_network("...") or IPv4Address("..."): one call with one written-out string."""
+    return (isinstance(node, ast.Call) and len(node.args) == 1 and not node.keywords
+            and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str))
+
+
+def readable(name: str, value: ast.AST | None) -> bool:
+    """True when the whole value can be checked from the source: no variables, no joining of lists."""
+    if name == "ALLOWED_NETWORKS":
+        return isinstance(value, ast.Tuple) and all(literal_call(e) for e in value.elts)
+    if not (isinstance(value, ast.Call) and len(value.args) == 1 and isinstance(value.args[0], ast.Dict)):
+        return False
+    d = value.args[0]
+    return all(isinstance(k, ast.Constant) and literal_call(v) for k, v in zip(d.keys, d.values, strict=True))
+
+
 def red_allowlist(source: str) -> tuple[set[str], dict[str, str]]:
-    """Networks in ALLOWED_NETWORKS and names in PINNED_HOSTS of red/scope.py, read without importing it."""
+    """Networks in ALLOWED_NETWORKS and names in PINNED_HOSTS of red/scope.py, read without importing it.
+
+    A value that cannot be read this way (a variable, `+=`, two lists joined) is reported, never ignored."""
     networks: set[str] = set()
     pinned: dict[str, str] = {}
     for node in ast.walk(ast.parse(source)):
-        if not isinstance(node, ast.AnnAssign | ast.Assign):
+        if not isinstance(node, ast.AnnAssign | ast.Assign | ast.AugAssign):
             continue
-        targets = [node.target] if isinstance(node, ast.AnnAssign) else node.targets
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
         names = {t.id for t in targets if isinstance(t, ast.Name)}
+        for name in names & {"ALLOWED_NETWORKS", "PINNED_HOSTS"}:
+            if isinstance(node, ast.AugAssign) or not readable(name, node.value):
+                if name == "ALLOWED_NETWORKS":
+                    networks.add(UNREADABLE)
+                else:
+                    pinned[name] = UNREADABLE
+        if isinstance(node, ast.AugAssign):
+            continue
         calls = [c for c in ast.walk(node) if isinstance(c, ast.Call) and c.args
                  and isinstance(c.args[0], ast.Constant) and isinstance(c.args[0].value, str)]
         if "ALLOWED_NETWORKS" in names:

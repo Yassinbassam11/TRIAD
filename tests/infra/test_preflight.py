@@ -180,3 +180,19 @@ def test_clock_check_fails_when_no_server_answers(monkeypatch):
     monkeypatch.delenv("PREFLIGHT_NTP_SERVER", raising=False)
     state, _, detail = preflight.check_clock({"PREFLIGHT_NTP_SERVER": "127.0.0.1"})   # nothing on udp/123 here
     assert state == "FAIL" and "no valid NTP reply" in detail
+
+
+@pytest.mark.parametrize("source", [
+    # added after the list, so reading only the list would miss it
+    SCOPE_SOURCE + 'ALLOWED_NETWORKS += (ip_network("0.0.0.0/0"),)\n',
+    # built from a variable
+    'EXTRA = ip_network("0.0.0.0/0")\n' + SCOPE_SOURCE.replace('ip_network("172.30.0.0/24"),',
+                                                               'ip_network("172.30.0.0/24"), EXTRA,'),
+    'WIDE = "0.0.0.0/0"\n' + SCOPE_SOURCE.replace('ip_network("172.30.0.0/24"),',
+                                                   'ip_network("172.30.0.0/24"), ip_network(WIDE),'),
+    SCOPE_SOURCE + 'ALLOWED_NETWORKS = ALLOWED_NETWORKS + MORE\n',
+    SCOPE_SOURCE + 'PINNED_HOSTS = MappingProxyType(MORE)\n',
+], ids=["augmented", "variable-element", "variable-argument", "concatenated", "pinned-from-a-variable"])
+def test_an_allowlist_that_cannot_be_read_from_the_source_fails(source):
+    networks, pinned = preflight.red_allowlist(source)
+    assert any("NOT APPROVED" in p for p in preflight.allowlist_problems(networks, pinned))
