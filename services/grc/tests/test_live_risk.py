@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import itertools
 import json
 
 import pytest
@@ -186,3 +187,21 @@ def test_same_millisecond_counts_as_contained():
     tie = {**proven("AST-MOBILE-API"), "verified_at": INCIDENT["contained_at"]}
     state, _ = apply_finding(state, tie, "evt-f", AT)
     assert state[rid].residual == state[rid].estimate                                # only "later" re-raises it
+
+
+# The other direction: a proof arrives first and an OLDER Blue result arrives late. It must not lower the risk.
+def at_time(kind: str, event_id: str, time: str) -> dict:
+    if kind == "finding":
+        return envelope("finding", {**proven("AST-MOBILE-API"), "verified_at": time}, event_id, time)
+    return envelope("incident", {**incident("contained"), "contained_at": time}, event_id, time)
+
+
+@pytest.mark.parametrize("order", list(itertools.permutations([0, 1, 2])), ids=str)
+def test_a_late_older_containment_never_hides_a_newer_proof(order):
+    events = [at_time("incident", "evt-c", "2026-12-15T10:20:00.000Z"),
+              at_time("finding", "evt-a", "2026-12-15T10:30:00.000Z"),     # proven after the containment
+              at_time("finding", "evt-b", "2026-12-15T10:10:00.000Z")]     # proven before it
+    rid = risk_of("AST-MOBILE-API")
+    live = LiveRisk(SCENARIOS)
+    live.replay([events[i] for i in order])
+    assert (live.state[rid].inherent, live.state[rid].residual) == (5, 5)

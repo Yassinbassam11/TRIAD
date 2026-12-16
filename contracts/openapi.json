@@ -63,7 +63,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {},
+          {
+            "TriadKey": []
+          }
+        ]
       }
     },
     "/api/v1/findings": {
@@ -121,8 +127,22 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "security": [
+          {
+            "TriadKey": []
+          }
+        ]
       }
     },
     "/api/v1/incidents": {
@@ -156,7 +176,7 @@
         },
         "responses": {
           "202": {
-            "description": "Accepted (status=accepted) or already seen (status=duplicate, same event_id or finding_id). Duplicates are not processed twice.",
+            "description": "Accepted (status=accepted) or already seen (status=duplicate, same event_id, or a second incident.opened for the same incident_id). Duplicates are not processed twice.",
             "content": {
               "application/json": {
                 "schema": {
@@ -166,7 +186,7 @@
             }
           },
           "422": {
-            "description": "Schema validation failed (malformed JSON, missing field, unverified finding). The event goes to the dead-letter list.",
+            "description": "Schema validation failed (malformed JSON, missing field, invalid incident). The event goes to the dead-letter list.",
             "content": {
               "application/json": {
                 "schema": {
@@ -174,8 +194,23 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "security": [
+          {
+            "TriadKey": []
+          }
+        ],
+        "description": "A bare incident is read as incident.opened. To update a known incident (mttc_sec, mttr_sec, residual_status), send an incident.updated envelope: a second bare incident with the same incident_id is a duplicate and changes nothing."
       }
     },
     "/api/v1/trace/{exercise_run_id}": {
@@ -196,6 +231,11 @@
             }
           }
         ],
+        "security": [
+          {
+            "TriadKey": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Trace graph",
@@ -206,6 +246,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "description": "GRC has no finding or incident for this exercise_run_id",
@@ -363,6 +406,55 @@
       },
       "NormalizedEvent": {
         "$ref": "./schemas/normalized_event.schema.json"
+      }
+    },
+    "securitySchemes": {
+      "TriadKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-TRIAD-Key",
+        "description": "Per-service key from .env (RED_API_KEY, BLUE_API_KEY). The receiver knows the caller from the key."
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing or wrong X-TRIAD-Key. Nothing is stored. Do not retry: fix the key.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Valid key, but that service may not call this endpoint (e.g. GRC takes findings only from Red and incidents only from Blue). Nothing is stored. Do not retry.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "The receiver cannot store the event now (for example its database is down). Nothing is stored: retry after Retry-After seconds with the same event_id. This is the only reply a sender retries.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before retrying",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       }
     }
   }

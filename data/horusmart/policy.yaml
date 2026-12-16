@@ -1,0 +1,66 @@
+# HorusMart policy wording (A-09 part 2, SRS M08-03). SYNTHETIC, written by GRC (Ahmed), 2026-12-14.
+#
+# The only text a template cannot make: the executive policy and one principle per control domain, in our own
+# words (no standard text, D-015). grc/governance/policies.py builds the three tiers from this file and the
+# control catalog (controls.yaml):
+#   Executive Policy (POL-ISMS-01)  ->  one Control Standard per domain (STD-ACC ...)  ->  one SOP per control
+# A domain is the middle part of a control ID: CTL-ACC-01 belongs to domain ACC.
+# Everything stays a draft until the CISO approves it (approval fields below are empty on purpose).
+
+policy_id: POL-ISMS-01
+title: HorusMart Information Security Policy
+version: "0.1"
+owner: CISO
+approved_by: ""
+approved_on: ""
+review_every_months: 12
+purpose: >-
+  HorusMart protects its customers' data, its card payments and its online services so that customers can trust
+  the shop and the company meets the laws and standards that apply to it.
+scope: >-
+  All HorusMart systems in the asset register, the people who use them, and the suppliers who run them for us.
+commitments:
+  - Security risks are assessed for every critical asset, and every treatment is signed off by the CISO.
+  - Each law and standard that applies to an asset is met by named controls with evidence.
+  - Security incidents are detected, contained and learned from, and personal-data breaches are reported in time.
+  - This policy and its standards are reviewed every year and after any major change.
+domains:
+  ACC:
+    title: Access control
+    principle: People and systems get only the access they need, and prove who they are before they get it.
+  CRY:
+    title: Cryptography
+    principle: Customer and card data is encrypted when it travels and, where it is sensitive, when it is stored.
+  DAT:
+    title: Data protection
+    principle: Personal data is collected for a clear purpose, kept only as long as needed, and never sent to outside AI services.
+  NET:
+    title: Network security
+    principle: Networks are split into zones, and public traffic reaches our systems only through filtered paths.
+  DEV:
+    title: Secure development
+    principle: Software is written, reviewed, tested and changed in a controlled way before it reaches customers.
+  VUL:
+    title: Vulnerability management
+    principle: Weaknesses are found regularly and fixed within set times, and servers are protected from malware.
+  LOG:
+    title: Logging and monitoring
+    principle: Security events are recorded, kept safe from change, and watched for attacks at all times.
+  INC:
+    title: Incident management
+    principle: Incidents are handled with a written plan, breaches are reported within the legal deadline, and lessons are tracked.
+  BCK:
+    title: Backup
+    principle: Critical data can be restored, and we prove it with regular restore tests.
+  BCM:
+    title: Business continuity
+    principle: Critical services come back within the times set by the business impact analysis.
+  SUP:
+    title: Supplier security
+    principle: Suppliers who run our services sign security duties and measurable service levels.
+  HR:
+    title: People security
+    principle: Everyone who works for HorusMart learns their security duties when they join and every year.
+  GOV:
+    title: Governance and risk
+    principle: Management sets the security policy and decides on risks, and both are reviewed every year.

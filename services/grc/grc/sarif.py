@@ -38,8 +38,11 @@ def _chain_steps(result: dict) -> list[dict] | None:
     steps = []
     for loc in flows[0]["threadFlows"][0]["locations"]:
         location = loc.get("location", {})
+        step_index = _state(loc, "step_index")
+        if isinstance(step_index, str) and step_index.isdigit():
+            step_index = int(step_index)  # "2" -> 2; anything else stays as it is and the schema rejects it
         step = {
-            "step_index": int(_state(loc, "step_index") or 0),
+            "step_index": step_index,
             "domain": _state(loc, "domain"),
             "action": location.get("message", {}).get("text"),
             "target_asset": _uri(location),
@@ -55,7 +58,7 @@ def result_to_finding(result: dict) -> dict:
     finding = {field: props.get(field) for field in PROPERTY_FIELDS}
     finding["cwe_id"] = result.get("ruleId")
     finding["title"] = result.get("message", {}).get("text")
-    finding["target_asset"] = _uri(result.get("locations", [{}])[0])
+    finding["target_asset"] = _uri((result.get("locations") or [{}])[0])  # [] means no location, not a crash
     if props.get("verified_poc"):
         finding["verified_poc"] = props["verified_poc"]
     elif props.get("oracle"):
@@ -73,7 +76,19 @@ def sarif_to_findings(log: object) -> list[dict]:
     runs = log.get("runs")
     if not isinstance(runs, list) or not runs:
         raise SarifError("runs: must be a non-empty array")
-    findings = [result_to_finding(r) for run in runs for r in run.get("results", [])]
+    findings = []
+    for r, run in enumerate(runs):
+        results = run.get("results", []) if isinstance(run, dict) else None
+        if not isinstance(results, list):
+            raise SarifError(f"runs/{r}: must be an object with a 'results' array")
+        for i, result in enumerate(results):
+            try:
+                findings.append(result_to_finding(result))
+            except (AttributeError, IndexError, KeyError, TypeError) as error:
+                # A broken shape (e.g. codeFlows without threadFlows, empty locations) is the sender's mistake:
+                # 422 + dead-letter, never a 500 that loses the request.
+                raise SarifError(f"runs/{r}/results/{i}: unreadable SARIF result ({type(error).__name__}: "
+                                 f"{error})") from error
     if not findings:
         raise SarifError("runs: no results to import")
     return findings

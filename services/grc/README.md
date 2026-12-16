@@ -23,3 +23,21 @@ services/grc/
 └── requirements.txt
 data/ (repo root): horusmart/assets.yaml, slas/, safeguards.yaml, standards/*.yaml, conflict_rules.yaml, notification_rules.yaml
 ```
+
+## GRC-internal endpoints (not in CONTRACTS.md)
+
+Called only by the GRC console page, not by Red or Blue, so they are not part of the frozen shared contract.
+They use the `/internal/v1/` prefix; the contract guard (`tests/test_api_openapi.py`) checks every `/api/v1/` path.
+Header `X-TRIAD-Key: <GRC_API_KEY>`; Red and Blue keys get 403. Code: `grc/api/regulations.py`.
+
+| Method + path | Body / response | Status codes |
+|---|---|---|
+| `POST /internal/v1/regulations` | multipart `file` (PDF or DOCX, chosen by content; max 20 MB) + `code` (2-12 capitals/digits, e.g. `GDPR`) -> `{code, status: "processing", pages, clause_count}` | 202 · 401 · 403 · 409 still processing · 411 no `Content-Length` · 413 too large · 422 bad PDF or code · 500 `GRC_API_KEY` not set |
+| `GET /internal/v1/regulations/{code}` | status (`processing`/`done`/`failed`), reason, obligations with page citations, rejected quotes with reasons | 200 · 401 · 403 · 404 |
+
+Reading and splitting run before the 202 reply. A DOCX has no real pages: page numbers come from Word's saved
+page-break hints, and a file without them is all page 1 (see `grc/ingest/readers.py`). Obligation extraction (one LLM call per clause part) runs in the
+background; poll the GET until the status is `done` or `failed`. With `GRC_DATABASE_URL` the records are kept in
+Postgres (`grc.regulations`, `grc.obligations`, `grc.rejected_quotes`); a run cut off by a restart is marked
+`failed` ("interrupted") at start-up, so upload it again. With `GRC_STORE=memory` a restart loses them.
+

@@ -6,6 +6,7 @@ Pretends to be the GRC API from docs/integration/CONTRACTS.md section 2, so Red 
 
 - GET  /api/v1/assets/profile   serves contracts/examples/valid/asset_profiles.json
 - POST /api/v1/findings         validates, then 202 accepted | 202 duplicate | 422 rejected (dead-lettered)
+                                only exploit_status "verified" is accepted, like the real GRC (SRS M01-04)
 - POST /api/v1/incidents        same rules for incidents
 - GET  /_mock/received          what the mock stored (only for the mock, not part of the contract)
 - POST /_mock/reset             forget everything (used by tests)
@@ -61,14 +62,24 @@ def _check(body: object, event_types: list[str], payload_schema: str) -> tuple[d
     return _wrap_bare(body, event_types[0]), []  # first type = the 'new event' type (verified / opened)
 
 
-async def _receive(request: Request, event_types: list[str], payload_schema: str) -> JSONResponse:
+def _check_finding(body: object) -> tuple[dict | None, list[str]]:
+    """Findings: the schema check, then the GRC rule that only verified findings are accepted (SRS M01-04).
+    The reason text is the same as in services/grc/grc/intake.py."""
+    envelope, errors = _check(body, ["finding.verified", "finding.updated"], FINDING)
+    if not errors and envelope["payload"]["exploit_status"] != "verified":
+        errors = [f"payload/exploit_status: GRC accepts only 'verified' findings, got "
+                  f"'{envelope['payload']['exploit_status']}' (SRS M01-04)"]
+    return envelope, errors
+
+
+async def _receive(request: Request, check) -> JSONResponse:
     raw = await request.body()
     try:
         body = json.loads(raw)
     except json.JSONDecodeError as exc:
         body, envelope, errors = raw.decode("utf-8", "replace"), None, [f"<root>: not valid JSON ({exc.msg})"]
     else:
-        envelope, errors = _check(body, event_types, payload_schema)
+        envelope, errors = check(body)
 
     if errors:
         dead_letter.append({"received_time": utc_now(), "path": request.url.path, "errors": errors, "body": body})
@@ -102,12 +113,14 @@ def get_asset_profile(asset_id: str | None = None) -> dict:
 
 @app.post("/api/v1/findings")
 async def post_finding(request: Request) -> JSONResponse:
-    return await _receive(request, ["finding.verified", "finding.updated"], FINDING)
+    return await _receive(request, _check_finding)
 
 
 @app.post("/api/v1/incidents")
 async def post_incident(request: Request) -> JSONResponse:
-    return await _receive(request, ["incident.opened", "incident.updated"], INCIDENT)
+    return await _receive(
+        request, lambda body: _check(body, ["incident.opened", "incident.updated"], INCIDENT)
+    )
 
 
 @app.get("/_mock/received")
