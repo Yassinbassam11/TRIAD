@@ -178,7 +178,7 @@
   - High-impact action waits for approval; a never-block asset is refused (test).
   - 'Tests: Tier 4 + high confidence -> auto; Tier 1 -> approval; protected asset -> deny.'
   issue: ''
-  pr: ''
+  pr: '#121'
   evidence: ''
 - id: O-06
   title: 'Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC'

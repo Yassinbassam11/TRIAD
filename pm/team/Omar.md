@@ -375,7 +375,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Estimated effort | 6 h |
 | Depends on | [O-04](../TASKS.md#o-04) |
 | Requirements | 411-X1, 411-X2, 411-G3, 411-Q-C, BONUS-6, M06-03, M07-02, M07-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #121 |
 | Completion evidence | — |
 
 **Objective.** Explanation object + human approval gate
