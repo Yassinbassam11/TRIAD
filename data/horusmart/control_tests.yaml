@@ -1,0 +1,15 @@
+# Policy-to-Proof test plans (A-12, PROPOSAL-A5). SYNTHETIC.
+#
+# GRC ESTIMATE (Ahmed, 2026-12-15): for a control in controls.yaml, what Red tries to show that it does NOT hold,
+# and what result counts as a pass. The CWE and technique let GRC match Red's findings to the test later (step 2).
+# A test request is only a proposal: Red runs it only after a human approves it (CONVENTIONS.md section 5).
+# Targets are asset IDs from the register; Red resolves them through its own lab allowlist, never from here.
+
+plans_version: 1
+plans:
+  - control_id: CTL-ACC-03
+    assets: [AST-MOBILE-API]
+    cwe_ids: [CWE-639]
+    mitre_technique_id: T1190
+    attempt: As one customer, ask the API for another customer's vehicle location (BOLA).
+    pass_when: The API refuses every object that the user does not own (Red's PoC is rejected).

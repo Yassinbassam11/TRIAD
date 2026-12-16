@@ -5,7 +5,7 @@ Owner: Hamza. Path of every log (D-007): Fluent Bit → `POST /ingest/raw` on bl
 
 | File | Runs on | Sends |
 |---|---|---|
-| `aggregator/fluent-bit.conf` | services host, `fluent-bit` service in `docker-compose.yml` (profile `blue`) | OPNsense + Suricata syslog (5514) and FortiGate syslog (5515), UDP and TCP |
+| `aggregator/fluent-bit.conf` | services host, `fluent-bit` service in `docker-compose.yml` (profile `blue`) | OPNsense + Suricata syslog (5514), FortiGate syslog (5515) and Cisco ASA syslog (5516), UDP and TCP |
 | `windows/fluent-bit.conf` | DC01 | Security and Sysmon event logs |
 | `linux/fluent-bit.conf` | LNX-APP01 | `auth.log`, `syslog`, `audit/audit.log` |
 | `proxy/fluent-bit.conf` | next to the Red targets proxy, `proxy-forwarder` service (profiles `targets`, `all`) | proxy `access.json` and ModSecurity `modsec.json` (tags `web_proxy.access`, `web_proxy.modsec`) |
@@ -17,6 +17,8 @@ Owner: Hamza. Path of every log (D-007): Fluent Bit → `POST /ingest/raw` on bl
 - **No parsing in Fluent Bit.** Records are stored as they arrive; the normalizer owns every vendor format.
 - **Token:** every request carries `X-Ingest-Token` = `INGEST_TOKEN` from the services host's `.env`. On the lab
   hosts it is an environment variable, never in a file in git.
+- **Heartbeat:** the DC01 and LNX-APP01 agents also send `{"triad_heartbeat": "<host>"}` with tag `other.<host>`
+  every 60 s. The normalizer drops it; the silence monitor (H-08) uses it to see that the agent is still running.
 - **Sender address:** on Docker Desktop (Windows) UDP syslog arrives from the Docker gateway (`172.31.0.1`), not the
   firewall's IP. The normalizer takes the device from the message (OPNsense host name, FortiGate `devname`).
 
@@ -36,6 +38,10 @@ python scripts/lab/send_test_events.py     # synthetic syslog + DC01 fixtures, t
   `/etc/fluent-bit/fluent-bit.conf`, `INGEST_TOKEN=<value>` in `/etc/default/fluent-bit`, `systemctl restart fluent-bit`.
 - **OPNsense / FortiGate:** remote syslog to `10.10.99.10` port 5514 / 5515 (`docs/lab/LAB_TOPOLOGY.md` section 3).
   On OPNsense tick **RFC5424** in the remote logging target: the normalizer reads only that format.
+
+- **Cisco ASA (only if an ASAv ever runs, D-008):** `logging host lab-mgmt 10.10.99.10 udp/5516`,
+  `logging device-id hostname`, `logging timestamp`, `logging trap informational`. Until then the parser
+  (`services/blue/blue/normalize/cisco.py`) is tested on sample lines only and reported as **simulated**.
 
 Measure the agent's CPU and RAM on DC01 for SRS M05-02 (`Get-Process fluent-bit` during an attack run).
 

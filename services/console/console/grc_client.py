@@ -1,0 +1,175 @@
+"""GRC calls and table rows for the CISO / Risk Owner workspace (A-10), without Streamlit so it can be unit-tested.
+
+The console talks to GRC only over HTTP (CLAUDE.md: services talk through REST). GRC-internal endpoints need the
+console key GRC_API_KEY; the sign-off endpoints also need who is acting (X-TRIAD-User, X-TRIAD-Role), which GRC
+uses for its CISO-only and "not your own proposal" rules (A-08).
+
+Some endpoints are in GRC pull requests that may not be deployed yet. A 404 with FastAPI's default "Not Found"
+means the route does not exist in this GRC build; the page then says which task it is waiting for.
+"""
+
+import re
+
+import httpx
+
+TREATMENTS = ("mitigate", "transfer", "avoid", "accept")
+
+
+class GrcError(Exception):
+    def __init__(self, message: str, status: int = 0, missing_route: bool = False) -> None:
+        super().__init__(message)
+        self.status = status
+        self.missing_route = missing_route  # the endpoint is not in this GRC build yet
+
+
+ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
+
+
+def segment(value: str) -> str:
+    """A typed ID that will become part of a URL path. Refuses "/", "..", "?" and "#", so a text box can never
+    send the console's key to another GRC endpoint."""
+    if not ID.fullmatch(value):
+        raise GrcError(f"not a valid ID: {value[:40]!r} (letters, digits, '.', '_' and '-' only)")
+    return value
+
+
+def plain(text: object) -> str:
+    """Text that people or other services wrote, shown as typed, as an inline code span. Markdown never formats,
+    links or loads anything inside one. Escaping characters is not enough: bare web and email addresses would
+    still become links. Line breaks become spaces, because a blank line would end the span."""
+    line = " ".join(str(text).split())
+    if not line:
+        return ""
+    fence = "`" * (max((len(run) for run in re.findall("`+", line)), default=0) + 1)  # longer than any inside
+    pad = " " if line.startswith("`") or line.endswith("`") else ""                   # Markdown strips one space
+    return f"{fence}{pad}{line}{pad}{fence}"
+
+
+class GrcClient:
+    def __init__(self, base_url: str, api_key: str, user: str, role: str,
+                 transport: httpx.BaseTransport | None = None) -> None:
+        self.base_url, self.transport = base_url, transport
+        self.headers = {"X-TRIAD-Key": api_key, "X-TRIAD-User": user, "X-TRIAD-Role": role}
+
+    def call(self, method: str, path: str, **kwargs) -> dict | list:
+        try:
+            with httpx.Client(base_url=self.base_url, timeout=5, transport=self.transport,
+                              headers=self.headers) as client:
+                response = client.request(method, path, **kwargs)
+        except httpx.HTTPError as error:
+            raise GrcError(f"GRC not reachable at {self.base_url}: {error}") from error
+        if response.status_code >= 400:
+            try:
+                detail = response.json().get("detail", response.text)
+            except ValueError:
+                detail = response.text
+            missing = response.status_code == 404 and detail == "Not Found"
+            raise GrcError(f"GRC answered {response.status_code}: {detail}", response.status_code, missing)
+        return response.json()
+
+    def bia(self, budget: str) -> dict:
+        return self.call("GET", "/internal/v1/bia", params={"budget": budget})
+
+    def risks(self, method: str) -> dict:
+        return self.call("GET", "/internal/v1/risks", params={"method": method})
+
+    def risk_history(self) -> list:
+        return self.call("GET", "/internal/v1/risks/history")
+
+    def treatments(self) -> list:
+        return self.call("GET", "/internal/v1/risks/treatments")
+
+    def propose(self, risk_id: str, treatment: str, plan: str) -> dict:
+        return self.call("POST", f"/internal/v1/risks/{segment(risk_id)}/treatment",
+                         json={"treatment": treatment, "plan": plan})
+
+    def signoff(self, risk_id: str, approve: bool, rationale: str) -> dict:
+        return self.call("POST", f"/internal/v1/risks/{segment(risk_id)}/treatment/signoff",
+                         json={"decision": "approve" if approve else "reject", "rationale": rationale})
+
+    def aar(self, incident_id: str) -> dict:
+        return self.call("GET", f"/internal/v1/incidents/{segment(incident_id)}/aar")
+
+    def trace(self, run_id: str) -> dict:
+        return self.call("GET", f"/api/v1/trace/{segment(run_id)}")
+
+    def regulation(self, code: str) -> dict:
+        return self.call("GET", f"/internal/v1/regulations/{segment(code)}")
+
+
+# ---- table rows (plain dicts for st.dataframe)
+
+def bia_rows(data: dict) -> list[dict]:
+    rows = []
+    for a in data["assets"]:
+        site = a.get("site") or {}
+        rows.append({"asset": a["asset_id"], "tier": a["criticality_tier"], "MTD": a["mtd_minutes"],
+                     "RTO": a["rto_minutes"], "WRT": a["wrt_minutes"], "RPO": a["rpo_minutes"],
+                     "backup every": a["backup_interval_minutes"],
+                     "BIA rules": "ok" if not a["violations"] else "; ".join(v["message"] for v in a["violations"]),
+                     "site": site.get("site", "-"), "within budget": site.get("within_budget")})
+    return rows
+
+
+def decisions_needed(data: dict) -> list[str]:
+    """BIA lines the CISO must act on: rule violations and sites over the chosen budget."""
+    lines = [f"{a['asset_id']}: {v['message']}" for a in data["assets"] for v in a["violations"]]
+    lines += [f"{a['asset_id']}: {a['site']['reason']}" for a in data["assets"]
+              if a.get("site") and not a["site"]["within_budget"]]
+    return lines
+
+
+def queue(treatments: list[dict]) -> dict[str, list[dict]]:
+    """Split treatments by what the workspace can do with them."""
+    return {"to_propose": [t for t in treatments if t["state"] == "assessed"],
+            "to_sign": [t for t in treatments if t["state"] == "treatment_proposed"],
+            "decided": [t for t in treatments if t["state"] == "treatment_approved"]}
+
+
+def aar_rows(aar: dict) -> list[dict]:
+    return [{"metric": c["metric"], "against": c["against"], "value (min)": c["value_minutes"],
+             "target (min)": c["target_minutes"], "verdict": c["verdict"]} for c in aar["checks"]]
+
+
+def risk_rows(data: dict) -> list[dict]:
+    """Worst current (residual) risk first. Inherent and residual come from A-06; before A-06 only the estimate."""
+    rows = []
+    for r in data["risks"]:
+        row = {"risk": r["risk_id"], "asset": r["asset_id"], "threat": r["threat"],
+               "estimate": f"{r['score']} {r['level']}"}
+        if "residual_score" in r:
+            row["inherent"] = f"{r['inherent_score']} {r['inherent_level']}"
+            row["residual"] = f"{r['residual_score']} {r['residual_level']}"
+            row["change"] = r["residual_score"] - r["score"]   # + raised by Red, back to 0 or - after Blue
+        row.update(state=r["state"], treatment=r.get("treatment") or "-", approval=r.get("approval") or "-")
+        rows.append((r.get("residual_score", r["score"]), row))
+    return [row for _, row in sorted(rows, key=lambda pair: pair[0], reverse=True)]
+
+
+def history_rows(history: list[dict]) -> list[dict]:
+    return [{"time": h["at"], "risk": h["risk_id"], "value": h["field"], "likelihood": f"{h['before']} -> {h['after']}",
+             "because": h["reason"], "event": h["event_id"]} for h in history]
+
+
+def obligation_rows(regulation: dict) -> list[dict]:
+    return [{"obligation": o["obligation_id"], "clause": o["clause_id"], "actor": o["actor"],
+             "quote (checked word for word)": o["quote"], "restated by model (not checked)": o["obligation"],
+             "by": o["extracted_by"]} for o in regulation.get("obligations", [])]
+
+
+WHO = {"verified": "Verified observation", "deterministic": "Rule (deterministic)",
+       "ai_generated": "AI conclusion (not checked)", "human_approved": "Human decision"}
+ORDER = ("asset", "finding", "detection", "incident", "containment", "risk", "risk_update", "decision", "aar")
+
+
+def trace_rows(graph: dict) -> list[dict]:
+    """One row per node, in the order of the chain (BONUS-3D): who concluded it is spelled out, not a code."""
+    nodes = sorted(graph["nodes"], key=lambda n: (ORDER.index(n["kind"]) if n["kind"] in ORDER else 99,
+                                                  n.get("time") or ""))
+    return [{"step": n["kind"], "what": n["label"], "concluded by": WHO.get(n["provenance"], n["provenance"]),
+             "from": n["source_system"], "time": n.get("time", ""), "evidence": ", ".join(n.get("evidence_refs", [])),
+             "id": n["id"]} for n in nodes]
+
+
+def link_rows(graph: dict) -> list[dict]:
+    return [{"from": lk["from"], "relation": lk["relation"], "to": lk["to"]} for lk in graph["links"]]

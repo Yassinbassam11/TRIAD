@@ -96,6 +96,8 @@ services:
       - "${PLATFORM_BIND_IP:-127.0.0.1}:5514:5514/tcp"
       - "${PLATFORM_BIND_IP:-127.0.0.1}:5515:5515/udp"
       - "${PLATFORM_BIND_IP:-127.0.0.1}:5515:5515/tcp"
+      - "${PLATFORM_BIND_IP:-127.0.0.1}:5516:5516/udp"
+      - "${PLATFORM_BIND_IP:-127.0.0.1}:5516:5516/tcp"
     networks: [platform]
 
   blue-normalizer:                        # H-06: blue.raw_events -> normalize -> GRC asset enrichment -> blue.events
