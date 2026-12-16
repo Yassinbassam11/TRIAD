@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — feature — GRC risk treatment and CISO sign-off (A-08, SRS M11-01, M11-03)
+
+- `grc/risk/treatment.py` + `/internal/v1/risks/...`: every risk gets Mitigate, Transfer, Avoid or Accept; a proposal is `PENDING_CISO_APPROVAL` until the CISO role signs with a written rationale (longer for Accept), never their own proposal; others get 403. Every step is written to the audit log first (`common.audit_log` with a database). With a database the current state is kept in `grc.risk_treatments` (row lock per risk).
+
 ### 2026-12-15 — feature — Policy-to-Proof test request for a control (A-12 step 1, PROPOSAL-A5)
 
 - `data/horusmart/control_tests.yaml` (GRC estimate): how Red can try to break a control; first plan CTL-ACC-03 (object-level authorisation) on AST-MOBILE-API, CWE-639 / T1190, the BOLA of the demo.

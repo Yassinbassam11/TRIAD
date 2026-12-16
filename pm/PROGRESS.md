@@ -63,7 +63,7 @@ Completed effort: 109 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 24 | 17 | 3 | 0 | 32 |
+| 76 | 24 | 18 | 3 | 0 | 31 |
 
 ## Progress per team member
 
@@ -73,7 +73,7 @@ Completed effort: 109 h of 402 h.
 | [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 11 h | █░░░░░░░░░ 14% | 15 | 2 | 0 | 2 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 10 h | █░░░░░░░░░ 13% | 14 | 3 | 8 | 0 | 0 | 4 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 7 | 1 | 0 | 3 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 8 | 1 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
 
@@ -168,6 +168,7 @@ Completed effort: 109 h of 402 h.
 - 🟦 **A-04** Cross-framework mapping, gaps and conflicts — Ahmed — In Progress
 - 🟦 **A-05** ISRM engine: 5 pluggable methods + STRIDE / single points of failure — Ahmed — In Progress
 - 🟦 **A-06** Live risk updates from Red findings and Blue incidents — Ahmed — In Progress
+- 🟦 **A-08** CISO sign-off, after-action review, breach-notification timeline — Ahmed — In Progress
 - 🟦 **A-09** Policy hierarchy + AI model governance register — Ahmed — In Progress
 - 🟦 **A-11** CNC 419 report, video, README (lead, with Ganna) — Ahmed — In Progress
 - 🟦 **A-12** Policy-to-Proof loop (stretch) — Ahmed — In Progress

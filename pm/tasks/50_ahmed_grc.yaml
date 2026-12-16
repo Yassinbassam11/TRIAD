@@ -275,7 +275,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -311,7 +311,7 @@
   acceptance:
   - Accept without sign-off is refused; an AAR is generated after an incident.
   issue: ''
-  pr: ''
+  pr: '86, 87'
   evidence: ''
 - id: A-09
   title: Policy hierarchy + AI model governance register

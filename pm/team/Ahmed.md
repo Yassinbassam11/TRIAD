@@ -50,7 +50,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | 🟦 In Progress | W3 | 11 h | A-01 | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | P0 | 🟦 In Progress | W3-W4 | 5 h | A-05, Y-10, O-06 | — |
 | [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | ✅ Completed | W3 | 5 h | A-01 | — |
-| [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | ⬜ Not Started | W4 | 6 h | A-05 | — |
+| [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | 🟦 In Progress | W4 | 6 h | A-05 | — |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | P1 | 🟦 In Progress | W4 | 4 h | A-03 | — |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | P0 | ⬜ Not Started | W4 | 5 h | A-04, A-05 | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | P0 | 🟦 In Progress | W4-W5 | 10 h | A-08 | — |
@@ -404,13 +404,13 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | GRC |
 | Estimated effort | 6 h |
 | Depends on | [A-05](../TASKS.md#a-05) |
 | Requirements | 419-P3, 419-P4, 419-A2, 419-A3, 419-G2, M11-01, M11-03, M12-03, M12-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 86, 87 |
 | Completion evidence | — |
 
 **Objective.** CISO sign-off, after-action review, breach-notification timeline

@@ -16,8 +16,12 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from grc.api.treatments import treatments_router
 from grc.assets import load_register, profile_response
 from grc.intake import check_finding, check_incident, utc_now
+from grc.risk.scenarios import load_scenarios
+from grc.risk.treatment import MemoryAuditor
+from grc.risk.treatment_store import MemoryTreatmentStore
 from grc.sarif import SarifError, sarif_to_findings
 from grc.store import MemoryStore, StoreUnavailable
 
@@ -104,15 +108,19 @@ def app_from_env() -> FastAPI:
     url = os.environ.get("GRC_DATABASE_URL")
     if url:
         from grc.pg_store import PostgresStore  # imported here so tests without psycopg still run
+        from grc.risk.pg_treatment_store import PostgresTreatmentStore
+        from triad_common.audit_log import AuditLog
 
-        return create_app(store=PostgresStore(url))
+        risk_ids = [s["risk_id"] for s in load_scenarios()["scenarios"]]
+        return create_app(store=PostgresStore(url), auditor=AuditLog(url),  # common.audit_log, hash chain
+                          treatment_store=PostgresTreatmentStore(url, risk_ids))
     if os.environ.get("GRC_STORE") == "memory":
-        log.warning("GRC_STORE=memory: findings and incidents are lost when the service stops")
+        log.warning("GRC_STORE=memory: findings, incidents and audit entries are lost when the service stops")
         return create_app(store=MemoryStore())
     raise RuntimeError("set GRC_DATABASE_URL, or GRC_STORE=memory to run without a database")
 
 
-def create_app(register_path: Path | None = None, store=None) -> FastAPI:
+def create_app(register_path: Path | None = None, store=None, auditor=None, treatment_store=None) -> FastAPI:
     register = load_register(register_path)  # checked once at start: a bad register stops the service
     store = store or MemoryStore()
     log.info("loaded %d assets (profile_version %s)", len(register["assets"]), register["profile_version"])
@@ -120,10 +128,16 @@ def create_app(register_path: Path | None = None, store=None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         store.create_tables()  # CREATE ... IF NOT EXISTS: safe on every start
+        treatment_store.create_tables()  # adds a row for any new risk
         yield
 
     app = FastAPI(title="TRIAD GRC API", version="1.0.0", lifespan=lifespan)
     app.state.store = store
+    app.state.auditor = auditor or MemoryAuditor()
+    if treatment_store is None:
+        treatment_store = MemoryTreatmentStore([s["risk_id"] for s in load_scenarios(register=register)["scenarios"]])
+    app.state.treatment_store = treatment_store
+    app.include_router(treatments_router(treatment_store, app.state.auditor))  # A-08 treatment + CISO sign-off
 
     @app.exception_handler(StoreUnavailable)
     async def store_unavailable(request: Request, error: StoreUnavailable) -> JSONResponse:
