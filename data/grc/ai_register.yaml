@@ -1,0 +1,192 @@
+# AI model governance register (A-09, SRS M08-04, ISO/IEC 42001 style). Written by GRC (Ahmed), 2026-12-14.
+#
+# One entry per AI component: TRIAD's own models, plus HorusMart's customer chatbot (the synthetic company's AI
+# system, asset AST-ASSIST-LLM, which must follow ISO 42001). Facts come from the project files named in `source`;
+# nothing here is a measured result. Technical model cards are Ganna's task (G-10): `model_card` links to them
+# once they exist. A test checks that every LLM role and the embedding model in .env.example are registered here
+# with the same model name, so the register cannot drift from the configuration.
+#
+# autonomy:  none (no decisions) | proposes_only (code or a human decides) | acts_within_limits (acts on its own,
+#            inside hard limits set in code) | acts_after_approval (acts only after a human approves)
+# status:    active | in_development | planned
+
+register_version: 1
+last_reviewed: "2026-12-14"
+entries:
+  - ai_id: AI-RED-PLANNER
+    name: Red attack planner
+    system_of: TRIAD
+    owner: Red (Yassin)
+    kind: llm
+    llm_role: planner
+    model: gemma4:e4b-it-qat
+    host: Yassin's laptop, local Ollama
+    status: active
+    source: Y-09, Y-03, PLAN 6.6
+    purpose: Picks the next attack step against the lab targets from a list of allowed actions built in code.
+    data:
+      inputs: Lab asset profiles, attack state, short summaries of HTTP responses (never the full body, OQ-02).
+      personal_data: false
+      minimization: Only a short summary of each response reaches the model; full bodies stay in the evidence store.
+    autonomy: acts_within_limits
+    human_oversight: The Red operator starts and stops each run; every finding needs a passing verifier.
+    privilege_limits: Hard-coded target allowlist in the HTTP layer (Y-03), never from the model; step budget and rate cap.
+    injection_controls:
+      - Choices are a JSON-schema enum of actions built in code; free text cannot become an action.
+      - The scope guard blocks and logs any out-of-scope request, whatever the model says.
+    output_checks:
+      - Schema validation of every answer (triad_common.llm).
+      - A finding is kept only if its verifier passes (Y-06).
+    privacy:
+      gdpr: Synthetic lab data only; no personal data is processed.
+      eg_pdpl: Synthetic lab data only; no personal data is processed. Article-level check waits for the official text.
+    open_issues:
+      - Model choice is provisional (PLAN 6.6: loops sometimes).
+    model_card: ""
+
+  - ai_id: AI-BLUE-TRIAGE
+    name: Blue alert triage
+    system_of: TRIAD
+    owner: Blue (Omar)
+    kind: llm
+    llm_role: triage
+    model: qwen3.5:4b
+    host: Omar's laptop, local Ollama
+    status: planned
+    source: O-04, O-05, PLAN 6.6
+    purpose: Writes a short incident brief for an alert, citing the log events it is based on.
+    data:
+      inputs: Alert, related lab log events, ATT&CK technique notes, GRC asset criticality and owner.
+      personal_data: false
+      minimization: Only the alert's related events are sent, not whole log streams.
+    autonomy: proposes_only
+    human_oversight: Containment goes through the tiered approval gate (O-05); Tier 1/2 assets always wait for a human.
+    privilege_limits: The model cannot act; actions are taken by SOAR playbooks behind the approval gate and never-block list.
+    injection_controls:
+      - Log content is data from attackers; the brief must cite event IDs and code rejects any ID that does not exist.
+    output_checks:
+      - Schema validation (triad_common.llm) and the evidence-ID check (O-04).
+    privacy:
+      gdpr: Synthetic lab data only; no personal data is processed.
+      eg_pdpl: Synthetic lab data only; no personal data is processed. Article-level check waits for the official text.
+    open_issues:
+      - Not built yet (O-04 Not Started).
+    model_card: ""
+
+  - ai_id: AI-GRC-ANALYST
+    name: GRC obligation extraction and control mapping
+    system_of: TRIAD
+    owner: GRC (Ahmed)
+    kind: llm
+    llm_role: grc
+    model: qwen3.5:4b
+    host: Ganna's laptop, local Ollama
+    status: in_development
+    source: A-03, A-04, PLAN 6.6
+    purpose: Proposes obligations from an uploaded regulation and links from each obligation to HorusMart controls.
+    data:
+      inputs: Public regulation text (for example GDPR) and the synthetic control catalog.
+      personal_data: false
+      minimization: One clause or one obligation per call, with only the control IDs, names and descriptions.
+    autonomy: proposes_only
+    human_oversight: Mappings stay drafts until a human approves them; risk treatments need CISO sign-off (A-08).
+    privilege_limits: The model writes nothing itself; code stores only what passes the checks.
+    injection_controls:
+      - An uploaded document is untrusted; obligations are kept only if their quote appears word for word in the text.
+      - The JSON schema allows only real control IDs and fixed relation names.
+    output_checks:
+      - Word-for-word quote check (A-03) and check_links (A-04), with every refusal kept with its reason.
+    privacy:
+      gdpr: Public regulation text and synthetic data only; no personal data is processed.
+      eg_pdpl: Public regulation text and synthetic data only. Article-level check waits for the official text.
+    open_issues:
+      - No real model run yet; tested with a stand-in and a fake model only.
+    model_card: ""
+
+  - ai_id: AI-SHARED-EMBEDDINGS
+    name: Text embeddings for retrieval
+    system_of: TRIAD
+    owner: AI (Ganna)
+    kind: embedding
+    llm_role: ""
+    model: nomic-embed-text
+    host: Ganna's and Omar's laptops, local Ollama
+    status: planned
+    source: G-06, O-04, PLAN 6.6
+    purpose: Turns standard texts and ATT&CK notes into vectors so retrieval can find the right clause or note.
+    data:
+      inputs: Public standard texts, our own summaries of licensed standards, ATT&CK notes.
+      personal_data: false
+      minimization: Licensed standards are stored as IDs, titles and our own summaries only (D-015).
+    autonomy: none
+    human_oversight: Retrieval results are only context for other components; they decide nothing.
+    privilege_limits: Read-only use of the knowledge base.
+    injection_controls:
+      - Only documents the team loads are embedded; no user uploads go into the shared knowledge base without review.
+    output_checks:
+      - Retrieval test with 10 known questions (G-06).
+    privacy:
+      gdpr: Public texts only; no personal data is processed.
+      eg_pdpl: Public texts only. Article-level check waits for the official text.
+    open_issues:
+      - Not built yet (G-06 Not Started).
+    model_card: ""
+
+  - ai_id: AI-BLUE-ANOMALY
+    name: ML anomaly detector
+    system_of: TRIAD
+    owner: AI (Ganna)
+    kind: ml_model
+    llm_role: ""
+    model: Isolation Forest and/or gradient boosting (not chosen yet)
+    host: Ganna's laptop
+    status: planned
+    source: G-04, O-05
+    purpose: Flags unusual lab activity and explains each detection with its top SHAP features.
+    data:
+      inputs: Features from lab logs.
+      personal_data: false
+      minimization: Exercise labels (exercise_run_id, attack_stage) never reach the feature matrix (DEP-02 test).
+    autonomy: proposes_only
+    human_oversight: Detections feed the explanation object and approval gate (O-05).
+    privilege_limits: Cannot act; it only scores events.
+    injection_controls:
+      - Not a text model; poisoned training data is the main risk, so training uses only lab data the team generated.
+    output_checks:
+      - SHAP top features with each detection; label-leak test (DEP-02).
+    privacy:
+      gdpr: Synthetic lab data only; no personal data is processed.
+      eg_pdpl: Synthetic lab data only. Article-level check waits for the official text.
+    open_issues:
+      - Not built yet (G-04 Not Started).
+    model_card: ""
+
+  - ai_id: AI-HM-ASSISTANT
+    name: HorusMart Assistant (customer chatbot)
+    system_of: HorusMart
+    owner: HorusMart AI Lead (lab target built by Red, Yassin)
+    kind: llm
+    llm_role: ""
+    model: qwen2.5:1.5b
+    host: Yassin's laptop, local Ollama (lab target)
+    status: active
+    source: Y-04, Y-08, services/red/targets/assist/app.py (ASSIST_MODEL), assets.yaml AST-ASSIST-LLM
+    purpose: Answers HorusMart customer questions from the shop's documents (RAG).
+    data:
+      inputs: Customer chat messages and shop documents.
+      personal_data: false
+      minimization: In the lab all customers and messages are synthetic; a real deployment would get personal data.
+    autonomy: acts_within_limits
+    human_oversight: None in the lab; answers go straight to the user.
+    privilege_limits: Read-only access to its documents; no tools that change data.
+    injection_controls:
+      - None effective. It is a deliberately vulnerable lab target with a secret canary in its system prompt.
+    output_checks:
+      - None; Red verified that its output can be rendered as HTML (Y-08).
+    privacy:
+      gdpr: Lab data is synthetic. Real use would need a lawful basis, a record of processing (CTL-DAT-03, planned) and a DPIA.
+      eg_pdpl: Lab data is synthetic. Real use would process personal data; articles to be cited once we have the official text.
+    open_issues:
+      - Red verified direct and indirect prompt injection and system-prompt extraction (Y-08).
+      - PLAN 6.6 says qwen3.5:4b, but the target's code defaults to qwen2.5:1.5b.
+    model_card: ""

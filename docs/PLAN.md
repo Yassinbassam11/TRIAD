@@ -17,9 +17,9 @@
 | Member | Role | Own tasks | Planned hours (P0+P1) |
 |---|---|---|---|
 | **Yassin Bassam** | Team Leader & Red Team (CNC 418) | 16 | 95 h |
-| **Omar Sameh** | Blue Team - detection, AI triage, response (CNC 411) + team SRS lead | 13 | 73 h |
-| **Hamza Ahmed** | Blue Team - lab, logs, containment (CNC 411) + shared console | 12 | 76 h |
-| **Ganna Mokhtar** | AI/ML, Data & QA Lead + GRC support | 15 | 75 h |
+| **Omar Sameh** | Blue Team - detection, AI triage, response (CNC 411) + team SRS lead | 13 | 74 h |
+| **Hamza Ahmed** | Blue Team - lab, logs, containment (CNC 411) + shared console | 14 | 78 h |
+| **Ganna Mokhtar** | AI/ML, Data & QA Lead + GRC support | 15 | 77 h |
 | **Ahmed Mohammed** | GRC Lead (CNC 419) | 13 | 78 h |
 
 Red is a one-person subsystem, so Yassin's load is higher. To balance it, the Purple scenario runner (G-12) moved to Ganna, and the team SRS and Business Canvas (Gate 1) went to Omar. About 35 of Yassin's hours (Y-03 to Y-07) were already in progress or in review on 6 Dec.
@@ -49,7 +49,7 @@ Data flow: **GRC** publishes asset profiles → **Red** attacks by criticality a
 |---|---|---|---|---|---|
 | Yassin | Y-01, Y-02, Y-03, Y-04, Y-05, Y-16 | Y-01, Y-05, Y-06, Y-07, Y-09, Y-15 | Y-01, Y-07, Y-08, Y-09, Y-10, Y-11, Y-15 | Y-01, Y-11, Y-12, Y-13 | Y-01, Y-13, Y-14 |
 | Omar | O-01, O-02, O-11, O-12, O-13 | O-02, O-03, O-11, O-12 | O-02, O-03, O-04, O-05, O-06 | O-06, O-07, O-08, O-09, O-10 | O-10 |
-| Hamza | H-01, H-02, H-03, H-12 | H-03, H-04, H-05, H-06 | H-06, H-07, H-08, H-11 | H-07, H-09, H-10, H-11 | H-10 |
+| Hamza | H-01, H-02, H-03, H-12 | H-03, H-04, H-05, H-06, H-14 | H-06, H-07, H-08, H-11, H-14 | H-07, H-09, H-10, H-11, H-13 (stretch) | H-10, H-13 (stretch) |
 | Ganna | G-01, G-02, G-15 | G-03, G-06 | G-03, G-04, G-07, G-13, G-14 | G-05, G-08, G-09, G-10, G-12 | G-11 |
 | Ahmed | A-01, A-02, A-13 | A-02, A-03, A-04 | A-04, A-05, A-06, A-07 | A-06, A-08, A-09, A-10, A-11 | A-11, A-12 |
 
@@ -364,3 +364,24 @@ The SRS leaves four points open and no extra input from the instructor is expect
   3. **ISRM methods:** all five SRS methods behind one interface: ISO 27005 / NIST SP 800-30 and OCTAVE Allegro in full; CRAMM, MEHARI and EBIOS RM as lighter plug-ins (A-05). Reason: matches the SRS wording exactly.
   4. **SRS format:** one shared team SRS (`docs/srs/SRS.md`) with a clearly marked section per course. Reason: same shape as the instructor's SRS, and each course stays easy to grade.
 - **Consequences:** Y-01 no longer waits for instructor answers. Every feature row of the team SRS now has a draft design; five 1-hour review tasks (Y-16, O-13, H-12, G-15, A-13) make each owner check and own their rows by Sat 12 Dec, and O-11 drops from 6 h to 5 h. Planned hours: 393 h -> 397 h.
+
+### 10.6 Decision D-030 - Workflow tools (n8n): allowed, not adopted for now
+
+- **Date / author:** 2026-12-10, Yassin with the team (with AI assistance). **Status:** Accepted by the team leader.
+- **Context:** Dr. Hataba's announcement allows self-hosted workflow tools such as n8n as glue (webhooks, human approvals, alerts). It forbids using them in place of our own offensive verification, ML/XAI detection, RAG mapping and risk/BIA code. Every workflow JSON must be committed to GitHub and defended orally.
+- **Choice:** Do not use n8n in the P0/P1 plan. Our approval gate (O-05), SOAR drivers (H-07) and incident posting (O-06) stay plain REST in our own code (D-022). One optional stretch task, H-13 (Hamza), may add an n8n approval/alert flow after all P0 tasks are done.
+- **Reason:** n8n adds another container to the services host and workflow JSON that four more people must learn and defend, with no marks for it. The decision is easy to reverse.
+- **Rules if n8n is ever added:** it only carries messages and waits for a human; decisions, tier checks, the never-block list and the drivers stay in our code; it runs as a compose service; no cloud nodes; telemetry off; no secrets in the JSON; JSONs in `lab/n8n/`; every member who touches it can explain it.
+- **Consequences:** One stretch task (H-13, 4 h, P2, not counted in planned hours). No contract changes.
+
+### 10.7 Decision D-031 - EVE-NG scope and docker-compose reproducibility
+
+- **Date / author:** 2026-12-16, Yassin with the team (with AI assistance). **Status:** Accepted by the team leader.
+- **Context:** Dr. Hataba's notice says EVE-NG may be used only as the network and victim-endpoint lab for CNC 411 (firewalls, Windows AD, Linux VMs). All Red, Blue AI/SOAR, GRC services and application/LLM targets must run reproducibly from docker-compose.yml. Every SRS specification and every rubric deliverable is mandatory; cutting corners means severe grade penalties.
+- **Choice:**
+  1. **In EVE-NG only:** OPNsense + Suricata, FortiGate-VM, Windows AD DC, Ubuntu server, and Kali (optional, manual use).
+  2. **Everything else is a compose service** that starts from a clean clone with `docker compose --profile all up`: Red agent, every Blue stage as its own service (ingest, normalizer, detector, triage, approval gate, SOAR, incident poster), GRC API, console, Postgres, Fluent Bit, targets, mocks and the LLM.
+  3. **LLM:** compose gets an `llm` (Ollama) service and the shared LLM client reads `LLM_BASE_URL`. On our laptops we may point it at a native Ollama, because Omar's laptop cannot run Docker Desktop (it is the EVE host). We record this in an ADR.
+  4. **Attack scripts (O-02)** run from an `attack-runner` container on the services host, which reaches the lab through the host-only network. The Kali VM is optional.
+  5. **Proof:** the Gate 2 smoke test (G-13) also starts a clean clone, and CI validates `docker compose --profile all config`.
+- **Consequences:** New task H-14 (Hamza, P0, 2 h). G-13, G-14 and O-02 get +1 h each. Planned hours 397 h -> 402 h. No contract changes. If n8n (D-030) is ever added, it is a compose service too.

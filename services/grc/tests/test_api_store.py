@@ -66,3 +66,87 @@ def test_postgres_store_detects_duplicates_and_keeps_dead_letter():
     retry = {**envelope, "event_id": str(uuid.uuid4())}
     assert store.save_event(retry) is False  # same finding_id, new event_id
     store.save_dead_letter("/api/v1/findings", ["<root>: test"], "{not json")
+
+
+# ---------------------------------------------------------------- key setup checked at start (Omar, PR 71 review)
+
+@pytest.mark.unit
+@pytest.mark.parametrize("red,blue,message", [("", "", "set RED_API_KEY and BLUE_API_KEY"),
+                                              ("same", "same", "must differ")])
+def test_bad_key_setup_refuses_to_start(monkeypatch, red, blue, message):
+    monkeypatch.setenv("GRC_STORE", "memory")
+    monkeypatch.delenv("GRC_DATABASE_URL", raising=False)
+    monkeypatch.setenv("RED_API_KEY", red)
+    monkeypatch.setenv("BLUE_API_KEY", blue)
+    with pytest.raises(RuntimeError, match=message):
+        app_from_env()
+
+
+@pytest.mark.unit
+def test_one_key_missing_still_starts_with_a_warning(monkeypatch, caplog):
+    monkeypatch.setenv("GRC_STORE", "memory")
+    monkeypatch.delenv("GRC_DATABASE_URL", raising=False)
+    monkeypatch.setenv("BLUE_API_KEY", "")
+    app_from_env()
+    assert "BLUE_API_KEY is empty" in caplog.text
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not os.environ.get("GRC_DATABASE_URL"), reason="needs GRC_DATABASE_URL (Postgres, grc_svc)")
+def test_postgres_latest_incident_is_newest_by_event_time():
+    from grc.pg_store import PostgresStore
+
+    store = PostgresStore(os.environ["GRC_DATABASE_URL"])
+    store.create_tables()
+    incident_id = "INC-TEST-" + uuid.uuid4().hex[:8].upper()  # unique per test run
+    assert store.latest_incident(incident_id) is None
+    for event_time, status in [("2026-12-15T10:00:00.000Z", "open"), ("2026-12-15T12:00:00.000Z", "recovered"),
+                               ("2026-12-15T11:00:00.000Z", "contained")]:  # the last one is an older retry
+        envelope = example("envelope_incident")
+        envelope.update(event_id=str(uuid.uuid4()), event_type="incident.updated", event_time=event_time)
+        envelope["payload"].update(incident_id=incident_id, status=status)
+        assert store.save_event(envelope) is True
+    assert store.latest_incident(incident_id)["status"] == "recovered"
+
+
+@pytest.mark.unit
+def test_memory_store_lists_events_oldest_first():
+    store = MemoryStore()
+    first, second = example("envelope_finding"), example("envelope_incident")
+    store.save_event(first)
+    store.save_event(second)
+    store.save_event(first)                                  # a duplicate is not listed twice
+    assert [e["event_id"] for e in store.events()] == [first["event_id"], second["event_id"]]
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not os.environ.get("GRC_DATABASE_URL"), reason="needs GRC_DATABASE_URL (Postgres, grc_svc)")
+def test_postgres_store_lists_events_oldest_first():
+    """A-06 replays these on start; the order must be the order they arrived."""
+    from grc.pg_store import PostgresStore
+
+    store = PostgresStore(os.environ["GRC_DATABASE_URL"])
+    store.create_tables()
+    ids = []
+    for _ in range(2):
+        envelope = example("envelope_finding")
+        envelope["event_id"] = str(uuid.uuid4())
+        envelope["payload"]["finding_id"] = "FND-TEST-" + uuid.uuid4().hex[:8].upper()
+        assert store.save_event(envelope) is True
+        ids.append(envelope["event_id"])
+    listed = [e["event_id"] for e in store.events()]
+    assert ids[0] in listed and ids[1] in listed and listed.index(ids[0]) < listed.index(ids[1])
+
+
+@pytest.mark.unit
+def test_events_turns_a_failed_connection_into_store_unavailable(monkeypatch):
+    psycopg = pytest.importorskip("psycopg")
+    from grc.pg_store import PostgresStore
+    from grc.store import StoreUnavailable
+
+    def refuse(*args, **kwargs):
+        raise psycopg.OperationalError("connection refused")
+
+    monkeypatch.setattr(psycopg, "connect", refuse)
+    with pytest.raises(StoreUnavailable):
+        PostgresStore("postgresql://unused").events()

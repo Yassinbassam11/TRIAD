@@ -1,0 +1,14 @@
+# HorusMart incident response targets (A-08, after-action review). SYNTHETIC.
+#
+# GRC ESTIMATE (Ahmed, 2026-12-12): no project document or standard sets these numbers. They are our choice for
+# the lab, stricter for more critical assets, and the AAR shows them as "GRC target", never as a standard's value.
+# MTTD = first attack event -> detected; MTTC = detected -> containment verified (CONVENTIONS.md section 6).
+# MTTR is NOT set here: it is checked against the asset's rto_minutes (assets.yaml) and the restore time of any
+# SLA that covers the asset (data/horusmart/slas/).
+
+targets_version: 1
+tiers:
+  1: {mttd_minutes: 5, mttc_minutes: 15}
+  2: {mttd_minutes: 10, mttc_minutes: 30}
+  3: {mttd_minutes: 15, mttc_minutes: 60}
+  4: {mttd_minutes: 30, mttc_minutes: 120}
