@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — infra — OPNsense and LNX-APP01 built in EVE-NG (H-03)
+
+- Built on Omar's laptop: OPNsense 26.7.11p1 (rules, Suricata ET Open, Unbound query log, NTP from DC01, remote syslog) and LNX-APP01 (Ubuntu 24.04.5, `setup_lnx_app01.sh` verify passes, P3 PASS). Evidence: `docs/evidence/lab/H-03/2026-12-14_opnsense-lnx-app01_omar-laptop.md`.
+- `docs/lab/LAB_TOPOLOGY.md`: OPNsense RAM 2 → 3 GB (Suricata with all ET Open rules used 90 % of 2 GB); LAN rule order; Unbound added to remote logging; install notes.
+- `lab/windows/01_dc_prepare.ps1`: DC01 announces its clock as reliable (`LocalClockDispersion` 0, `w32tm /reliable:yes`); without it OPNsense's ntpd never syncs to DC01.
+
 ### 2026-12-12 — docs — Gate 2 smoke test (G-13)
 
 - `tests/integration/test_gate2_smoke.py` (marker `integration`): API-01 -> API-03 -> API-04 on the GRC API plus 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (built by Red's exporter from the contract example); runs in-process or against a live URL (`TRIAD_SMOKE_GRC_URL`). Evidence: `docs/evidence/int/2026-12-12_g13-gate2-smoke.md` (4/4 pass in-process and on the real grc-api in Docker; SARIF fresh accept seen in-process only; mock-grc accepts an unverified finding, known gap; Red and Blue not running yet).

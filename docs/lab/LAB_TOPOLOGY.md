@@ -22,12 +22,13 @@ EVE lab: `TRIAD-Blue` on Omar's laptop. EVE VM budget: 16 GB RAM.
 | Node | Image | vCPU / RAM | NICs | Address |
 |---|---|---|---|---|
 | DC01 | `winserver-2022` | 2 / 4 GB | e0 → lab-internal | 10.10.20.10 (built) |
-| OPNsense | `opnsense-26.7` | 1 / 2 GB | see section 3 | .1 on each segment |
-| LNX-APP01 | `linux-ubuntu-24.04.5` | 1 / 1.5 GB | e0 → lab-internal | 10.10.20.30 |
+| OPNsense | `opnsense-26.7` | 1 / 3 GB | see section 3 | .1 on each segment (built 14 Dec) |
+| LNX-APP01 | `linux-ubuntu-24.04.5` | 1 / 1.5 GB | e0 → lab-internal | 10.10.20.30 (built 14 Dec) |
 | Kali | `linux-kali-2026.3` | 2 / 2 GB | e0 → lab-attack, e1 → lab-internal | 10.10.30.50, 10.10.20.50 |
 | FortiGate | `fortinet-FGT-v7.4.14` | 1 / 2 GB (trial limit) | see section 5 (H-04) | mgmt 10.10.99.2 |
 
-Total about 11.5 GB of the 16 GB.
+Total about 12.5 GB of the 16 GB. OPNsense needs 3 GB, not 2 GB: with all ET Open rules loaded, Suricata
+took memory to 90 % of 2 GB (14 Dec); with 3 GB it settles at about 60-65 %.
 
 **Why Kali has a NIC on lab-internal:** ARP spoofing (network scenario, O-02) only works inside one layer-2
 segment, so Kali plays a compromised internal machine on e1. 10.10.20.50 is new in the IP plan; GRC's asset
@@ -47,13 +48,22 @@ Settings:
 
 1. **Firewall rules:** lab-attack → lab-internal and lab-dmz: allow (the scenarios need it). Every lab segment →
    10.10.99.10 ports 5514, 5515 (syslog) and 8090 (Fluent Bit agents): allow. Anything else to lab-mgmt: block.
-   No rule to the internet once WAN is unlinked.
+   No rule to the internet once WAN is unlinked. Aliases `collector` (10.10.99.10) and `collector_ports`
+   (5514, 5515, 8090) keep the rules short. LAN already has "Default allow LAN to any": the collector pass and the
+   lab-mgmt block must sit **above** it (first match wins). Check with `pfctl -sr | grep vtnet1` in the shell.
+   Log the scenario and block rules, not the collector rules (logging those would loop once logs are forwarded).
 2. **Suricata:** Services → Intrusion Detection: enabled, IDS mode (not IPS), interfaces LAN and OPT1, ET Open rules
    downloaded while WAN is linked, EVE JSON log on.
 3. **DNS logging:** Unbound with query logging on. DC01 forwards outside names to 10.10.20.1, so every lookup that
    leaves the domain (for example DNS tunnelling) is logged on OPNsense.
-4. **Time:** NTP server DC01 (10.10.20.10).
-5. **Remote logging:** System → Settings → Logging → Remote: 10.10.99.10 UDP 5514 (firewall + Suricata). Used from H-05.
+4. **Time:** NTP server DC01 (10.10.20.10), iburst. DC01 must announce itself as a reliable source
+   (`lab/windows/01_dc_prepare.ps1`), or ntpd shows it as "Not Considered".
+5. **Remote logging:** System → Settings → Logging → Remote: 10.10.99.10 UDP 5514,
+   applications `filter` (filterlog), `suricata` and `resolver` (unbound). Unbound is added so the
+   DNS query log reaches the pipeline (DNS tunnelling rule, O-03). Used from H-05.
+6. **Install notes (14 Dec):** choose UFS; the installer wants 3 GB RAM. After the install, move
+   `cdrom.iso` out of the image folder so the node boots from disk. EVE applies a link change only after the node
+   restarts: power OPNsense off, delete the WAN link, start it again.
 
 ## 4. LNX-APP01 (Ubuntu)
 
@@ -63,6 +73,11 @@ Settings:
    `sudo bash setup_lnx_app01.sh configure` (sets 10.10.20.30 on that one NIC).
 4. `sudo bash setup_lnx_app01.sh verify`: auditd rules loaded, time source DC01, `PASS: no internet`.
 5. Shut down and commit the disk (`EVE_IMAGES.md` §3).
+
+Notes (14 Dec): boot the standard kernel (not HWE). On NAT the VM gets a 192.168.253.x address, so `scp` works
+straight from Omar's laptop. `verify` shows `PASS: no internet` only after OPNsense's WAN is unlinked (until then the
+lab reaches the internet through OPNsense). Step 5 was not needed: the VM was installed in `TRIAD-Blue` itself.
+Do not run `do-release-upgrade`: the script accepts only 24.04.
 
 The Linux scenario's target settings (user and misconfiguration) come from O-02 (Omar); they are not in this script.
 
