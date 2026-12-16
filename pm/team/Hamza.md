@@ -462,6 +462,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 - [ ] Shared helper: retry with backoff, reject duplicate event_id, store invalid events in a dead-letter table.
 - [ ] Use the last cached asset profile if GRC is down (mark it 'stale').
 - [ ] Normalize timestamps to UTC and accept late/out-of-order events by event time.
+- [ ] Silence monitor: 60 s agent heartbeat; source_silent / source_resumed per host, one pipeline_silent when all go quiet (agreed with Omar: R-SILENT-01 / R-HEALTH-01).
 
 **Tools and knowledge.** —
 

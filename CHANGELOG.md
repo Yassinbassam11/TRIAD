@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-15 — feature — Alert source when a log source goes quiet (H-08, for Omar's R-SILENT-01 and R-HEALTH-01)
+
+- `services/blue/blue/normalize/silence.py`: per-host `source_silent` / `source_resumed` events, or one `pipeline_silent` / `pipeline_resumed` when everything goes quiet at once; source `other`, contract 1.0.0 unchanged. Runs in the normalizer loop; settings `SILENCE_*` in `.env`.
+- Windows and Linux Fluent Bit agents send a heartbeat every 60 s (`dummy` input, tag `other.<host>`); the normalizer counts and drops it.
+- 18 unit tests; live test with two real Fluent Bit agents: `docs/evidence/blue/2026-12-15_h08-source-silence_services-host.md`.
+
 ### 2026-12-11 — fix — Asset matching ignores loopback and shared addresses (H-06)
 
 - Since A-01 (PR 62) three web assets share `127.0.0.1` (ports 8080/8081/8082). The event has no port, so the IP lookup gave every 127.0.0.1 event AST-ASSIST-LLM (tier 3). Now loopback addresses and any address used by several profiles are left out of the IP lookup (logged once); hostname matching is unchanged. Found by Yassin in the PR 67 review.
