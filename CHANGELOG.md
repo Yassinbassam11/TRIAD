@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — docs — Gate 2 smoke test (G-13)
+
+- `tests/integration/test_gate2_smoke.py` (marker `integration`): API-01 -> API-03 -> API-04 on the GRC API plus 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (built by Red's exporter from the contract example); runs in-process or against a live URL (`TRIAD_SMOKE_GRC_URL`). Evidence: `docs/evidence/int/2026-12-12_g13-gate2-smoke.md` (4/4 pass in-process and on the real grc-api in Docker; SARIF fresh accept seen in-process only; mock-grc accepts an unverified finding, known gap; Red and Blue not running yet).
+
 ### 2026-12-12 — fix — mock-grc rejects non-verified findings (M01-04)
 
 - `tests/mocks/mock_grc.py`: `POST /api/v1/findings` answers 422 and dead-letters any finding whose `exploit_status` is not `verified` (envelope or bare payload), with the same reason text as the real GRC. Tests and the mock README updated.

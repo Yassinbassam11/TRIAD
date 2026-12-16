@@ -49,7 +49,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | P0 | ⬜ Not Started | W2 | 6 h | G-01 | — |
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | P0 | ⬜ Not Started | W3 | 8 h | G-03 | — |
 | [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | P0 | ⬜ Not Started | W3 | 5 h | A-05 | — |
-| [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | P0 | ⬜ Not Started | W3 | 3 h | G-02, A-02, H-14 | — |
+| [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | P0 | 🟨 In Review | W3 | 3 h | G-02, A-02, H-14 | — |
 | [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | P1 | ⬜ Not Started | W3 | 5 h | G-01 | — |
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | P0 | ⬜ Not Started | W4 | 6 h | G-04, O-03 | — |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | P1 | ⬜ Not Started | W4 | 4 h | A-04 | — |
@@ -363,14 +363,14 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | Yassin, Omar, Ahmed |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | QA |
 | Estimated effort | 3 h |
 | Depends on | [G-02](../TASKS.md#g-02), [A-02](../TASKS.md#a-02), [H-14](../TASKS.md#h-14) |
 | Requirements | GATE-2, ASM-04, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py. 4 of 4 pass in-process and on the real grc-api (memory store) in Docker: API-01 -> API-03 -> API-04, 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (fresh accept in-process; duplicate in Docker). mock-grc: unverified finding gets 202 (known gap). Red and Blue not running yet. |
 
 **Objective.** Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors
 

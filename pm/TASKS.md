@@ -93,7 +93,7 @@ Rules:
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 6 h | G-04, O-03 | — | — |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | A-04 | — | — |
 | [G-09](#g-09) | QA: end-to-end and fault-injection tests | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 6 h | G-12 | — | — |
-| [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | ⬜ Not Started | W3 | M3 | 3 h | G-02, A-02, H-14 | — | — |
+| [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | 🟨 In Review | W3 | M3 | 3 h | G-02, A-02, H-14 | — | docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/in |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | A-04, A-05 | — | — |
 | [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | G-12 | — | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | 🟦 In Progress | W3-W4 | M4 | 7 h | H-02, G-02 | — | — |
@@ -2402,14 +2402,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | Yassin, Omar, Ahmed |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | QA |
 | Estimated effort | 3 h |
 | Depends on | [G-02](#g-02), [A-02](#a-02), [H-14](#h-14) |
 | Requirements | GATE-2, ASM-04, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py. 4 of 4 pass in-process and on the real grc-api (memory store) in Docker: API-01 -> API-03 -> API-04, 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (fresh accept in-process; duplicate in Docker). mock-grc: unverified finding gets 202 (known gap). Red and Blue not running yet. |
 
 **Objective.** Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors
 
