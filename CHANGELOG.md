@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — fix — GRC API hardening after the reviews of PRs 64 and 65 (A-02)
+
+- Bad input is 422 + dead-letter, never a 500: malformed SARIF results, invalid UTF-8, the NUL character; a missing SARIF `step_index` stays missing (was 0). A non-ASCII `X-TRIAD-Key` is 401.
+- Database down: 503 with `Retry-After`, and `/healthz` is 503 too. GRC logs now reach the container log.
+- Keys are tied to endpoints: findings only with `RED_API_KEY`, incidents only with `BLUE_API_KEY` (403 otherwise). `GET /api/v1/assets/profile` stays open until the console sends a key.
+
 ### 2026-12-16 — fix — Red sender retries 503 as the contract rule requires (Y-13)
 
 - `services/red/red/report/sender.py`: a 503 reply is now sent again with the same `event_id`, after `Retry-After` seconds (capped at 30, 1 if missing or not a number). `retry_attempts` (3) is the total number of tries per target, shared with the existing retry on transport errors. 401, 403, 422 and 500 are not retried. The rule is written in CONTRACTS.md by PR 72.
