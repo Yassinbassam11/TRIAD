@@ -15,6 +15,24 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `console/pages/ciso.py` replaces the H-11 placeholder: tabs for assets and BIA, risk register, sign-off queue, after-action review, regulations and optimizer. Reads GRC over HTTP (`console/grc_client.py`); a tab whose endpoint is in an unmerged GRC PR says what it waits for. Proposals and sign-offs write the console audit entry first and call GRC only if that worked.
 - GRC `GET /internal/v1/bia?budget=low|medium|high` (`grc/api/bia.py`, console key only): the A-07 BIA rule checks, recommended resumption site and SLA audit findings per asset.
+
+### 2026-12-12 — feature — GRC reads DOCX regulations (A-03)
+
+- `grc/ingest/readers.py`: `read_docx()` (python-docx, D-013) keeps paragraphs and tables in order and takes page numbers from Word's page-break hints; zip bombs and non-Word zips are refused. `read_document()` picks PDF or DOCX from the file's first bytes; the upload endpoint now accepts both.
+
+### 2026-12-12 — feature — GRC regulation upload endpoint (A-03, SRS M08-02)
+
+- `POST /internal/v1/regulations` (PDF + code) reads and splits at once, then extracts quote-checked obligations in the background; `GET /internal/v1/regulations/{code}` returns status, obligations and rejected quotes. GRC-internal (console only, `GRC_API_KEY`), documented in `services/grc/README.md`. GRC now pins `openai` and `python-multipart`.
+- Review fixes: the key and size are checked before the body is read (411 without `Content-Length`); files are parsed in a worker thread; an unpacked DOCX is limited to 40 MB; GRC refuses to start when `GRC_API_KEY` equals the Red or Blue key; a database outage gives 503.
+
+### 2026-12-14 — feature — Live risk from Red findings and Blue incidents (A-06, SRS M10-03, M10-04)
+
+- `grc/risk/live.py`: a verified Red finding (or every verified step of a chain) sets the asset's inherent and residual likelihood to 5; Blue `residual_status` contained returns residual to the estimate, remediated to 1; other statuses change nothing and Blue never raises residual. TEAM ASSUMPTION (Ahmed), not from a standard. Every change names its event.
+- GRC applies the rules to each newly accepted finding or incident (duplicates change nothing) and replays the stored events on start, so values and history survive a restart. `events()` added to both stores.
+- `GET /internal/v1/risks` now gives estimate, inherent and residual scores; `GET /internal/v1/risks/history` lists the changes, newest first.
+- Review fix (Hamza, #100): the result no longer depends on which event reaches GRC first. Each risk keeps the time of Blue's last containment (`contained_at`) or remediation (`recovered_at`); a finding verified before that time (`verified_at`, else `event_time`) raises only inherent likelihood, not residual.
+- Review fixes: a Blue result older than the newest proof no longer lowers residual, however late it arrives. GRC now refuses an impossible or zone-less `date-time` with 422 (Red and Blue see this; their current payloads pass), and skips a stored event with a bad time on restart instead of failing to start.
+
 ### 2026-12-14 — infra — Step-by-step rebuild guide and fuller isolation check (H-09)
 
 - `docs/lab/LAB_SETUP.md` section 10: empty laptop to a running, checked stack, with the expected output of each step, the manual P3 check for lab VMs, the pre-exercise checklist and the problems we have hit. Section 4 now lists the Red allowlist exactly as `scope.py` has it.

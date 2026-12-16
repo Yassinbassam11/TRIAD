@@ -107,3 +107,46 @@ def test_postgres_latest_incident_is_newest_by_event_time():
         envelope["payload"].update(incident_id=incident_id, status=status)
         assert store.save_event(envelope) is True
     assert store.latest_incident(incident_id)["status"] == "recovered"
+
+
+@pytest.mark.unit
+def test_memory_store_lists_events_oldest_first():
+    store = MemoryStore()
+    first, second = example("envelope_finding"), example("envelope_incident")
+    store.save_event(first)
+    store.save_event(second)
+    store.save_event(first)                                  # a duplicate is not listed twice
+    assert [e["event_id"] for e in store.events()] == [first["event_id"], second["event_id"]]
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not os.environ.get("GRC_DATABASE_URL"), reason="needs GRC_DATABASE_URL (Postgres, grc_svc)")
+def test_postgres_store_lists_events_oldest_first():
+    """A-06 replays these on start; the order must be the order they arrived."""
+    from grc.pg_store import PostgresStore
+
+    store = PostgresStore(os.environ["GRC_DATABASE_URL"])
+    store.create_tables()
+    ids = []
+    for _ in range(2):
+        envelope = example("envelope_finding")
+        envelope["event_id"] = str(uuid.uuid4())
+        envelope["payload"]["finding_id"] = "FND-TEST-" + uuid.uuid4().hex[:8].upper()
+        assert store.save_event(envelope) is True
+        ids.append(envelope["event_id"])
+    listed = [e["event_id"] for e in store.events()]
+    assert ids[0] in listed and ids[1] in listed and listed.index(ids[0]) < listed.index(ids[1])
+
+
+@pytest.mark.unit
+def test_events_turns_a_failed_connection_into_store_unavailable(monkeypatch):
+    psycopg = pytest.importorskip("psycopg")
+    from grc.pg_store import PostgresStore
+    from grc.store import StoreUnavailable
+
+    def refuse(*args, **kwargs):
+        raise psycopg.OperationalError("connection refused")
+
+    monkeypatch.setattr(psycopg, "connect", refuse)
+    with pytest.raises(StoreUnavailable):
+        PostgresStore("postgresql://unused").events()
