@@ -80,7 +80,7 @@ class PostgresStore:
 
     def latest_incident(self, incident_id: str) -> dict | None:
         """Same rule as MemoryStore.latest_incident."""
-        with psycopg.connect(self.url) as conn:
+        with self._connect() as conn:
             row = conn.execute(LATEST_INCIDENT, (incident_id,)).fetchone()
         return row[0] if row else None
 
