@@ -57,7 +57,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-07](#h-07) | SOAR containment adapters with rollback | P0 | 🟦 In Progress | W3-W4 | 10 h | H-06 | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | 🟦 In Progress | W3 | 5 h | Y-02 | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | 🟦 In Progress | W3-W4 | 7 h | H-02, G-02 | — |
-| [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | ⬜ Not Started | W4 | 4 h | H-07 | — |
+| [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟦 In Progress | W4 | 4 h | H-07 | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | 🟦 In Progress | W4-W5 | 6 h | H-07 | — |
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | P2 | ⬜ Not Started | W4-W5 | 4 h | O-05, H-07 | — |
 
@@ -288,7 +288,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 6 h |
 | Depends on | [H-03](../TASKS.md#h-03) |
 | Requirements | 411-R1, 411-Q-A, M05-01, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #30 |
 | Completion evidence | — |
 
 **Objective.** Log collection with Fluent Bit (Windows, Linux, firewalls)
@@ -327,7 +327,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 10 h |
 | Depends on | [H-05](../TASKS.md#h-05), [Y-02](../TASKS.md#y-02) |
 | Requirements | 411-R1, 411-Q-A, 411-I1, M05-04, DEP-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #45 |
 | Completion evidence | — |
 
 **Objective.** Normalizer: one common schema + GRC asset enrichment
@@ -407,7 +407,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 10 h |
 | Depends on | [H-06](../TASKS.md#h-06) |
 | Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #36 |
 | Completion evidence | — |
 
 **Objective.** SOAR containment adapters with rollback
@@ -448,7 +448,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 5 h |
 | Depends on | [Y-02](../TASKS.md#y-02) |
 | Requirements | BONUS-3C, BONUS-8, 411-I3, E08-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #45 |
 | Completion evidence | — |
 
 **Objective.** Reliable delivery: retries, duplicates, bad events, GRC down
@@ -487,7 +487,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Estimated effort | 7 h |
 | Depends on | [H-02](../TASKS.md#h-02), [G-02](../TASKS.md#g-02) |
 | Requirements | M01-06, E04-01, E05-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #46 |
 | Completion evidence | — |
 
 **Objective.** Shared console: role workspaces, audited action log, Red Operator and Admin pages
@@ -522,14 +522,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INFRA |
 | Estimated effort | 4 h |
 | Depends on | [H-07](../TASKS.md#h-07) |
 | Requirements | 418-R5, 411-R5, 419-R5, 418-R4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt |
 
 **Objective.** Reproducible setup guide + isolation check
 

@@ -9,6 +9,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `console/pages/ciso.py` replaces the H-11 placeholder: tabs for assets and BIA, risk register, sign-off queue, after-action review, regulations and optimizer. Reads GRC over HTTP (`console/grc_client.py`); a tab whose endpoint is in an unmerged GRC PR says what it waits for. Proposals and sign-offs write the console audit entry first and call GRC only if that worked.
 - GRC `GET /internal/v1/bia?budget=low|medium|high` (`grc/api/bia.py`, console key only): the A-07 BIA rule checks, recommended resumption site and SLA audit findings per asset.
+### 2026-12-14 — infra — Step-by-step rebuild guide and fuller isolation check (H-09)
+
+- `docs/lab/LAB_SETUP.md` section 10: empty laptop to a running, checked stack, with the expected output of each step, the manual P3 check for lab VMs, the pre-exercise checklist and the problems we have hit. Section 4 now lists the Red allowlist exactly as `scope.py` has it.
+- `scripts/lab/make_env.py`: `.env` from `.env.example` with random passwords that match their `*_DATABASE_URL`, plus `RED_API_KEY` and `BLUE_API_KEY`; prints names only, never overwrites.
+- `scripts/preflight.py`: P4 (Red allowlist in `scope.py` equals the approved list, read as text) and P7 (NTP offset to `PREFLIGHT_NTP_SERVER` under 2 s); honours `COMPOSE_PROJECT_NAME`; first line gives UTC time and commit for evidence.
+- `pm/tasks/30_hamza_blue.yaml`: `pr` filled for H-05, H-06, H-07, H-08 and H-11.
 
 ### 2026-12-12 — feature — GRC after-action review from a Blue incident (A-08, SRS M12-04)
 
