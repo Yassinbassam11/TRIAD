@@ -136,3 +136,5 @@ run.
   decision is unchanged by this task.
 - Blue is still not wired in: `--send-to-blue` exists and is tested against a fake, but sending
   to a real Blue has not been tried.
+
+Update 2026-12-16: `sender.Reporter` now also retries a 503 (same `event_id`, `Retry-After` capped at 30 s, 3 tries in total); tested with a mock transport, not live.

@@ -1,12 +1,16 @@
 """Where GRC keeps accepted events and rejected ones (dead-letter).
 
-MemoryStore is used by the tests and on a laptop without Postgres. The Postgres store (A-02.5) will have the
-same three methods, so the API code does not change.
+MemoryStore is used by the tests and on a laptop without Postgres. PostgresStore (pg_store.py) has the same
+methods, so the API code does not change.
 """
 from __future__ import annotations
 
 # Event types that create a new object, and the payload field that names it.
 CREATE_EVENTS = {"finding.verified": "finding_id", "incident.opened": "incident_id"}
+
+
+class StoreUnavailable(RuntimeError):
+    """The database cannot be reached. The API answers 503, so the sender keeps the event and retries later."""
 
 
 def created_object_id(envelope: dict) -> str | None:
@@ -25,6 +29,9 @@ class MemoryStore:
 
     def create_tables(self) -> None:
         """Nothing to create in memory; here so both stores have the same methods."""
+
+    def ping(self) -> None:
+        """Memory is always reachable."""
 
     def save_event(self, envelope: dict) -> bool:
         """Store an accepted event. Return False for a duplicate (idempotency, CONTRACTS.md rule 4):
