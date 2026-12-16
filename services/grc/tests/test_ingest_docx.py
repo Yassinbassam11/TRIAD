@@ -105,3 +105,13 @@ def test_reader_is_chosen_by_content_not_by_name():
     assert [(n, text.strip()) for n, text in read_document(pdf.tobytes())] == [(1, "Article 1")]
     with pytest.raises(ReadError, match="not a PDF or DOCX file"):
         read_document(b"<html>Article 1</html>")
+
+
+@pytest.mark.unit
+def test_a_document_that_unpacks_to_41_mb_is_refused():
+    """The parser needs many times the unpacked size in memory, so the limit is well below that."""
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("word/document.xml", b" " * (41 * 1024 * 1024))
+    with pytest.raises(ReadError, match="unpacks to more than 40 MB"):
+        read_docx(data.getvalue())

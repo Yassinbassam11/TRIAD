@@ -17,7 +17,7 @@ import docx
 import pymupdf
 from docx.oxml.ns import qn
 
-MAX_UNZIPPED_BYTES = 100 * 1024 * 1024  # a small .docx that unzips to gigabytes (zip bomb) is refused
+MAX_UNZIPPED_BYTES = 40 * 1024 * 1024  # a small .docx that unzips to gigabytes (zip bomb) is refused
 
 
 class ReadError(ValueError):
@@ -73,7 +73,7 @@ def read_docx(data: bytes) -> list[tuple[int, str]]:
     if "word/document.xml" not in names:
         raise ReadError("not a Word document (no word/document.xml)")
     if unzipped > MAX_UNZIPPED_BYTES:
-        raise ReadError("the document unpacks to more than 100 MB")
+        raise ReadError(f"the document unpacks to more than {MAX_UNZIPPED_BYTES // (1024 * 1024)} MB")
     try:  # step 2: parse it
         body = docx.Document(io.BytesIO(data)).element.body
     except Exception as exc:  # noqa: BLE001 - any parser error means an unreadable file, never a 500
