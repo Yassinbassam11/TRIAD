@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — contract — envelope and payload exercise_run_id must match (contract-change, no schema change)
+
+- `grc/intake.py`: an envelope whose `exercise_run_id` differs from its payload's gets 422 + dead-letter (findings, SARIF and incidents). CONTRACTS.md section 3 states the rule.
+
 ### 2026-12-11 — contract — document X-TRIAD-Key and the 401 / 403 / 503 replies (contract-change, no field change)
 
 - `contracts/openapi.json`: `securitySchemes.TriadKey`; `POST /api/v1/findings` and `/incidents` list 401, 403, 503 (with `Retry-After`); the key is optional on `GET /api/v1/assets/profile`. CONTRACTS.md section 2: a bare incident means `incident.opened` only.
