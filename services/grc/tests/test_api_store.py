@@ -136,3 +136,17 @@ def test_postgres_store_lists_events_oldest_first():
         ids.append(envelope["event_id"])
     listed = [e["event_id"] for e in store.events()]
     assert ids[0] in listed and ids[1] in listed and listed.index(ids[0]) < listed.index(ids[1])
+
+
+@pytest.mark.unit
+def test_events_turns_a_failed_connection_into_store_unavailable(monkeypatch):
+    psycopg = pytest.importorskip("psycopg")
+    from grc.pg_store import PostgresStore
+    from grc.store import StoreUnavailable
+
+    def refuse(*args, **kwargs):
+        raise psycopg.OperationalError("connection refused")
+
+    monkeypatch.setattr(psycopg, "connect", refuse)
+    with pytest.raises(StoreUnavailable):
+        PostgresStore("postgresql://unused").events()
