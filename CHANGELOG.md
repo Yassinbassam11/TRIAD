@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — feature — GRC risk method chosen in config (A-05)
+
+- `grc/risk/engine.py`: `GRC_RISK_METHOD` (in `.env.example`, default `iso27005_nist80030`) picks the ISRM method; an unknown name is refused with the list of choices. `compare(asset_id)` scores one asset with every method.
+
 ### 2026-12-14 — feature — AI model governance register (A-09 part 1, SRS M08-04)
 
 - `data/grc/ai_register.yaml`: one entry per AI component (Red planner, Blue triage, GRC analyst, shared embeddings, ML anomaly detector, and HorusMart's customer chatbot): purpose, data minimization, autonomy, privilege limits, prompt-injection controls, output checks, GDPR / PDPL status and open issues. `grc/governance/ai_register.py` refuses an incomplete entry and reports drift when an LLM role or the embedding model in `.env.example` is not registered with the same model name.
