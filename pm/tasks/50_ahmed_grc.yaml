@@ -82,7 +82,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W2 Core engines 1
   milestone: M2
   week: W2
@@ -109,14 +109,14 @@
   acceptance:
   - Unseen regulation produces obligations with exact quotes.
   issue: ''
-  pr: ''
+  pr: '79'
   evidence: ''
 - id: A-04
   title: Cross-framework mapping, gaps and conflicts
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -157,14 +157,14 @@
   acceptance:
   - Mapping report for the unseen regulation incl. >= 1 gap and 1 flagged conflict.
   issue: ''
-  pr: ''
+  pr: '88, 89'
   evidence: ''
 - id: A-05
   title: 'ISRM engine: 5 pluggable methods + STRIDE / single points of failure'
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -200,7 +200,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -231,7 +231,7 @@
   acceptance:
   - Dashboard shows a risk change after a Red finding and after Blue containment.
   issue: ''
-  pr: ''
+  pr: '100, 101, 108'
   evidence: ''
 - id: A-07
   title: BIA validator, recovery strategy, SLA audit
@@ -275,7 +275,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -311,14 +311,14 @@
   acceptance:
   - Accept without sign-off is refused; an AAR is generated after an incident.
   issue: ''
-  pr: ''
+  pr: '86, 87'
   evidence: ''
 - id: A-09
   title: Policy hierarchy + AI model governance register
   owner: Ahmed
   support: []
   priority: P1
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -344,14 +344,14 @@
   acceptance:
   - Both outputs in the repo and the 419 report.
   issue: ''
-  pr: ''
+  pr: '90, 91'
   evidence: ''
 - id: A-10
   title: GRC dashboard (Streamlit)
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -384,7 +384,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M5
   week: W4-W5
@@ -415,14 +415,14 @@
   acceptance:
   - All members reviewed; PDF within page limit.
   issue: ''
-  pr: ''
+  pr: '103'
   evidence: ''
 - id: A-12
   title: Policy-to-Proof loop (stretch)
   owner: Ahmed
   support: []
   priority: P2
-  status: Not Started
+  status: In Progress
   phase: W5 Finish + defend
   milestone: M5
   week: W5
@@ -443,7 +443,7 @@
   acceptance:
   - One control shows test + evidence.
   issue: ''
-  pr: ''
+  pr: '107'
   evidence: ''
 - id: A-13
   title: Review and confirm my rows in the team SRS (Gate 1)

@@ -46,10 +46,21 @@ def test_wrong_key_is_refused(client):
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("key", ["test-red-key", "test-blue-key"])
-def test_red_and_blue_keys_are_both_accepted(client, key):
-    response = client.post(INCIDENTS, json=example("incident"), headers={"X-TRIAD-Key": key})
+@pytest.mark.parametrize("url,name,key", [(FINDINGS, "finding_single", "test-red-key"),
+                                          (INCIDENTS, "incident", "test-blue-key")])
+def test_each_caller_is_accepted_on_its_own_endpoint(client, url, name, key):
+    response = client.post(url, json=example(name), headers={"X-TRIAD-Key": key})
     assert response.status_code == 202
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("url,name,key,who", [(FINDINGS, "finding_single", "test-blue-key", "blue"),
+                                              (INCIDENTS, "incident", "test-red-key", "red")])
+def test_valid_key_on_the_other_endpoint_is_403(client, store, url, name, key, who):
+    response = client.post(url, json=example(name), headers={"X-TRIAD-Key": key})
+    assert response.status_code == 403
+    assert response.json()["detail"].startswith(f"this key belongs to {who}")
+    assert store.accepted == {} and store.dead_letter == []
 
 
 @pytest.mark.unit
@@ -60,11 +71,12 @@ def test_log_names_the_caller(client, caplog):
 
 
 @pytest.mark.unit
-def test_no_keys_configured_means_503_not_open(client, monkeypatch):
+def test_no_keys_configured_is_500_not_open(client, monkeypatch):
     monkeypatch.delenv("RED_API_KEY")
     monkeypatch.delenv("BLUE_API_KEY")
     response = client.post(FINDINGS, json=example("finding_single"), headers={"X-TRIAD-Key": ""})
-    assert response.status_code == 503
+    assert response.status_code == 500  # setup error: a sender must not retry it
+    assert "Retry-After" not in response.headers
 
 
 @pytest.mark.unit
