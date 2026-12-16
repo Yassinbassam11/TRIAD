@@ -40,7 +40,7 @@
   milestone: M3
   week: W1-W3
   module: BLUE
-  effort_h: 10
+  effort_h: 11
   deps:
   - H-03
   req:
@@ -56,6 +56,8 @@
   - 'Windows/AD: password spraying (T1110.003) -> Kerberoasting (T1558.003).'
   - 'Linux: cron/sudo privilege escalation (T1053 / T1548).'
   - Each script runs from Kali, only inside the lab, and logs start/end times.
+  - Package the attack scripts as an attack-runner container (compose profile lab) on the services host. It reaches the
+    lab through the host-only network. The Kali VM stays optional (D-031).
   tools: []
   learn: []
   deliverable: Each scenario runs 5+ times and leaves logs in the pipeline.
@@ -91,6 +93,7 @@
   - Severity = rule severity x asset criticality_tier from GRC.
   - Rules correlate network and host events for multi-stage patterns (spraying -> Kerberoasting; ARP spoof -> DNS
     tunnel).
+  - This stage runs as its own compose service with its own Dockerfile (D-031).
   tools: []
   learn: []
   deliverable: All three scenarios raise the right alerts; same rules on benign runs give few alerts.
@@ -126,6 +129,7 @@
   - Answer must cite event IDs; code rejects any ID that does not exist.
   - RAG over ATT&CK technique notes.
   - Add the GRC asset criticality and owner to the RAG context; output a short analyst incident brief (5-8 lines).
+  - This stage runs as its own compose service with its own Dockerfile (D-031).
   tools: []
   learn: []
   deliverable: Triage for each scenario cites only real event IDs (test with a fake ID).
@@ -164,6 +168,9 @@
   - 'Tiered autonomy (SRS M07-02): auto-contain only Tier 3/4 assets when confidence >= a set threshold and the
     action is low-impact; Tier 1/2 assets always wait for human approval with the explanation shown.'
   - Never-block list (DC, gateway, GRC server).
+  - This stage runs as its own compose service with its own Dockerfile (D-031).
+  - Decision logic, tier checks, the never-block list and the drivers stay in our code. A workflow tool such as n8n (D-030)
+    may only carry the approval request and the answer.
   tools: []
   learn: []
   deliverable: High-impact action waits for approval; a never-block asset is refused (test).
@@ -202,6 +209,7 @@
   - Group alerts into incidents using X-Exercise-Run-ID and time.
   - Compute MTTD, MTTC, MTTR.
   - POST the incident to GRC /api/v1/incidents.
+  - This stage runs as its own compose service with its own Dockerfile (D-031).
   tools: []
   learn: []
   deliverable: GRC receives an incident linked to the Red finding's run_id.
