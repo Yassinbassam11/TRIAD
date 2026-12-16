@@ -8,6 +8,8 @@ Some endpoints are in GRC pull requests that may not be deployed yet. A 404 with
 means the route does not exist in this GRC build; the page then says which task it is waiting for.
 """
 
+import re
+
 import httpx
 
 TREATMENTS = ("mitigate", "transfer", "avoid", "accept")
@@ -18,6 +20,25 @@ class GrcError(Exception):
         super().__init__(message)
         self.status = status
         self.missing_route = missing_route  # the endpoint is not in this GRC build yet
+
+
+ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
+
+
+def segment(value: str) -> str:
+    """A typed ID that will become part of a URL path. Refuses "/", "..", "?" and "#", so a text box can never
+    send the console's key to another GRC endpoint."""
+    if not ID.fullmatch(value):
+        raise GrcError(f"not a valid ID: {value[:40]!r} (letters, digits, '.', '_' and '-' only)")
+    return value
+
+
+def plain(text: object) -> str:
+    """Escape Markdown in text that people or other services wrote, so it shows as typed: no links, no images."""
+    return MARKDOWN.sub(r"\\\1", str(text))
+
+
+MARKDOWN = re.compile(r"([\\`*_{}\[\]()<>#+!|~$:.-])")
 
 
 class GrcClient:
@@ -55,20 +76,21 @@ class GrcClient:
         return self.call("GET", "/internal/v1/risks/treatments")
 
     def propose(self, risk_id: str, treatment: str, plan: str) -> dict:
-        return self.call("POST", f"/internal/v1/risks/{risk_id}/treatment", json={"treatment": treatment, "plan": plan})
+        return self.call("POST", f"/internal/v1/risks/{segment(risk_id)}/treatment",
+                         json={"treatment": treatment, "plan": plan})
 
     def signoff(self, risk_id: str, approve: bool, rationale: str) -> dict:
-        return self.call("POST", f"/internal/v1/risks/{risk_id}/treatment/signoff",
+        return self.call("POST", f"/internal/v1/risks/{segment(risk_id)}/treatment/signoff",
                          json={"decision": "approve" if approve else "reject", "rationale": rationale})
 
     def aar(self, incident_id: str) -> dict:
-        return self.call("GET", f"/internal/v1/incidents/{incident_id}/aar")
+        return self.call("GET", f"/internal/v1/incidents/{segment(incident_id)}/aar")
 
     def trace(self, run_id: str) -> dict:
-        return self.call("GET", f"/api/v1/trace/{run_id}")
+        return self.call("GET", f"/api/v1/trace/{segment(run_id)}")
 
     def regulation(self, code: str) -> dict:
-        return self.call("GET", f"/internal/v1/regulations/{code}")
+        return self.call("GET", f"/internal/v1/regulations/{segment(code)}")
 
 
 # ---- table rows (plain dicts for st.dataframe)

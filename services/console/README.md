@@ -71,6 +71,6 @@ An existing database (created before H-11) needs the script once:
 
 `console/pages/ciso.py`, one tab per executive step: Assets and BIA, Risk register, Sign-off queue,
 After-action review, Regulations, Optimizer. All data comes from GRC over HTTP (`console/grc_client.py`) with
-`GRC_API_KEY` plus `X-TRIAD-User` / `X-TRIAD-Role`; GRC applies the rules (CISO only, not your own proposal).
+`GRC_API_KEY` plus `X-TRIAD-User` / `X-TRIAD-Role`; GRC applies the rules (CISO only, not your own proposal). To sign, use two CISO users: `r.owner` proposes, `c.owner` signs (or the other way round).
 A tab whose GRC endpoint is not deployed yet says which task it waits for. Sign-off and proposals write the console
 audit entry first, then call GRC, which writes its own entry when it applies the change.

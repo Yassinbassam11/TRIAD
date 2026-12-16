@@ -17,10 +17,15 @@ from console.grc_client import (
     history_rows,
     link_rows,
     obligation_rows,
+    plain,
     queue,
     risk_rows,
+    segment,
     trace_rows,
 )
+from console.roles import USERS
+from fastapi.testclient import TestClient
+from grc.api.app import create_app
 from streamlit.testing.v1 import AppTest
 
 pytestmark = pytest.mark.unit
@@ -285,3 +290,50 @@ def test_page_says_when_the_trace_is_not_deployed(fake_grc):
     app = open_ciso_page()
     app.text_input(key="trace_run").input("EXR-20261215-001").run()
     assert any("waiting for the trace endpoint (BONUS-3D)" in i.value for i in app.info)
+
+
+# ---- review of #92 (Yassin)
+def test_two_cisos_so_a_proposal_can_be_signed(monkeypatch):
+    """One CISO could never sign anything he proposed: show the whole flow with the two synthetic users."""
+    monkeypatch.setenv("GRC_API_KEY", "console-key")
+    first, second = [user for user, role in USERS.items() if role == "ciso"][:2]
+    api = TestClient(create_app())
+
+    def headers(user: str) -> dict:
+        return {"X-TRIAD-Key": "console-key", "X-TRIAD-User": user, "X-TRIAD-Role": "ciso"}
+
+    url = "/internal/v1/risks/RSK-DC01-001/treatment"
+    proposal = {"treatment": "mitigate", "plan": "Rotate the service account keys."}
+    assert api.post(url, headers=headers(first), json=proposal).status_code == 201
+    decision = {"decision": "approve", "rationale": "Closes the roasting path."}
+    assert api.post(f"{url}/signoff", headers=headers(first), json=decision).status_code == 403
+    assert api.post(f"{url}/signoff", headers=headers(second), json=decision).status_code == 200
+
+
+@pytest.mark.parametrize("bad", ["../risks", "..", "a/b", "x?y=1", "x#y", "", " GDPR"])
+def test_typed_ids_cannot_change_the_url_path(bad):
+    asked = []
+    ciso = client(lambda request: asked.append(request.url) or httpx.Response(200, json={}))
+    for call in (ciso.aar, ciso.trace, ciso.regulation,
+                 lambda value: ciso.propose(value, "accept", "p"), lambda value: ciso.signoff(value, True, "r")):
+        with pytest.raises(GrcError, match="not a valid ID"):
+            call(bad)
+    assert asked == []                                                     # nothing was sent with the console key
+
+
+@pytest.mark.parametrize("good", ["INC-EXR-20261215-001-01", "EXR-20261215-001", "NIST-SP-800-53", "RSK-DC01-001"])
+def test_real_ids_are_accepted(good):
+    assert segment(good) == good
+
+
+def test_text_from_others_is_not_rendered_as_markdown():
+    shown = plain("![x](http://evil/p.png)")
+    assert "![x](" not in shown and shown.startswith(r"\!\[x\]\(")
+    assert plain("**bold** <b> $x$") == r"\*\*bold\*\* \<b\> \$x\$"
+
+
+def test_page_shows_a_users_plan_as_text(fake_grc, monkeypatch):
+    monkeypatch.setitem(PROPOSED, "plan", "![x](http://evil.example/p.png)")
+    app = open_ciso_page()
+    shown = next(m.value for m in app.markdown if "proposed by" in m.value)
+    assert "![x](" not in shown and r"\!\[x\]\(" in shown

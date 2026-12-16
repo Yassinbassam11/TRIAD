@@ -20,6 +20,7 @@ from console.grc_client import (
     history_rows,
     link_rows,
     obligation_rows,
+    plain,
     queue,
     risk_rows,
     trace_rows,
@@ -35,7 +36,7 @@ def show_error(error: GrcError, waiting_for: str) -> None:
     if error.missing_route:
         st.info(f"Not in this GRC build yet: waiting for {waiting_for}.")
     else:
-        st.warning(str(error))
+        st.warning(plain(error))
 
 
 assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, reg_tab, optimizer_tab = st.tabs(
@@ -88,7 +89,8 @@ with signoff_tab:
         st.subheader(f"Waiting for your signature ({len(groups['to_sign'])})")
         for t in groups["to_sign"]:
             with st.form(f"sign-{t['risk_id']}"):
-                st.markdown(f"**{t['risk_id']}**: {t['treatment']}, proposed by {t['proposed_by']}  \n{t['plan']}")
+                st.markdown(f"**{t['risk_id']}**: {t['treatment']}, proposed by {plain(t['proposed_by'])}  \n"
+                            f"{plain(t['plan'])}")
                 rationale = st.text_area("Rationale (written to the audit log)", key=f"why-{t['risk_id']}")
                 approve, reject = st.columns(2)
                 decision = ("approve" if approve.form_submit_button("Approve")
@@ -99,7 +101,7 @@ with signoff_tab:
                     grc.signoff(t["risk_id"], decision == "approve", rationale)
                     st.success(f"{t['risk_id']}: {decision}d.")
                 except GrcError as error:  # GRC's rules: CISO only, not your own proposal, rationale length
-                    st.error(str(error))
+                    st.error(plain(error))
 
         st.subheader(f"Propose a treatment ({len(groups['to_propose'])} assessed)")
         if groups["to_propose"]:
@@ -114,7 +116,7 @@ with signoff_tab:
                     grc.propose(risk_id, treatment, plan)
                     st.success(f"{risk_id}: {treatment} proposed. Another CISO / Risk Owner must sign it.")
                 except GrcError as error:
-                    st.error(str(error))
+                    st.error(plain(error))
 
         st.subheader(f"Decided ({len(groups['decided'])})")
         st.dataframe([{k: t[k] for k in ("risk_id", "treatment", "approval", "signed_by", "signed_at", "rationale")}
@@ -126,10 +128,10 @@ with aar_tab:
         try:
             aar = grc.aar(incident_id.strip())
             st.dataframe(aar_rows(aar), hide_index=True, width="stretch")
-            st.caption(f"{aar['asset_id']} (tier {aar['tier']}) · {aar['technique']} · {aar['status']}, "
+            st.caption(f"{plain(aar['asset_id'])} (tier {aar['tier']}) · {plain(aar['technique'])} · {aar['status']}, "
                        f"{aar['provenance']}: rules only, no model")
             for s in aar["suggestions"]:
-                st.markdown(f"- **{s['text']}**: {s['reason']}")
+                st.markdown(f"- **{plain(s['text'])}**: {plain(s['reason'])}")
         except GrcError as error:
             show_error(error, "the after-action review (#87)")
 
@@ -151,8 +153,8 @@ with reg_tab:
     if code:
         try:
             regulation = grc.regulation(code.strip())
-            st.markdown(f"**{regulation['code']}** · {regulation['filename']} · {regulation['status']}"
-                        + (f" ({regulation['reason']})" if regulation.get("reason") else ""))
+            st.markdown(f"**{plain(regulation['code'])}** · {plain(regulation['filename'])} · {regulation['status']}"
+                        + (f" ({plain(regulation['reason'])})" if regulation.get("reason") else ""))
             st.dataframe(obligation_rows(regulation), hide_index=True, width="stretch")
             if regulation.get("rejected"):
                 st.caption(f"{len(regulation['rejected'])} model quotes refused: not found word for word in the law.")
