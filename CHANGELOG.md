@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — feature — GRC standards knowledge base and retrieval (G-06)
+
+- `data/standards/nist_800_30.yaml`: 15 tasks and 12 concepts from NIST SP 800-30 Rev. 1.
+- `grc/kb/`: local embedding index (numpy files in `data/index/`, not committed) and `retrieve()` over 335 clauses; GDPR clauses cleaned of leftover HTML and headings.
+- Default embedding model is `qwen3-embedding:0.6b` (1024 dimensions). This differs from D-006 (`nomic-embed-text`): a follow-up proposal is in `grc/kb/README.md`, Yassin must approve.
+- Question sets: 14 (used to choose the model; 12 in the top 5) and 6 held out (6 in the top 5, 3 at rank 1). Small sets, indicative only.
+- Limit: `retrieve()` does not work in the GRC container yet (the Dockerfile copies only `data/horusmart`).
+
 ### 2026-12-12 — feature — GRC after-action review from a Blue incident (A-08, SRS M12-04)
 
 - `grc/aar.py`: timeline from Blue's timestamps; MTTD/MTTC against GRC targets per tier (`data/horusmart/response_targets.yaml`, GRC estimate, not a standard), MTTR against the asset's RTO and any covering SLA; met / missed / not yet; fixed-rule policy-update suggestions with their reason; status draft. The console reads it at `GET /internal/v1/incidents/{incident_id}/aar` (`GRC_API_KEY` only; Red/Blue keys get 403), built from the newest stored incident update by `event_time`.

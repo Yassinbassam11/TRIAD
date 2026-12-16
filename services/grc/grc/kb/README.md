@@ -123,9 +123,23 @@ G-06 asks that retrieval returns the right clause for 10 test questions. Measure
 | `nomic-embed-text`, prefix | 10/14 | 9/10 | 1/4 | 0.524 |
 
 With the default model two questions fail: Q04 (GDPR Art. 28(3) at rank 19) and Q05 (NIST AC-2 at rank 9).
-The set is small (one question moves an overall score by 0.07), and it has now been used to choose the model, so it
-is no longer an unseen test: **the final score needs new questions.** Full results, including accepted extra answers,
-recall@1 and recall@10: `docs/evidence/grc/kb_retrieval_comparison.md` (`services/grc/tests/kb_compare.py`).
+The set is small (one question moves an overall score by 0.07), and it has been used to choose the model, so it is
+not an unseen test. Full results, including accepted extra answers, recall@1 and recall@10:
+`docs/evidence/grc/kb_retrieval_comparison.md` (`services/grc/tests/kb_compare.py`).
+
+### Held-out questions (6)
+
+6 new questions (3 English, 3 Arabic), not used to choose the model, run once. Default model, primary clause only:
+
+| Questions | recall@1 | recall@5 | recall@10 | MRR |
+|---|---|---|---|---|
+| all (6) | 0.50 (3/6) | 1.00 (6/6) | 1.00 (6/6) | 0.708 |
+| English (3) | 1.00 (3/3) | 1.00 (3/3) | 1.00 (3/3) | 1.000 |
+| Arabic (3) | 0.00 (0/3) | 1.00 (3/3) | 1.00 (3/3) | 0.417 |
+
+No Arabic question had the right clause at rank 1, so **callers should read `k=10` results**, not only the first
+(the default is `k=5`). Six questions only give an indication, and one of them (N02) is probably easy. Details and
+the nomic numbers: `docs/evidence/grc/kb_retrieval_heldout.md` (questions in `tests/kb_questions_heldout.yaml`).
 
 ## D-006 follow-up (proposal, Yassin must approve)
 
