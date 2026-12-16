@@ -59,36 +59,36 @@
 ## Overall
 
 **Overall completion (P0+P1, effort-weighted, Completed only): █████░░░░░░░░░░░░░░░ 27%**  
-Completed effort: 109 h of 397 h.
+Completed effort: 109 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 74 | 24 | 9 | 1 | 0 | 40 |
+| 76 | 24 | 11 | 2 | 0 | 39 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 73 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 75 h | 11 h | █░░░░░░░░░ 15% | 15 | 2 | 0 | 0 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 76 h | 10 h | █░░░░░░░░░ 13% | 12 | 3 | 7 | 0 | 0 | 0 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 0 | 1 | 0 | 3 h |
+| [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 77 h | 11 h | █░░░░░░░░░ 14% | 15 | 2 | 0 | 1 | 0 | 0 h |
+| [Hamza Ahmed](team/Hamza.md) | 78 h | 10 h | █░░░░░░░░░ 13% | 14 | 3 | 8 | 0 | 0 | 4 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 1 | 1 | 0 | 3 h |
 
-> Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 79 h).
+> Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
 
 ## Progress per module
 
 | Module | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
 | PM | 5 | 6 h | 0 h | ░░░░░░░░░░ 0% |
-| INFRA | 5 | 31 h | 9 h | ███░░░░░░░ 29% |
+| INFRA | 6 | 33 h | 9 h | ███░░░░░░░ 27% |
 | INTEGRATION | 5 | 20 h | 10 h | █████░░░░░ 50% |
 | RED | 10 | 69 h | 69 h | ██████████ 100% |
-| BLUE | 9 | 70 h | 0 h | ░░░░░░░░░░ 0% |
+| BLUE | 9 | 71 h | 0 h | ░░░░░░░░░░ 0% |
 | GRC | 11 | 73 h | 10 h | █░░░░░░░░░ 14% |
-| AI-ML | 5 | 30 h | 7 h | ██░░░░░░░░ 23% |
-| QA | 4 | 18 h | 0 h | ░░░░░░░░░░ 0% |
+| AI-ML | 5 | 31 h | 7 h | ██░░░░░░░░ 23% |
+| QA | 4 | 19 h | 0 h | ░░░░░░░░░░ 0% |
 | UI | 4 | 21 h | 0 h | ░░░░░░░░░░ 0% |
 | DOCS | 13 | 59 h | 4 h | █░░░░░░░░░ 7% |
 
@@ -99,17 +99,17 @@ Completed effort: 109 h of 397 h.
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
 | M1 — Foundations ready (end W1) | 10 | 39 h | 39 h | ██████████ 100% |
 | M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 22 h | ███░░░░░░░ 29% |
-| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 18 | 135 h | 42 h | ███░░░░░░░ 31% |
-| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 94 h | 6 h | █░░░░░░░░░ 6% |
+| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 42 h | ███░░░░░░░ 30% |
+| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 6 h | █░░░░░░░░░ 6% |
 | M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 0 h | ░░░░░░░░░░ 0% |
 
 ## Progress per phase
 
 | Phase | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
-| W1 Foundations | 23 | 96 h | 51 h | █████░░░░░ 53% |
-| W2 Core engines 1 | 12 | 99 h | 35 h | ████░░░░░░ 35% |
-| W3 Core engines 2 | 16 | 100 h | 23 h | ██░░░░░░░░ 23% |
+| W1 Foundations | 23 | 97 h | 51 h | █████░░░░░ 53% |
+| W2 Core engines 1 | 13 | 101 h | 35 h | ███░░░░░░░ 35% |
+| W3 Core engines 2 | 16 | 102 h | 23 h | ██░░░░░░░░ 23% |
 | W4 Integration + evaluation | 17 | 93 h | 0 h | ░░░░░░░░░░ 0% |
 | W5 Finish + defend | 3 | 9 h | 0 h | ░░░░░░░░░░ 0% |
 
@@ -124,25 +124,27 @@ Completed effort: 109 h of 397 h.
 | A-02 GRC API: asset profile, findings, incidents | Ahmed | 🟨 In Review | W1-W2 | O-06 (Omar), G-13 (Ganna) |
 | O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | ⬜ Not Started | W1-W3 | G-03 (Ganna) |
 | H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | 🟦 In Progress | W1-W2 | O-02 (Omar) |
-| G-15 Review and confirm my rows in the team SRS (Gate 1) | Ganna | ⬜ Not Started | W1 | O-11 (Omar) |
+| G-15 Review and confirm my rows in the team SRS (Gate 1) | Ganna | 🟨 In Review | W1 | O-11 (Omar) |
 | H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | 🟦 In Progress | W2-W3 | O-03 (Omar), G-03 (Ganna) |
 | O-03 Detection rules mapped to ATT&CK, severity weighted by  | Omar | ⬜ Not Started | W2-W3 | G-05 (Ganna) |
+| H-14 Compose completeness and EVE-NG scope (D-031) | Hamza | ⬜ Not Started | W2-W3 | G-13 (Ganna) |
 | G-06 GRC: standards knowledge base + RAG retrieval (licence- | Ganna | ⬜ Not Started | W2 | A-04 (Ahmed) |
 | A-04 Cross-framework mapping, gaps and conflicts | Ahmed | ⬜ Not Started | W2-W3 | G-08 (Ganna) |
 | O-06 Incident manager: correlate Red run, MTTD/MTTC/MTTR, se | Omar | ⬜ Not Started | W3-W4 | G-12 (Ganna), A-06 (Ahmed) |
+| O-05 Explanation object + human approval gate | Omar | ⬜ Not Started | W3 | H-13 (Hamza) |
 | H-07 SOAR containment adapters with rollback | Hamza | 🟦 In Progress | W3-W4 | O-07 (Omar) |
 | A-05 ISRM engine: 5 pluggable methods + STRIDE / single poin | Ahmed | ⬜ Not Started | W3 | G-07 (Ganna) |
 | A-06 Live risk updates from Red findings and Blue incidents | Ahmed | ⬜ Not Started | W3-W4 | G-12 (Ganna) |
 | O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
 | G-12 Purple Team scenario runner: one command GRC -> Red ->  | Ganna | ⬜ Not Started | W4 | T-03 (Yassin) |
-| A-11 CNC 419 report, video, README (lead, with Ganna) | Ahmed | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
+| A-11 CNC 419 report, video, README (lead, with Ganna) | Ahmed | 🟦 In Progress | W4-W5 | Y-14 (Yassin) |
 
 ## ▶️ Ready to start now (all dependencies Completed, not started yet)
 
-- [ ] **G-15** Review and confirm my rows in the team SRS (Gate 1) — Ganna (P0, W1)
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
 - [ ] **G-06** GRC: standards knowledge base + RAG retrieval (licence-safe) — Ganna (P0, W2)
+- [ ] **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza (P0, W2-W3)
 - [ ] **A-05** ISRM engine: 5 pluggable methods + STRIDE / single points of failure — Ahmed (P0, W3)
 - [ ] **G-14** LLM metering, token budgets and fallback in the shared client (FinOps) — Ganna (P1, W3)
 - [ ] **Y-13** CNC 418 report (8-10 p), video (3-5 min), README — Yassin (P0, W4-W5)
@@ -153,12 +155,15 @@ Completed effort: 109 h of 397 h.
 - 🟦 **O-11** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions — Omar — In Progress
 - 🟦 **O-12** Business Model Canvas (one page) with AI FinOps costs for Gate 1 — Omar — In Progress
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
+- 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Hamza — In Progress
 - 🟦 **H-05** Log collection with Fluent Bit (Windows, Linux, firewalls) — Hamza — In Progress
 - 🟦 **H-06** Normalizer: one common schema + GRC asset enrichment — Hamza — In Progress
 - 🟦 **H-07** SOAR containment adapters with rollback — Hamza — In Progress
 - 🟦 **H-08** Reliable delivery: retries, duplicates, bad events, GRC down — Hamza — In Progress
 - 🟦 **H-10** CNC 411 report and video sections (lab, logs, SOAR) — Hamza — In Progress
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
+- 🟨 **G-15** Review and confirm my rows in the team SRS (Gate 1) — Ganna — In Review
 - 🟨 **A-02** GRC API: asset profile, findings, incidents — Ahmed — In Review
+- 🟦 **A-11** CNC 419 report, video, README (lead, with Ganna) — Ahmed — In Progress
 
 <!-- AUTO:END -->

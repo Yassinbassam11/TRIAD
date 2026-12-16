@@ -10,6 +10,34 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `docs/blue/REPORT_411_HAMZA.md`: architecture and lab, §4-A log schema and artifacts, §4-C containment, for Omar's report (O-10). Each claim points to code or evidence; status markers per part; unmeasured numbers left as `TODO(result)`.
 - `docs/blue/DEMO_411_HAMZA.md`: video parts A (0:00–0:40, topology and logs) and B (2:40–3:40, containment and safety) with what to show and say.
 
+### 2026-12-14 — docs — CNC 419 report outline and live demo script (A-11)
+
+- `docs/grc/REPORT_419.md`: the report skeleton with every CNC 419 handout label, its answer, code and status (merged / open PR / missing with reason), the results and screenshots still needed, and open questions (no BIA violation in the real register; optimizer owner; conflict without PDPL).
+- `docs/grc/DEMO_419.md`: 5–7 min executive walkthrough built only from what the code does, event-sending commands, inject answers, and what must merge before a rehearsal.
+- Update 2026-12-15: outline adds the trace (BONUS-3D, #104/#105), Policy-to-Proof (A-12, #107), compliance drift (#101), D-026 (#108) and both review fixes; demo adds the Trace tab and two injects (incident before finding, AAR of an open incident).
+
+### 2026-12-14 — docs — FortiGate placement and setup steps (H-04)
+
+- `docs/lab/LAB_TOPOLOGY.md` section 5: FortiGate-VM as a virtual wire between Kali (e0) and lab-attack, so attack traffic passes FortiGate and OPNsense with no IP changes; trial activation once on `setup-nat`; mgmt 10.10.99.2, hostname `fortigate`, syslog to 10.10.99.10:5515, REST API user for the SOAR quarantine driver (token only in `.env`). Items still to confirm on the device are listed there.
+
+### 2026-12-15 — decision — D-026 proposed: live risk rules (A-06)
+
+- `docs/DECISIONS.md` D-026 (Proposed): the A-06 rules as built in PR #100 (fixed likelihood values, Blue lowers residual only, ordered by when things happened), the options against the ARCHITECTURE.md §8.1 draft, and a follow-up option to require the A-12 proof before "remediated" lowers residual risk. §8.1 now points to D-026; its table is unchanged.
+- D-027 (word-for-word quote check, no similarity), D-028 (stored events are the record, replayed on start) and D-029 (console-only endpoints under `/internal/v1/`, outside the frozen contract), all Proposed: decisions already in the GRC code, written down for review (GATE-3 decision records).
+
+### 2026-12-12 — docs — Ganna's SRS rows confirmed (G-15)
+
+- `docs/srs/SRS.md`: *Draft* removed from M01-02, M01-04, M06-02, M06-05, M08-01, M09-02, M11-02, E02-01, E05-01, E06-01, E07-01, E08-01; each row has a "Differs from the draft" line. DEP-02 and OQ-01 are now *Confirmed*. Review status table updated.
+- `pm/tasks/40_ganna_ai_qa_grc.yaml`: G-15 In Review.
+
+### 2026-12-16 — decision — EVE-NG scope and docker-compose reproducibility (D-031)
+
+- Dr. Hataba's notice limits EVE-NG to the CNC 411 network and victim machines; everything else must run from docker-compose.yml. New task H-14 (Hamza); G-13, G-14 and O-02 get +1 h; Blue stages become separate compose services; LLM_BASE_URL and an llm service; attack-runner container. Planned hours 397 h -> 402 h.
+
+### 2026-12-10 — decision — Workflow tools such as n8n: allowed as glue, not adopted for now (D-030)
+
+- Dr. Hataba allows self-hosted n8n only as integration glue; core engines must be our own code. One optional stretch task, H-13 (Hamza). Planned hours unchanged.
+
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
 - `services/red/scripts/export_chain_to_grc.py`: runs the Y-11 chain against crAPI through the proxy, builds the finding with `finding_json.build_chain_finding()`, and sends it to GRC with `sender.Reporter`. Reads `GRC_BASE_URL` and `RED_API_KEY` from the environment (or the repo's `.env`); stops with a clear message, before any network call, if `RED_API_KEY` is empty. Prints only `run_id`, `finding_id`, the step count and GRC's accepted/duplicate reply; never a key. Uses `RunController.finding_id_for(chain.CHAIN_ID)`, so re-running the script with the same `--run-id` is a duplicate in GRC, not a second finding.
@@ -330,6 +358,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ## Template
 
 ```markdown
+
 ### YYYY-MM-DD — <type> — <short title>
 - What changed and why (task IDs, decision IDs, PR links).
 ```
