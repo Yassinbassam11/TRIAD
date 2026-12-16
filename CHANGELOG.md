@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — feature — LLM token budgets and timeout fallback (G-14, part 2)
+
+- Token budget per `run_id` and role (`LLM_BUDGET_*`, unlimited by default), checked before each attempt; `BudgetExceeded` (an `LLMError`) is raised and recorded.
+- On timeout: one retry, then the role's fallback model (`LLM_FALLBACK_*`, `llama3.2:3b` for triage only), then `LLMTimeoutError`. Before, a timeout was tried 3 times.
+- Calls to local model hosts no longer go through `HTTP_PROXY`/`HTTPS_PROXY` (D-005).
+
 ### 2026-12-16 — feature — LLM call metering and local-host check (G-14, part 1)
 
 - `triad_common/llm_usage.py` + `llm.py`: one record per LLM attempt (module, role, model, run_id, unit, latency, outcome, token counts; `estimated` when the server sends none), never prompt, answer or error text. Callers label work with `llm_context(run_id, unit)`; file path in `LLM_USAGE_LOG`.
