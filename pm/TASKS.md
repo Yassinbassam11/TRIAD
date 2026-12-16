@@ -75,7 +75,7 @@ Rules:
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | Y-06, H-07 | — | — |
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | Ahmed | — | P0 | ✅ Completed | W1 | M1 | 5 h | — | — | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-02, A-01 | — | — |
-| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | ⬜ Not Started | W2 | M2 | 8 h | A-02 | — | — |
+| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | 🟦 In Progress | W2 | M2 | 8 h | A-02 | — | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | Ahmed | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | A-03, G-06 | — | — |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | Ahmed | — | P0 | 🟦 In Progress | W3 | M3 | 11 h | A-01 | — | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | Ahmed | — | P0 | ⬜ Not Started | W3-W4 | M4 | 5 h | A-05, Y-10, O-06 | — | — |
@@ -1705,13 +1705,13 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | GRC |
 | Estimated effort | 8 h |
 | Depends on | [A-02](#a-02) |
 | Requirements | 419-P1, 419-V1, 419-C4, M08-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 79 |
 | Completion evidence | — |
 
 **Objective.** Regulation upload: clauses -> obligations (LLM) with quote check

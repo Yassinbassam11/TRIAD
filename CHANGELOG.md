@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — feature — GRC regulation reading, clauses and quote-checked obligations (A-03, SRS M08-02)
+
+- `grc/ingest/`: PDF reader (PyMuPDF, D-013), clause splitter keeping article and pages (running headers removed; paragraph fallback when a document has no headings), and LLM obligation extraction kept only when the quote is in the source word for word. Evidence: GDPR (seen) and NIST SP 800-53 r5 (unseen) in `docs/evidence/grc/`.
+
 ### 2026-12-14 — feature — GRC control catalog for cross-framework mapping (A-04 step 1, SRS M09-01)
 
 - `data/horusmart/controls.yaml`: 27 synthetic HorusMart controls (GRC estimate), each with the ISO 27001, NIST SP 800-53, PCI DSS and GDPR clause IDs it meets (IDs only, D-015; no PDPL or ISO 42001 yet). `grc/mapping/controls.py` refuses a catalog with a bad ID, unknown asset or framework, or a clause that does not exist.
