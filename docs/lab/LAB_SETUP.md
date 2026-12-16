@@ -32,7 +32,7 @@ Rule: nobody adds or buys hardware. Docker Desktop must not run on the EVE host 
 | Hamza's laptop | Compose: Postgres + pgvector, GRC and Blue services, Fluent Bit, Streamlit |
 | Ganna's laptop | Ollama for GRC and ML work |
 
-Integrated demo: laptops connect through an isolated switch or an offline hotspot (no uplink). Run preflight (H-09) on each host.
+Integrated demo: laptops connect through an isolated switch or an offline hotspot (no uplink). Run preflight (H-09) on each host. The EVE lab reaches the services host over one Ethernet cable that extends lab-mgmt (10.10.99.0/24): [LAB_LINK.md](LAB_LINK.md). A Wi-Fi hotspot cannot carry the EVE side (VMware bridging over Wi-Fi drops the extra MAC addresses).
 
 ### 3.1 Services host base stack (H-02)
 
@@ -140,7 +140,7 @@ rules; keep both in sync.
 |---|---|---|
 | OPNsense filterlog + Suricata | syslog UDP/TCP | 5514 |
 | FortiGate | syslog | 5515 |
-| Cisco ASA | syslog | 5516 |
+| Cisco ASA (simulated: no device yet, D-008) | syslog | 5516 |
 | Fluent Bit agents → blue-api | HTTP(S) `/ingest/raw` | 8090 |
 
 Configs, tag rules and install steps: [lab/collectors/README.md](../../lab/collectors/README.md). Every request carries
@@ -164,3 +164,15 @@ automated yet (P4 is covered by Y-03's scope tests).
 | P6 | Platform ports not on 0.0.0.0 | `docker compose ps` shows 127.0.0.1 bindings |
 | P7 | Clock skew between hosts < 2 s | compare `date -u` / NTP offset |
 | P8 | `.env` not tracked by git | `git ls-files .env` empty |
+
+## 9. What runs where (D-031)
+
+| In EVE-NG | In docker-compose |
+|---|---|
+| OPNsense + Suricata | red-api |
+| FortiGate-VM | blue stages (each its own service) |
+| Windows AD DC + Sysmon | grc-api, console |
+| Ubuntu + auditd | postgres, fluent-bit |
+| Kali (optional) | targets, mocks, llm, attack-runner |
+
+Kali is optional and for manual use only.

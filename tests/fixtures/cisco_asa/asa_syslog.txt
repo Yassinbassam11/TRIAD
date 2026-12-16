@@ -1,0 +1,13 @@
+<166>Dec 14 2026 19:20:01 ASA-LAB : %ASA-6-302013: Built inbound TCP connection 4711 for outside:10.10.30.50/51234 (10.10.30.50/51234) to inside:10.10.10.20/80 (10.10.10.20/80)
+<166>Dec 14 2026 19:20:02 ASA-LAB : %ASA-6-302015: Built outbound UDP connection 4712 for outside:10.10.30.1/53 (10.10.30.1/53) to inside:10.10.20.10/60000 (10.10.20.10/60000)
+<164>Dec 14 2026 19:20:03 ASA-LAB : %ASA-4-106023: Deny tcp src outside:10.10.30.50/40000 dst inside:10.10.20.10/445 by access-group "OUTSIDE_IN" [0x0, 0x0]
+<164>Dec 14 2026 19:20:03 ASA-LAB : %ASA-4-106023: Deny icmp src outside:10.10.30.50 dst inside:10.10.20.10 (type 8, code 0) by access-group "OUTSIDE_IN" [0x0, 0x0]
+<162>Dec 14 2026 19:20:04 ASA-LAB : %ASA-2-106001: Inbound TCP connection denied from 10.10.30.50/40001 to 10.10.10.20/22 flags SYN  on interface outside
+<166>Dec 14 2026 19:20:05 ASA-LAB : %ASA-6-106100: access-list OUTSIDE_IN permitted tcp outside/10.10.30.50(40002) -> inside/10.10.10.20(443) hit-cnt 1 first hit [0x1a2b3c4d, 0x0]
+<166>Dec 14 2026 19:20:05 ASA-LAB : %ASA-6-106100: access-list OUTSIDE_IN denied udp outside/10.10.30.50(40003) -> inside/10.10.20.10(161) hit-cnt 1 first hit [0x1a2b3c4d, 0x0]
+<166>2026-12-14T19:20:06Z ASA-LAB : %ASA-6-605004: Login denied from 10.10.30.50/40004 to outside:10.10.30.2/ssh for user "admin"
+<165>2026-12-14T19:20:07Z ASA-LAB : %ASA-6-605005: Login permitted from 10.10.99.10/40005 to inside:10.10.10.1/https for user "triad-soar"
+<166>Dec 14 2026 19:20:08 ASA-LAB : %ASA-6-113015: AAA user authentication Rejected : reason = Invalid password : local database : user = jdoe : user IP = 10.10.30.50
+<164>Dec 14 2026 19:20:09 ASA-LAB : %ASA-4-733100: [ Scanning] drop rate-1 exceeded. Current burst rate is 12 per second, max configured rate is 10; Current average rate is 9 per second, max configured rate is 5; Cumulative total count is 5400
+<166>%ASA-6-302013: Built inbound TCP connection 4713 for outside:10.10.30.50/51235 (10.10.30.50/51235) to inside:10.10.10.20/80 (10.10.10.20/80)
+<166>Dec 14 2026 19:20:10 ASA-LAB : %ASA-6-302014: Teardown TCP connection 4711 for outside:10.10.30.50/51234 to inside:10.10.10.20/80 duration 0:00:09 bytes 1234 TCP FINs

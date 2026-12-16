@@ -43,6 +43,10 @@ def check_event(body: object, event_types: list[str], payload_schema: str) -> tu
             errors.append(f"event_type: must be one of {event_types} on this endpoint")
         if not errors:
             errors = [f"payload/{e}" for e in validate(body["payload"], payload_schema)]
+        outer, inner = body.get("exercise_run_id"), body.get("payload", {}).get("exercise_run_id")
+        if not errors and outer is not None and outer != inner:
+            # One event belongs to one exercise run: a mismatch would file it under the wrong run in the trace.
+            errors = [f"exercise_run_id: envelope has '{outer}' but payload has '{inner}'; they must be equal"]
         envelope = body
     else:
         errors = validate(body, payload_schema)

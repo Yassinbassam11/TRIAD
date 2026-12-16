@@ -6,6 +6,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+import yaml
 from blue.normalize.enrich import AssetEnricher, fetch_profiles, profile_address
 from blue.normalize.worker import process
 from jsonschema import Draft202012Validator
@@ -137,3 +138,27 @@ def test_grc_outage_is_not_reported_as_a_wrong_key(caplog):
         assert enricher.enrich({"host_id": "DC01"})["stale_context"] is True
     assert "GRC asset profiles unavailable" in caplog.text
     assert "X-TRIAD-Key" not in caplog.text
+
+REGISTER = yaml.safe_load((ROOT / "data/horusmart/assets.yaml").read_text(encoding="utf-8"))["assets"]
+
+
+@pytest.mark.parametrize("event, asset", [
+    ({"host_id": "kali", "dst_ip": "127.0.0.1"}, None),                  # was AST-ASSIST-LLM (tier 3)
+    ({"host_id": "ws01", "src_ip": "127.0.0.1"}, None),                  # loopback on a host not in the register
+    ({"host_id": "proxy", "dst_ip": "127.0.0.1"}, "AST-WAF-PROXY"),      # hostname still matches first
+    ({"host_id": "juice-shop", "src_ip": "127.0.0.1"}, "AST-SHOP-WEB"),
+    ({"host_id": "kali", "dst_ip": "10.10.20.10"}, "AST-DC01"),          # real lab addresses still match
+])
+def test_loopback_never_picks_an_asset_by_ip(event, asset):
+    enriched = AssetEnricher(lambda: {"profiles": REGISTER}, lambda: BEFORE_EXPIRY).enrich(event)
+    assert enriched.get("asset_id") == asset
+
+
+def test_an_address_shared_by_two_profiles_is_not_matched(caplog):
+    profiles = [{"asset_id": "AST-A", "hostname": "a", "ip_or_url": "http://10.10.10.20:8080", "criticality_tier": 1},
+                {"asset_id": "AST-B", "hostname": "b", "ip_or_url": "http://10.10.10.20:8081", "criticality_tier": 3},
+                {"asset_id": "AST-C", "hostname": "c", "ip_or_url": "10.10.20.30", "criticality_tier": 2}]
+    enricher = AssetEnricher(lambda: {"profiles": profiles}, lambda: BEFORE_EXPIRY)
+    assert enricher.enrich({"host_id": "x", "dst_ip": "10.10.10.20"}).get("asset_id") is None
+    assert enricher.enrich({"host_id": "x", "dst_ip": "10.10.20.30"})["asset_id"] == "AST-C"
+    assert "10.10.10.20 is used by AST-A, AST-B" in caplog.text
