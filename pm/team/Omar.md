@@ -42,12 +42,12 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 73 h** · Completed: 3 h · Progress: ░░░░░░░░░░ 4% · P2 stretch: 0 h
+**Planned effort (P0+P1): 74 h** · Completed: 3 h · Progress: ░░░░░░░░░░ 4% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [O-01](#o-01) | Blue side of the contracts + incident format | P0 | ✅ Completed | W1 | 2 h | — | — |
-| [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | ⬜ Not Started | W1-W3 | 10 h | H-03 | — |
+| [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | ⬜ Not Started | W1-W3 | 11 h | H-03 | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | 🟦 In Progress | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | 🟦 In Progress | W1-W2 | 3 h | — | — |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
@@ -66,18 +66,20 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 |---|---|---|---|---|---|
 | G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | 🟨 In Review |
 | H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | 🟦 In Progress |
+| H-13 | n8n approval and alert flow (stretch, D-030) | Hamza | W4-W5 | review / help | ⬜ Not Started |
 
 ### ⚠️ Teammates waiting for my work
 
 - **O-02** → blocks G-03 (Ganna)
 - **O-03** → blocks G-05 (Ganna)
 - **O-06** → blocks G-12 (Ganna), A-06 (Ahmed)
+- **O-05** → blocks H-13 (Hamza)
 - **O-10** → blocks Y-14 (Yassin)
 
 ### What I am waiting for (dependencies owned by others)
 
 - O-02 needs **H-03** (Hamza, In Progress)
-- O-11 needs **G-15** (Ganna, Not Started)
+- O-11 needs **G-15** (Ganna, In Review)
 - O-03 needs **H-06** (Hamza, In Progress)
 - O-06 needs **A-02** (Ahmed, In Review)
 - O-07 needs **H-07** (Hamza, In Progress)
@@ -132,7 +134,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Status | ⬜ Not Started |
 | Phase / Milestone / Week | W1 Foundations / M3 / W1-W3 |
 | Module | BLUE |
-| Estimated effort | 10 h |
+| Estimated effort | 11 h |
 | Depends on | [H-03](../TASKS.md#h-03) |
 | Requirements | 411-R4, 411-Q-D, 411-V1, M06-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
@@ -150,6 +152,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 - [ ] Windows/AD: password spraying (T1110.003) -> Kerberoasting (T1558.003).
 - [ ] Linux: cron/sudo privilege escalation (T1053 / T1548).
 - [ ] Each script runs from Kali, only inside the lab, and logs start/end times.
+- [ ] Package the attack scripts as an attack-runner container (compose profile lab) on the services host. It reaches the lab through the host-only network. The Kali VM stays optional (D-031).
 
 **Tools and knowledge.** —
 
@@ -307,6 +310,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 - [ ] Each rule has an ATT&CK ID.
 - [ ] Severity = rule severity x asset criticality_tier from GRC.
 - [ ] Rules correlate network and host events for multi-stage patterns (spraying -> Kerberoasting; ARP spoof -> DNS tunnel).
+- [ ] This stage runs as its own compose service with its own Dockerfile (D-031).
 
 **Tools and knowledge.** —
 
@@ -346,6 +350,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 - [ ] Answer must cite event IDs; code rejects any ID that does not exist.
 - [ ] RAG over ATT&CK technique notes.
 - [ ] Add the GRC asset criticality and owner to the RAG context; output a short analyst incident brief (5-8 lines).
+- [ ] This stage runs as its own compose service with its own Dockerfile (D-031).
 
 **Tools and knowledge.** —
 
@@ -384,6 +389,8 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 - [ ] Every detection carries: rule/ML reason, top features (from Ganna's SHAP), evidence events.
 - [ ] Tiered autonomy (SRS M07-02): auto-contain only Tier 3/4 assets when confidence >= a set threshold and the action is low-impact; Tier 1/2 assets always wait for human approval with the explanation shown.
 - [ ] Never-block list (DC, gateway, GRC server).
+- [ ] This stage runs as its own compose service with its own Dockerfile (D-031).
+- [ ] Decision logic, tier checks, the never-block list and the drivers stay in our code. A workflow tool such as n8n (D-030) may only carry the approval request and the answer.
 
 **Tools and knowledge.** —
 
@@ -424,6 +431,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 - [ ] Group alerts into incidents using X-Exercise-Run-ID and time.
 - [ ] Compute MTTD, MTTC, MTTR.
 - [ ] POST the incident to GRC /api/v1/incidents.
+- [ ] This stage runs as its own compose service with its own Dockerfile (D-031).
 
 **Tools and knowledge.** —
 

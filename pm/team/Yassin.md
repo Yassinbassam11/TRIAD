@@ -81,7 +81,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 - T-03 needs **G-12** (Ganna, Not Started)
 - Y-14 needs **O-10** (Omar, Not Started)
-- Y-14 needs **A-11** (Ahmed, Not Started)
+- Y-14 needs **A-11** (Ahmed, In Progress)
 
 ## Task details
 

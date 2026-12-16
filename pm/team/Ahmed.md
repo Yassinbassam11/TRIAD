@@ -53,7 +53,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | ⬜ Not Started | W4 | 6 h | A-05 | — |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | P1 | ⬜ Not Started | W4 | 4 h | A-03 | — |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | P0 | ⬜ Not Started | W4 | 5 h | A-04, A-05 | — |
-| [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | P0 | ⬜ Not Started | W4-W5 | 10 h | A-08 | — |
+| [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | P0 | 🟦 In Progress | W4-W5 | 10 h | A-08 | — |
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | P2 | ⬜ Not Started | W5 | 3 h | A-06 | — |
 
 ### Tasks where I support someone else
@@ -522,13 +522,13 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 10 h |
 | Depends on | [A-08](../TASKS.md#a-08) |
 | Requirements | 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 103 |
 | Completion evidence | — |
 
 **Objective.** CNC 419 report, video, README (lead, with Ganna)
