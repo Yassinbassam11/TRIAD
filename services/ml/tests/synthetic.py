@@ -29,3 +29,14 @@ def mixed_events() -> list[dict]:
         event(70, "sudo_command", src_ip=None, host="LNX-APP01", user="user2"),
         event(71, "process_start", src_ip=None, host="LNX-APP01"),
     ]
+
+
+def run_row(number: int, kind: str = "attack", **changes) -> dict:
+    """One line of runs.jsonl: a 5-minute run that starts 10 * number minutes after 10:00:00."""
+    attack = kind == "attack"
+    minute = 10 * number
+    return {"run_id": f"EXR-20260101-R{number:03d}", "kind": kind, "scenario": "ad", "variant": False,
+            "start_utc": f"2026-01-01T{10 + minute // 60}:{minute % 60:02d}:00Z",
+            "end_utc": f"2026-01-01T{10 + minute // 60}:{minute % 60 + 5:02d}:00Z",
+            "attacker_ips": ["10.10.30.50"] if attack else [], "target_hosts": ["DC01"] if attack else [],
+            "status": "completed", **changes}

@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — ML dataset part 3: split, build and datasheet (G-03)
+
+- `python -m ml.build_dataset` writes train and test CSV files (features and labels apart) and `stats.json`; `ml/split.py` splits by run, per scenario, seed 42, variants always in test. `runs.jsonl` stages are now checked objects, and `.jsonl.gz` input is accepted.
+- `data/DATASHEET_blue_windows.md` is a template: no real data and no real numbers yet.
+
 ### 2026-12-16 — feature — ML dataset part 2: features and DEP-02 guard (G-03, SRS M06-02)
 
 - `ml/features.py`: 19 fixed features per window (authentication, DNS, lateral movement, host activity). Feature code reads only a few copied fields, never labels, run ID, attack stage, raw log or source IP; `check_matrix` refuses any other column. Run ID, entity and label go in a separate table.

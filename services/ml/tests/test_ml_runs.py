@@ -26,7 +26,7 @@ def test_completed_runs_are_loaded_oldest_first_and_aborted_runs_skipped(tmp_pat
     runs = load(tmp_path,
                 row(2, "11:00:00", "11:05:00", kind="benign", attacker_ips=[], target_hosts=[]),
                 row(3, "12:00:00", "12:05:00", status="aborted"),
-                row(1, stages=["spray"]))
+                row(1, stages=[]))
     assert [run.run_id for run in runs] == ["EXR-20260101-RUN1", "EXR-20260101-RUN2"]
     assert runs[0].target_hosts == {"dc01"}
 
