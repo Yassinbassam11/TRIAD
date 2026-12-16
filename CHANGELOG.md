@@ -9,10 +9,125 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `grc/risk/engine.py`: `GRC_RISK_METHOD` (in `.env.example`, default `iso27005_nist80030`) picks the ISRM method; an unknown name is refused with the list of choices. `compare(asset_id)` scores one asset with every method.
 
+### 2026-12-14 — feature — AI model governance register (A-09 part 1, SRS M08-04)
+
+- `data/grc/ai_register.yaml`: one entry per AI component (Red planner, Blue triage, GRC analyst, shared embeddings, ML anomaly detector, and HorusMart's customer chatbot): purpose, data minimization, autonomy, privilege limits, prompt-injection controls, output checks, GDPR / PDPL status and open issues. `grc/governance/ai_register.py` refuses an incomplete entry and reports drift when an LLM role or the embedding model in `.env.example` is not registered with the same model name.
+
+### 2026-12-12 — feature — GRC regulation reading, clauses and quote-checked obligations (A-03, SRS M08-02)
+
+- `grc/ingest/`: PDF reader (PyMuPDF, D-013), clause splitter keeping article and pages (running headers removed; paragraph fallback when a document has no headings), and LLM obligation extraction kept only when the quote is in the source word for word. Evidence: GDPR (seen) and NIST SP 800-53 r5 (unseen) in `docs/evidence/grc/`.
+
+### 2026-12-14 — feature — GRC control catalog for cross-framework mapping (A-04 step 1, SRS M09-01)
+
+- `data/horusmart/controls.yaml`: 27 synthetic HorusMart controls (GRC estimate), each with the ISO 27001, NIST SP 800-53, PCI DSS and GDPR clause IDs it meets (IDs only, D-015; no PDPL or ISO 42001 yet). `grc/mapping/controls.py` refuses a catalog with a bad ID, unknown asset or framework, or a clause that does not exist.
+- `grc/mapping/links.py` (step 2): many-to-many obligation -> control links typed equivalent / overlapping / partially overlapping, or an obligation marked framework-specific. Each needs a rationale and a word-for-word quote (3+ words) from both sides; a broken proposal is kept in `rejected` with its reason.
+
+### 2026-12-11 — feature — GRC single points of failure and STRIDE proposals (A-05, SRS M10-02)
+
+- `grc/risk/spof.py`: deterministic SPOFs from the register's `dependencies` (failure flows to everything that needs an asset), ranked by most critical tier hit, then reach; cycles and unknown assets are errors.
+- `grc/risk/stride.py`: the local LLM proposes up to 6 STRIDE threats per asset (JSON schema, contract STRIDE names, data class `lab`); the code sets the asset and status, and only a named human review accepts or rejects.
+
 ### 2026-12-11 — feature — GRC risk engine part 1: scenarios, plug-in interface, ISO 27005 / NIST 800-30 and OCTAVE Allegro (A-05)
 
 - `data/horusmart/risks.yaml`: 8 synthetic risk scenarios (one per asset), likelihood and impact 0-5 in the five OCTAVE impact areas (CNC 419 Lec. 3 scales); `grc/risk/scenarios.py` checks them.
 - `grc/risk/methods/`: one `RiskScore` shape (score, scale, level, steps, source) and `METHODS` by name; `iso27005_nist80030` (likelihood x worst impact, slide 17 matrix) and `octave_allegro` (sum of area priority x Low/Moderate/High).
+
+### 2026-12-14 — infra — OPNsense and LNX-APP01 built in EVE-NG (H-03)
+
+- Built on Omar's laptop: OPNsense 26.7.11p1 (rules, Suricata ET Open, Unbound query log, NTP from DC01, remote syslog) and LNX-APP01 (Ubuntu 24.04.5, `setup_lnx_app01.sh` verify passes, P3 PASS). Evidence: `docs/evidence/lab/H-03/2026-12-14_opnsense-lnx-app01_omar-laptop.md`.
+- `docs/lab/LAB_TOPOLOGY.md`: OPNsense RAM 2 → 3 GB (Suricata with all ET Open rules used 90 % of 2 GB); LAN rule order; Unbound added to remote logging; install notes.
+- `lab/windows/01_dc_prepare.ps1`: DC01 announces its clock as reliable (`LocalClockDispersion` 0, `w32tm /reliable:yes`); without it OPNsense's ntpd never syncs to DC01.
+
+### 2026-12-12 — docs — Gate 2 smoke test (G-13)
+
+- `tests/integration/test_gate2_smoke.py` (marker `integration`): API-01 -> API-03 -> API-04 on the GRC API plus 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (built by Red's exporter from the contract example); runs in-process or against a live URL (`TRIAD_SMOKE_GRC_URL`). Evidence: `docs/evidence/int/2026-12-12_g13-gate2-smoke.md` (4/4 pass in-process and on the real grc-api in Docker; SARIF fresh accept seen in-process only; mock-grc accepts an unverified finding, known gap; Red and Blue not running yet).
+
+### 2026-12-12 — fix — mock-grc rejects non-verified findings (M01-04)
+
+- `tests/mocks/mock_grc.py`: `POST /api/v1/findings` answers 422 and dead-letters any finding whose `exploit_status` is not `verified` (envelope or bare payload), with the same reason text as the real GRC. Tests and the mock README updated.
+
+### 2026-12-14 — infra — Plan for the EVE lab ↔ services host link (H-03, H-05; issue #95 point 4)
+
+- `docs/lab/LAB_LINK.md`: one Ethernet cable extends lab-mgmt (EVE Cloud1 / pnet1 bridged to Omar's wired NIC) to the services host at 10.10.99.10, so lab logs reach the Compose Blue stack and SOAR reaches the lab devices, as Dr. Hataba's 14 Dec notice requires (EVE = network + victims only). Steps on both laptops, the OPNsense OPT3 rules SOAR needs, a link test L1-L8, and the open question of attack ingress (waits for #95).
+- `lab/services-host/lab_link.ps1`: `-Check` (read-only), `-Apply`, `-Remove` for the services host address, routes to the lab segments via OPNsense and collector firewall rules on the wired adapter only.
+
+### 2026-12-14 — feature — Cisco ASA syslog parser, simulated (H-04, H-06; D-008, SRS M05-01)
+
+- `services/blue/blue/normalize/cisco.py`: Cisco ASA / FTD syslog -> normalized_event (source `cisco_asa`). ACL denies and permits (106001, 106023, 106100), built connections with the right direction (302013/302015), management and AAA logins (605004, 605005, 113015), threat detection (733100); any other message keeps its ID only.
+- Aggregator listens on 5516 UDP/TCP (tag `cisco_asa.syslog`, already planned in LAB_SETUP §7); `send_test_events.py` sends two ASA lines.
+- No Cisco device in the lab, so the parser is tested on sample lines written in the formats of Cisco's message guide (`tests/fixtures/cisco_asa/`) and is reported as **simulated**.
+
+### 2026-12-15 — feature — Alert source when a log source goes quiet (H-08, for Omar's R-SILENT-01 and R-HEALTH-01)
+
+- `services/blue/blue/normalize/silence.py`: per-host `source_silent` / `source_resumed` events, or one `pipeline_silent` / `pipeline_resumed` when everything goes quiet at once; source `other`, contract 1.0.0 unchanged. Runs in the normalizer loop; settings `SILENCE_*` in `.env`.
+- Windows and Linux Fluent Bit agents send a heartbeat every 60 s (`dummy` input, tag `other.<host>`); the normalizer counts and drops it.
+- 18 unit tests; live test with two real Fluent Bit agents: `docs/evidence/blue/2026-12-15_h08-source-silence_services-host.md`.
+
+### 2026-12-11 — fix — Asset matching ignores loopback and shared addresses (H-06)
+
+- Since A-01 (PR 62) three web assets share `127.0.0.1` (ports 8080/8081/8082). The event has no port, so the IP lookup gave every 127.0.0.1 event AST-ASSIST-LLM (tier 3). Now loopback addresses and any address used by several profiles are left out of the IP lookup (logged once); hostname matching is unchanged. Found by Yassin in the PR 67 review.
+
+### 2026-12-16 — contract — Batch 2 merged by team-lead override, Blue confirmation pending (D-032)
+
+- PRs #71, #72, #76 and #73 were merged by the team lead (Yassin, Red owner); Ahmed (GRC) wrote them. Omar approved earlier commits of #71 and #72; the newest commits, and #76 and #73, had no Blue review.
+- Red side: unit tests passed, the export script got `accepted` then `duplicate` against the merged GRC (crAPI attack faked), and the sender retries on 503 (PR #112).
+- Blue to confirm or object: the retry rule and bare incident = `incident.opened` only (#72); matching run IDs (#76); LNX-APP01 Tier 3, eligible for auto-block (#73); GRC refusing to start on empty or equal keys (#71). See `docs/DECISIONS.md` D-032.
+
+### 2026-12-11 — contract — example LNX-APP01 matches the register: Tier 3 (contract-change, example only)
+
+- `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 tier and BIA values copied from `data/horusmart/assets.yaml` (Tier 3, agreed with Omar). New contract test `test_example_profile_matches_register`, so the mock GRC and the real API cannot drift apart again.
+
+### 2026-12-11 — contract — envelope and payload exercise_run_id must match (contract-change, no schema change)
+
+- `grc/intake.py`: an envelope whose `exercise_run_id` differs from its payload's gets 422 + dead-letter (findings, SARIF and incidents). CONTRACTS.md section 3 states the rule.
+
+### 2026-12-11 — contract — document X-TRIAD-Key and the 401 / 403 / 503 replies (contract-change, no field change)
+
+- `contracts/openapi.json`: `securitySchemes.TriadKey`; `POST /api/v1/findings` and `/incidents` list 401, 403, 503 (with `Retry-After`); the key is optional on `GET /api/v1/assets/profile`. CONTRACTS.md section 2: a bare incident means `incident.opened` only.
+
+### 2026-12-11 — fix — GRC API hardening after the reviews of PRs 64 and 65 (A-02)
+
+- Bad input is 422 + dead-letter, never a 500: malformed SARIF results, invalid UTF-8, the NUL character; a missing SARIF `step_index` stays missing (was 0). A non-ASCII `X-TRIAD-Key` is 401.
+- Database down: 503 with `Retry-After`, and `/healthz` is 503 too. GRC logs now reach the container log.
+- Keys are tied to endpoints: findings only with `RED_API_KEY`, incidents only with `BLUE_API_KEY` (403 otherwise). `GET /api/v1/assets/profile` stays open until the console sends a key.
+
+### 2026-12-16 — fix — Red sender retries 503 as the contract rule requires (Y-13)
+
+- `services/red/red/report/sender.py`: a 503 reply is now sent again with the same `event_id`, after `Retry-After` seconds (capped at 30, 1 if missing or not a number). `retry_attempts` (3) is the total number of tries per target, shared with the existing retry on transport errors. 401, 403, 422 and 500 are not retried. The rule is written in CONTRACTS.md by PR 72.
+- `test_export_chain_to_grc.py`: the fake proof had no requests, so the real GRC would have answered 422. It now has one, and the test validates the built finding against `finding.schema.json`.
+
+### 2026-12-15 — docs — CNC 411 report and video sections, first draft (H-10)
+
+- `docs/blue/REPORT_411_HAMZA.md`: architecture and lab, §4-A log schema and artifacts, §4-C containment, for Omar's report (O-10). Each claim points to code or evidence; status markers per part; unmeasured numbers left as `TODO(result)`.
+- `docs/blue/DEMO_411_HAMZA.md`: video parts A (0:00–0:40, topology and logs) and B (2:40–3:40, containment and safety) with what to show and say.
+
+### 2026-12-14 — docs — CNC 419 report outline and live demo script (A-11)
+
+- `docs/grc/REPORT_419.md`: the report skeleton with every CNC 419 handout label, its answer, code and status (merged / open PR / missing with reason), the results and screenshots still needed, and open questions (no BIA violation in the real register; optimizer owner; conflict without PDPL).
+- `docs/grc/DEMO_419.md`: 5–7 min executive walkthrough built only from what the code does, event-sending commands, inject answers, and what must merge before a rehearsal.
+- Update 2026-12-15: outline adds the trace (BONUS-3D, #104/#105), Policy-to-Proof (A-12, #107), compliance drift (#101), D-026 (#108) and both review fixes; demo adds the Trace tab and two injects (incident before finding, AAR of an open incident).
+
+### 2026-12-14 — docs — FortiGate placement and setup steps (H-04)
+
+- `docs/lab/LAB_TOPOLOGY.md` section 5: FortiGate-VM as a virtual wire between Kali (e0) and lab-attack, so attack traffic passes FortiGate and OPNsense with no IP changes; trial activation once on `setup-nat`; mgmt 10.10.99.2, hostname `fortigate`, syslog to 10.10.99.10:5515, REST API user for the SOAR quarantine driver (token only in `.env`). Items still to confirm on the device are listed there.
+
+### 2026-12-15 — decision — D-026 proposed: live risk rules (A-06)
+
+- `docs/DECISIONS.md` D-026 (Proposed): the A-06 rules as built in PR #100 (fixed likelihood values, Blue lowers residual only, ordered by when things happened), the options against the ARCHITECTURE.md §8.1 draft, and a follow-up option to require the A-12 proof before "remediated" lowers residual risk. §8.1 now points to D-026; its table is unchanged.
+- D-027 (word-for-word quote check, no similarity), D-028 (stored events are the record, replayed on start) and D-029 (console-only endpoints under `/internal/v1/`, outside the frozen contract), all Proposed: decisions already in the GRC code, written down for review (GATE-3 decision records).
+
+### 2026-12-12 — docs — Ganna's SRS rows confirmed (G-15)
+
+- `docs/srs/SRS.md`: *Draft* removed from M01-02, M01-04, M06-02, M06-05, M08-01, M09-02, M11-02, E02-01, E05-01, E06-01, E07-01, E08-01; each row has a "Differs from the draft" line. DEP-02 and OQ-01 are now *Confirmed*. Review status table updated.
+- `pm/tasks/40_ganna_ai_qa_grc.yaml`: G-15 In Review.
+
+### 2026-12-16 — decision — EVE-NG scope and docker-compose reproducibility (D-031)
+
+- Dr. Hataba's notice limits EVE-NG to the CNC 411 network and victim machines; everything else must run from docker-compose.yml. New task H-14 (Hamza); G-13, G-14 and O-02 get +1 h; Blue stages become separate compose services; LLM_BASE_URL and an llm service; attack-runner container. Planned hours 397 h -> 402 h.
+
+### 2026-12-10 — decision — Workflow tools such as n8n: allowed as glue, not adopted for now (D-030)
+
+- Dr. Hataba allows self-hosted n8n only as integration glue; core engines must be our own code. One optional stretch task, H-13 (Hamza). Planned hours unchanged.
 
 ### 2026-12-11 — feature — Export the Y-11 chain to a real GRC (Y-13)
 
@@ -334,6 +449,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ## Template
 
 ```markdown
+
 ### YYYY-MM-DD — <type> — <short title>
 - What changed and why (task IDs, decision IDs, PR links).
 ```

@@ -11,7 +11,7 @@ import mock_blue
 import mock_red
 import pytest
 from contract_check import ENVELOPE, FINDING, INCIDENT, load_example, validate
-from emitter import LATE_MINUTES, build_events
+from emitter import LATE_MINUTES, build_events, make_envelope
 
 SENDERS = [  # (module, event_type, source, payload schema)
     (mock_red, "finding.verified", "red", FINDING),
@@ -108,6 +108,38 @@ def test_bare_finding_is_wrapped_as_external(client) -> None:
     stored = client.get("/_mock/received").json()["accepted"][0]
     assert stored["source_system"] == "external"
     assert stored["event_type"] == "finding.verified"
+
+
+def _finding_with_status(status: str) -> dict:
+    payload = load_example("valid", "finding_single")
+    payload["exploit_status"] = status
+    return payload
+
+
+@pytest.mark.contract
+@pytest.mark.parametrize("status", ["unverified", "rejected", "inconclusive"])
+@pytest.mark.parametrize("wrap", [False, True], ids=["bare", "envelope"])
+def test_non_verified_finding_is_rejected_and_dead_lettered(client, status: str, wrap: bool) -> None:
+    payload = _finding_with_status(status)
+    body = make_envelope(payload, "finding.verified", "red") if wrap else payload
+    resp = client.post("/api/v1/findings", json=body)
+    assert resp.status_code == 422
+    assert resp.json()["status"] == "rejected"
+    reason = f"payload/exploit_status: GRC accepts only 'verified' findings, got '{status}' (SRS M01-04)"
+    assert resp.json()["errors"] == [reason]
+    store = client.get("/_mock/received").json()
+    assert store["accepted"] == []
+    assert store["dead_letter"][0]["errors"] == [reason]
+
+
+@pytest.mark.contract
+@pytest.mark.parametrize("wrap", [False, True], ids=["bare", "envelope"])
+def test_verified_finding_is_still_accepted(client, wrap: bool) -> None:
+    payload = _finding_with_status("verified")
+    body = make_envelope(payload, "finding.verified", "red") if wrap else payload
+    resp = client.post("/api/v1/findings", json=body)
+    assert (resp.status_code, resp.json()["status"]) == (202, "accepted")
+    assert client.get("/_mock/received").json()["dead_letter"] == []
 
 
 @pytest.mark.contract
