@@ -17,6 +17,22 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - With `LLM_PROVIDER=ollama`, a base URL that is not local is now refused (D-005). **If your `.env` uses `host.docker.internal`, add `LLM_ALLOWED_HOSTS=host.docker.internal`.**
 - Budgets, fallback, prices and reports are not in this part.
 
+### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
+
+- `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
+
+### 2026-12-16 — fix — CISO page: second CISO, safe IDs, plain text (A-10, review on #92)
+
+- `console/roles.py`: second synthetic CISO `r.owner`. With one CISO nothing could be signed, because nobody signs their own proposal.
+- Typed IDs are checked before they become part of a URL path (letters, digits, `.`, `_`, `-`), so `../` cannot reach another GRC endpoint with the console key.
+- Text written by users or other services (plans, AAR suggestions, file names, GRC errors) is escaped: no Markdown links or images.
+- Follow-up (Yassin): escaping still let bare web and email addresses become links, so that text is now shown inside an inline code span, where nothing is formatted or linked.
+
+### 2026-12-14 — feature — CISO / Risk Owner workspace in the console (A-10)
+
+- `console/pages/ciso.py` replaces the H-11 placeholder: tabs for assets and BIA, risk register, sign-off queue, after-action review, regulations and optimizer. Reads GRC over HTTP (`console/grc_client.py`); a tab whose endpoint is in an unmerged GRC PR says what it waits for. Proposals and sign-offs write the console audit entry first and call GRC only if that worked.
+- GRC `GET /internal/v1/bia?budget=low|medium|high` (`grc/api/bia.py`, console key only): the A-07 BIA rule checks, recommended resumption site and SLA audit findings per asset.
+
 ### 2026-12-12 — feature — GRC reads DOCX regulations (A-03)
 
 - `grc/ingest/readers.py`: `read_docx()` (python-docx, D-013) keeps paragraphs and tables in order and takes page numbers from Word's page-break hints; zip bombs and non-Word zips are refused. `read_document()` picks PDF or DOCX from the file's first bytes; the upload endpoint now accepts both.

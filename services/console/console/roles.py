@@ -15,11 +15,12 @@ ROLES: Final = {
     "admin": "Admin",
 }
 
-# Synthetic users only (CLAUDE.md: synthetic data). One per role for now.
+# Synthetic users only (CLAUDE.md: synthetic data). Two CISOs: nobody may sign their own treatment proposal (A-08).
 USERS: Final = {
     "r.operator": "red_operator",
     "s.analyst": "soc_analyst",
     "c.owner": "ciso",
+    "r.owner": "ciso",
     "a.admin": "admin",
 }
 

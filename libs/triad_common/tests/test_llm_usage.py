@@ -167,3 +167,14 @@ def test_environment_can_add_a_host(monkeypatch) -> None:
     settings = LLMSettings.from_env()
     assert settings.allowed_hosts == ("host.docker.internal", "other-box")
     LLMClient(settings, client=FakeOpenAI())._check_policy("lab")  # type: ignore[arg-type]
+
+
+def test_compose_llm_service_from_the_environment_is_local_and_example_com_is_not(monkeypatch) -> None:
+    """H-14 sets LLM_BASE_URL to the compose service "llm"; it needs no LLM_ALLOWED_HOSTS entry."""
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("LLM_ALLOWED_HOSTS", raising=False)
+    monkeypatch.setenv("LLM_BASE_URL", "http://llm:11434/v1")
+    LLMClient(LLMSettings.from_env(), client=FakeOpenAI())._check_policy("lab")  # type: ignore[arg-type]
+    monkeypatch.setenv("LLM_BASE_URL", "http://example.com:11434/v1")
+    with pytest.raises(LLMPolicyError, match="'example.com' is not local"):
+        LLMClient(LLMSettings.from_env(), client=FakeOpenAI())._check_policy("lab")  # type: ignore[arg-type]
