@@ -48,13 +48,14 @@ def clean_html(fragment: str) -> str:
 
 
 def _article_block(page: str, number: int) -> str:
-    """Return the HTML of one article: from its <div id="art_N"> to the next article (or the end)."""
+    """Return the HTML of one article: from its <div id="art_N"> to the next article or heading (or the end)."""
     start = page.find(f'id="art_{number}"')
     if start < 0:
         raise ValueError(f"GDPR Article {number} not found in the HTML")
-    # The next article starts with <div ... id="art_<digits>">. Not just 'id="art_': titles use id="art_32.tit_1".
-    # Cut where that tag opens: cutting at the id would leave half a tag ('<div class=...') that _TAG cannot remove.
-    nxt = re.compile(r'<div\b[^<>]*\sid="art_\d+"').search(page, start + 10)
+    # The article ends where the next <div> of an article (id="art_N") or of a chapter or section (id="cpt_III.sct_2")
+    # opens; a heading div comes before the first article it covers. Titles (id="art_32.tit_1") do not match.
+    # Cut where the tag opens: cutting at the id would leave half a tag ('<div class=...') that _TAG cannot remove.
+    nxt = re.compile(r'<div\b[^<>]*\sid="(?:art_\d+|cpt_[IVX]+(?:\.sct_\d+)?)"').search(page, start + 10)
     return page[start : nxt.start() if nxt else len(page)]
 
 
