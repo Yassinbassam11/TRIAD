@@ -39,6 +39,7 @@ POST answers, as in `docs/integration/CONTRACTS.md` section 2:
 - **202 `accepted`**: valid, new `event_id`. The mock adds `received_time` and stores it.
 - **202 `duplicate`**: the `event_id` was already accepted. Nothing is stored twice.
 - **422 `rejected`**: bad JSON, bad envelope, wrong `event_type` for the endpoint, or bad payload. The body lists the errors; the event goes to the dead-letter list.
+- A finding whose `exploit_status` is not `verified` is also **422** and dead-lettered, like the real GRC (SRS M01-04).
 - A bare payload is wrapped with `source_system: "external"`, `provenance: "deterministic"` (CONTRACTS.md rule 2).
 
 The mock does not check `X-TRIAD-Key` and keeps everything in memory (restart = empty).
