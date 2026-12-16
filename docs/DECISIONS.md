@@ -30,6 +30,8 @@
 | D-020 | 8-week relative roadmap with milestones M1–M6 | Proposed | Yassin | PM |
 | D-021 | Lab host placement (filled after INF-03) | Open | Hamza | INFRA |
 | D-025 | Contracts v1 frozen (schemas + OpenAPI at 1.0.0) | Approved | Yassin | INTEGRATION |
+| D-030 | Workflow tools (n8n): allowed, not adopted for now (2026-12-10; docs/PLAN.md section 10.6) | Accepted | Yassin | BLUE |
+| D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
 
 ---
 
