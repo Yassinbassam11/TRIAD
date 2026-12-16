@@ -44,7 +44,7 @@ Rules:
 | [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 3 h | — | — | PR #9 merged 2026-12-05 with all 5 CI checks green; CI also  |
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 6 h | — | — | PR #10 merged 2026-12-05, CI green on main (bda25d2). docs/e |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | — | P0 | 🟦 In Progress | W1-W2 | M2 | 12 h | H-02 | — | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4 |
-| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | — | P1 | ⬜ Not Started | W2 | M2 | 6 h | H-03 | — | — |
+| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | — | P1 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | H-07 | — | — |
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | ⬜ Not Started | W2-W3 | M3 | 2 h | H-02 | — | — |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
@@ -468,7 +468,7 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | INFRA |
 | Estimated effort | 6 h |

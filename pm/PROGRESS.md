@@ -63,7 +63,7 @@ Completed effort: 109 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 24 | 8 | 2 | 0 | 42 |
+| 76 | 24 | 9 | 2 | 0 | 41 |
 
 ## Progress per team member
 
@@ -72,7 +72,7 @@ Completed effort: 109 h of 402 h.
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 11 h | █░░░░░░░░░ 14% | 15 | 2 | 0 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 78 h | 10 h | █░░░░░░░░░ 13% | 14 | 3 | 6 | 0 | 0 | 4 h |
+| [Hamza Ahmed](team/Hamza.md) | 78 h | 10 h | █░░░░░░░░░ 13% | 14 | 3 | 7 | 0 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 0 | 1 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
@@ -155,6 +155,7 @@ Completed effort: 109 h of 402 h.
 - 🟦 **O-11** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions — Omar — In Progress
 - 🟦 **O-12** Business Model Canvas (one page) with AI FinOps costs for Gate 1 — Omar — In Progress
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
+- 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Hamza — In Progress
 - 🟦 **H-05** Log collection with Fluent Bit (Windows, Linux, firewalls) — Hamza — In Progress
 - 🟦 **H-06** Normalizer: one common schema + GRC asset enrichment — Hamza — In Progress
 - 🟦 **H-07** SOAR containment adapters with rollback — Hamza — In Progress

@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — docs — FortiGate placement and setup steps (H-04)
+
+- `docs/lab/LAB_TOPOLOGY.md` section 5: FortiGate-VM as a virtual wire between Kali (e0) and lab-attack, so attack traffic passes FortiGate and OPNsense with no IP changes; trial activation once on `setup-nat`; mgmt 10.10.99.2, hostname `fortigate`, syslog to 10.10.99.10:5515, REST API user for the SOAR quarantine driver (token only in `.env`). Items still to confirm on the device are listed there.
+
 ### 2026-12-15 — decision — D-026 proposed: live risk rules (A-06)
 
 - `docs/DECISIONS.md` D-026 (Proposed): the A-06 rules as built in PR #100 (fixed likelihood values, Blue lowers residual only, ordered by when things happened), the options against the ARCHITECTURE.md §8.1 draft, and a follow-up option to require the A-12 proof before "remediated" lowers residual risk. §8.1 now points to D-026; its table is unchanged.
