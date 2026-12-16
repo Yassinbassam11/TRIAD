@@ -19,7 +19,7 @@ from ml.split import SEED, split_runs
 from ml.windows import entity_of, make_windows
 
 LABEL_COLUMNS = ("row", "run_id", "scenario", "variant", "entity", "window_start_utc", "malicious",
-                 "stage", "technique")
+                 "stage", "technique", "label_reason")
 
 
 def load_events(path: Path) -> list[dict]:
@@ -69,13 +69,16 @@ def build(runs_path: Path, events_paths: list[Path], out: Path, seed: int = SEED
         write_csv(out / f"{side}_features.csv", FEATURE_COLUMNS, features)
         write_csv(out / f"{side}_labels.csv", LABEL_COLUMNS, [
             (number, row.run_id, row.scenario, int(row.variant), row.entity,
-             row.window_start.strftime("%Y-%m-%dT%H:%M:%SZ"), int(row.malicious), row.stage, row.technique)
+             row.window_start.strftime("%Y-%m-%dT%H:%M:%SZ"), int(row.malicious), row.stage, row.technique,
+             row.label_reason)
             for number, row in enumerate(info[i] for i in picked)
         ])
         malicious = sum(info[i].malicious for i in picked)
         stats["splits"][side] = {
             "windows": len(picked), "malicious": malicious, "benign": len(picked) - malicious,
             "malicious_ratio": round(malicious / len(picked), 4) if picked else None,
+            "label_reasons": {reason: sum(info[i].label_reason == reason for i in picked)
+                              for reason in ("ip", "hint")},
             "runs": sorted(run_id for run_id, where in split.items() if where == side),
             "benign_runs": sum(split[run.run_id] == side for run in runs if run.kind == "benign"),
         }

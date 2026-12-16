@@ -37,6 +37,9 @@ Agreed with the run list owner (O-02).
   attacker IP as source or destination, OR an event has a `mitre_hint` equal to the stage technique or its parent).
 - **Ambiguous:** every other window of an attack run, also between stages. Dropped, never labelled.
 - The labels files name the matched stage and technique (the earliest if several match).
+- `label_reason`: `ip` (attacker IP rule, even if a hint also matches), `hint` (only the `mitre_hint` rule), empty for
+  benign. `stats.json` counts `ip` and `hint` per split. Because `hint` labels and `kerberos_rc4_ticket_count` read the
+  same field, G-05 reports its leak-free number on the benign rows plus the `ip` rows only (`hint` rows left out).
 
 **Label noise and limits:**
 - Smaller than with the old rule (every window of a target host was malicious), but not zero: normal events in the

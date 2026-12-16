@@ -9,6 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - Agreed with Omar (O-02): a window of an attack run is malicious only if it overlaps a stage and has an attacker IP or a `mitre_hint` matching the stage technique or its parent. Other windows of the run are dropped and counted in `stats.json`.
 - `web_proxy` events are excluded from the dataset (no HTTP feature); `target_hosts` no longer changes a label.
+- Labels files have `label_reason` (`ip` or `hint`), counted per split in `stats.json`, so G-05 can report metrics without the hint-labelled windows.
 
 ### 2026-12-17 — feature — ML dataset: several event files and an RC4 ticket feature (G-03, SRS M06-02)
 

@@ -6,7 +6,8 @@ overlaps a stage AND one of:
     b) an event in it has an attacker IP as source or destination;
     c) an event in it has a mitre_hint equal to the stage technique or its parent (T1548 matches T1548.003).
 Every other window of an attack run is ambiguous: dropped, never labelled benign or malicious.
-mitre_hint is read here for the label only.
+mitre_hint is read here for the label only. A malicious window records why: "ip" (rule a or b) or "hint" (only
+rule c).
 
 Dropped windows (never guessed), with the reason:
     ambiguous    inside an attack run, but not malicious by the rule above (also between stages)
@@ -34,6 +35,7 @@ class LabelledWindow:
     variant: bool
     malicious: bool
     stage: Stage | None = None   # the matched stage
+    reason: str = ""             # "ip", "hint", "" if benign
 
 
 def overlaps(window: Window, run: Run) -> bool:
@@ -45,8 +47,8 @@ def near(window: Window, run: Run) -> bool:
     return not overlaps(window, run) and window.start <= run.end + GUARD and window.end >= run.start - GUARD
 
 
-def matched_stage(window: Window, run: Run) -> Stage | None:
-    """The earliest stage that makes this window malicious, or None."""
+def matched_stage(window: Window, run: Run) -> tuple[Stage | None, str]:
+    """The earliest stage that makes this window malicious and the reason, or (None, "")."""
     attacker = window.entity in run.attacker_ips or any(
         event.get(field) in run.attacker_ips for event in window.events for field in ("src_ip", "dst_ip"))
     hints = {event.get("mitre_hint") for event in window.events}
@@ -55,7 +57,8 @@ def matched_stage(window: Window, run: Run) -> Stage | None:
         if window.start < stage.end and window.end > stage.start
         and (attacker or hints & {stage.technique, stage.technique.split(".")[0]})
     ]
-    return min(matched, key=lambda stage: (stage.start, stage.end, stage.name), default=None)
+    first = min(matched, key=lambda stage: (stage.start, stage.end, stage.name), default=None)
+    return first, "" if first is None else "ip" if attacker else "hint"
 
 
 def label_windows(windows: Iterable[Window], runs: list[Run]) -> tuple[list[LabelledWindow], Counter, Counter]:
@@ -73,11 +76,12 @@ def label_windows(windows: Iterable[Window], runs: list[Run]) -> tuple[list[Labe
             dropped["near_run"] += 1
         else:
             run = inside[0]
-            stage = matched_stage(window, run) if run.kind == "attack" else None
+            stage, reason = matched_stage(window, run) if run.kind == "attack" else (None, "")
             if run.kind == "attack" and stage is None:
                 dropped["ambiguous"] += 1
                 ambiguous[run.scenario, run.run_id] += 1
                 continue
             labelled.append(LabelledWindow(window=window, run_id=run.run_id, scenario=run.scenario,
-                                           variant=run.variant, malicious=stage is not None, stage=stage))
+                                           variant=run.variant, malicious=stage is not None, stage=stage,
+                                           reason=reason))
     return labelled, dropped, ambiguous
