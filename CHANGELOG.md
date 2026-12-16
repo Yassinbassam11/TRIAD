@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — feature — Blue policy gate decisions and explanation object (O-05, part 1)
+
+- `blue/gate/policy.py`: `decide()` gives auto / approval / deny for one proposed action. The SOAR guard (never-block list, GRC protected assets, lab networks) runs first and always wins; no valid explanation = deny; only a self-expiring `block_ip` on a Tier 3/4 asset, from `GATE_AUTO_BLOCK_SOURCES`, with confidence >= `GATE_MIN_CONFIDENCE_BLOCK_IP` is automatic (SRS M07-02, M07-03). LLM triage is not an input.
+- `blue/gate/explanation.py`: builds and checks the incident `explanation` object (M06-03); a bare score is refused.
+- `blue/gate/README.md`: approval API for the console (O-08). The service and storage come in part 2.
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.

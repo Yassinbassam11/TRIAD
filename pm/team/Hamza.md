@@ -76,7 +76,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ### What I am waiting for (dependencies owned by others)
 
-- H-13 needs **O-05** (Omar, Not Started)
+- H-13 needs **O-05** (Omar, In Progress)
 
 ## Task details
 
