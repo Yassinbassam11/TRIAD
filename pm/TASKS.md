@@ -101,7 +101,7 @@ Rules:
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | A-08 | — | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ⬜ Not Started | W5 | M5 | 5 h | G-05, G-07 | — | — |
-| [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | Ganna | — | P0 | ⬜ Not Started | W1 | M2 | 1 h | — | — | — |
+| [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | Ganna | — | P0 | 🟨 In Review | W1 | M2 | 1 h | — | — | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | ⬜ Not Started | W4-W5 | M5 | 6 h | H-07 | — | — |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | Hamza | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #26 merged 2026-12-08 (CI lint, contracts, pm-check, secr |
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | O-06 | — | — |
@@ -2711,7 +2711,7 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |

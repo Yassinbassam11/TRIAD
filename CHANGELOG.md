@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-12 — docs — Ganna's SRS rows confirmed (G-15)
+
+- `docs/srs/SRS.md`: *Draft* removed from M01-02, M01-04, M06-02, M06-05, M08-01, M09-02, M11-02, E02-01, E05-01, E06-01, E07-01, E08-01; each row has a "Differs from the draft" line. DEP-02 and OQ-01 are now *Confirmed*. Review status table updated.
+- `pm/tasks/40_ganna_ai_qa_grc.yaml`: G-15 In Review.
+
 ### 2026-12-16 — decision — EVE-NG scope and docker-compose reproducibility (D-031)
 
 - Dr. Hataba's notice limits EVE-NG to the CNC 411 network and victim machines; everything else must run from docker-compose.yml. New task H-14 (Hamza); G-13, G-14 and O-02 get +1 h; Blue stages become separate compose services; LLM_BASE_URL and an llm service; attack-runner container. Planned hours 397 h -> 402 h.
@@ -333,6 +338,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ## Template
 
 ```markdown
+
 ### YYYY-MM-DD — <type> — <short title>
 - What changed and why (task IDs, decision IDs, PR links).
 ```
