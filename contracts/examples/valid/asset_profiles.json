@@ -116,12 +116,12 @@
       "ip_or_url": "10.10.20.30",
       "asset_type": "server",
       "business_service": "Internal IT",
-      "criticality_tier": 2,
-      "mtd_minutes": 360,
-      "rto_minutes": 240,
-      "wrt_minutes": 90,
-      "rpo_minutes": 30,
-      "backup_interval_minutes": 30,
+      "criticality_tier": 3,
+      "mtd_minutes": 1440,
+      "rto_minutes": 600,
+      "wrt_minutes": 240,
+      "rpo_minutes": 240,
+      "backup_interval_minutes": 120,
       "applicable_standards": [
         "ISO27001"
       ],
