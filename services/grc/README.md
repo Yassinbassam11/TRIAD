@@ -32,7 +32,7 @@ Header `X-TRIAD-Key: <GRC_API_KEY>`; Red and Blue keys get 403. Code: `grc/api/r
 
 | Method + path | Body / response | Status codes |
 |---|---|---|
-| `POST /internal/v1/regulations` | multipart `file` (PDF or DOCX, chosen by content; max 20 MB) + `code` (2-12 capitals/digits, e.g. `GDPR`) -> `{code, status: "processing", pages, clause_count}` | 202 · 401 · 403 · 409 still processing · 413 too large · 422 bad PDF or code · 500 `GRC_API_KEY` not set |
+| `POST /internal/v1/regulations` | multipart `file` (PDF or DOCX, chosen by content; max 20 MB) + `code` (2-12 capitals/digits, e.g. `GDPR`) -> `{code, status: "processing", pages, clause_count}` | 202 · 401 · 403 · 409 still processing · 411 no `Content-Length` · 413 too large · 422 bad PDF or code · 500 `GRC_API_KEY` not set |
 | `GET /internal/v1/regulations/{code}` | status (`processing`/`done`/`failed`), reason, obligations with page citations, rejected quotes with reasons | 200 · 401 · 403 · 404 |
 
 Reading and splitting run before the 202 reply. A DOCX has no real pages: page numbers come from Word's saved
