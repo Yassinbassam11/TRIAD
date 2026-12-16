@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — contract — example LNX-APP01 matches the register: Tier 3 (contract-change, example only)
+
+- `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 tier and BIA values copied from `data/horusmart/assets.yaml` (Tier 3, agreed with Omar). New contract test `test_example_profile_matches_register`, so the mock GRC and the real API cannot drift apart again.
+
 ### 2026-12-11 — contract — envelope and payload exercise_run_id must match (contract-change, no schema change)
 
 - `grc/intake.py`: an envelope whose `exercise_run_id` differs from its payload's gets 422 + dead-letter (findings, SARIF and incidents). CONTRACTS.md section 3 states the rule.
