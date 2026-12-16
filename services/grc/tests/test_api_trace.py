@@ -143,3 +143,16 @@ def test_containment_is_human_only_when_someone_approved_it(client):
     client.post("/api/v1/incidents", json=automatic, headers=BLUE)
     [containment] = kinds(trace(client))["containment"]
     assert containment["provenance"] == "deterministic" and "approved by" not in containment["label"]
+
+
+@pytest.mark.parametrize("decision", ["rejected", "pending"])
+def test_a_containment_that_was_not_approved_is_not_shown_as_approved(client, decision):
+    approval = {"required": True, "decision": decision}
+    if decision == "rejected":
+        approval.update(approved_by="analyst.a", approved_at="2026-12-15T10:05:00.000Z")
+    incident = blue("open", approval=approval)
+    incident["provenance"] = "deterministic"
+    assert client.post("/api/v1/incidents", json=incident, headers=BLUE).status_code == 202
+    [containment] = kinds(trace(client))["containment"]
+    assert containment["provenance"] == "deterministic" and "approved by" not in containment["label"]
+    assert ("rejected by analyst.a" in containment["label"]) == (decision == "rejected")

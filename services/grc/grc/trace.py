@@ -67,10 +67,11 @@ def build_trace(run_id: str, events: list[dict], register: dict, scenarios: dict
             links.append((det, iid, "raised", None))
             links += [(det, fid, "detected", None) for fid in i.get("related_finding_ids") or []]
         approval = i.get("approval") or {}
-        action = f"{i['containment_action']}" + (f", approved by {approval['approved_by']}"
-                                                 if approval.get("approved_by") else "")
+        decision = approval.get("decision")   # approved_by is also set on a rejection
+        decided = decision in ("approved", "rejected") and approval.get("approved_by")
+        action = f"{i['containment_action']}" + (f", {decision} by {approval['approved_by']}" if decided else "")
         con = approval.get("decision_id") or f"CON-{iid}"
-        node(con, "containment", action, "human_approved" if approval.get("approved_by") else envelope["provenance"],
+        node(con, "containment", action, "human_approved" if decided and decision == "approved" else envelope["provenance"],
              envelope["source_system"], time=i.get("contained_at"))
         links.append((con, iid, "contains", None))
 
