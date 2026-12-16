@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — fix — Asset matching ignores loopback and shared addresses (H-06)
+
+- Since A-01 (PR 62) three web assets share `127.0.0.1` (ports 8080/8081/8082). The event has no port, so the IP lookup gave every 127.0.0.1 event AST-ASSIST-LLM (tier 3). Now loopback addresses and any address used by several profiles are left out of the IP lookup (logged once); hostname matching is unchanged. Found by Yassin in the PR 67 review.
+
 ### 2026-12-16 — contract — Batch 2 merged by team-lead override, Blue confirmation pending (D-032)
 
 - PRs #71, #72, #76 and #73 were merged by the team lead (Yassin, Red owner); Ahmed (GRC) wrote them. Omar approved earlier commits of #71 and #72; the newest commits, and #76 and #73, had no Blue review.
