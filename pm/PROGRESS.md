@@ -63,7 +63,7 @@ Completed effort: 109 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 24 | 9 | 2 | 0 | 41 |
+| 76 | 24 | 10 | 2 | 0 | 40 |
 
 ## Progress per team member
 
@@ -73,7 +73,7 @@ Completed effort: 109 h of 402 h.
 | [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 11 h | █░░░░░░░░░ 14% | 15 | 2 | 0 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 10 h | █░░░░░░░░░ 13% | 14 | 3 | 7 | 0 | 0 | 4 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 0 | 1 | 0 | 3 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 1 | 1 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
 
@@ -137,7 +137,7 @@ Completed effort: 109 h of 402 h.
 | A-06 Live risk updates from Red findings and Blue incidents | Ahmed | ⬜ Not Started | W3-W4 | G-12 (Ganna) |
 | O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
 | G-12 Purple Team scenario runner: one command GRC -> Red ->  | Ganna | ⬜ Not Started | W4 | T-03 (Yassin) |
-| A-11 CNC 419 report, video, README (lead, with Ganna) | Ahmed | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
+| A-11 CNC 419 report, video, README (lead, with Ganna) | Ahmed | 🟦 In Progress | W4-W5 | Y-14 (Yassin) |
 
 ## ▶️ Ready to start now (all dependencies Completed, not started yet)
 
@@ -163,5 +163,6 @@ Completed effort: 109 h of 402 h.
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
 - 🟨 **G-15** Review and confirm my rows in the team SRS (Gate 1) — Ganna — In Review
 - 🟨 **A-02** GRC API: asset profile, findings, incidents — Ahmed — In Review
+- 🟦 **A-11** CNC 419 report, video, README (lead, with Ganna) — Ahmed — In Progress
 
 <!-- AUTO:END -->

@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — docs — CNC 419 report outline and live demo script (A-11)
+
+- `docs/grc/REPORT_419.md`: the report skeleton with every CNC 419 handout label, its answer, code and status (merged / open PR / missing with reason), the results and screenshots still needed, and open questions (no BIA violation in the real register; optimizer owner; conflict without PDPL).
+- `docs/grc/DEMO_419.md`: 5–7 min executive walkthrough built only from what the code does, event-sending commands, inject answers, and what must merge before a rehearsal.
+- Update 2026-12-15: outline adds the trace (BONUS-3D, #104/#105), Policy-to-Proof (A-12, #107), compliance drift (#101), D-026 (#108) and both review fixes; demo adds the Trace tab and two injects (incident before finding, AAR of an open incident).
+
 ### 2026-12-14 — docs — FortiGate placement and setup steps (H-04)
 
 - `docs/lab/LAB_TOPOLOGY.md` section 5: FortiGate-VM as a virtual wire between Kali (e0) and lab-attack, so attack traffic passes FortiGate and OPNsense with no IP changes; trial activation once on `setup-nat`; mgmt 10.10.99.2, hostname `fortigate`, syslog to 10.10.99.10:5515, REST API user for the SOAR quarantine driver (token only in `.env`). Items still to confirm on the device are listed there.
