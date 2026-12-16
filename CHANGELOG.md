@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — GRC control catalog for cross-framework mapping (A-04 step 1, SRS M09-01)
+
+- `data/horusmart/controls.yaml`: 27 synthetic HorusMart controls (GRC estimate), each with the ISO 27001, NIST SP 800-53, PCI DSS and GDPR clause IDs it meets (IDs only, D-015; no PDPL or ISO 42001 yet). `grc/mapping/controls.py` refuses a catalog with a bad ID, unknown asset or framework, or a clause that does not exist.
+- `grc/mapping/links.py` (step 2): many-to-many obligation -> control links typed equivalent / overlapping / partially overlapping, or an obligation marked framework-specific. Each needs a rationale and a word-for-word quote (3+ words) from both sides; a broken proposal is kept in `rejected` with its reason.
+
 ### 2026-12-11 — feature — GRC single points of failure and STRIDE proposals (A-05, SRS M10-02)
 
 - `grc/risk/spof.py`: deterministic SPOFs from the register's `dependencies` (failure flows to everything that needs an asset), ranked by most critical tier hit, then reach; cycles and unknown assets are errors.

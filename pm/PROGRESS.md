@@ -63,7 +63,7 @@ Completed effort: 109 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 24 | 12 | 3 | 0 | 37 |
+| 76 | 24 | 13 | 3 | 0 | 36 |
 
 ## Progress per team member
 
@@ -73,7 +73,7 @@ Completed effort: 109 h of 402 h.
 | [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 11 h | █░░░░░░░░░ 14% | 15 | 2 | 0 | 2 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 10 h | █░░░░░░░░░ 13% | 14 | 3 | 8 | 0 | 0 | 4 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 2 | 1 | 0 | 3 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 3 | 1 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
 
@@ -129,7 +129,7 @@ Completed effort: 109 h of 402 h.
 | O-03 Detection rules mapped to ATT&CK, severity weighted by  | Omar | ⬜ Not Started | W2-W3 | G-05 (Ganna) |
 | H-14 Compose completeness and EVE-NG scope (D-031) | Hamza | ⬜ Not Started | W2-W3 | G-13 (Ganna) |
 | G-06 GRC: standards knowledge base + RAG retrieval (licence- | Ganna | ⬜ Not Started | W2 | A-04 (Ahmed) |
-| A-04 Cross-framework mapping, gaps and conflicts | Ahmed | ⬜ Not Started | W2-W3 | G-08 (Ganna) |
+| A-04 Cross-framework mapping, gaps and conflicts | Ahmed | 🟦 In Progress | W2-W3 | G-08 (Ganna) |
 | O-06 Incident manager: correlate Red run, MTTD/MTTC/MTTR, se | Omar | ⬜ Not Started | W3-W4 | G-12 (Ganna), A-06 (Ahmed) |
 | O-05 Explanation object + human approval gate | Omar | ⬜ Not Started | W3 | H-13 (Hamza) |
 | H-07 SOAR containment adapters with rollback | Hamza | 🟦 In Progress | W3-W4 | O-07 (Omar) |
@@ -164,6 +164,7 @@ Completed effort: 109 h of 402 h.
 - 🟨 **G-13** Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors — Ganna — In Review
 - 🟨 **G-15** Review and confirm my rows in the team SRS (Gate 1) — Ganna — In Review
 - 🟨 **A-02** GRC API: asset profile, findings, incidents — Ahmed — In Review
+- 🟦 **A-04** Cross-framework mapping, gaps and conflicts — Ahmed — In Progress
 - 🟦 **A-05** ISRM engine: 5 pluggable methods + STRIDE / single points of failure — Ahmed — In Progress
 - 🟦 **A-11** CNC 419 report, video, README (lead, with Ganna) — Ahmed — In Progress
 
