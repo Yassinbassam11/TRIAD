@@ -23,6 +23,7 @@ Owners: Hamza (reliability, INT-03), Yassin (contracts models, INT-01), Ganna (L
 - With `LLM_PROVIDER=ollama` only `localhost`, `127.0.0.1`, `llm` and hosts in `LLM_ALLOWED_HOSTS` are accepted (D-005). Calls to them ignore `HTTP_PROXY`/`HTTPS_PROXY`.
 - Budgets (G-14): `LLM_BUDGET_PLANNER`, `LLM_BUDGET_TRIAGE`, `LLM_BUDGET_GRC` = tokens per `run_id` and role; empty = unlimited. No `run_id` = no budget. Checked **before** each attempt, so one call (or each parallel call) can overshoot. Counts are per process and reset on restart; timed-out calls count 0; embeddings are not budgeted. When used up: `BudgetExceeded`, nothing is sent.
 - Fallback (E06-01): after a timeout one retry, then one attempt with `LLM_FALLBACK_<ROLE>` (default: `llama3.2:3b` for triage only), then `LLMTimeoutError`. Catch `LLMError` and take your own deterministic path or queue the work.
+- Report (E05-01): `python -m triad_common.llm_report --log <usage.jsonl> --count RUN_ID:document=1` prints tokens, latency and an estimated API cost (price and source in `llm_prices.json`; local models cost 0).
 - Until the package is installable, run with `PYTHONPATH=libs` (pytest sets this from `pyproject.toml`).
 - Needs `openai` and `jsonschema`: `pip install -r libs/triad_common/requirements.txt`.
 
