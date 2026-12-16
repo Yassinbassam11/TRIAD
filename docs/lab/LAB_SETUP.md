@@ -2,7 +2,7 @@
 
 > Status: **Draft**. Owner: Hamza (H-02, H-03, H-04, H-09) with Omar (H-03 host). IP values are proposals — replace them with the real plan and keep GRC's asset register in sync.
 >
-> **New to the project?** Follow [section 9](#9-step-by-step-rebuild-h-09) from top to bottom. Sections 1-8 explain the rules and the plan behind it.
+> **New to the project?** Follow [section 10](#10-step-by-step-rebuild-h-09) from top to bottom. Sections 1-8 explain the rules and the plan behind it.
 
 ## 1. Hard rules
 
@@ -161,14 +161,14 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
   and compares them with the approved list in section 4.
 - P7 asks `PREFLIGHT_NTP_SERVER` (DC01, `10.10.20.10`, on the lab switch) for the time and fails above 2 s offset. It is
   SKIP when the setting is empty.
-- P3 runs inside the lab VMs, so it stays manual (section 9.7).
+- P3 runs inside the lab VMs, so it stays manual (section 10.7).
 - The first line of the output gives the UTC time and git commit, so a saved run is usable as evidence.
 
 | # | Check | Pass when |
 |---|---|---|
 | P1 | Docker `lab_targets` network is internal | `docker network inspect` shows `"Internal": true` |
 | P2 | A target container cannot reach the internet | `curl -m 3 https://example.com` fails |
-| P3 | Lab VMs have no default route to the internet | ping 8.8.8.8 fails from Kali and Ubuntu (manual, section 9.7) |
+| P3 | Lab VMs have no default route to the internet | ping 8.8.8.8 fails from Kali and Ubuntu (manual, section 10.7) |
 | P4 | Red allowlist contains only lab ranges | `scope.py` lists exactly the networks of section 4 |
 | P5 | SOAR adapter targets are lab IPs | All adapter hosts in `.env` inside lab ranges |
 | P6 | Platform ports not on 0.0.0.0 | `docker compose ps` shows 127.0.0.1 bindings |
@@ -187,27 +187,27 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 
 Kali is optional and for manual use only.
 
-## 9. Step-by-step rebuild (H-09)
+## 10. Step-by-step rebuild (H-09)
 
 From an empty laptop to a running, checked stack. Each step ends with what you should see; if you see something else,
-stop and look at 9.10. Commands are for PowerShell on Windows 11, run in the repo folder. Steps 9.1-9.5 are for the
-services host (Hamza's laptop); other hosts use 9.6 and 9.7.
+stop and look at 10.10. Commands are for PowerShell on Windows 11, run in the repo folder. Steps 10.1-10.5 are for the
+services host (Hamza's laptop); other hosts use 10.6 and 10.7.
 
-### 9.1 What you need
+### 10.1 What you need
 
 | Item | Version / note |
 |---|---|
 | Windows 11 with virtualization on in BIOS | |
 | Docker Desktop with the WSL2 engine | 4.x. Not on the EVE-NG host (section 2) |
 | Git | any recent |
-| Python | 3.11 or newer (CI uses 3.12). Steps 9.3-9.5 use only the standard library |
-| Free disk | 15 GB for the services host images and volumes; 30 GB more for the Red targets (9.6) |
+| Python | 3.11 or newer (CI uses 3.12). Steps 10.3-10.5 use only the standard library |
+| Free disk | 15 GB for the services host images and volumes; 30 GB more for the Red targets (10.6) |
 | Internet | only for the first build (images and packages); never during an exercise |
 
 Limit WSL2 memory first: put the two lines `[wsl2]` and `memory=8GB` in `%UserProfile%\.wslconfig`, then run
 `wsl --shutdown` and start Docker Desktop.
 
-### 9.2 Get the code
+### 10.2 Get the code
 
 ```powershell
 git clone https://github.com/Yassinbassam11/TRIAD.git
@@ -216,7 +216,7 @@ cd TRIAD
 
 You should see `docker-compose.yml`, `.env.example` and `scripts\` in the folder.
 
-### 9.3 Create `.env`
+### 10.3 Create `.env`
 
 ```powershell
 netsh interface ipv4 show excludedportrange protocol=tcp
@@ -234,7 +234,7 @@ python scripts/lab/make_env.py --console-port 8650
 
 You should see `wrote ...\.env; generated values for: POSTGRES_PASSWORD, ...`. `.env` is in `.gitignore`.
 
-### 9.4 Start the base stack and run preflight
+### 10.4 Start the base stack and run preflight
 
 ```powershell
 docker compose --profile base up -d --wait
@@ -244,7 +244,7 @@ python scripts/preflight.py
 You should see `postgres ... Healthy`, then preflight ending with `0 failed`. On a laptop without the Red targets and
 off the lab switch, the targets network, the clock check and the offline check are SKIP; that is expected.
 
-### 9.5 Start GRC, Blue and the console
+### 10.5 Start GRC, Blue and the console
 
 ```powershell
 docker compose --profile grc --profile blue up -d --build --wait
@@ -264,13 +264,13 @@ You should see:
 
 The first `--build` downloads base images and packages and takes several minutes.
 
-### 9.6 Red targets (Yassin's laptop)
+### 10.6 Red targets (Yassin's laptop)
 
 Follow section 4.1 "First time" (pull the chatbot model, `python scripts/lab/targets.py up`), then
 `python scripts/lab/targets.py status` and `python scripts/preflight.py`. Both must show no FAIL; preflight now
 also checks that `triad_lab_targets` is internal and that a container on it cannot reach the internet.
 
-### 9.7 EVE-NG lab (Omar's laptop)
+### 10.7 EVE-NG lab (Omar's laptop)
 
 Images and install steps: [EVE_IMAGES.md](EVE_IMAGES.md). Nodes, links, addresses, OPNsense and FortiGate settings:
 [LAB_TOPOLOGY.md](LAB_TOPOLOGY.md). Windows domain and Linux audit rules: sections 5 and 6 above. Log agents:
@@ -285,7 +285,7 @@ Images and install steps: [EVE_IMAGES.md](EVE_IMAGES.md). Nodes, links, addresse
 
 Save the output (screenshot or text) in `docs/evidence/lab/` with the date in the file name.
 
-### 9.8 Before every exercise or demo
+### 10.8 Before every exercise or demo
 
 1. Unplug or disable Wi-Fi uplinks; connect every laptop only to the lab switch or the offline hotspot.
 2. Services host `.env`: `PLATFORM_BIND_IP=10.10.99.10` and `PREFLIGHT_NTP_SERVER=10.10.20.10`, then
@@ -295,23 +295,23 @@ Save the output (screenshot or text) in `docs/evidence/lab/` with the date in th
    `python scripts/preflight.py --exercise > docs/evidence/lab/<date>_preflight-exercise_services-host.txt`.
 5. Revert lab VMs to `clean-baseline` if the last run changed them (section 1 rule 6).
 
-### 9.9 Stop and reset
+### 10.9 Stop and reset
 
 | Command | Effect |
 |---|---|
 | `docker compose --profile grc --profile blue down` | stop GRC, Blue, console; keep data |
 | `docker compose --profile base down` | also stop Postgres; keep data |
-| `docker compose --profile all down -v` | **delete all platform data** (database, proxy logs). Only to start again from 9.3 |
+| `docker compose --profile all down -v` | **delete all platform data** (database, proxy logs). Only to start again from 10.3 |
 
-### 9.10 Problems we have hit
+### 10.10 Problems we have hit
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `bind: An attempt was made to access a socket in a way forbidden by its access permissions` on 8501 | Windows reserves a port range that includes 8501 | `CONSOLE_PORT` to a free port (9.3) |
+| `bind: An attempt was made to access a socket in a way forbidden by its access permissions` on 8501 | Windows reserves a port range that includes 8501 | `CONSOLE_PORT` to a free port (10.3) |
 | `RED_DB_PASSWORD ... is empty` and Postgres exits on first start | `.env` without the service passwords | `make_env.py`, or fill them, then `docker compose --profile base down -v` |
 | Services get `password authentication failed` after `.env` was changed | init scripts ran only on the first start, with the old passwords | `docker compose --profile all down -v` (deletes data), then start again |
-| Blue normalizer log: `GRC rejected our X-TRIAD-Key (401): check BLUE_API_KEY` | `BLUE_API_KEY` differs between the Blue and GRC hosts | same key on both hosts (9.3) |
-| GRC answers 503 `GRC has no API keys configured` | `RED_API_KEY` or `BLUE_API_KEY` empty on the GRC host | fill both (9.3) |
+| Blue normalizer log: `GRC rejected our X-TRIAD-Key (401): check BLUE_API_KEY` | `BLUE_API_KEY` differs between the Blue and GRC hosts | same key on both hosts (10.3) |
+| GRC answers 503 `GRC has no API keys configured` | `RED_API_KEY` or `BLUE_API_KEY` empty on the GRC host | fill both (10.3) |
 | preflight FAIL `ports of ... not on all interfaces: 0.0.0.0` | `PLATFORM_BIND_IP=0.0.0.0` or a port written without an address | use `127.0.0.1` or `10.10.99.10` |
 | `invalid pool request: Pool overlaps with other one on this address space` | another Docker network already uses 172.29, 172.30 or 172.31.0.0/24 (another project, or an old copy of this one) | `docker network ls`, then `docker network rm <name>` for the unused one (only networks without containers) |
 | `--build` shows no progress for many minutes at `load metadata for docker.io/library/python:3.12-slim` | a stuck request to Docker Hub (seen once, internet was fine) | Ctrl+C, build the stuck image alone (`docker compose --profile grc build console`), then run the `up` command again |

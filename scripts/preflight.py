@@ -5,7 +5,7 @@
 
 Prints PASS / FAIL / SKIP for each check and exits with 1 if any check fails.
 SKIP means the check does not apply on this host (for example, the Red targets run on another laptop).
-Check list and lab address plan: docs/lab/LAB_SETUP.md sections 4 and 8; step-by-step setup: section 9.
+Check list and lab address plan: docs/lab/LAB_SETUP.md sections 4 and 8; step-by-step setup: section 10.
 """
 
 import argparse

@@ -1,4 +1,4 @@
-"""Create .env from .env.example with random passwords and keys (H-09, docs/lab/LAB_SETUP.md section 9).
+"""Create .env from .env.example with random passwords and keys (H-09, docs/lab/LAB_SETUP.md section 10).
 
     python scripts/lab/make_env.py                 # writes .env next to .env.example
     python scripts/lab/make_env.py --console-port 8650
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDER = re.compile(r"change-me[a-z0-9-]*")
-# Empty in .env.example but required by the APIs. The same values must be used on every laptop (section 9.3).
+# Empty in .env.example but required by the APIs. The same values must be used on every laptop (section 10.3).
 GENERATED_KEYS = ("RED_API_KEY", "BLUE_API_KEY")
 
 

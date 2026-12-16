@@ -7,7 +7,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ### 2026-12-14 — infra — Step-by-step rebuild guide and fuller isolation check (H-09)
 
-- `docs/lab/LAB_SETUP.md` section 9: empty laptop to a running, checked stack, with the expected output of each step, the manual P3 check for lab VMs, the pre-exercise checklist and the problems we have hit. Section 4 now lists the Red allowlist exactly as `scope.py` has it.
+- `docs/lab/LAB_SETUP.md` section 10: empty laptop to a running, checked stack, with the expected output of each step, the manual P3 check for lab VMs, the pre-exercise checklist and the problems we have hit. Section 4 now lists the Red allowlist exactly as `scope.py` has it.
 - `scripts/lab/make_env.py`: `.env` from `.env.example` with random passwords that match their `*_DATABASE_URL`, plus `RED_API_KEY` and `BLUE_API_KEY`; prints names only, never overwrites.
 - `scripts/preflight.py`: P4 (Red allowlist in `scope.py` equals the approved list, read as text) and P7 (NTP offset to `PREFLIGHT_NTP_SERVER` under 2 s); honours `COMPOSE_PROJECT_NAME`; first line gives UTC time and commit for evidence.
 - `pm/tasks/30_hamza_blue.yaml`: `pr` filled for H-05, H-06, H-07, H-08 and H-11.
