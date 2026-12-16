@@ -16,6 +16,8 @@ TEAM ASSUMPTION (Ahmed, 2026-12-14; not from a standard):
     sends a finding only after verifying it, and its outbox retries, so Blue's "contained" often arrives first.
     So each risk keeps the time of Blue's last containment/remediation, and a finding raises RESIDUAL only if
     it was verified after that time. Inherent is always raised: the attack worked either way.
+    The other direction too: each risk keeps the time of the newest proof, and a Blue result that happened
+    before it does not lower residual, however late it arrives.
     Times: finding verified_at (else event_time); incident contained_at / recovered_at (else event_time).
     Clocks: LAB_SETUP check P7 keeps the skew between hosts under 2 s, so events less than 2 s apart on
     different hosts may be ordered wrongly (a known limit, written in D-026).
@@ -39,6 +41,7 @@ class Live:
     inherent: int
     residual: int
     lowered_at: str | None = None   # when Blue last contained or remediated it (not when GRC heard of it)
+    proven_at: str | None = None    # when Red last proved an attack on it
 
 
 @dataclass(frozen=True)
@@ -101,7 +104,7 @@ def apply_finding(state: dict[str, Live], finding: dict, event_id: str,
         for field in ("inherent", "residual") if after_blue else ("inherent",):  # Blue's later fix still holds
             live, change = set_value(live, field, PROVEN, reason, "finding", finding["finding_id"], event_id, at)
             changes += [change] if change else []
-        state[risk_id] = live
+        state[risk_id] = replace(live, proven_at=later(live.proven_at, proven_at))
     return state, changes
 
 
@@ -119,8 +122,9 @@ def apply_incident(state: dict[str, Live], incident: dict, event_id: str,
         if live.asset_id != incident["target_asset"]:
             continue
         goal = live.estimate if status == "contained" else REMEDIATED
-        live, change = set_value(live, "residual", min(live.residual, goal), reason, "incident",
-                                 incident["incident_id"], event_id, at)
+        stale = live.proven_at is not None and moment(done_at) < moment(live.proven_at)   # proven again since
+        live, change = set_value(live, "residual", live.residual if stale else min(live.residual, goal), reason,
+                                 "incident", incident["incident_id"], event_id, at)
         live = replace(live, lowered_at=later(live.lowered_at, done_at))
         state[risk_id] = live
         changes += [change] if change else []
