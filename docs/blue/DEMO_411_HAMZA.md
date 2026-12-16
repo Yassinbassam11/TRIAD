@@ -1,0 +1,44 @@
+# CNC 411 video: Hamza's parts (H-10)
+
+The 411 video is at most 5:00 ([DELIVERABLES.md](../DELIVERABLES.md) §3). Hamza records two parts; Omar records the
+three attacks with their explanations (0:40–2:40) and the closing; Ganna the evaluation (3:40–4:30).
+
+| Part | Time | Covers |
+|---|---|---|
+| A. Topology and logs | 0:00–0:40 | 411-V1: multi-vendor / multi-OS topology, GRC profiles in enrichment |
+| B. Containment and safety | 2:40–3:40 | 411-V3: automatic containment, approval, never-block denial |
+
+Recording rules: synthetic HorusMart data only; no `.env`, tokens or passwords on screen (close the editor first); terminal font large enough to read at 1080p; each command already typed in a
+script so nothing is typed live.
+
+## Before recording (checklist)
+
+- [ ] Cable link up, L1–L8 of [LAB_LINK.md](../lab/LAB_LINK.md) passed the same day (🔬).
+- [ ] `python scripts/preflight.py` all passed (shown in part A).
+- [ ] `docker compose --profile grc --profile blue up -d --wait`; console open on the SOC Analyst role.
+- [ ] Kali 10.10.30.50 running `ping 10.10.20.30`, visible in a small window.
+- [ ] `blue.soar_actions` empty for today (fresh run), so the table on screen shows only this run.
+
+## Part A: topology and logs (0:00–0:40)
+
+| Time | Show | Say (about 85 words) |
+|---|---|---|
+| 0:00–0:10 | EVE-NG topology: OPNsense, FortiGate, DC01, LNX-APP01, Kali; the cable to the services host | "Our lab has two firewall vendors and two operating systems. EVE-NG runs only the network and the victims; every service runs from one docker-compose file." |
+| 0:10–0:20 | `python scripts/preflight.py`: the PASS lines | "Before each exercise, preflight proves isolation: lab-only addresses, the hard-coded allowlist, and synchronised clocks." |
+| 0:20–0:32 | `psql`: `SELECT source, count(*) FROM blue.events GROUP BY source` | "Fluent Bit ships every log unchanged; the normalizer turns each vendor's format into one schema, so one rule works on every vendor." |
+| 0:32–0:40 | Same events with `asset_id`, `criticality_tier` | "Each event is enriched with GRC's asset profile: DC01 is tier 1, so it is handled with more care." |
+
+## Part B: containment and safety (2:40–3:40)
+
+| Time | Show | Say (about 130 words) |
+|---|---|---|
+| 2:40–2:55 | SOC page: an alert on a tier 3 target, the gate says "auto"; terminal: `block_ip 10.10.30.50 --adapter opnsense --execute`; Kali's ping stops | "Low impact on a low-tier asset: the gate blocks automatically, for 30 minutes only." |
+| 2:55–3:15 | SOC page: an alert on DC01 (tier 1), "approval required"; the explanation panel; analyst clicks Approve; `disable_account` runs | "On a critical asset a human decides, and sees why: the rule, the evidence events and the confidence, never the confidence alone. The approval is written to the audit log before anything runs." |
+| 3:15–3:30 | `block_ip 10.10.20.10 --execute` → `denied` | "Some things are never allowed: blocking the domain controller would hurt every user, so the guard refuses it in code." |
+| 3:30–3:40 | `SELECT action_id, step, status, requested_by, reason FROM blue.soar_actions`; then `--rollback` and the ping returns | "Every step is logged, every change is verified, and every block can be rolled back." |
+
+Depends on Omar's work: the gate decision and the SOC page with the explanation (O-05, O-08). If they are not ready
+on recording day, record 2:40–2:55 and 3:15–3:40 from the terminal only and say "approval" over the audit-log row
+instead of the button.
+
+`TODO(result)`: after recording, put the video file name and the date here.
