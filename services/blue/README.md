@@ -33,6 +33,8 @@ services/blue/
   FortiGate), `linux.py` (auth.log, syslog, auditd). A format no parser knows stays only in `blue.raw_events`.
 - `enrich.py`: `asset_id` and `criticality_tier` from GRC `GET /api/v1/assets/profile`, cached until `valid_until`.
   GRC down or profiles expired -> `stale_context: true` on the event (H-08 then needs approval).
+  Loopback addresses (`127.0.0.1`, the Docker web targets) and addresses used by several assets are never matched
+  by IP: such events match by hostname or stay without `asset_id`.
 - `worker.py`: compose service `blue-normalizer`; cursor in `blue.normalizer_state`; one transaction per batch.
 - Reliability (H-08): same `event_id` stored once and counted as duplicate; bad rows go to `blue.dead_letter` with
   the reason (no parser, unknown format, parser error, schema check failed); late events keep their own
