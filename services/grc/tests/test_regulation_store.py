@@ -61,3 +61,21 @@ def test_postgres_store_life_cycle_and_restart():
     store.create_tables()  # what a restart does
     record = store.get(code)
     assert (record.status, record.reason) == ("failed", "interrupted: GRC restarted during extraction")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("method, args", [
+    ("create_tables", ()), ("start", ("T", "a.pdf", 1, 1)), ("finish", ("T", Extraction([OB], [RJ]))),
+    ("fail", ("T", "why")), ("get", ("T",)),
+])
+def test_a_failed_connection_becomes_store_unavailable(monkeypatch, method, args):
+    psycopg = pytest.importorskip("psycopg")
+    from grc.ingest.pg_registry import PostgresRegulationStore
+    from grc.store import StoreUnavailable
+
+    def refuse(*_args, **_kwargs):
+        raise psycopg.OperationalError("connection refused")
+
+    monkeypatch.setattr(psycopg, "connect", refuse)
+    with pytest.raises(StoreUnavailable):
+        getattr(PostgresRegulationStore("postgresql://unused"), method)(*args)
