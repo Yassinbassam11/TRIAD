@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-11 — feature — GRC single points of failure and STRIDE proposals (A-05, SRS M10-02)
+
+- `grc/risk/spof.py`: deterministic SPOFs from the register's `dependencies` (failure flows to everything that needs an asset), ranked by most critical tier hit, then reach; cycles and unknown assets are errors.
+- `grc/risk/stride.py`: the local LLM proposes up to 6 STRIDE threats per asset (JSON schema, contract STRIDE names, data class `lab`); the code sets the asset and status, and only a named human review accepts or rejects.
+
 ### 2026-12-11 — feature — GRC risk engine part 1: scenarios, plug-in interface, ISO 27005 / NIST 800-30 and OCTAVE Allegro (A-05)
 
 - `data/horusmart/risks.yaml`: 8 synthetic risk scenarios (one per asset), likelihood and impact 0-5 in the five OCTAVE impact areas (CNC 419 Lec. 3 scales); `grc/risk/scenarios.py` checks them.
