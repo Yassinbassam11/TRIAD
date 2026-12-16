@@ -10,6 +10,7 @@ from collections.abc import Callable
 from blue.normalize.cisco import parse_cisco_asa
 from blue.normalize.linux import parse_auditd, parse_auth, parse_syslog
 from blue.normalize.network import parse_fortigate, parse_opnsense
+from blue.normalize.silence import parse_monitor
 from blue.normalize.windows import parse_windows
 
 Parser = Callable[[dict, str], dict | None]
@@ -24,6 +25,7 @@ PARSERS: dict[str, Parser] = {
     "linux_auth": parse_auth,
     "linux_syslog": parse_syslog,
     "auditd": parse_auditd,
+    "other": parse_monitor,          # only the silence monitor's own rows; anything else stays unrecognised
 }
 
 

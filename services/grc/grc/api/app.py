@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse
 from grc.assets import load_register, profile_response
 from grc.intake import check_finding, check_incident, utc_now
 from grc.sarif import SarifError, sarif_to_findings
-from grc.store import MemoryStore
+from grc.store import MemoryStore, StoreUnavailable
 
 log = logging.getLogger("grc.api")
 
@@ -27,22 +27,80 @@ log = logging.getLogger("grc.api")
 CALLER_KEYS = {"red": "RED_API_KEY", "blue": "BLUE_API_KEY"}
 
 
-def require_key(request: Request, x_triad_key: str | None = Header(default=None)) -> str:
-    """Write endpoints only. GET /assets/profile stays open for now: Blue's enrichment and the console read it
-    without a key. Keys are read on every request, so a changed .env needs no code change."""
+def identify_caller(request: Request, x_triad_key: str | None = Header(default=None)) -> str:
+    """Which service sent this request: 'red' or 'blue', from its own key. 401 if no key matches.
+    Keys are read on every request, so a changed .env needs no code change."""
     keys = {caller: os.environ[name] for caller, name in CALLER_KEYS.items() if os.environ.get(name)}
     if not keys:
-        raise HTTPException(503, "GRC has no API keys configured (set RED_API_KEY and BLUE_API_KEY)")
+        # A setup error, not a passing outage: 500 so no sender retries it. app_from_env() already refuses to
+        # start without keys, so this only happens when create_app() is used directly.
+        raise HTTPException(500, "GRC has no API keys configured (set RED_API_KEY and BLUE_API_KEY)")
     for caller, key in keys.items():
-        if x_triad_key and hmac.compare_digest(x_triad_key, key):  # constant time: no timing hints
-            log.info("caller=%s %s %s", caller, request.method, request.url.path)
+        # constant time (no timing hints); compared as bytes, so a non-ASCII key gives 401, not a 500
+        if x_triad_key and hmac.compare_digest(x_triad_key.encode(), key.encode()):
             return caller
     log.warning("refused %s %s: missing or wrong X-TRIAD-Key", request.method, request.url.path)
     raise HTTPException(401, "missing or wrong X-TRIAD-Key")
 
 
+def only(caller: str):
+    """Dependency: the endpoint accepts one caller. Findings come from Red, incidents from Blue
+    (CONTRACTS.md section 2), so a leaked Blue key cannot add findings and a Red key cannot add incidents."""
+
+    def check(request: Request, who: str = Depends(identify_caller)) -> str:
+        if who != caller:
+            log.warning("refused %s %s: caller=%s may not use it", request.method, request.url.path, who)
+            raise HTTPException(403, f"this key belongs to {who}; only {caller} may call this endpoint")
+        log.info("caller=%s %s %s", who, request.method, request.url.path)
+        return who
+
+    return check
+
+
+def has_nul(value: object) -> bool:
+    """True if any text inside contains the NUL character. Postgres cannot store it in jsonb."""
+    if isinstance(value, str):
+        return "\x00" in value
+    if isinstance(value, dict):
+        return any(has_nul(k) or has_nul(v) for k, v in value.items())
+    if isinstance(value, list):
+        return any(has_nul(v) for v in value)
+    return False
+
+
+def read_json(raw: bytes) -> tuple[object, list[str]]:
+    """Parse a request body. On a problem, return (something safe to dead-letter, errors) instead of raising:
+    a broken body must become 422 + dead-letter, never a 500 that loses the request."""
+    try:
+        body = json.loads(raw)
+    except json.JSONDecodeError as error:
+        return raw.decode("utf-8", "replace").replace("\x00", "\\u0000"), [f"<root>: not valid JSON ({error.msg})"]
+    except ValueError:  # UnicodeDecodeError: the bytes are not UTF-8
+        return raw.decode("utf-8", "replace").replace("\x00", "\\u0000"), ["<root>: body is not valid UTF-8"]
+    if has_nul(body):
+        return json.dumps(body), ["<root>: contains the NUL character (\\u0000), which cannot be stored"]
+    return body, []
+
+
+def check_keys() -> None:
+    """Refuse to start with a key setup that cannot work (Omar's review of PR 71):
+    no key at all would answer every POST with an error; equal keys would make every caller look like Red."""
+    keys = {name: os.environ.get(name, "") for name in CALLER_KEYS.values()}
+    if not any(keys.values()):
+        raise RuntimeError("set RED_API_KEY and BLUE_API_KEY: without them GRC cannot accept findings or incidents")
+    if keys["RED_API_KEY"] and keys["RED_API_KEY"] == keys["BLUE_API_KEY"]:
+        raise RuntimeError("RED_API_KEY and BLUE_API_KEY must differ: GRC tells callers apart by their key")
+    for name, value in keys.items():
+        if not value:
+            log.warning("%s is empty: that service's POSTs will get 401", name)
+
+
 def app_from_env() -> FastAPI:
     """Pick the store from the environment. No silent fallback: without a database the operator must say so."""
+    # Without this, GRC's INFO lines (accepted, duplicate, caller=...) never reach the container log.
+    logging.basicConfig(level=os.environ.get("GRC_LOG_LEVEL", "INFO"),
+                        format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    check_keys()
     url = os.environ.get("GRC_DATABASE_URL")
     if url:
         from grc.pg_store import PostgresStore  # imported here so tests without psycopg still run
@@ -67,14 +125,24 @@ def create_app(register_path: Path | None = None, store=None) -> FastAPI:
     app = FastAPI(title="TRIAD GRC API", version="1.0.0", lifespan=lifespan)
     app.state.store = store
 
+    @app.exception_handler(StoreUnavailable)
+    async def store_unavailable(request: Request, error: StoreUnavailable) -> JSONResponse:
+        """Database down: 503 + Retry-After, so the sender keeps the event and tries again (nothing is lost)."""
+        log.error("503 %s %s: %s", request.method, request.url.path, error)
+        return JSONResponse(status_code=503, headers={"Retry-After": "5"},
+                            content={"status": "unavailable", "detail": [str(error)]})
+
     @app.get("/healthz")
     def healthz() -> dict:
-        """For the Docker HEALTHCHECK and the A-02 'answers a health check' test. Not part of the contract."""
+        """For the Docker HEALTHCHECK. Checks the store too, so a lost database shows as unhealthy (503)."""
+        store.ping()
         return {"status": "ok", "assets": len(register["assets"]), "store": type(store).__name__}
 
     @app.get("/api/v1/assets/profile")
     def get_asset_profile(asset_id: str | None = None) -> dict:
-        """API-01: asset criticality profiles for Red and Blue (SRS M01-02)."""
+        """API-01: asset criticality profiles for Red and Blue (SRS M01-02). Still open without a key: the console
+        (services/console/console/data.py) reads it without one. Lock it with Depends(identify_caller) once the
+        console sends a key."""
         body = profile_response(register, asset_id)
         log.info("served asset profile asset_id=%s (%d profiles)", asset_id or "*", len(body["profiles"]))
         return body
@@ -94,14 +162,13 @@ def create_app(register_path: Path | None = None, store=None) -> FastAPI:
                  envelope["source_system"])
         return is_new
 
-    @app.post("/api/v1/incidents", dependencies=[Depends(require_key)])
+    @app.post("/api/v1/incidents", dependencies=[Depends(only("blue"))])
     async def post_incident(request: Request) -> JSONResponse:
         """API-04: incidents from Blue (SRS M01-05). 202 accepted | 202 duplicate | 422 rejected."""
-        path, raw = request.url.path, await request.body()
-        try:
-            body = json.loads(raw)
-        except json.JSONDecodeError as error:
-            return reject(path, [f"<root>: not valid JSON ({error.msg})"], raw.decode("utf-8", "replace"))
+        path = request.url.path
+        body, errors = read_json(await request.body())
+        if errors:
+            return reject(path, errors, body)
         envelope, errors = check_incident(body)
         if errors:
             return reject(path, errors, body)
@@ -109,15 +176,14 @@ def create_app(register_path: Path | None = None, store=None) -> FastAPI:
         return JSONResponse(status_code=202, content={"status": status, "event_id": envelope["event_id"],
                                                       "incident_id": envelope["payload"]["incident_id"]})
 
-    @app.post("/api/v1/findings", dependencies=[Depends(require_key)])
+    @app.post("/api/v1/findings", dependencies=[Depends(only("red"))])
     async def post_finding(request: Request) -> JSONResponse:
         """API-03: verified findings from Red (SRS M01-04): JSON finding, envelope or SARIF 2.1.0 log.
         202 accepted | 202 duplicate | 422 rejected (dead-lettered)."""
-        path, raw = request.url.path, await request.body()
-        try:
-            body = json.loads(raw)
-        except json.JSONDecodeError as error:
-            return reject(path, [f"<root>: not valid JSON ({error.msg})"], raw.decode("utf-8", "replace"))
+        path = request.url.path
+        body, errors = read_json(await request.body())
+        if errors:
+            return reject(path, errors, body)
 
         if request.headers.get("content-type", "").startswith("application/sarif+json"):
             return post_sarif(path, body)
