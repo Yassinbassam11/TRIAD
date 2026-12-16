@@ -71,7 +71,8 @@ def build_trace(run_id: str, events: list[dict], register: dict, scenarios: dict
         decided = decision in ("approved", "rejected") and approval.get("approved_by")
         action = f"{i['containment_action']}" + (f", {decision} by {approval['approved_by']}" if decided else "")
         con = f"CON-{iid}"   # GRC's own ID: a value Blue chooses could overwrite another node, e.g. a Red finding
-        node(con, "containment", action, "human_approved" if decided and decision == "approved" else envelope["provenance"],
+        provenance = "human_approved" if decided and decision == "approved" else envelope["provenance"]
+        node(con, "containment", action, provenance,
              envelope["source_system"], time=i.get("contained_at"),
              details={"decision_id": approval["decision_id"]} if approval.get("decision_id") else None)
         links.append((con, iid, "contains", None))
