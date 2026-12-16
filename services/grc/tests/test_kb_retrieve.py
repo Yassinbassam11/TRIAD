@@ -3,7 +3,7 @@
 import pytest
 from grc.kb import retrieve as retrieve_module
 from grc.kb.retrieve import Hit, retrieve
-from grc.kb.store import IndexNotFoundError, KBIndexError, StaleIndexError, build_index, save_index
+from grc.kb.store import DEFAULT_MODEL, IndexNotFoundError, KBIndexError, StaleIndexError, build_index, save_index
 from kb_testkit import fake_embedder, make_clause, sample_clauses, write_standards
 
 pytestmark = pytest.mark.unit
@@ -106,13 +106,15 @@ def test_missing_index_says_how_to_build_it(tmp_path):
         )
 
 
-def test_model_comes_from_environment_when_not_given(kb, monkeypatch):
-    del kb["model"]
-    monkeypatch.setenv("EMBEDDING_MODEL", MODEL)
-    assert retrieve("least privilege", **kb)[0].clause_id == "NIST-AC-6"
-    monkeypatch.setenv("EMBEDDING_MODEL", "")
-    with pytest.raises(KBIndexError, match="EMBEDDING_MODEL"):
-        retrieve("least privilege", **kb)
+def test_default_model_is_qwen3_even_if_the_environment_says_nomic(tmp_path, monkeypatch):
+    monkeypatch.setenv("EMBEDDING_MODEL", MODEL)  # what .env.example sets today
+    standards, index_dir = tmp_path / "standards", tmp_path / "index"
+    clauses = sample_clauses()
+    write_standards(standards, clauses)
+    save_index(build_index(clauses, fake_embedder(), model=DEFAULT_MODEL, progress=lambda _m: None), index_dir)
+    assert DEFAULT_MODEL == "qwen3-embedding:0.6b"
+    hits = retrieve("least privilege", standards_dir=standards, index_dir=index_dir, embedder=fake_embedder())
+    assert hits[0].clause_id == "NIST-AC-6"
 
 
 def test_embedder_with_another_vector_size_is_an_error(kb):

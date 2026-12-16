@@ -27,7 +27,8 @@ for h in hits:
 `clause_id, standard, ref, title, text, text_type, score, source_url`. `score` is the cosine similarity (-1 to 1).
 
 - `standards` is a list of `Standard` values from `models.py`. An unknown name raises `ValueError`.
-- `model` defaults to the `EMBEDDING_MODEL` environment variable (D-006: `nomic-embed-text`).
+- `model` defaults to `qwen3-embedding:0.6b` (see "D-006 follow-up" below); `model="nomic-embed-text"` still works.
+  `EMBEDDING_MODEL` is not read by `retrieve()` or `build_index`.
 - `prefix_mode` must match the index that was built (`none` or `nomic`, see below).
 - `text` is English. For the Egypt PDPL it is our own unofficial translation; for ISO and PCI it is our own summary.
   Check `text_type` before you quote a clause as the law's or the standard's own words.
@@ -38,8 +39,8 @@ for h in hits:
 Ollama must be running with the model pulled. From `services/grc`:
 
 ```bash
+PYTHONPATH=../../libs python -m grc.kb.build_index                             # qwen3-embedding:0.6b, the default
 PYTHONPATH=../../libs python -m grc.kb.build_index --model nomic-embed-text
-PYTHONPATH=../../libs python -m grc.kb.build_index --model qwen3-embedding:0.6b
 PYTHONPATH=../../libs python -m grc.kb.build_index --model nomic-embed-text --prefix nomic   # prefixes on
 ```
 
@@ -97,8 +98,38 @@ The index is also stale if the recipe in the `.json` differs from the one in `st
 ## Test questions
 
 `services/grc/tests/kb_questions.yaml` is the list of questions for the G-06 acceptance ("the right clause for 10 test
-questions"). The comment at its top shows the fields: `question`, `language` (`en` or `ar`), `expected` (clause ids).
-A unit test checks the format and that every expected id exists. The questions are written by a person, not generated.
+questions"). The comment at its top shows the fields: `id`, `language`, `type`, `question`, `expected_standard`,
+`expected_ref`, `expected_clause_id`. A unit test checks the format and that every expected id exists in the named
+standard. The questions (10 English, 4 Arabic) are written by a person, not generated.
+
+## Result: the G-06 acceptance is not met in full
+
+G-06 asks that retrieval returns the right clause for 10 test questions. Measured on 14 questions (10 English,
+4 Arabic) over all 335 clauses, "right" = the primary expected clause in the top 5:
+
+| Index | all (14) | English (10) | Arabic (4) | MRR (all) |
+|---|---|---|---|---|
+| `qwen3-embedding:0.6b` (default) | 12/14 | 8/10 | 4/4 | 0.649 |
+| `nomic-embed-text`, no prefix | 10/14 | 10/10 | 0/4 | 0.555 |
+| `nomic-embed-text`, prefix | 10/14 | 9/10 | 1/4 | 0.524 |
+
+With the default model two questions fail: Q04 (GDPR Art. 28(3) at rank 19) and Q05 (NIST AC-2 at rank 9).
+The set is small (one question moves an overall score by 0.07), and it has now been used to choose the model, so it
+is no longer an unseen test: **the final score needs new questions.** Full results, including accepted extra answers,
+recall@1 and recall@10: `docs/evidence/grc/kb_retrieval_comparison.md` (`services/grc/tests/kb_compare.py`).
+
+## D-006 follow-up (proposal, Yassin must approve)
+
+D-006 picked `nomic-embed-text` on a benchmark of 22 clauses and 10 queries. This code now defaults to
+`qwen3-embedding:0.6b`. `DECISIONS.md` and `.env.example` are not changed.
+
+- **Why:** Arabic. With `nomic-embed-text` none of the 4 Arabic questions had the right clause in the top 5 (1 of 4
+  with prefixes); with qwen3 all 4 did. Egypt PDPL questions in Arabic are a real use of this knowledge base.
+- **Cost:** qwen3 did worse on the English questions (8/10 against 10/10), and needs more memory (1.23 GB against
+  0.34 GB loaded, `docs/evidence/llm_benchmark.md`).
+- **Vector size changes from 768 to 1024.** Any pgvector column must be `vector(1024)`, and indexes built with
+  nomic cannot be searched with qwen3 vectors.
+- **Still to do if approved:** update D-006 and `EMBEDDING_MODEL` in `.env.example`.
 
 ## Tests
 
@@ -121,13 +152,13 @@ CREATE TABLE IF NOT EXISTS grc.standard_embedding (
     kind       text    NOT NULL CHECK (kind IN ('en', 'ar')),
     chunk      integer NOT NULL DEFAULT 0,
     model      text    NOT NULL,                 -- one table, many models; the vector size differs per model
-    embedding  vector(768) NOT NULL,             -- 768 for nomic-embed-text; 1024 needs its own column or table
+    embedding  vector(1024) NOT NULL,            -- 1024 for qwen3; nomic (768) needs its own column or table
     PRIMARY KEY (clause_id, kind, chunk, model)
 );
 CREATE INDEX ON grc.standard_embedding USING hnsw (embedding vector_cosine_ops);
 -- nearest rows to a question vector :q (cosine distance; score = 1 - distance)
 SELECT clause_id, min(embedding <=> :q) AS distance
-FROM grc.standard_embedding WHERE model = 'nomic-embed-text'
+FROM grc.standard_embedding WHERE model = 'qwen3-embedding:0.6b'
 GROUP BY clause_id ORDER BY distance LIMIT 5;
 ```
 

@@ -35,6 +35,7 @@ from grc.kb.models import Clause, Standard
 FORMAT_VERSION = 1
 RECIPE_VERSION = "2026-12-12.1"  # change it when the row text or the split rule changes: old indexes become stale
 MAX_ROW_TOKENS = 1000  # split rule (decided for G-06): a row is cut into chunks above this estimate
+DEFAULT_MODEL = "qwen3-embedding:0.6b"  # D-006 follow-up (proposal), see README.md
 BATCH_SIZE = 32  # texts per embedding call; one call with 32 texts costs about as much as one with 1
 BUILD_HINT = "python -m grc.kb.build_index --model <model> [--prefix none|nomic]"
 

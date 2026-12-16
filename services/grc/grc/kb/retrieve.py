@@ -9,7 +9,6 @@ since then, retrieve() raises StaleIndexError instead of answering from old vect
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,6 +17,7 @@ import numpy as np
 from grc.kb.embedder import Embedder, ollama_embedder
 from grc.kb.models import Clause
 from grc.kb.store import (
+    DEFAULT_MODEL,
     PREFIXES,
     STANDARDS,
     Index,
@@ -87,9 +87,11 @@ def retrieve(
 ) -> list[Hit]:
     """Return up to `k` clauses, best first. `standards` limits the search (values of grc.kb.models.Standard).
 
-    `model` defaults to the EMBEDDING_MODEL environment variable. `prefix_mode` must match the index that was built
-    ("none", or "nomic" for the search_document / search_query prefixes). A clause is scored by its best row, so an
-    Arabic question can match the Arabic row of a PDPL clause and an English one the English row.
+    `model` defaults to DEFAULT_MODEL (qwen3-embedding:0.6b); pass model="nomic-embed-text" to use nomic.
+    EMBEDDING_MODEL is not read here (.env.example still says nomic, see README.md).
+    `prefix_mode` must match the index that was built ("none", or "nomic" for the search_document / search_query
+    prefixes). A clause is scored by its best row, so an Arabic question can match the Arabic row of a PDPL clause
+    and an English one the English row.
     """
     if not question or not question.strip():
         raise ValueError("question is empty")
@@ -100,9 +102,7 @@ def retrieve(
     wanted = set(standards) if standards else None
     if wanted and not wanted <= STANDARDS:
         raise ValueError(f"unknown standard(s) {sorted(wanted - STANDARDS)}; valid: {sorted(STANDARDS)}")
-    model = norm_model(model or os.getenv("EMBEDDING_MODEL", ""))
-    if not model:
-        raise KBIndexError("No embedding model: pass model=... or set EMBEDDING_MODEL")
+    model = norm_model(model or DEFAULT_MODEL)
 
     root = data_dir()
     by_id, index = _load(
