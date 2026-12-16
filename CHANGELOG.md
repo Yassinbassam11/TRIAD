@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — contract — Batch 2 merged by team-lead override, Blue confirmation pending (D-032)
+
+- PRs #71, #72, #76 and #73 were merged by the team lead (Yassin, Red owner); Ahmed (GRC) wrote them. Omar approved earlier commits of #71 and #72; the newest commits, and #76 and #73, had no Blue review.
+- Red side: unit tests passed, the export script got `accepted` then `duplicate` against the merged GRC (crAPI attack faked), and the sender retries on 503 (PR #112).
+- Blue to confirm or object: the retry rule and bare incident = `incident.opened` only (#72); matching run IDs (#76); LNX-APP01 Tier 3, eligible for auto-block (#73); GRC refusing to start on empty or equal keys (#71). See `docs/DECISIONS.md` D-032.
+
 ### 2026-12-11 — contract — example LNX-APP01 matches the register: Tier 3 (contract-change, example only)
 
 - `contracts/examples/valid/asset_profiles.json`: AST-LNX-APP01 tier and BIA values copied from `data/horusmart/assets.yaml` (Tier 3, agreed with Omar). New contract test `test_example_profile_matches_register`, so the mock GRC and the real API cannot drift apart again.
