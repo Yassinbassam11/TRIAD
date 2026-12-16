@@ -69,13 +69,16 @@ def parse_windows(record: dict, host: str) -> dict | None:
         if code in (12, 13, 14) and RUN_KEY.lower() in target.lower():
             hint = "T1547.001"
         when = parse_time(data["UtcTime"]) if data.get("UtcTime") else parse_time(record["@timestamp"])
+        extra = {}
+        if code == 22 and (name := clean(data.get("QueryName"))):   # same form as the Unbound parser (network.py)
+            extra["dns_query"] = name.rstrip(".")
         return make_event(
             source="sysmon", timestamp=when, action=action, mitre_hint=hint,
             user=user_name(data.get("User")),
             process=clean(data.get("CommandLine")) or clean(data.get("Image")),
             src_ip=ip_or_none(data.get("SourceIp")), dst_ip=ip_or_none(data.get("DestinationIp")),
             src_port=port_or_none(data.get("SourcePort")), dst_port=port_or_none(data.get("DestinationPort")),
-            **common)
+            **extra, **common)
 
     action, hint, user_field = SECURITY.get(code, (None, None, "SubjectUserName"))
     if code == 4769 and clean(data.get("TicketEncryptionType")) == RC4_HMAC:

@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — feature — Sysmon DNS queries and an events export for the ML dataset (H-06, for Ganna's G-03)
+
+- Sysmon event 22 (DNS on DC01) now fills `dns_query`, in the same form as the OPNsense Unbound parser.
+- `scripts/lab/export_events.py`: `blue.events` for a UTC time range as JSON lines, ordered, optional `--source` filter; reads Postgres through the compose container. Events stored before a parser change keep their old fields.
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
