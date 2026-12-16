@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — docs — Architecture matches what is built: no Redis, no outbox (D-009 superseded by D-022)
+
+- `docs/DECISIONS.md`: D-009 marked Superseded by D-022 (PLAN.md section 9). Nothing new is decided; the table now matches the accepted plan.
+- `docs/ARCHITECTURE.md`: Blue pipeline figure and tech table show Postgres `blue.raw_events` -> `blue.events` instead of Redis Streams; integration reliability shows retry with back-off and the same `event_id` instead of an outbox; compose profiles and the platform host list without Redis. `services/blue/README.md` and the H-10 report note updated.
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
