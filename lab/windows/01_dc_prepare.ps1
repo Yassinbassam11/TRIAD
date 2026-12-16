@@ -35,6 +35,12 @@ if ($Stage -eq 'Network') {
   # The DC is its own DNS server after promotion; loopback first.
   Set-DnsClientServerAddress -InterfaceIndex $nic.ifIndex -ServerAddresses @('127.0.0.1')
   Set-TimeZone -Id 'UTC'   # CONVENTIONS.md: UTC everywhere
+  # DC01 is the lab time source (OPNsense ntpd, LNX-APP01 chrony). With the Windows default dispersion, ntpd
+  # marks it "Not Considered" and never syncs (seen 14 Dec 2026), so announce the local clock as reliable.
+  $w32 = 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\Config'
+  Set-ItemProperty $w32 -Name LocalClockDispersion -Value 0 -Type DWord
+  w32tm /config /reliable:yes /update | Out-Null
+  Restart-Service w32time
   if ($env:COMPUTERNAME -ne $ComputerName) {
     Rename-Computer -NewName $ComputerName -Force
     Write-Host 'Rebooting. Then run: .\01_dc_prepare.ps1 -Stage Promote'
