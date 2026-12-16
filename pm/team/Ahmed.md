@@ -491,7 +491,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 5 h |
 | Depends on | [A-04](../TASKS.md#a-04), [A-05](../TASKS.md#a-05) |
 | Requirements | 419-R4D, 419-R5, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 92, 93, 104, 105 |
 | Completion evidence | — |
 
 **Objective.** GRC dashboard (Streamlit)

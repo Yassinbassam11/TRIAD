@@ -36,6 +36,9 @@ There is no real login in the lab. The sidebar picks a synthetic user; the role 
 (`console/roles.py`). Each role sees Home and its own workspace only. The rule is enforced twice: the navigation lists
 only allowed pages, and every page starts with `require("<page key>")`.
 
+In the lab users pick their own identity, so this only demonstrates separation of duties.
+Nobody may sign their own proposal, but one person can pick one CISO user to propose and the other to sign.
+
 ## Audit log
 
 `common.audit_log` (created by `lab/postgres-init/03_audit_log.sh`) is shared by the console and the services:
@@ -55,7 +58,8 @@ if record("containment.approve", target=incident_id, reason=note, details={"ip":
 
 Services use `triad_common.audit_log.AuditLog(url).record(...)` with their own database role.
 Action names in use: `console.sign_in`, `red.report.download`, `audit.verify`; planned: `red.run.start` (Y-10),
-`containment.approve` / `containment.reject` (O-08), `risk.signoff` (A-08 / A-10), `containment.<action>` (Blue SOAR).
+`containment.approve` / `containment.reject` (O-08), `risk.treatment_propose` and `risk.signoff` (A-10),
+`containment.<action>` (Blue SOAR).
 
 An existing database (created before H-11) needs the script once:
 `docker compose exec -T postgres sh /docker-entrypoint-initdb.d/03_audit_log.sh` (safe to run again).
@@ -65,3 +69,11 @@ An existing database (created before H-11) needs the script once:
 1. Put the file in `console/pages/`, starting with `require("<key>")`.
 2. Add one `Page(...)` line to `PAGES` in `console/roles.py` with the roles that may open it.
 3. Write every decision through `record(...)` before acting.
+
+## CISO / Risk Owner workspace (A-10)
+
+`console/pages/ciso.py`, one tab per executive step: Assets and BIA, Risk register, Sign-off queue,
+After-action review, Regulations, Optimizer. All data comes from GRC over HTTP (`console/grc_client.py`) with
+`GRC_API_KEY` plus `X-TRIAD-User` / `X-TRIAD-Role`; GRC applies the rules (CISO only, not your own proposal). To sign, use two CISO users: `r.owner` proposes, `c.owner` signs (or the other way round).
+A tab whose GRC endpoint is not deployed yet says which task it waits for. Sign-off and proposals write the console
+audit entry first, then call GRC, which writes its own entry when it applies the change.
