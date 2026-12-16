@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — Cisco ASA syslog parser, simulated (H-04, H-06; D-008, SRS M05-01)
+
+- `services/blue/blue/normalize/cisco.py`: Cisco ASA / FTD syslog -> normalized_event (source `cisco_asa`). ACL denies and permits (106001, 106023, 106100), built connections with the right direction (302013/302015), management and AAA logins (605004, 605005, 113015), threat detection (733100); any other message keeps its ID only.
+- Aggregator listens on 5516 UDP/TCP (tag `cisco_asa.syslog`, already planned in LAB_SETUP §7); `send_test_events.py` sends two ASA lines.
+- No Cisco device in the lab, so the parser is tested on sample lines written in the formats of Cisco's message guide (`tests/fixtures/cisco_asa/`) and is reported as **simulated**.
+
 ### 2026-12-15 — feature — Alert source when a log source goes quiet (H-08, for Omar's R-SILENT-01 and R-HEALTH-01)
 
 - `services/blue/blue/normalize/silence.py`: per-host `source_silent` / `source_resumed` events, or one `pipeline_silent` / `pipeline_resumed` when everything goes quiet at once; source `other`, contract 1.0.0 unchanged. Runs in the normalizer loop; settings `SILENCE_*` in `.env`.

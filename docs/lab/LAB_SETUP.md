@@ -140,7 +140,7 @@ rules; keep both in sync.
 |---|---|---|
 | OPNsense filterlog + Suricata | syslog UDP/TCP | 5514 |
 | FortiGate | syslog | 5515 |
-| Cisco ASA | syslog | 5516 |
+| Cisco ASA (simulated: no device yet, D-008) | syslog | 5516 |
 | Fluent Bit agents → blue-api | HTTP(S) `/ingest/raw` | 8090 |
 
 Configs, tag rules and install steps: [lab/collectors/README.md](../../lab/collectors/README.md). Every request carries
