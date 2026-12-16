@@ -167,3 +167,56 @@ def test_latest_incident_turns_a_failed_connection_into_store_unavailable(monkey
     monkeypatch.setattr(psycopg, "connect", refuse)
     with pytest.raises(StoreUnavailable):
         PostgresStore("postgresql://unused").latest_incident("INC-TEST")
+
+
+# ---- timestamps. The schemas say "date-time"; a value that is not one must stop at the door (422), because the
+# risk rules compare these times and replay them on every start.
+BLUE_HEADERS = {"X-TRIAD-Key": "test-blue-key"}
+BAD_TIMES = ["banana", "2026-02-30T10:00:00Z", "2026-12-16T10:00:00", "2026-12-16", "2026-13-45T99:99:99Z"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("bad", BAD_TIMES)
+@pytest.mark.parametrize("where", ["event_time", "verified_at"])
+def test_a_finding_with_an_impossible_time_is_refused(bad, where):
+    store = MemoryStore()
+    client = TestClient(create_app(store=store), raise_server_exceptions=False)
+    event = example("envelope_finding")
+    (event if where == "event_time" else event["payload"])[where] = bad
+    response = client.post(URL, json=event, headers=RED_HEADERS)
+    assert response.status_code == 422, response.text
+    assert not store.accepted and len(store.dead_letter) == 1
+
+
+@pytest.mark.unit
+def test_an_incident_with_an_impossible_time_is_refused():
+    store = MemoryStore()
+    client = TestClient(create_app(store=store), raise_server_exceptions=False)
+    event = example("envelope_incident")
+    event["payload"]["contained_at"] = "2026-02-30T10:00:00Z"
+    assert client.post("/api/v1/incidents", json=event, headers=BLUE_HEADERS).status_code == 422
+    assert not store.accepted
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("good", ["2026-12-16T10:00:00.000Z", "2026-12-16T10:00:00Z", "2026-12-16T12:00:00.5+02:00"])
+def test_real_times_are_accepted(good):
+    client = TestClient(create_app(store=MemoryStore()))
+    event = example("envelope_finding")
+    event["event_time"] = event["payload"]["verified_at"] = good
+    assert client.post(URL, json=event, headers=RED_HEADERS).status_code == 202
+
+
+@pytest.mark.unit
+def test_a_stored_event_with_a_bad_time_does_not_stop_the_restart():
+    """Events accepted before the check above may still be in the database: skip them, keep the rest."""
+    store = MemoryStore()
+    bad = example("envelope_incident")
+    bad["payload"].update(residual_status="contained", contained_at="2026-02-30T10:00:00Z")
+    store.save_event(bad)
+    store.save_event(example("envelope_finding"))
+    client = TestClient(create_app(store=store), raise_server_exceptions=False)   # replays both
+    later = example("envelope_finding")
+    later["event_id"] = "7d3c1a52-0000-4000-8000-000000000001"
+    later["event_type"] = "finding.updated"
+    assert client.post(URL, json=later, headers=RED_HEADERS).status_code == 202

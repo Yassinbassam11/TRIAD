@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — Live risk from Red findings and Blue incidents (A-06, SRS M10-03, M10-04)
+
+- `grc/risk/live.py`: a verified Red finding (or every verified step of a chain) sets the asset's inherent and residual likelihood to 5; Blue `residual_status` contained returns residual to the estimate, remediated to 1; other statuses change nothing and Blue never raises residual. TEAM ASSUMPTION (Ahmed), not from a standard. Every change names its event.
+- GRC applies the rules to each newly accepted finding or incident (duplicates change nothing) and replays the stored events on start, so values and history survive a restart. `events()` added to both stores.
+- `GET /internal/v1/risks` now gives estimate, inherent and residual scores; `GET /internal/v1/risks/history` lists the changes, newest first.
+- Review fix (Hamza, #100): the result no longer depends on which event reaches GRC first. Each risk keeps the time of Blue's last containment (`contained_at`) or remediation (`recovered_at`); a finding verified before that time (`verified_at`, else `event_time`) raises only inherent likelihood, not residual.
+- Review fixes: a Blue result older than the newest proof no longer lowers residual, however late it arrives. GRC now refuses an impossible or zone-less `date-time` with 422 (Red and Blue see this; their current payloads pass), and skips a stored event with a bad time on restart instead of failing to start.
+
 ### 2026-12-14 — infra — Step-by-step rebuild guide and fuller isolation check (H-09)
 
 - `docs/lab/LAB_SETUP.md` section 10: empty laptop to a running, checked stack, with the expected output of each step, the manual P3 check for lab VMs, the pre-exercise checklist and the problems we have hit. Section 4 now lists the Red allowlist exactly as `scope.py` has it.

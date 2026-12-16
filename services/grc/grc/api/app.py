@@ -22,6 +22,7 @@ from grc.api.risks import risks_router
 from grc.api.treatments import treatments_router
 from grc.assets import load_register, profile_response
 from grc.intake import check_finding, check_incident, utc_now
+from grc.risk.live import LiveRisk
 from grc.risk.scenarios import load_scenarios
 from grc.risk.treatment import MemoryAuditor
 from grc.risk.treatment_store import MemoryTreatmentStore
@@ -132,6 +133,7 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     async def lifespan(_: FastAPI):
         store.create_tables()  # CREATE ... IF NOT EXISTS: safe on every start
         treatment_store.create_tables()  # adds a row for any new risk
+        log.info("live risk: replayed stored events, %d changes", live.replay(store.events()))  # A-06
         yield
 
     app = FastAPI(title="TRIAD GRC API", version="1.0.0", lifespan=lifespan)
@@ -140,11 +142,12 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     app.include_router(aar_router(store, register, load_targets(), load_slas()))
     app.state.auditor = auditor or MemoryAuditor()
     scenarios = load_scenarios(register=register)
+    live = app.state.live = LiveRisk(scenarios)  # A-06: inherent / residual risk from Red and Blue events
     if treatment_store is None:
         treatment_store = MemoryTreatmentStore([s["risk_id"] for s in scenarios["scenarios"]])
     app.state.treatment_store = treatment_store
     app.include_router(treatments_router(treatment_store, app.state.auditor))  # A-08 treatment + CISO sign-off
-    app.include_router(risks_router(scenarios, treatment_store))  # A-10 risk register for the console
+    app.include_router(risks_router(scenarios, treatment_store, live))  # A-10 / A-06 risk register for the console
 
     @app.exception_handler(StoreUnavailable)
     async def store_unavailable(request: Request, error: StoreUnavailable) -> JSONResponse:
@@ -177,6 +180,9 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     def save(envelope: dict) -> bool:
         envelope["received_time"] = utc_now()
         is_new = store.save_event(envelope)
+        for change in live.on_event(envelope) if is_new else []:  # a duplicate never changes risk twice
+            log.info("RISK %s %s %d -> %d: %s", change.risk_id, change.field, change.before, change.after,
+                     change.reason)
         payload = envelope["payload"]
         log.info("%s %s %s event_id=%s from %s", "ACCEPTED" if is_new else "DUPLICATE", envelope["event_type"],
                  payload.get("finding_id") or payload.get("incident_id"), envelope["event_id"],
