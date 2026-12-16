@@ -10,12 +10,15 @@ saving the row then fails (rare: same database). The log then shows a decision t
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import astuple
 
 import psycopg
 
 from grc.risk.treatment import Treatment
 from grc.risk.treatment_store import Step, UnknownRisk
+from grc.store import StoreUnavailable
 
 CREATE_TABLE = """
 CREATE TABLE IF NOT EXISTS grc.risk_treatments (
@@ -53,20 +56,29 @@ class PostgresTreatmentStore:
         self.url = url  # GRC_DATABASE_URL, role grc_svc
         self.risk_ids = list(risk_ids)
 
+    @contextmanager
+    def _connect(self) -> Iterator[psycopg.Connection]:
+        """Same as PostgresStore._connect: 'database down' becomes StoreUnavailable (503), not a 500."""
+        try:
+            with psycopg.connect(self.url, connect_timeout=3) as conn:
+                yield conn
+        except psycopg.OperationalError as error:
+            raise StoreUnavailable(f"database unavailable: {type(error).__name__}") from error
+
     def create_tables(self) -> None:
-        with psycopg.connect(self.url) as conn:
+        with self._connect() as conn:
             conn.execute(CREATE_TABLE)
             with conn.cursor() as cur:
                 cur.executemany(ADD_RISK, [(rid,) for rid in self.risk_ids])
 
     def all(self) -> list[Treatment]:
-        with psycopg.connect(self.url) as conn:
+        with self._connect() as conn:
             return [Treatment(*row) for row in conn.execute(SELECT_ALL, (self.risk_ids,))]
 
     def change(self, risk_id: str, step: Step) -> Treatment:
         if risk_id not in self.risk_ids:
             raise UnknownRisk(risk_id)
-        with psycopg.connect(self.url) as conn:  # one transaction; the row lock is held until it ends
+        with self._connect() as conn:  # one transaction; the row lock is held until it ends
             row = conn.execute(LOCK_ONE, (risk_id,)).fetchone()
             if row is None:
                 raise UnknownRisk(risk_id)
