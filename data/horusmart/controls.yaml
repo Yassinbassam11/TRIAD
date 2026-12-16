@@ -1,0 +1,352 @@
+# HorusMart control catalog (A-04, SRS M09-01/M09-02). SYNTHETIC.
+#
+# GRC ESTIMATE (Ahmed, 2026-12-14): HorusMart is our made-up company, so these are the controls we say it runs.
+# Every control is in our own words. Framework references are clause IDs only, never the standard's text (D-015):
+#   ISO27001        ISO/IEC 27001:2022 Annex A control numbers, e.g. A.8.5
+#   NIST-SP-800-53  NIST SP 800-53 Rev. 5 control IDs, e.g. IA-2(1)
+#   PCI-DSS         PCI DSS v4.0 requirement numbers, e.g. 8.4.2
+#   GDPR            Regulation (EU) 2016/679 article numbers, e.g. Art. 32(1)(a)
+#   EG-PDPL         Egypt Law 151/2020: none yet. We do not have the official text, so no article is cited.
+#   ISO42001        none yet: not cited until we can check the Annex A numbers.
+# A control links frameworks through the clauses it meets (the "hub"): two clauses on the same control overlap.
+# status: implemented | partial | planned. Only "implemented" fully meets a clause; the gap finder (A-04) uses this.
+
+catalog_version: 1
+controls:
+  # ---- access control and authentication
+  - control_id: CTL-ACC-01
+    name: MFA for administrator access
+    description: Every administrator login to servers, firewalls and the domain needs a second factor.
+    type: preventive
+    owner: IT Operations
+    status: implemented
+    assets: [AST-DC01, AST-FW-OPNSENSE, AST-FW-FORTIGATE, AST-WAF-PROXY, AST-LNX-APP01]
+    evidence: Domain and firewall login settings; Red tries an admin login without the second factor.
+    refs:
+      ISO27001: [A.8.5, A.5.17]
+      NIST-SP-800-53: [IA-2(1), IA-5]
+      PCI-DSS: [8.4.1]
+  - control_id: CTL-ACC-02
+    name: MFA for customer and staff access to card and personal data
+    description: Customer accounts may turn on a second factor; staff screens that show card or personal data require it.
+    type: preventive
+    owner: Development
+    status: partial
+    assets: [AST-SHOP-WEB, AST-MOBILE-API]
+    evidence: Shop and API login settings; Red credential-stuffing test.
+    refs:
+      ISO27001: [A.8.5]
+      PCI-DSS: [8.4.2]
+      GDPR: [Art. 32(1)(b)]
+  - control_id: CTL-ACC-03
+    name: Least privilege and object-level authorisation
+    description: Each account gets only the rights it needs, and the API checks that a user owns every object it asks for.
+    type: preventive
+    owner: Development
+    status: partial
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-DC01]
+    evidence: Red BOLA and privilege-escalation tests; quarterly access review record.
+    refs:
+      ISO27001: [A.5.15, A.5.18, A.8.2]
+      NIST-SP-800-53: [AC-3, AC-6]
+      PCI-DSS: [7.2.1]
+      GDPR: [Art. 25(1), Art. 32(1)(b)]
+  - control_id: CTL-ACC-04
+    name: Account life cycle
+    description: Accounts are created on request, reviewed every quarter and disabled the day a person leaves.
+    type: preventive
+    owner: IT Operations
+    status: implemented
+    assets: [AST-DC01]
+    evidence: Joiner/leaver tickets and the quarterly review sheet.
+    refs:
+      ISO27001: [A.5.18]
+      NIST-SP-800-53: [AC-2]
+
+  # ---- cryptography and data protection
+  - control_id: CTL-CRY-01
+    name: Encryption in transit
+    description: All customer and admin traffic uses TLS 1.2 or newer; plain HTTP is redirected.
+    type: preventive
+    owner: IT Operations
+    status: implemented
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-WAF-PROXY, AST-ASSIST-LLM]
+    evidence: Proxy TLS configuration and a TLS scan.
+    refs:
+      ISO27001: [A.8.24]
+      NIST-SP-800-53: [SC-8, SC-13]
+      PCI-DSS: [4.2.1]
+      GDPR: [Art. 32(1)(a)]
+  - control_id: CTL-CRY-02
+    name: Card numbers unreadable when stored
+    description: Stored card numbers are tokenised or encrypted, and only the last four digits are ever shown.
+    type: preventive
+    owner: Development
+    status: implemented
+    assets: [AST-SHOP-WEB]
+    evidence: Database column check; Red search for card numbers in responses.
+    refs:
+      ISO27001: [A.8.24, A.8.11]
+      NIST-SP-800-53: [SC-28]
+      PCI-DSS: [3.5.1]
+      GDPR: [Art. 32(1)(a)]
+  - control_id: CTL-DAT-01
+    name: Retention and deletion of personal data
+    description: Personal data is kept only for the period in the retention schedule, then deleted; customers can ask for deletion.
+    type: corrective
+    owner: Data Protection Officer
+    status: partial
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-ASSIST-LLM]
+    evidence: Retention schedule and the deletion job log.
+    refs:
+      ISO27001: [A.8.10, A.5.34]
+      NIST-SP-800-53: [SI-12]
+      PCI-DSS: [3.2.1]
+      GDPR: [Art. 5(1)(e), Art. 17]
+  - control_id: CTL-DAT-02
+    name: No personal data sent to hosted AI services
+    description: The assistant uses a local model; prompts and documents with personal data never go to an outside AI service.
+    type: preventive
+    owner: AI Lead
+    status: implemented
+    assets: [AST-ASSIST-LLM]
+    evidence: Model configuration (local Ollama) and outbound firewall rules.
+    refs:
+      ISO27001: [A.5.34, A.8.12]
+      GDPR: [Art. 25(1), Art. 44]
+  - control_id: CTL-DAT-03
+    name: Record of processing activities
+    description: The DPO keeps a list of every personal-data process, its purpose, data types and retention period.
+    type: preventive
+    owner: Data Protection Officer
+    status: planned
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-ASSIST-LLM]
+    evidence: The processing register document.
+    refs:
+      ISO27001: [A.5.34]
+      GDPR: [Art. 30]
+
+  # ---- network
+  - control_id: CTL-NET-01
+    name: Network segmentation
+    description: The card and customer systems sit in their own zone; only the proxy may reach them from outside.
+    type: preventive
+    owner: IT Operations
+    status: implemented
+    assets: [AST-FW-OPNSENSE, AST-FW-FORTIGATE, AST-SHOP-WEB, AST-MOBILE-API]
+    evidence: Firewall rule export; Red tries to reach the zone directly.
+    refs:
+      ISO27001: [A.8.20, A.8.22]
+      NIST-SP-800-53: [SC-7]
+      PCI-DSS: [1.2.1, 1.3.1]
+  - control_id: CTL-NET-02
+    name: Web application firewall in front of public apps
+    description: All public web and API traffic passes the WAF, which blocks known attack patterns.
+    type: preventive
+    owner: Security
+    status: implemented
+    assets: [AST-WAF-PROXY, AST-SHOP-WEB, AST-MOBILE-API]
+    evidence: WAF rule set and block log; Blue virtual-patch records.
+    refs:
+      ISO27001: [A.8.20, A.8.26]
+      NIST-SP-800-53: [SC-7]
+      PCI-DSS: [6.4.2]
+
+  # ---- secure development and vulnerabilities
+  - control_id: CTL-DEV-01
+    name: Secure coding and code review
+    description: Developers follow the secure coding checklist, and every change to the shop or API is reviewed by a second person.
+    type: preventive
+    owner: Development
+    status: partial
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-ASSIST-LLM]
+    evidence: Pull request reviews; Red findings per release.
+    refs:
+      ISO27001: [A.8.25, A.8.28]
+      NIST-SP-800-53: [SA-8]
+      PCI-DSS: [6.2.4]
+      GDPR: [Art. 25(1)]
+  - control_id: CTL-DEV-02
+    name: Security testing before release
+    description: Each release is tested by the Red team agent in the lab before it goes live.
+    type: detective
+    owner: Security
+    status: implemented
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-ASSIST-LLM]
+    evidence: Red exercise reports (findings with exercise_run_id).
+    refs:
+      ISO27001: [A.8.29]
+      NIST-SP-800-53: [SA-11, RA-5]
+      PCI-DSS: [11.4.1]
+      GDPR: [Art. 32(1)(d)]
+  - control_id: CTL-DEV-03
+    name: Change management
+    description: Changes to production need a ticket, a tested rollback and approval before they are made.
+    type: preventive
+    owner: IT Operations
+    status: implemented
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-LNX-APP01, AST-WAF-PROXY]
+    evidence: Change tickets.
+    refs:
+      ISO27001: [A.8.32]
+      NIST-SP-800-53: [CM-3]
+  - control_id: CTL-VUL-01
+    name: Vulnerability scanning and patching
+    description: Servers are scanned every month; critical patches are installed within 14 days.
+    type: corrective
+    owner: IT Operations
+    status: partial
+    assets: [AST-DC01, AST-LNX-APP01, AST-SHOP-WEB, AST-MOBILE-API]
+    evidence: Scan reports and patch records.
+    refs:
+      ISO27001: [A.8.8]
+      NIST-SP-800-53: [RA-5, SI-2]
+      PCI-DSS: [6.3.3, 11.3.1]
+  - control_id: CTL-VUL-02
+    name: Anti-malware on servers
+    description: Windows and Linux servers run anti-malware with daily signature updates.
+    type: detective
+    owner: IT Operations
+    status: implemented
+    assets: [AST-DC01, AST-LNX-APP01]
+    evidence: Agent status report.
+    refs:
+      ISO27001: [A.8.7]
+      NIST-SP-800-53: [SI-3]
+      PCI-DSS: [5.2.1]
+
+  # ---- logging and monitoring
+  - control_id: CTL-LOG-01
+    name: Central security logging
+    description: Servers, firewalls and apps send security events to the SIEM; logs are kept 12 months and cannot be edited.
+    type: detective
+    owner: Security
+    status: implemented
+    assets: [AST-DC01, AST-LNX-APP01, AST-FW-OPNSENSE, AST-FW-FORTIGATE, AST-WAF-PROXY, AST-SHOP-WEB]
+    evidence: SIEM source list and retention setting.
+    refs:
+      ISO27001: [A.8.15]
+      NIST-SP-800-53: [AU-2, AU-9, AU-11]
+      PCI-DSS: [10.2.1, 10.5.1]
+  - control_id: CTL-LOG-02
+    name: Security monitoring and alerting
+    description: The Blue pipeline watches the logs all day and raises an incident for a confirmed attack.
+    type: detective
+    owner: Security
+    status: implemented
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-DC01, AST-FW-OPNSENSE, AST-WAF-PROXY]
+    evidence: Blue detections and incidents (MTTD per incident).
+    refs:
+      ISO27001: [A.8.16]
+      NIST-SP-800-53: [SI-4, AU-6]
+
+  # ---- incidents and breaches
+  - control_id: CTL-INC-01
+    name: Incident response plan and playbooks
+    description: A written plan says who does what in an incident; SOAR playbooks contain common attacks after approval.
+    type: corrective
+    owner: Security
+    status: implemented
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-DC01, AST-FW-FORTIGATE, AST-WAF-PROXY]
+    evidence: The plan, playbooks and Blue incident records (MTTC).
+    refs:
+      ISO27001: [A.5.24, A.5.25, A.5.26]
+      NIST-SP-800-53: [IR-4, IR-8]
+      PCI-DSS: [12.10.1]
+  - control_id: CTL-INC-02
+    name: Breach notification
+    description: A personal-data breach is reported to the regulator and, when needed, to the people affected, within the legal deadline.
+    type: corrective
+    owner: Data Protection Officer
+    status: planned
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-ASSIST-LLM]
+    evidence: Breach register and the notification countdown (A-08).
+    refs:
+      ISO27001: [A.5.26]
+      NIST-SP-800-53: [IR-6]
+      GDPR: [Art. 33, Art. 34]
+  - control_id: CTL-INC-03
+    name: Lessons learned after incidents
+    description: Every closed incident gets an after-action review, and its suggestions are tracked to closure.
+    type: corrective
+    owner: Security
+    status: implemented
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-DC01]
+    evidence: After-action reviews (A-08).
+    refs:
+      ISO27001: [A.5.27]
+      NIST-SP-800-53: [IR-4]
+
+  # ---- continuity
+  - control_id: CTL-BCK-01
+    name: Backups with restore tests
+    description: Critical systems are backed up daily to a separate site, and a restore is tested every quarter.
+    type: corrective
+    owner: IT Operations
+    status: implemented
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-DC01, AST-LNX-APP01]
+    evidence: Backup job log and restore test report.
+    refs:
+      ISO27001: [A.8.13]
+      NIST-SP-800-53: [CP-9, CP-10]
+      GDPR: [Art. 32(1)(c)]
+  - control_id: CTL-BCM-01
+    name: Business continuity plan
+    description: The BIA sets RTO and MTD per asset, and the continuity plan says how each critical service is brought back.
+    type: corrective
+    owner: GRC
+    status: implemented
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-DC01, AST-FW-OPNSENSE]
+    evidence: Asset register RTO/MTD (A-01) and the BIA check (A-07).
+    refs:
+      ISO27001: [A.5.29, A.5.30]
+      NIST-SP-800-53: [CP-2]
+
+  # ---- suppliers, people, governance
+  - control_id: CTL-SUP-01
+    name: Supplier security clauses
+    description: Hosting and support contracts state security duties, measurable service levels and the right to audit.
+    type: preventive
+    owner: GRC
+    status: partial
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-ASSIST-LLM]
+    evidence: SLA audit (A-07) of the hosting and IT support contracts.
+    refs:
+      ISO27001: [A.5.19, A.5.20]
+      NIST-SP-800-53: [SA-9]
+      PCI-DSS: [12.8.2]
+      GDPR: [Art. 28]
+  - control_id: CTL-HR-01
+    name: Security awareness training
+    description: All staff finish security and privacy training when they join and every year after.
+    type: preventive
+    owner: HR
+    status: implemented
+    assets: [AST-DC01]
+    evidence: Training completion report.
+    refs:
+      ISO27001: [A.6.3]
+      NIST-SP-800-53: [AT-2]
+      PCI-DSS: [12.6.1]
+  - control_id: CTL-GOV-01
+    name: Information security policy
+    description: Management approves the security policy, and it is reviewed every year or after a major change.
+    type: preventive
+    owner: CISO
+    status: implemented
+    assets: [AST-DC01]
+    evidence: Signed policy and review record (A-09).
+    refs:
+      ISO27001: [A.5.1]
+      NIST-SP-800-53: [PL-1]
+  - control_id: CTL-GOV-02
+    name: Risk assessment
+    description: Risks are scored for each critical asset, and every treatment is signed off by the CISO.
+    type: preventive
+    owner: GRC
+    status: implemented
+    assets: [AST-SHOP-WEB, AST-MOBILE-API, AST-DC01, AST-ASSIST-LLM]
+    evidence: Risk register (A-05) and sign-off audit log (A-08).
+    refs:
+      NIST-SP-800-53: [RA-3]
+      GDPR: [Art. 32(2)]

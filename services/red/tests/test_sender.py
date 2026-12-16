@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 from red.report.sender import Reporter, SendResult, build_envelope
@@ -123,3 +125,66 @@ def test_a_transport_error_is_reported_without_a_status_code():
                          inner=httpx.MockTransport(handle))
     results = reporter.send_finding(FINDING)
     assert all(r.status_code is None and r.ok is False and r.error for r in results)
+
+
+def _send_to_grc(replies, **options):
+    """Send FINDING once. `replies` are used in order (the last one repeats); an exception is raised."""
+    seen, waits = [], []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.read())["event_id"])
+        reply = replies[min(len(seen), len(replies)) - 1]
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    reporter = Reporter(grc_url="http://127.0.0.1:8003", triad_key="k", inner=httpx.MockTransport(handle),
+                        sleep=waits.append, **options)
+    result, = reporter.send_finding(FINDING, send_to_blue=False)
+    return result, seen, waits
+
+
+def _busy(retry_after=None):
+    return httpx.Response(503, headers={} if retry_after is None else {"Retry-After": retry_after})
+
+
+def test_a_503_is_retried_with_the_same_event_id():
+    result, seen, waits = _send_to_grc([_busy("5"), httpx.Response(202, json={"status": "accepted"})])
+    assert (result.ok, result.status_code, result.body) == (True, 202, {"status": "accepted"})
+    assert len(seen) == 2 and seen[0] == seen[1]
+    assert waits == [5]
+
+
+def test_repeated_503_stops_at_the_attempt_limit():
+    result, seen, waits = _send_to_grc([_busy("5")])
+    assert (result.ok, result.status_code) == (False, 503)
+    assert len(seen) == 3 and len(set(seen)) == 1
+    assert waits == [5, 5]  # no wait after the last try
+
+
+@pytest.mark.parametrize(("header", "expected"), [
+    ("7", 7), ("0", 0), ("99999", 30), (None, 1), ("soon", 1), ("-5", 1), ("Wed, 16 Dec 2026 10:00:00 GMT", 1),
+])
+def test_retry_after_is_respected_capped_and_defaulted(header, expected):
+    _, _, waits = _send_to_grc([_busy(header), httpx.Response(202)])
+    assert waits == [expected]
+
+
+@pytest.mark.parametrize("status", [401, 403, 422, 500])
+def test_other_errors_get_exactly_one_attempt(status):
+    result, seen, waits = _send_to_grc([httpx.Response(status)])
+    assert (result.ok, result.status_code) == (False, status)
+    assert len(seen) == 1 and waits == []
+
+
+def test_a_connection_error_is_still_retried():
+    result, seen, waits = _send_to_grc([httpx.ConnectError("refused"), httpx.Response(202)])
+    assert result.ok is True
+    assert len(seen) == 2 and seen[0] == seen[1]
+    assert len(waits) == 1
+
+
+def test_connection_errors_and_503_share_one_attempt_limit():
+    result, seen, _ = _send_to_grc([httpx.ConnectError("refused"), _busy(), _busy()])
+    assert (result.ok, result.status_code) == (False, 503)
+    assert len(seen) == 3
