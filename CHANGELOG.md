@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — fix — Red sender retries 503 as the contract rule requires (Y-13)
+
+- `services/red/red/report/sender.py`: a 503 reply is now sent again with the same `event_id`, after `Retry-After` seconds (capped at 30, 1 if missing or not a number). `retry_attempts` (3) is the total number of tries per target, shared with the existing retry on transport errors. 401, 403, 422 and 500 are not retried. The rule is written in CONTRACTS.md by PR 72.
+- `test_export_chain_to_grc.py`: the fake proof had no requests, so the real GRC would have answered 422. It now has one, and the test validates the built finding against `finding.schema.json`.
+
 ### 2026-12-15 — docs — CNC 411 report and video sections, first draft (H-10)
 
 - `docs/blue/REPORT_411_HAMZA.md`: architecture and lab, §4-A log schema and artifacts, §4-C containment, for Omar's report (O-10). Each claim points to code or evidence; status markers per part; unmeasured numbers left as `TODO(result)`.
