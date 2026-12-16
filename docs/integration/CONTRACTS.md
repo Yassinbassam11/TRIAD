@@ -19,7 +19,7 @@
 | `GET /api/v1/assets/profile` (`?asset_id=` optional) | GRC | `asset_profile_response` | 200 |
 | `POST /api/v1/findings` | GRC **and** Blue | envelope(`finding.verified` / `finding.updated`) or bare `finding` | 202 accepted · 202 duplicate · 422 invalid (dead-lettered) · 401 · 403 · 503 |
 | `POST /api/v1/incidents` | GRC | envelope(`incident.opened` / `incident.updated`) or bare `incident` (read as `incident.opened` only) | 202 · 422 · 401 · 403 · 503 |
-| `GET /api/v1/trace/{exercise_run_id}` | GRC | `trace` (nodes + links + provenance) | 200 · 404 |
+| `GET /api/v1/trace/{exercise_run_id}` | GRC | `trace` (nodes + links + provenance) | 200 · 401 · 404 |
 | `GET /api/v1/audit/verify` | GRC | `{ok, broken_at}` | 200 |
 | `POST /api/v1/approvals/{decision_id}` | Blue | `{approver, decision, comment}` | 200 · 403 |
 
@@ -109,4 +109,4 @@ Normalized events use Elastic Common Schema names. Minimum fields:
 | 1.0.0 | 2026-12-11 | No schema or field change: `openapi.json` now documents the `X-TRIAD-Key` header (`securitySchemes.TriadKey`) and the 401 / 403 / 503 replies of the POST endpoints; section 2 says a bare incident means `incident.opened` only and that senders retry only on 503 with the same `event_id` (reviews of PRs 64, 65 and 72) |
 | 1.0.0 | 2026-12-11 | No schema change: section 3 says the envelope's `exercise_run_id`, when present, must equal the payload's; GRC rejects a mismatch with 422 (Omar, review of PR 71) |
 | 1.0.0 | 2026-12-11 | Example only, no schema change: `valid/asset_profiles.json` AST-LNX-APP01 now equals the register (`data/horusmart/assets.yaml`): Tier 2 -> 3, MTD 360 -> 1440, RTO 240 -> 600, WRT 90 -> 240, RPO 30 -> 240, backup 30 -> 120. A GRC contract test checks that example tier and BIA values equal the register, because the mock GRC serves this example |
-| 1.1.0 | 2026-12-15 | New `trace.schema.json` (1.0.0) for the already-listed `GET /api/v1/trace/{exercise_run_id}`, and the path in `openapi.json`: nodes (asset, finding, detection, incident, containment, risk, risk_update, decision, aar) each with `provenance` and `source_system`; links with a fixed `relation` list. Additive: no existing field changes (BONUS-3D, A-10) |
+| 1.1.0 | 2026-12-15 | New `trace.schema.json` (1.0.0) for the already-listed `GET /api/v1/trace/{exercise_run_id}`, and the path in `openapi.json`: nodes (asset, finding, detection, incident, containment, risk, risk_update, decision, aar) each with `provenance` and `source_system`; links with a fixed `relation` list. Additive: no existing field changes The trace needs `X-TRIAD-Key` (401 without it); which keys may read it is not agreed yet (BONUS-3D, A-10) |

@@ -231,6 +231,11 @@
             }
           }
         ],
+        "security": [
+          {
+            "TriadKey": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Trace graph",
@@ -241,6 +246,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "description": "GRC has no finding or incident for this exercise_run_id",
