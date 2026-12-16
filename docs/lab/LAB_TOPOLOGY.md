@@ -14,6 +14,7 @@ EVE lab: `TRIAD-Blue` on Omar's laptop. EVE VM budget: 16 GB RAM.
 | `lab-attack` | 10.10.30.0/24 | 10.10.30.1 (OPNsense) |
 | `lab-dmz` | 10.10.10.0/24 | 10.10.10.1 (OPNsense) |
 | `lab-mgmt` | 10.10.99.0/24 | 10.10.99.1 (OPNsense) |
+| `kali-edge` | no IP: Kali e0 ↔ FortiGate port2 (virtual wire, section 5) | — |
 | `setup-nat` | EVE NAT cloud | **only during installs**; deleted before any exercise (LAB_SETUP rule 1) |
 
 ## 2. Nodes
@@ -24,7 +25,7 @@ EVE lab: `TRIAD-Blue` on Omar's laptop. EVE VM budget: 16 GB RAM.
 | OPNsense | `opnsense-26.7` | 1 / 3 GB | see section 3 | .1 on each segment (built 14 Dec) |
 | LNX-APP01 | `linux-ubuntu-24.04.5` | 1 / 1.5 GB | e0 → lab-internal | 10.10.20.30 (built 14 Dec) |
 | Kali | `linux-kali-2026.3` | 2 / 2 GB | e0 → lab-attack, e1 → lab-internal | 10.10.30.50, 10.10.20.50 |
-| FortiGate | `fortinet-FGT-v7.4.14` | 1 / 2 GB (trial limit) | placement in H-04 | mgmt 10.10.99.2 |
+| FortiGate | `fortinet-FGT-v7.4.14` | 1 / 2 GB (trial limit) | see section 5 (H-04) | mgmt 10.10.99.2 |
 
 Total about 12.5 GB of the 16 GB. OPNsense needs 3 GB, not 2 GB: with all ET Open rules loaded, Suricata
 took memory to 90 % of 2 GB (14 Dec); with 3 GB it settles at about 60-65 %.
@@ -80,7 +81,95 @@ Do not run `do-release-upgrade`: the script accepts only 24.04.
 
 The Linux scenario's target settings (user and misconfiguration) come from O-02 (Omar); they are not in this script.
 
-## 5. Done when (H-03 acceptance)
+## 5. FortiGate (H-04)
+
+**Placement: a virtual wire between Kali and lab-attack.** The FortiGate sits on Kali's attack link like a cable
+with a firewall in it: no IP address changes anywhere, Kali keeps 10.10.30.50 with gateway 10.10.30.1, and every
+attack from 10.10.30.50 goes through the FortiGate first and then through OPNsense. So each run leaves logs from two
+vendors (SRS M05-01), and the SOAR FortiGate driver (H-07, quarantine API) can cut Kali off. Kali's e1 on
+lab-internal (ARP spoofing) does not pass the FortiGate; that is expected.
+
+| Port | EVE link | Address | Use |
+|---|---|---|---|
+| port1 | `setup-nat` once (trial activation), then `lab-mgmt` | DHCP, then 10.10.99.2/24 | GUI/API/SSH, syslog source |
+| port2 | new EVE network `kali-edge` (no IP) | none | Kali side of the wire |
+| port3 | `lab-attack` | none | OPNsense side of the wire |
+
+Kali's e0 moves from `lab-attack` to `kali-edge` when the FortiGate is in place (re-link only, no setting changes
+inside Kali). Until then the lab works without it.
+
+Steps (on Omar's laptop, together on a call):
+
+1. **Trial activation (only internet moment):** port1 on `setup-nat`, boot, log in as `admin` and set a new
+   password (keep it out of the repo). In the GUI, activate the free permanent trial with the FortiCloud account.
+   Run `get system status` and note the licence line and its limits; the trial is small, so check that it allows the
+   three ports and two policies below. Then shut down, move port1 to `lab-mgmt`, and delete the `setup-nat` link.
+2. **Base settings (CLI):**
+
+   ```
+   config system global
+       set hostname "fortigate"            # A-01 asset register and the normalizer use devname
+       set timezone <UTC from the list>    # logs carry eventtime; the normalizer stores UTC
+   end
+   config system interface
+       edit "port1"
+           set mode static
+           set ip 10.10.99.2 255.255.255.0
+           set allowaccess ping https ssh
+           set alias "mgmt"
+       next
+   end
+   config router static
+       edit 1
+           set gateway 10.10.99.1          # only for NTP to DC01 through OPNsense
+           set device "port1"
+       next
+   end
+   config system ntp
+       set ntpsync enable
+       set type custom
+       config ntpserver
+           edit 1
+               set server "10.10.20.10"
+           next
+       end
+   end
+   ```
+
+3. **Virtual wire and policies:** a pair `vwp-attack` with members port2 and port3, then two policies,
+   port2 → port3 and port3 → port2, source/destination `all`, service `ALL`, action accept, **log all sessions**
+   (`set logtraffic all`). Accepting everything is on purpose: the FortiGate is here to see and log, and to block
+   only when SOAR quarantines an address.
+4. **Syslog to the services host (port 5515, LAB_SETUP §7):**
+
+   ```
+   config log syslogd setting
+       set status enable
+       set server "10.10.99.10"
+       set port 5515
+       set mode udp
+       set format default                  # key=value lines: the parser in services/blue/blue/normalize/network.py
+   end
+   ```
+
+5. **API user for SOAR (H-07):** a REST API admin `soar` with trusted host 10.10.99.10/32 only, and an admin profile
+   that can read and change user quarantine (the driver calls `/api/v2/monitor/user/banned`). Generate the token
+   with `execute api-user generate-key soar` and put it in the services host's `.env` as `FORTIGATE_API_TOKEN`
+   (never in the repo). Export the FortiGate's HTTPS certificate for `SOAR_CA_BUNDLE`; the API check fails if the
+   certificate does not name 10.10.99.2, so make a certificate for that address if the default one does not.
+6. **OPNsense:** allow 10.10.99.2 → 10.10.20.10 UDP 123 (NTP) on OPT3; the rest of lab-mgmt stays as in section 3.
+7. **Check:** from Kali, `curl http://10.10.10.20` or an `nmap` of DC01: the FortiGate shows the sessions in
+   Log & Report → Forward Traffic, and (once H-05 runs) `fortigate.syslog` rows reach `blue.raw_events`. Then save a
+   new `clean-baseline`.
+
+To confirm on the device (not checked yet): the exact trial limits, that the trial allows a virtual wire pair, and
+the admin profile setting that allows the quarantine API. If the trial does not allow the virtual wire, the fallback
+is to log only (FortiGate on `lab-mgmt` with syslog from a test policy) and say so in the report.
+
+**Cisco ASA (H-04, second vendor option):** no ASAv in EVE (the CML-Free licence keeps it inside CML). If time allows,
+a parser for ASA syslog tested on labelled sample logs, stated as such in the report.
+
+## 6. Done when (H-03 acceptance)
 
 | Check | Where |
 |---|---|

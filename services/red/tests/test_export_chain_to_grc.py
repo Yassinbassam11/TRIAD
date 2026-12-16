@@ -7,10 +7,12 @@ asks for without printing the key.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 import pytest
+from jsonschema import Draft202012Validator
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
@@ -22,12 +24,15 @@ from red.verify.oracle import Candidate, Proof, Verdict, VerifiedFinding  # noqa
 pytestmark = pytest.mark.unit
 
 RUN_ID = "EXR-20261215-001"
+FINDING_SCHEMA = Path(__file__).resolve().parents[3] / "contracts" / "schemas" / "finding.schema.json"
 
 
 def _verified_chain_result():
     candidate = Candidate(domain="business_logic", title="t", cwe_id="CWE-285",
                           stride_category="Tampering", mitre_technique_id="T1190", target="x")
-    finding = VerifiedFinding(candidate, Verdict.VERIFIED, Proof(oracle="o", expected="e", observed="o"))
+    proof = Proof(oracle="chain_all_steps_verified", expected="each step verifies", observed="3 steps verified",
+                  requests=[{"method": "GET", "url": "/workshop/api/management/users/all"}])  # GRC needs at least one
+    finding = VerifiedFinding(candidate, Verdict.VERIFIED, proof)
     steps = [
         chain.ChainStep(1, "mobile_api", "forge a token", "jwt_alg_none_accepted", "verified"),
         chain.ChainStep(2, "business_logic", "read another vehicle", "bola_owner_marker", "verified"),
@@ -61,6 +66,7 @@ def test_run_sends_the_chain_finding_and_reports_accepted(monkeypatch, capsys):
     assert fake.sent["finding_id"] == f"FND-{RUN_ID}-001"
     assert fake.sent["chain"]["chain_id"] == chain.CHAIN_ID
     assert len(fake.sent["chain_steps"]) == 3
+    Draft202012Validator(json.loads(FINDING_SCHEMA.read_text(encoding="utf-8"))).validate(fake.sent)
     assert fake._send_to_blue_seen == [False]  # --send-to-blue was not given
 
     out = capsys.readouterr().out
