@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-15 — docs — CNC 411 report and video sections, first draft (H-10)
+
+- `docs/blue/REPORT_411_HAMZA.md`: architecture and lab, §4-A log schema and artifacts, §4-C containment, for Omar's report (O-10). Each claim points to code or evidence; status markers per part; unmeasured numbers left as `TODO(result)`.
+- `docs/blue/DEMO_411_HAMZA.md`: video parts A (0:00–0:40, topology and logs) and B (2:40–3:40, containment and safety) with what to show and say.
+
 ### 2026-12-14 — docs — CNC 419 report outline and live demo script (A-11)
 
 - `docs/grc/REPORT_419.md`: the report skeleton with every CNC 419 handout label, its answer, code and status (merged / open PR / missing with reason), the results and screenshots still needed, and open questions (no BIA violation in the real register; optimizer owner; conflict without PDPL).
