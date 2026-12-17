@@ -8,6 +8,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-17 — docs — SRS E08-01: no "no lost records" without an outbox (G-09, D-022)
 
 - `docs/srs/SRS.md` row E08-01 only: Red's sender tries 3 times with the same `event_id`, then gives up (`finding_send_failed`, `ok=False`); nothing resends after GRC returns, so the finding is lost. Blue keeps cached profiles and marks them stale. "Differs from the draft" notes the changed promise.
+
 ### 2026-12-17 — docs — Architecture matches what is built: no Redis, no outbox (D-009 superseded by D-022)
 
 - `docs/DECISIONS.md`: D-009 marked Superseded by D-022 (PLAN.md section 9). Nothing new is decided; the table now matches the accepted plan.
