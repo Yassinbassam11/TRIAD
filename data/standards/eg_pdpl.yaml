@@ -1,0 +1,1739 @@
+# Egypt Personal Data Protection Law, Law No. 151 of 2020 (issuing law + accompanying law).
+# text_ar: Arabic text, the source we follow. Taken from the bilingual copy by ADSERO (Ragy Soliman & Partners),
+#   hosted at the source_url. Typed and proofread against the page images, because the PDF text layer is damaged.
+#   Spelling is kept as printed, including typos in that copy.
+# text: OUR OWN unofficial English translation of text_ar. The ADSERO English was used only to cross-check meaning.
+# Not checked against the Official Gazette (Al-Jarida Al-Rasmiya) yet.
+# IDs: EG-PDPL-Art<n>(p<k>) = accompanying law, article n, paragraph k. A numbered list stays with its lead-in
+#   paragraph. Art. 1 definitions: one record per term (the one-line lead-in is not stored).
+#   EG-PDPL-Issue-Art<n> = issuing law, article n.
+# title: our English translation of the nearest chapter or section heading (articles have no titles).
+
+# ---------------- Issuing law ----------------
+- clause_id: EG-PDPL-Issue-Art1
+  standard: EG_PDPL_151_2020
+  ref: Issuing Law, Art. 1
+  title: Law issuing the Personal Data Protection Law
+  title_status: verified
+  text: This law and the accompanying law apply to the protection of the personal data of natural persons that any
+    holder, controller or processor processes electronically, in part or in whole.
+  text_ar: يعمل بأحكام هذا القانون والقانون المرافق في شأن حماية البيانات الشخصية المعالجة إلكترونيا جزئيا أو كليا لدى
+    أي حائز أو متحكم أو معالج لها، وذلك بالنسبة للأشخاص الطبيعيين.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Issue-Art2
+  standard: EG_PDPL_151_2020
+  ref: Issuing Law, Art. 2
+  title: Law issuing the Personal Data Protection Law
+  title_status: verified
+  text: This law and the accompanying law apply to anyone who commits one of the crimes in the accompanying law if the
+    offender is an Egyptian inside or outside Egypt, a non-Egyptian living in Egypt, or a non-Egyptian outside Egypt
+    when the act is punishable under any legal description in the country where it happened and the data involved
+    belongs to Egyptians or to foreigners living in Egypt.
+  text_ar: تسري أحكام هذا القانون والقانون المرافق له على كل من ارتكب إحدى الجرائم المنصوص عليها في القانون المرافق متى
+    كان الجاني من المصريين داخل الجمهورية أو خارجها، أو كان من غير المصريين المقيمين داخل الجمهورية، أو كان غير المصريين
+    خارج الجمهورية إذا كان الفعل معاقبا عليه في الدولة التي وقع فيها تحت أي وصف قانوني، وكانت البيانات محل الجريمة لمصريين
+    أو أجانب مقيمين داخل الجمهورية.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Issue-Art3(p1)
+  standard: EG_PDPL_151_2020
+  ref: Issuing Law, Art. 3, para. 1
+  title: Law issuing the Personal Data Protection Law
+  title_status: verified
+  text: |-
+    The accompanying law does not apply to:
+    1. personal data about other people that natural persons keep and process for their own personal use;
+    2. personal data processed to produce official statistics, or to apply a legal provision;
+    3. personal data processed only for media purposes, provided it is correct and accurate and is not used for any other purpose, without affecting the laws that govern the press and media;
+    4. personal data in judicial police reports, investigations and court cases;
+    5. personal data held by the national security bodies, and other data they decide to exclude for other considerations.
+  text_ar: |-
+    لا تسري أحكام القانون المرافق على ما يأتي:
+    1. البيانات الشخصية التي يحتفظ بها الأشخاص الطبيعيون للغير ويتم معالجتها للاستخدام الشخصي.
+    2. البيانات الشخصية التي تتم معالجتها بغرض الحصول على البيانات الإحصائية الرسمية، أو تطبيقا لنص قانوني.
+    3. البيانات الشخصية التي تتم معالجتها حصرا للأغراض الإعلامية، بشرط أن تكون صحيحة ودقيقة، وألا تستخدم في أي أغراض أخرى، وذلك دون الإخلال بالتشريعات المنظمة للصحافة والإعلام.
+    4. البيانات الشخصية المتعلقة بمحاضر الضبط القضائي والتحقيقات والدعاوى القضائية.
+    5. البيانات الشخصية لدى جهات الأمن القومي، وما تقدره لاعتبارات أخرى.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Issue-Art3(p2)
+  standard: EG_PDPL_151_2020
+  ref: Issuing Law, Art. 3, para. 2
+  title: Law issuing the Personal Data Protection Law
+  title_status: verified
+  text: At the request of the national security bodies, the Centre must notify a controller or processor to amend,
+    erase, or stop showing, making available or circulating personal data within a set time, for national security
+    reasons. The controller or processor must carry out the notice within the time it sets.
+  text_ar: ويجب على المركز، بناء على طلب جهات الأمن القومي، إخطار المتحكم أو المعالج بتعديل أو محو أو عدم إظهار أو إتاحة
+    أو تداول البيانات الشخصية، خلال مدة زمنية محددة، وفقا لاعتبارات الأمن القومي، ويلتزم المتحكم أو المعالج بتنفيذ ما ورد
+    بالإخطار خلال المدة الزمنية المحددة به.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Issue-Art3(p3)
+  standard: EG_PDPL_151_2020
+  ref: Issuing Law, Art. 3, para. 3
+  title: Law issuing the Personal Data Protection Law
+  title_status: verified
+  text: Also excluded is personal data held by the Central Bank of Egypt and the bodies it regulates and supervises,
+    except money transfer companies and exchange companies. For these two kinds of company, the Central Bank's rules on
+    handling personal data must be observed.
+  text_ar: البيانات الشخصية لدى البنك المركزي المصري والجهات الخاضعة لرقابته وإشرافه، عدا شركات تحويل الأموال وشركات الصرافة،
+    على أن يراعى في شأنهما القواعد المقررة من البنك المركزي المصري بشأن التعامل مع البيانات الشخصية.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Issue-Art4
+  standard: EG_PDPL_151_2020
+  ref: Issuing Law, Art. 4
+  title: Law issuing the Personal Data Protection Law
+  title_status: verified
+  text: The minister responsible for communications and information technology issues the Executive Regulations of the
+    accompanying law within six months from the date this law comes into force.
+  text_ar: يصدر الوزير المعني بشئون الاتصالات وتكنولوجيا المعلومات اللائحة التنفيذية للقانون المرافق خلال ستة أشهر من تاريخ
+    العمل بهذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Issue-Art5
+  standard: EG_PDPL_151_2020
+  ref: Issuing Law, Art. 5
+  title: Law issuing the Personal Data Protection Law
+  title_status: verified
+  text: The Economic Courts hear the crimes committed under the provisions of the accompanying law.
+  text_ar: تختص المحاكم الاقتصادية بنظر الجرائم التي ترتكب وفقا لأحكام القانون المرافق.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Issue-Art6
+  standard: EG_PDPL_151_2020
+  ref: Issuing Law, Art. 6
+  title: Law issuing the Personal Data Protection Law
+  title_status: verified
+  text: Those subject to this law must bring their situation into line with the accompanying law and its Executive
+    Regulations within one year from the date the Executive Regulations are issued.
+  text_ar: يلتزم المخاطبون بأحكام هذا القانون بتوفيق أوضاعهم طبقا لأحكام القانون المرافق ولائحته التنفيذية، وذلك خلال سنة من
+    تاريخ صدور اللائحة التنفيذية.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Issue-Art7
+  standard: EG_PDPL_151_2020
+  ref: Issuing Law, Art. 7
+  title: Law issuing the Personal Data Protection Law
+  title_status: verified
+  text: This law is published in the Official Gazette and comes into force three months after the day following its
+    publication. It is sealed with the State seal and enforced as one of the State's laws.
+  text_ar: ينشر هذا القانون في الجريدة الرسمية، ويعمل به بعد مضي ثلاثة أشهر من اليوم التالي لتاريخ نشره. يبصم هذا القانون
+    بخاتم الدولة، وينفذ كقانون من قوانينها.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+
+# ---------------- Chapter 1: Definitions (Art. 1) ----------------
+- clause_id: EG-PDPL-Art1(personal-data)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "personal data"
+  title: Definitions
+  title_status: verified
+  text: 'Personal data: any data about an identified natural person, or one who can be identified directly or indirectly
+    by linking it with other data, such as a name, voice, picture, identification number or online identifier, or any
+    data that shows a person''s psychological, health, economic, cultural or social identity.'
+  text_ar: 'البيانات الشخصية: أي بيانات متعلقة بشخص طبيعي محدد، أو يمكن تحديده، بشكل مباشر أو غير مباشر عن طريق الربط بينها
+    وبين بيانات أخرى كالاسم، او الصوت، أو الصورة، أو رقم تعريفي، أو محدد للهوية عبر الانترنت، أو أي بيانات تحدد الهوية النفسية،
+    أو الصحية، أو الاقتصادية، أو الثقافية، أو الاجتماعية.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(processing)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "processing"
+  title: Definitions
+  title_status: verified
+  text: 'Processing: any electronic or technical operation to write, collect, record, keep, store, merge, display, send,
+    receive, circulate, publish, erase, change, amend, retrieve or analyse personal data, using any electronic or technical
+    medium or device, whether in part or in whole.'
+  text_ar: 'المعالجة: أي عملية إلكترونية أو تقنية لكتابة البيانات الشخصية، أو تجميعها، أو تسجيلها، او حفظها، أو تخزينها، أو
+    دمجها، أو عرضها، أو إرسالها، أو استقبالها، او تداولها، أو نشرها، أو محوها، أو تغييرها، أو تعديلها، أو استرجاعها، أو تحليلها
+    وذلك باستخدام أي وسيط من الوسائط أو الأجهزة الإلكترونية أو التقنية سواء تم ذلك جزئيا أو كليا.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(sensitive-data)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "sensitive personal data"
+  title: Definitions
+  title_status: verified
+  text: 'Sensitive personal data: data that reveals psychological, mental, physical or genetic health, biometric data,
+    financial data, religious beliefs, political opinions or security status. Children''s data is always sensitive
+    personal data.'
+  text_ar: 'البيانات الشخصية الحساسة: البيانات التي تفصح عن الصحة النفسية أو العقلية أو البدنية أو الجينية، أو بيانات القياسات
+    الحيوية "البيومترية" أو البيانات المالية أو المعتقدات الدينية أو الآراء السياسية أو الحالة الأمنية، وفي جميع الأحوال تعد
+    بيانات الأطفال من البيانات الشخصية الحساسة.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(data-subject)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "data subject"
+  title: Definitions
+  title_status: verified
+  text: 'Data subject: any natural person to whom electronically processed personal data relates, data that identifies
+    them in law or in fact and allows them to be told apart from others.'
+  text_ar: 'الشخص المعني بالبيانات: أي شخص طبيعي تنسب إليه بيانات شخصية معالجة إلكترونيا تدل عليه قانونا أو فعلاً، وتمكن من
+    تمييزه عن غيره.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(holder)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "holder"
+  title: Definitions
+  title_status: verified
+  text: 'Holder: any natural or legal person who legally or actually possesses and keeps personal data in any form or on
+    any storage medium, whether they created the data or received possession of it in any way.'
+  text_ar: 'الحائز: أي شخص طبيعي أو اعتباري، يحوز ويحتفظ قانونيا أو فعليا ببيانات شخصية في أي صورة من الصور، أو على أية وسيلة
+    تخزين سواء أكان هو المنشئ للبيانات، أو انتقلت إليه حيازتها بأية صورة.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(controller)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "controller"
+  title: Definitions
+  title_status: verified
+  text: 'Controller: any natural or legal person who, by virtue or nature of their work, has the right to obtain personal
+    data and to decide how, by what method and to what standards it is kept, processed and controlled, according to the
+    stated purpose or their activity.'
+  text_ar: 'المتحكم: أي شخص طبيعي أو اعتباري، يكون له -بحكم أو طبيعة عمله – الحق في الحصول على البيانات الشخصية وتحديد طريقة
+    وأسلوب ومعايير الاحتفاظ بها، أو معالجتها والتحكم فيها طبقا للغرض المحدد أو نشاطه.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(processor)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "processor"
+  title: Definitions
+  title_status: verified
+  text: 'Processor: any competent natural or legal person who, by the nature of their work, processes personal data for
+    themselves or for the controller, by agreement with the controller and following its instructions.'
+  text_ar: 'المعالج: أي شخص طبيعي أو اعتباري مختص، بطبيعة عمله، بمعالجة البيانات الشخصية لصالحه، أو لصالح المتحكم بالاتفاق
+    معه ووفقا لتعليماته.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(making-available)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "making personal data available"
+  title: Definitions
+  title_status: verified
+  text: 'Making personal data available: any means by which others come to know personal data, such as viewing,
+    circulating, publishing, transferring, using, displaying, sending, receiving or disclosing it.'
+  text_ar: 'إتاحة البيانات الشخصية: كل وسيلة تحقق اتصال علم الغير بالبيانات الشخصية كالاطلاع أو التداول أو النشر أو النقل أو
+    الاستخدام أو العرض أو الارسال أو الاستقبال أو الإفصاح عنها.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(data-security)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "data security"
+  title: Definitions
+  title_status: verified
+  text: 'Data security: technical and organisational measures and operations that preserve the privacy, confidentiality,
+    soundness and unity of personal data and keep it whole and consistent.'
+  text_ar: 'أمن البيانات: إجراءات وعمليات تقنية وتنظيمية من شأنها الحفاظ على خصوصية وسرية وسلامة ووحدة البيانات الشخصية وتكاملها
+    فيما بينها.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(breach)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "personal data breach and violation"
+  title: Definitions
+  title_status: verified
+  text: 'Personal data breach and violation: any unauthorised entry to personal data or unlawful access to it, or any
+    unlawful copying, sending, distribution, exchange, transfer or circulation that aims to reveal or disclose personal
+    data, or to destroy or change it while it is stored, transferred or processed.'
+  text_ar: 'خرق وانتهاك البيانات الشخصية: كل دخول غير مرخص به الى بيانات شخصية، أو وصول غير مشروع لها، أو أية عملية غير مشروعة
+    لنسخ أو إرسال أو توزيع أو تبادل أو نقل أو تداول يهدف إلى الكشف أو الإفصاح عن البيانات الشخصية أو إتلافها أو تعديلها أثناء
+    تخزينها أو نقلها أو معالجتها.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(cross-border)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "cross-border movement of personal data"
+  title: Definitions
+  title_status: verified
+  text: 'Cross-border movement of personal data: transferring, making available, recording, storing, circulating,
+    publishing, using, displaying, sending, receiving, retrieving or processing personal data from inside the territory
+    of Egypt to outside it, or the other way round.'
+  text_ar: 'حركة البيانات الشخصية عبر الحدود: نقل البيانات أو إتاحتها أو تسجيلها أو تخزينها أو تداولها أو نشرها أو استخدامها
+    أو عرضها أو إرسالها أو استقبالها أو استرجاعها أو معالجتها، من داخل النطاق الجغرافي لجمهورية مصر العربية إلى خارجه أو العكس.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(e-marketing)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "electronic marketing"
+  title: Definitions
+  title_status: verified
+  text: 'Electronic marketing: sending any advertising or marketing message, statement or content to specific persons,
+    by any technical means of any kind or form, that aims directly or indirectly to promote goods or services, or
+    commercial, political, social or charitable appeals or requests.'
+  text_ar: 'التسويق الالكتروني: إرسال أية رسالة أو بيان أو محتوى إعلاني أو تسويقي بأية وسيلة تقنية أيا كانت طبيعتها أو صورتها
+    تستهدف بشكل مباشر أو غير مباشر ترويج سلع أو خدمات أو التماسات، أو طلبات تجارية أو سياسية أو اجتماعية أو خيرية، موجهة إلى
+    أشخاص بعينهم.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(national-security-bodies)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "national security bodies"
+  title: Definitions
+  title_status: verified
+  text: 'National security bodies: the Presidency of the Republic, the Ministry of Defence, the Ministry of Interior, the
+    General Intelligence Service and the Administrative Control Authority.'
+  text_ar: 'جهات الأمن القومي: رئاسة الجمهورية، وزارة الدفاع، وزارة الداخلية، جهاز المخابرات العامة، هيئة الرقابة الإدارية.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(centre)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "the Centre"
+  title: Definitions
+  title_status: verified
+  text: 'The Centre: the Personal Data Protection Centre.'
+  text_ar: 'المركز: مركز حماية البيانات الشخصية.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(licence)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "licence"
+  title: Definitions
+  title_status: verified
+  text: 'Licence: an official document the Centre issues to a legal person, giving it the right to collect, store,
+    transfer or process electronic personal data, to carry out electronic marketing, or all of these, or to deal with
+    such data in any form. It sets the licensee''s obligations under the rules, conditions, procedures and technical
+    standards in the Executive Regulations, and lasts three years, renewable for further periods.'
+  text_ar: 'الترخيص: وثيقة رسمية تصدر عن المركز للشخص الاعتباري تمنحه من خلالها الحق في مزاولة نشاط جمع البيانات الشخصية
+    الالكترونية أو تخزينها أو نقلها أو معالجتها أو القيام بأنشطة التسويق الالكتروني أو كل ما سبق والتعامل عليها بأي صورة، وتحدد
+    التزامات المرخص له وفق القواعد والشروط والإجراءات والمعايير الفنية المحددة باللائحة التنفيذية، وذلك لمدة ثلاث سنوات قابلة
+    للتجديد لمدد أخرى.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(permit)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "permit"
+  title: Definitions
+  title_status: verified
+  text: 'Permit: an official document the Centre issues to a natural or legal person, giving the right to collect,
+    store, transfer or process electronic personal data, to carry out electronic marketing, or all of these, or to deal
+    with such data in any form, or to perform one or more specific tasks. It sets the permit holder''s obligations under
+    the rules, conditions, procedures and technical standards in the Executive Regulations, for a temporary period of no
+    more than one year that may be renewed more than once.'
+  text_ar: 'التصريح: وثيقة رسمية تصدر عن المركز للشخص الطبيعي أو الاعتباري تمنحه من خلالها الحق في ممارسة نشاط جمع البيانات
+    الشخصية الالكترونية أو تخزينها أو نقلها أو معالجتها أو القيام بأنشطة التسويق الالكتروني أو كل ما سبق والتعامل عليها بأي
+    صورة، أو لأداء مهمة أو مهام معينة، وتحدد هذه الوثيقة التزامات المصرح له وفق القواعد والشروط والإجراءات والمعايير الفنية
+    المحددة باللائحة التنفيذية، لمدة مؤقتة لا تجاوز سنة ويجوز تجديدها لأكثر من مدة.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(accreditation)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "accreditation"
+  title: Definitions
+  title_status: verified
+  text: 'Accreditation: a certificate the Centre issues stating that a natural or legal person has met all the
+    technical, legal and organisational requirements in the Executive Regulations of this Law, which qualifies them to
+    give advice on personal data protection.'
+  text_ar: 'الاعتماد: شهادة تصدر عن المركز تفيد أن الشخص الطبيعي أو الاعتباري قد استوفى جميع المتطلبات الفنية والقانونية
+    والتنظيمية المحددة باللائحة التنفيذية لهذا القانون؛ يكون بموجبها مؤهلا لتقديم الاستشارات في مجال حماية البيانات الشخصية.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art1(competent-minister)
+  standard: EG_PDPL_151_2020
+  ref: Art. 1, "competent minister"
+  title: Definitions
+  title_status: verified
+  text: 'Competent minister: the minister responsible for communications and information technology.'
+  text_ar: 'الوزير المختص: الوزير المعني بشئون الاتصالات وتكنولوجيا المعلومات.'
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+
+# ---------------- Chapter 2: Rights of the data subject (Art. 2-3) ----------------
+- clause_id: EG-PDPL-Art2(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 2, para. 1
+  title: Rights of the data subject and conditions for collecting and processing data
+  title_status: verified
+  text: Personal data may not be collected, processed, disclosed or revealed by any means unless the data subject has
+    given explicit consent or the law allows it.
+  text_ar: لا يجوز جمع البيانات الشخصية أو معالجتها أو الإفصاح أو الافشاء عنها بأية وسيلة من الوسائل إلا بموافقة صريحة من
+    الشخص المعني بالبيانات أو في الأحوال المصرح بها قانونا.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art2(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 2, para. 2
+  title: Rights of the data subject and conditions for collecting and processing data
+  title_status: verified
+  text: |-
+    The data subject has these rights:
+    1. to know what personal data about them any holder, controller or processor keeps, and to view it, reach it or get a copy of it;
+    2. to take back consent they gave earlier for keeping or processing their personal data;
+    3. to have their personal data corrected, changed, erased, added to or updated;
+    4. to have processing limited to a defined scope;
+    5. to be told about any breach or violation of their personal data;
+    6. to object to the processing of their personal data, or to its results, when it conflicts with their fundamental rights and freedoms.
+  text_ar: |-
+    ويكون للشخص المعني بالبيانات الحقوق الآتية:
+    1. العلم بالبيانات الشخصية الخاصة به الموجودة لدى أي حائز أو متحكم أو معالج والاطلاع عليها والوصول إليها أو الحصول عليها.
+    2. العدول عن الموافقة المسبقة على الاحتفاظ ببياناته الشخصية أو معالجتها.
+    3. التصحيح أو التعديل أو المحو أو الإضافة أو التحديث للبيانات الشخصية.
+    4. تخصيص المعالجة في نطاق محدد.
+    5. العلم والمعرفة بأي خرق أو انتهاك لبياناته الشخصية.
+    6. الاعتراض على معالجة البيانات الشخصية أو نتائجها متى تعارضت مع الحقوق والحريات الأساسية للشخص المعني بالبيانات.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art2(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 2, para. 3
+  title: Rights of the data subject and conditions for collecting and processing data
+  title_status: verified
+  text: Except for item (5) above, the data subject pays the controller or processor for the cost of the service when
+    using these rights. The Centre sets this fee by decision, up to a maximum of twenty thousand Egyptian pounds.
+  text_ar: وباستثناء البند (5) من الفقرة السابقة، يؤدي الشخص المعني بالبيانات مقابل تكلفة الخدمة المقدمة إليه من المتحكم أو
+    المعالج فيما يخص ممارسته لحقوقه، ويتولى المركز إصدار قرارات تحديد هذا المقابل بما لا يجاوز عشرين ألف جنيه.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art3(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 3, para. 1
+  title: Rights of the data subject and conditions for collecting and processing data
+  title_status: verified
+  text: |-
+    Personal data may be collected, processed and kept only if these conditions are met:
+    1. it is collected for legitimate, specific purposes that have been made known to the data subject;
+    2. it is correct, sound and secured;
+    3. it is processed lawfully and in a way that fits the purposes for which it was collected;
+    4. it is not kept longer than needed to fulfil its stated purpose.
+  text_ar: |-
+    يجب لجمع البيانات الشخصية ومعالجتها والاحتفاظ بها، توافر الشروط الآتية:
+    1. أن تجمع البيانات الشخصية لأغراض مشروعة ومحددة ومعلنة للشخص المعني.
+    2. أن تكون صحيحة وسليمة ومؤمنة.
+    3. أن تعالج بطريقة مشروعة وملائمة للأغراض التي تم تجميعها من أجلها.
+    4. وألا يتم الاحتفاظ بها لمدة أطول من المدة اللازمة للوفاء بالغرض المحدد لها.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art3(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 3, para. 2
+  title: Rights of the data subject and conditions for collecting and processing data
+  title_status: verified
+  text: The Executive Regulations set the policies, procedures, controls and standards for collecting, processing,
+    keeping and securing this data.
+  text_ar: وتحدد اللائحة التنفيذية السياسات والإجراءات، والضوابط، والمعايير القياسية للجمع والمعالجة والحفظ والتأمين لهذه
+    البيانات.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+
+# ---------------- Chapter 3: Obligations of the controller and the processor (Art. 4-7) ----------------
+- clause_id: EG-PDPL-Art4(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 4, para. 1
+  title: Controller's obligations
+  title_status: verified
+  text: |-
+    Subject to Article (12) of this Law, the controller must:
+    1. obtain or receive personal data from the holder or from the bodies responsible for supplying it, as the case may be, after the data subject consents or where the law allows it;
+    2. make sure the personal data is correct, consistent with and sufficient for the purpose for which it is collected;
+    3. set the way, method and standards of processing according to the stated purpose, unless it decides to delegate this to the processor under a written contract;
+    4. make sure the stated purpose of collecting the personal data matches the purposes of processing it;
+    5. not do, or fail to do, anything that would make personal data available, except where the law allows it;
+    6. take all technical and organisational measures and apply the standards needed to protect and secure personal data, keeping it confidential and preventing it from being breached, destroyed, changed or tampered with by any unlawful act;
+    7. erase the personal data it holds as soon as its stated purpose ends; if it keeps the data after the purpose ends for any legitimate reason, the data must not stay in a form that allows the data subject to be identified;
+    8. correct any error in personal data as soon as it is told of it or learns of it;
+    9. keep a special register of the data that describes the categories of personal data it holds; who it will disclose the data to or make it available to, and on what legal basis; the time periods, limits and scope; the ways it erases or amends the personal data; any other details about moving that personal data across borders; and its technical and organisational data security measures;
+    10. obtain a licence or permit from the Centre to deal with personal data;
+    11. if it is outside Egypt, appoint a representative in Egypt, as the Executive Regulations explain;
+    12. provide what is needed to prove it complies with this Law, and enable the Centre to inspect and supervise to check this.
+  text_ar: |-
+    مع مراعاة أحكام المادة (١٢) من هذا القانون، يلتزم المتحكم بما يأتي:
+    1. الحصول على البيانات الشخصية أو تلقيها من الحائز أو من الجهات المختصة بتزويده بها بحسب الأحوال بعد موافقة الشخص المعني بالبيانات، أو في الأحوال المصرح بها قانونا.
+    2. التأكد من صحة البيانات الشخصية واتفاقها وكفايتها مع الغرض المحدد لجمعها.
+    3. وضع طريقة وأسلوب ومعايير المعالجة طبقا للغرض المحدد، ما لم يقرر تفويض المعالج في ذلك بموجب تعاقد مكتوب.
+    4. التأكد من انطباق الغرض المحدد من جمع البيانات الشخصية لأغراض معالجتها
+    5. القيام بعمل أو الامتناع عن عمل يكون من شأنه إتاحة البيانات الشخصية إلا في الأحوال المصرح بها قانونا.
+    6. اتخاذ جميع الإجراءات التقنية والتنظيمية وتطبيق المعايير القياسية اللازمة لحماية البيانات الشخصية وتأمينها حفاظا على سريتها، وعدم اختراقها، أو إتلافها، أو تغييرها أو العبث بها قبل أي إجراء غير مشروع.
+    7. محو البيانات الشخصية لديه فور انقضاء الغرض المحدد منها، أما في حال الاحتفاظ بها لأي سبب من الأسباب المشروعة بعد انتهاء الغرض فيجب ألا تبقي في صورة تسمح بتحديد الشخص المعني بالبيانات.
+    8. تصحيح أي خطأ بالبيانات الشخصية فور إبلاغه أو علمه به.
+    9. إمساك سجل خاص للبيانات، على أن يتضمن وصف فئات البيانات الشخصية لديه، وتحديد من سيفصح لهم عن هذه البيانات أو يتيحها لهم وسنده والمدد الزمنية وقيودها ونطاقها وآليات محو البيانات الشخصية لديه أو تعديلها ، وأي بيانات أخرى متعلقة بنقل تلك البيانات الشخصية عبر الحدود، ووصف الإجراءات التقنية والتنظيمية الخاصة بأمن البيانات.
+    10. الحصول على ترخيص أو تصريح من المركز للتعامل مع البيانات الشخصية.
+    11. يلتزم المتحكم خارج جمهورية مصر العربية بتعيين ممثل له في جمهورية مصر العربية وذلك على النحو الذي تبينه اللائحة التنفيذية.
+    12. توفير الإمكانيات اللازمة لإثبات التزامه بتطبيق أحكام هذا القانون وتمكين المركز من التفتيش والرقابة للتأكد من ذلك.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art4(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 4, para. 2
+  title: Controller's obligations
+  title_status: verified
+  text: If there is more than one controller, each one is bound by all the obligations in this Law, and the data subject
+    may exercise their rights against each controller separately.
+  text_ar: وفي حال وجود أكثر من متحكم يلتزم كل منهم بجميع الالتزامات المنصوص عليها في هذا القانون، وللشخص المعني ممارسة حقوقه
+    تجاه كل متحكم على حدة.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art4(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 4, para. 3
+  title: Controller's obligations
+  title_status: verified
+  text: The Executive Regulations of this Law set the policies, procedures, controls and technical standards for these
+    obligations.
+  text_ar: وتحدد اللائحة التنفيذية لهذا القانون السياسات والإجراءات والضوابط والمعايير الفنية لتلك الالتزامات.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art5(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 5, para. 1
+  title: Processor's obligations
+  title_status: verified
+  text: |-
+    Subject to Article (12) of this Law, the personal data processor must:
+    1. carry out processing according to the rules of this Law and its Executive Regulations, in lawful cases, and on the written instructions it receives from the Centre, the controller or any person with standing, as the case may be, especially on the scope, subject and nature of the processing, the type of personal data, and whether the data is consistent with and sufficient for the stated purpose;
+    2. make sure the purposes and practice of processing are lawful and do not breach public order or public morals;
+    3. not go beyond the stated purpose and duration of processing, and inform the controller, the data subject or any person with standing, as the case may be, of how long the processing needs;
+    4. erase the personal data when the processing period ends, or hand it over to the controller;
+    5. not do, or fail to do, anything that would make personal data or processing results available, except where the law allows it;
+    6. not process personal data in a way that conflicts with the controller's purpose or activity, unless it is for statistical or educational purposes, not for profit, and without violating private life;
+    7. protect and secure the processing, the electronic media and devices used for it, and the personal data on them;
+    8. not cause any direct or indirect harm to the data subject;
+    9. keep a special register of its processing operations, including the categories of processing it carries out for each controller, the contact details of that controller and of the processor's data protection officer, the time periods, limits and scope of processing, the ways it erases or amends personal data, and a description of its technical and organisational measures for data security and processing;
+    10. provide what is needed to prove it complies with this Law when the controller asks, and enable the Centre to inspect and supervise to check this;
+    11. obtain a licence or permit from the Centre to deal with personal data;
+    12. if it is outside Egypt, appoint a representative in Egypt, as the Executive Regulations explain.
+  text_ar: |-
+    مع مراعاة أحكام المادة (١٢) من هذا القنون، يلتزم معالج البيانات الشخصية بما يأتي:
+    1. إجراء المعالجة وتنفيذها طبقا للقواعد المنظمة لذلك بهذا القانون ولائحته التنفيذية ووفقا للحالات المشروعة والقانونية وبناء على التعليمات المكتوبة الواردة إليه من المركز أو المتحكم أو من أي ذي صفة بحسب الأحوال، وبصفة خاصة فيما يتعلق بنطاق عملية المعالجة وموضوعها وطبيعتها، ونوع البيانات الشخصية، واتفاقها وكفايتها مع الغرض المحدد له.
+    2. أن تكون أغراض المعالجة وممارستها مشروعة ولا تخالف النظام العام أو الآداب العامة.
+    3. عدم تجاوز الغرض المحدد للمعالجة ومدتها، ويجب إخطار المتحكم أو الشخص المعني بالبيانات أو كل ذي صفة بحسب الأحوال، بالمدة اللازمة للمعالجة.
+    4. محو البيانات الشخصية بانقضاء مدة المعالجة أو تسليمها للمتحكم.
+    5. القيام بعمل أو الامتناع عن عمل يكون من شأنه إتاحة البيانات الشخصية أو نتائج المعالجة إلا في الأحوال المصرح بها قانونا.
+    6. عدم إجراء أية معالجة للبيانات الشخصية تتعارض مع غرض المتحكم أو نشاطه، إلا إذا كان ذلك بغرض إحصائي أو تعليمي ولا يهدف للربح ودون الإخلال بحرمة الحياة الخاصة.
+    7. حماية وتأمين عملية المعالجة والوسائط والأجهزة الإلكترونية المستخدمة في ذلك وما عليها من بيانات شخصية.
+    8. عدم إلحاق أي ضرر بالشخص المعني بالبيانات بشكل مباشر أو غير مباشر.
+    9. إعداد سجل خاص بعمليات المعالجة لديه، على أن يتضمن فئات المعالجة التي يجريها نيابة عن أي متحكم وبيانات الاتصال به ومسئول حماية البيانات لديه، والمدد الزمنية للمعالجة وقيودها ونطاقها وآليات محو البيانات الشخصية لديه أو تعديلها ، ووصفا للإجراءات التقنية والتنظيمية الخاصة بأمن البيانات وعمليات المعالجة.
+    10. توفير الإمكانيات لإثبات التزامه بتطبيق أحكام هذا القانون عند طلب المتحكم وتمكين المركز من التفتيش والرقابة للتأكد من التزامه بذلك.
+    11. الحصول على ترخيص أو تصريح من المركز للتعامل على البيانات الشخصية.
+    12. يلتزم المعالج خارج جمهورية مصر العربية بتعيين ممثل له في جمهورية مصر العربية وذلك على النحو الذي تبينه اللائحة التنفيذية.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art5(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 5, para. 2
+  title: Processor's obligations
+  title_status: verified
+  text: If there is more than one processor, each one is bound by all the obligations in this Law, unless a contract
+    clearly sets out the obligations and responsibilities of each.
+  text_ar: وفي حال وجود أكثر من معالج يلتزم كل منهم بكافة الالتزامات المنصوص عليها في هذا القانون، وذلك في حال عدم وجود عقد
+    يحدد التزامات ومسئوليات كل منهم بوضوح.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art5(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 5, para. 3
+  title: Processor's obligations
+  title_status: verified
+  text: The Executive Regulations set the policies, procedures, controls, conditions, instructions and standards for
+    these obligations.
+  text_ar: وتحدد اللائحة التنفيذية السياسات والإجراءات والضوابط والشروط والتعليمات والمعايير القياسية لتلك الالتزامات.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art6
+  standard: EG_PDPL_151_2020
+  ref: Art. 6
+  title: Conditions for processing
+  title_status: verified
+  text: |-
+    Electronic processing is lawful if one of these cases applies:
+    1. the data subject has agreed to the processing for one or more specific purposes;
+    2. the processing is necessary to carry out a contractual obligation or a legal act, to conclude a contract for the benefit of the data subject, or to start any procedure to claim or defend the data subject's legal rights;
+    3. it carries out an obligation set by law, an order from the competent investigation authorities, or a court judgment;
+    4. it enables the controller to meet its obligations, or any person with standing to exercise their legitimate rights, unless this conflicts with the fundamental rights and freedoms of the data subject.
+  text_ar: |-
+    تعد المعالجة الإلكترونية مشروعة وقانونية في حال توفر إحدى الحالات الأتية:
+    1. موافقة الشخص المعني بالبيانات على إجراء المعالجة من أجل تحقيق غرض محدد أو أكثر.
+    2. أن تكون المعالجة لازمة وضرورية، تنفيذا لالتزام تعاقدي أو تصرف قانوني أو لإبرام عقد الصالح الشخص المعني بالبيانات أو لمباشرة أي من إجراءات المطالبة بالحقوق القانونية له أو الدفاع عنها.
+    3. تنفيذ التزام ينظمه القانون أو أمر من جهات التحقيق المختصة أو بناء على حكم قضائي.
+    4. تمكين المتحكم من القيام بالتزاماته أو أي ذي صفة من ممارسة حقوقه المشروعة، ما لم يتعارض ذلك مع الحقوق والحريات الأساسية للشخص المعني بالبيانات.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art7(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 7, para. 1
+  title: Duty to notify and report
+  title_status: verified
+  text: |-
+    When the controller or the processor, as the case may be, learns of a breach or violation of personal data it holds, it must report it to the Centre within seventy-two hours. If the breach or violation concerns national security, the report must be made at once, and in every case the Centre must tell the national security bodies about the incident at once. Within seventy-two hours of learning of the breach, the controller or processor must also give the Centre:
+    1. a description of the nature of the breach or violation, its form, its causes, and the approximate amount of personal data and records affected;
+    2. the contact details of its personal data protection officer;
+    3. the likely effects of the breach or violation;
+    4. a description of the measures taken, and those planned, to deal with the breach or violation and reduce its harm;
+    5. a record of every breach or violation of personal data and of the corrective measures taken;
+    6. any documents, information or data that the Centre asks for.
+  text_ar: |-
+    يلتزم كل من المتحكم والمعالج، بحسب الأحوال، حال علمه بوجود خرق أو انتهاك للبيانات الشخصية لديه بإبلاغ المركز خلال اثنين وسبعين ساعة، وفي حال كان هذا الخرق او الانتهاك متعلقاً باعتبارات حماية الأمن القومي، فيكون الإبلاغ فورياً، وعلى المركز وفي جميع الأحوال اخطار جهات الأمن القومي بالواقعة فوراً، كما يلتزم بموافاته خلال اثنين وسبعين ساعة من تاريخ علمه بما يأتي:
+    1. وصف طبيعة الخرق أو الانتهاك، وصورته وأسبابه والعدد التقريبي للبيانات الشخصية وسجلاتها.
+    2. بيانات مسئول حماية البيانات الشخصية لديه.
+    3. الآثار المحتملة لحادث الخرق أو الانتهاك.
+    4. وصف الإجراءات المتخذة والمقترح تنفيذها لمواجهة هذا الخرق أو الانتهاك والتقليل من آثاره السلبية.
+    5. توثيق أي خرق أو انتهاك للبيانات الشخصية، والإجراءات التصحيحية المتخذة لمواجهته.
+    6. أية وثائق أو معلومات أو بيانات يطلبها المركز.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art7(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 7, para. 2
+  title: Duty to notify and report
+  title_status: verified
+  text: In every case, the controller or the processor, as the case may be, must inform the data subject within three
+    working days of the report, and tell them what measures were taken.
+  text_ar: وفي جميع الأحوال يجب على المتحكم والمعالج، بحسب الأحوال، إخطار الشخص المعني بالبيانات خلال ثلاثة أيام عمل من تاريخ
+    الإبلاغ وما تم اتخاذه من إجراءات.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art7(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 7, para. 3
+  title: Duty to notify and report
+  title_status: verified
+  text: The Executive Regulations of this Law set the procedures for reporting and notification.
+  text_ar: وتحدد اللائحة التنفيذية لهذا القانون الإجراءات الخاصة بالإبلاغ والإخطار.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+
+# ---------------- Chapter 4: Personal data protection officer (Art. 8-9) ----------------
+- clause_id: EG-PDPL-Art8(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 8, para. 1
+  title: Appointment of the personal data protection officer
+  title_status: verified
+  text: A register of personal data protection officers is set up at the Centre. The Executive Regulations of this Law
+    set the conditions and procedures for entry in it and how registration works.
+  text_ar: ينشأ بالمركز سجل لقيد مسئولي حماية البيانات الشخصية، وتحدد اللائحة التنفيذية لهذا القانون شروط وإجراءات القيد
+    وآليات التسجيل
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art8(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 8, para. 2
+  title: Appointment of the personal data protection officer
+  title_status: verified
+  text: The legal representative of any legal person that is a controller or processor must appoint, inside its legal
+    entity and staff structure, a qualified employee responsible for personal data protection, enter that employee in
+    the Centre's register of personal data protection officers, and announce this.
+  text_ar: ويلتزم الممثل القانوني للشخص الاعتباري، لأي متحكم أو معالج بأن يعين داخل كيانه القانوني وهيكله الوظيفي، موظفا
+    مختصا مسئولاً عن حماية البيانات الشخصية، وذلك بقيده في سجل مسئولي حماية البيانات الشخصية بالمركز، ويعلن عن ذلك
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art8(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 8, para. 3
+  title: Appointment of the personal data protection officer
+  title_status: verified
+  text: Where the controller or processor is a natural person, that person is responsible for applying this Law.
+  text_ar: ويكون الشخص الطبيعي المتحكم أو المعالج هو المسئول عن تطبيق أحكام هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art9(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 9, para. 1
+  title: Obligations of the personal data protection officer
+  title_status: verified
+  text: The personal data protection officer is responsible for applying the Law, its Executive Regulations and the
+    Centre's decisions, for monitoring and supervising the procedures in place inside their entity, and for receiving
+    requests about personal data, in line with this Law.
+  text_ar: يكون مسئول حماية البيانات الشخصية مسئولا عن تنفيذ أحكام القانون ولائحته التنفيذية وقرارات المركز، ومراقبة الإجراءات
+    المعمول بها داخل كيانه والإشراف عليها، وتلقي الطلبات المتعلقة بالبيانات الشخصية، وفقا لأحكام هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art9(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 9, para. 2
+  title: Obligations of the personal data protection officer
+  title_status: verified
+  text: |-
+    In particular, the officer must:
+    1. regularly assess and test the personal data protection systems and prevent breaches of them, document the assessment results and issue the recommendations needed to protect them;
+    2. act as a direct point of contact with the Centre and carry out its decisions on applying this Law;
+    3. enable data subjects to exercise their rights under this Law;
+    4. inform the Centre of any breach or violation of personal data held by their entity;
+    5. answer requests from data subjects or any person with standing, and answer the Centre on complaints either of them submits to it, in line with this Law;
+    6. follow up the entries and updates in the controller's personal data register or the processor's register of processing operations, to make sure the data and information recorded there are accurate;
+    7. remove any personal data violations inside their entity and take corrective action on them;
+    8. organise the training programmes the entity's employees need so that they meet the requirements of this Law.
+  text_ar: |-
+    ويلتزم على الأخص بالآتي:
+    1. إجراء التقييم والفحص الدوري لنظم حماية البيانات الشخصية ومنع اختراقها، وتوثيق نتائج التقييم وإصدار التوصيات اللازمة لحمايتها.
+    2. العمل كنقطة اتصال مباشرة مع المركز، وتنفيذ قراراته، فيما يخص تطبيق أحكام هذا القانون.
+    3. تمكين الشخص المعني بالبيانات من ممارسة حقوقه المنصوص عليها في هذا القانون.
+    4. إخطار المركز في حال وجود أي خرق أو انتهاك للبيانات الشخصية لديه.
+    5. الرد على الطلبات المقدمة من الشخص المعني بالبيانات أو كل ذي صفة، والرد على المركز في التظلمات المقدمة إليه من أي منهما وفقا لأحكام هذا القانون.
+    6. متابعة القيد والتحديث لسجل البيانات الشخصية لدى المتحكم أو سجل عمليات المعالجة لدى المعالج، بما يكفل ضمان دقة البيانات والمعلومات المقيدة به.
+    7. إزالة أي مخالفات متعلقة بالبيانات الشخصية داخل كيانه، واتخاذ الإجراءات التصحيحية حيالها.
+    8. تنظيم البرامج التدريبية اللازمة لموظفي كيانه، لتأهيلهم بما يتناسب مع متطلبات هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art9(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 9, para. 3
+  title: Obligations of the personal data protection officer
+  title_status: verified
+  text: The Executive Regulations of this Law set the other obligations, procedures and tasks the officer must carry out.
+  text_ar: وتحدد اللائحة التنفيذية لهذا القانون الالتزامات والإجراءات والمهام الأخرى التي يجب عليه القيام بها.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+
+# ---------------- Chapter 5: Procedures for making personal data available (Art. 10-11) ----------------
+- clause_id: EG-PDPL-Art10
+  standard: EG_PDPL_151_2020
+  ref: Art. 10
+  title: Procedures for making personal data available
+  title_status: verified
+  text: |-
+    When asked to make personal data available, the controller, the processor and the holder must each follow these procedures:
+    1. the request must be in writing from a person with standing, or be based on a legal basis;
+    2. check that the documents needed to make the data available are present, and keep them;
+    3. decide on the request and its documents within six working days of its submission; a refusal must give reasons, and if this period passes with no answer, the request counts as refused.
+  text_ar: |-
+    يلتزم كل من المتحكم والمعالج والحائز عند طلب إتاحة البيانات الشخصية بالإجراءات الآتية:
+    1. أن تكون بناء على طلب كتابي يقدم إليه من ذي صفة أو وفقا لسند قانوني.
+    2. التحقق من توافر المستندات اللازمة لتنفيذ الاتاحة والاحتفاظ بها.
+    3. البت في الطلب ومستنداته خلال ستة أيام عمل من تاريخ تقديمه إليه، وعند صدور قرار بالرفض يجب أن يكون الرفض مسبباً، ويعتبر مضي المدة المشار إليها دون رد في حكم الرفض.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art11
+  standard: EG_PDPL_151_2020
+  ref: Art. 11
+  title: Procedures for making personal data available
+  title_status: verified
+  text: Digital evidence taken from personal data under this Law has the same weight as proof that evidence from
+    written data and information has, if it meets the technical standards and conditions in the Executive Regulations
+    of this Law.
+  text_ar: يكون للدليل الرقمي المستمد من البيانات الشخصية طبقا لأحكام هذا القانون ذات الحجية في الاثبات المقررة للأدلة المستمدة
+    من البيانات والمعلومات الخطية متى استوفت المعايير والشروط الفنية الواردة باللائحة التنفيذية لهذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+
+# ---------------- Chapter 6: Sensitive personal data (Art. 12-13) ----------------
+- clause_id: EG-PDPL-Art12(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 12, para. 1
+  title: Sensitive personal data
+  title_status: verified
+  text: A controller or processor, whether a natural or legal person, may not collect, transfer, store, keep, process or
+    make available sensitive personal data without a licence from the Centre.
+  text_ar: يحظر على المتحكم أو المعالج سواء كان شخصا طبيعيا أو اعتباريا جمع بيانات شخصية حساسة أو نقلها أو تخزينها أو حفظها
+    أو معالجتها أو إتاحتها إلا بترخيص من المركز.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art12(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 12, para. 2
+  title: Sensitive personal data
+  title_status: verified
+  text: Except where the law allows otherwise, the written and explicit consent of the data subject is required.
+  text_ar: وفيما عدا الأحوال المصرح بها قانوناً، يلزم الحصول على موافقة كتابية وصريحة من الشخص المعني.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art12(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 12, para. 3
+  title: Sensitive personal data
+  title_status: verified
+  text: For any of these operations on children's data, the consent of the child's guardian is required.
+  text_ar: وفي حالة إجراء أي عملية مما ذكر تتعلق ببيانات الأطفال، يلزم موافقة ولي الأمر.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art12(p4)
+  standard: EG_PDPL_151_2020
+  ref: Art. 12, para. 4
+  title: Sensitive personal data
+  title_status: verified
+  text: A child's participation in a game, competition or any other activity must not depend on giving more of the
+    child's personal data than is needed to take part.
+  text_ar: ويجب ألا تكون مشاركة الطفل في لعبة، أو مسابقة، أو أي نشاط أخر، مشروطة بتقديم بيانات شخصية للطفل تزيد على ما هو ضروري
+    للمشاركة في ذلك.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art12(p5)
+  standard: EG_PDPL_151_2020
+  ref: Art. 12, para. 5
+  title: Sensitive personal data
+  title_status: verified
+  text: All of this follows the standards and controls set by the Executive Regulations of this Law.
+  text_ar: وذلك كله وفقا للمعايير والضوابط التي تحددها اللائحة التنفيذية لهذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art13
+  standard: EG_PDPL_151_2020
+  ref: Art. 13
+  title: Sensitive personal data
+  title_status: verified
+  text: In addition to the obligations in Article (9) of this Law, the personal data protection officer and their staff
+    at the controller or processor must follow and fully apply the security policies and procedures needed to prevent
+    any breach or violation of sensitive personal data.
+  text_ar: بالإضافة إلى الالتزامات الواردة بالمادة (9) من هذا القانون، يلتزم مسئول حماية البيانات الشخصية وتابعوه لدى المتحكم
+    أو المعالج باتباع واستيفاء السياسات والإجراءات التأمينية اللازمة لعدم خرق البيانات الشخصية الحساسة أو انتهاكها.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+
+# ---------------- Chapter 7: Cross-border personal data (Art. 14-16) ----------------
+- clause_id: EG-PDPL-Art14(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 14, para. 1
+  title: Cross-border personal data
+  title_status: verified
+  text: Personal data that has been collected or prepared for processing may not be transferred to a foreign country,
+    or stored or shared there, unless a level of protection no lower than the one in this Law is in place, and with a
+    licence or permit from the Centre.
+  text_ar: يحظر اجراء عمليات نقل للبيانات الشخصية التي تم جمعها أو تجهيزها للمعالجة إلى دولة أجنبية أو تخزينها أو مشاركتها
+    إلا بتوفر مستوى من الحماية لا يقل عن تلك المنصوص عليها في هذا القانون، وبترخيص أو تصريح من المركز.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art14(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 14, para. 2
+  title: Cross-border personal data
+  title_status: verified
+  text: The Executive Regulations of this Law set the policies, standards, controls and rules needed to transfer, share,
+    process or make available personal data across borders, and to protect it.
+  text_ar: وتحدد اللائحة التنفيذية لهذا القانون السياسات والمعايير والضوابط والقواعد اللازمة لنقل أو مشاركة أو معالجة أو إتاحة
+    البيانات الشخصية عبر الحدود وحمايتها.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art15
+  standard: EG_PDPL_151_2020
+  ref: Art. 15
+  title: Cross-border personal data
+  title_status: verified
+  text: |-
+    As an exception to Article (14) of this Law, with the explicit consent of the data subject or their representative, personal data may be transferred, shared, circulated or processed to a country that does not have the level of protection referred to in the previous article, in these cases:
+    1. to protect the data subject's life, or to provide them with medical care, treatment or the management of health services;
+    2. to carry out obligations that make sure a right can be proved, exercised or defended before the courts;
+    3. to conclude a contract, or to carry out a contract already concluded or to be concluded, between the person responsible for processing and a third party, in the interest of the data subject;
+    4. to carry out a procedure for international judicial cooperation;
+    5. where there is a legal necessity or obligation to protect the public interest;
+    6. to make money transfers to another country under its specific laws in force;
+    7. where the transfer or circulation carries out a bilateral or multilateral international agreement to which Egypt is a party.
+  text_ar: |-
+    استثناء من حكم المادة (14) من هذا القانون، يجوز في حالة الموافقة الصريحة للشخص المعني بالبيانات أو من ينوب عنه، نقل أو مشاركة أو تداول أو معالجة البيانات الشخصية إلى دولة لا يتوفر فيها مستوى الحماية المشار إليها في المادة السابقة، وذلك في الحالات الآتية:
+    1. المحافظة على حياة الشخص المعني بالبيانات، وتوفير الرعاية الطبية أو العلاج أو إدارة الخدمات الصحية له.
+    2. تنفيذ التزامات بما يضمن اثبات حق أو ممارسته أمام العدالة أو الدفاع عنه.
+    3. إبرام عقد، أو تنفيذ عقد مبرم بالفعل أو سيتم إبرامه بين المسئول عن المعالجة والغير، وذلك لمصلحة الشخص المعني بالبيانات.
+    4. تنفيذ إجراء خاص بتعاون قضائي دولي.
+    5. وجود ضرورة أو إلزام قانوني لحماية المصلحة العامة.
+    6. إجراء تحويلات نقدية إلى دولة أخرى وفقا لتشريعاتها المحددة والسارية.
+    7. إذا كان النقل أو التداول يتم تنفيذا لاتفاق دولي ثنائي أو متعدد الأطراف تكون جمهورية مصر العربية طرفا فيه.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art16(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 16, para. 1
+  title: Cross-border personal data
+  title_status: verified
+  text: |-
+    A controller or processor, as the case may be, may make personal data available to another controller or processor outside Egypt, with a licence from the Centre, if these conditions are met:
+    1. the controllers or processors do the same kind of work, or obtain the personal data for the same purpose;
+    2. each of the controllers or processors, or the data subject, has a legitimate interest in the personal data;
+    3. the legal and technical protection of personal data at the controller or processor abroad is no lower than that in Egypt.
+  text_ar: |-
+    يجوز للمتحكم أو المعالج، بحسب الأحوال، إتاحة البيانات الشخصية لمتحكم أو معالج أخر خارج جمهورية مصر العربية، بترخيص من المركز، متى توفرت الشروط الآتية:
+    1. اتفاق طبيعة عمل كل من المتحكمين أو المعالجين أو وحدة الغرض الذي يحصلان بموجبه على البيانات الشخصية.
+    2. توفر المصلحة المشروعة لدى كل من المتحكمين أو المعالجين للبيانات الشخصية أو لدى الشخص المعني بالبيانات.
+    3. ألا يقل مستوى الحماية القانونية والتقنية للبيانات الشخصية لدى المتحكم أو المعالج الموجودة بالخارج عن تلك المتوافر في جمهورية مصر العربية.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art16(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 16, para. 2
+  title: Cross-border personal data
+  title_status: verified
+  text: The Executive Regulations of this Law set the requirements, procedures, precautions, standards and rules needed
+    for this.
+  text_ar: وتحدد اللائحة التنفيذية لهذا القانون الاشتراطات والإجراءات والاحتياطات والمعايير والقواعد اللازمة لذلك.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+
+# ---------------- Chapter 8: Direct electronic marketing (Art. 17-18) ----------------
+- clause_id: EG-PDPL-Art17
+  standard: EG_PDPL_151_2020
+  ref: Art. 17
+  title: Direct electronic marketing
+  title_status: verified
+  text: |-
+    No electronic communication for direct marketing may be sent to a data subject unless these conditions are met:
+    1. the data subject has consented;
+    2. the communication shows the identity of who created it and who sent it;
+    3. the sender has a correct and adequate address at which it can be reached;
+    4. it states that the communication is sent for direct marketing purposes;
+    5. clear and easy ways are in place for the data subject to refuse the communication or withdraw consent to receiving it.
+  text_ar: |-
+    يحظر إجراء أي اتصال إلكتروني بغرض التسويق المباشر للشخص المعني بالبيانات، إلا بتوفر الشروط الآتية:
+    1. الحصول على موافقة من الشخص المعني بالبيانات.
+    2. أن يتضمن الاتصال هوية منشئه ومرسله.
+    3. أن يكون للمرسل عنوان صحيح وكافٍ للوصول إليه.
+    4. الإشارة بأن الاتصال الالكتروني مرسل لأغراض التسويق المباشر.
+    5. وضع آليات واضحة وميسرة لتمكين الشخص المعني بالبيانات من رفض الاتصال الإلكتروني أو العدول عن موافقته على إرسالها.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art18(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 18, para. 1
+  title: Direct electronic marketing
+  title_status: verified
+  text: |-
+    The sender of any electronic communication for direct marketing must:
+    1. keep to the stated marketing purpose;
+    2. not disclose the data subject's contact details;
+    3. keep electronic records proving the data subject's consent and any changes to it, or that they did not object to continuing to receive marketing communications, for three years from the date of the last message.
+  text_ar: |-
+    يلتزم المرسل لأي اتصال إليكتروني بغرض التسويق المباشر بالالتزامات الآتية:
+    1. الغرض التسويقي المحدد.
+    2. عدم الإفصاح عن بيانات الاتصال للشخص المعني بالبيانات.
+    3. الاحتفاظ بسجلات إليكترونية مثبتا بها موافقة الشخص المعني بالبيانات وتعديلاتها، أو عدم اعتراضه على استمراره، بشأن تلقي الاتصال الإليكتروني التسويقي لمدة ثلاث سنوات من تاريخ آخر ارسال.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art18(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 18, para. 2
+  title: Direct electronic marketing
+  title_status: verified
+  text: The Executive Regulations of this Law set the rules, conditions and controls for direct electronic marketing.
+  text_ar: وتحدد اللائحة التنفيذية لهذا القانون القواعد والشروط والضوابط المتعلقة بالتسويق الالكتروني المباشر.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+
+# ---------------- Chapter 9: Personal Data Protection Centre (Art. 19-25) ----------------
+- clause_id: EG-PDPL-Art19
+  standard: EG_PDPL_151_2020
+  ref: Art. 19
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: |-
+    An economic public authority called the Personal Data Protection Centre is set up. It reports to the competent minister, is a legal person, and has its head office in Cairo Governorate or a neighbouring governorate. Its aim is to protect personal data and to regulate how it is processed and made available. To reach its aims it may exercise all the powers in this Law, and in particular it:
+    - sets, develops and carries out the policies, strategic plans and programmes needed to protect personal data;
+    - unifies personal data protection and processing policies and plans across Egypt;
+    - sets and applies the decisions, controls, measures, procedures and standards for protecting personal data;
+    - sets a guidance framework for personal data protection codes of conduct, and approves the codes of conduct of different bodies;
+    - coordinates and cooperates with all government and non-government bodies to make sure personal data protection procedures are in place, and engages with all related initiatives;
+    - supports building the skills of staff in all government and non-government bodies who work on personal data protection;
+    - issues licences, permits, approvals and other measures about personal data protection and applying this Law;
+    - accredits bodies or individuals and gives them permits to advise on personal data protection procedures;
+    - receives complaints and reports about this Law and issues the necessary decisions on them;
+    - gives its opinion on draft laws and international agreements that regulate, relate to, or directly or indirectly affect personal data;
+    - supervises and inspects those subject to this Law, and takes the necessary legal action;
+    - checks the conditions for cross-border data movement and issues decisions to regulate it;
+    - organises conferences, workshops, training and awareness courses, and issues publications to make individuals and bodies aware of their rights when personal data is handled;
+    - provides all kinds of expertise and advice on personal data protection, especially to investigation and judicial bodies;
+    - concludes agreements and memoranda of understanding, and coordinates, cooperates and exchanges expertise with international bodies related to its work, under the applicable rules and procedures;
+    - issues periodic bulletins to update protection procedures in line with the activities of different sectors, with the Centre's recommendations on them;
+    - prepares and issues an annual report on the state of personal data protection in Egypt.
+  text_ar: |-
+    تنشأ هيئة عامة اقتصادية تسمى مركز حماية البيانات الشخصية، تتبع الوزير المختص، وتكون لها الشخصية الاعتبارية، ويكون مقرها الرئيسي محافظة القاهرة أو إحدى المحافظات المجاورة لها، وتهدف إلى حماية البيانات الشخصية وتنظيم معالجتها وإتاحتها، ولها في سبيل تحقيق أهدافها أن تباشر كافة الاختصاصات المنصوص عليها بهذا القانون، ولها على الأخص الآتي:
+    - وضع وتطوير السياسات والخطط الاستراتيجية والبرامج اللازمة لحماية البيانات الشخصية والقيام على تنفيذها.
+    - توحيد سياسات وخطط حماية ومعالجة البيانات الشخصية داخل الجمهورية.
+    - وضع وتطبيق القرارات والضوابط والتدابير والإجراءات والمعايير الخاصة بحماية البيانات الشخصية.
+    - وضع إطار إرشادي لمدونات السلوك الخاصة بحماية البيانات الشخصية. واعتماد مدونات السلوك الخاصة بالجهات المختلفة.
+    - التنسيق والتعاون مع كافة الجهات والأجهزة الحكومية وغير الحكومية في ضمان إجراءات حماية البيانات الشخصية، والتواصل مع كافة المبادرات ذات الصلة.
+    - دعم تطوير كفاءة الكوادر البشرية العاملة في كافة الجهات الحكومية وغير الحكومية القائمة على حماية البيانات الشخصية.
+    - إصدار التراخيص أو التصاريح والموافقات والتدابير المختلفة المتعلقة بحماية البيانات الشخصية وتطبيق أحكام هذا القانون.
+    - اعتماد الجهات أو الأفراد، ومنحهم التصاريح التي تتيح لهم تقديم الاستشارات في إجراءات حماية البيانات الشخصية.
+    - تلقي الشكاوى والبلاغات المتعلقة بأحكام هذا القانون، وإصدار القرارات اللازمة في شأنها.
+    - إبداء الرأي في مشروعات القوانين المختلفة والاتفاقيات الدولية التي تنظم أو تتعلق أو تنعكس نصوصها بصورة مباشرة أو غير مباشرة عليها.
+    - الرقابة والتفتيش على المخاطبين بأحكام هذا القانون، واتخاذ الإجراءات القانونية اللازمة.
+    - التحقق من شروط حركة البيانات عبر الحدود، واتخاذ القرارات المنظمة لها.
+    - تنظيم المؤتمرات وورش العمل والدورات التدريبية والتثقيفية، وإصدار المطبوعات لنشر الوعي والتثقيف للأفراد والجهات حول حقوقهم فيما يتعلق بالتعامل على البيانات الشخصية.
+    - تقديم كافة أنواع الخبرة والاستشارات المتعلقة بحماية البيانات الشخصية، وعلى الأخص لجهات التحقيق والجهات القضائية.
+    - ابرام الاتفاقيات ومذكرات التفاهم والتنسيق والتعاون وتبادل الخبرات مع الجهات الدولية ذات الصلة بعمل المركز وفقا للقواعد والإجراءات المقررة في هذا الشأن.
+    - إصدار الدوريات الخاصة بتحديث إجراءات الحماية بما يتوافق مع أنشطة القطاعات المختلفة وتوصيات المركز بشأنها.
+    - إعداد وإصدار تقرير سنوي عن حالة حماية البيانات الشخصية في جمهورية مصر العربية.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art20(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 20, para. 1
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: |-
+    The Centre has a board of directors chaired by the competent minister, with these members:
+    1. a representative of the Ministry of Defence, chosen by the Minister of Defence;
+    2. a representative of the Ministry of Interior, chosen by the Minister of Interior;
+    3. a representative of the General Intelligence Service, chosen by its head;
+    4. a representative of the Administrative Control Authority, chosen by its head;
+    5. a representative of the Information Technology Industry Development Agency, chosen by the chair of its board;
+    6. a representative of the National Telecom Regulatory Authority, chosen by the chair of its board;
+    7. the Centre's chief executive;
+    8. three experts chosen by the competent minister.
+  text_ar: |-
+    يكون للمركز مجلس إدارة، يشكل برئاسة الوزير المختص، وعضوية كل من:
+    1. ممثل عن وزارة الدفاع يختاره وزير الدفاع.
+    2. ممثل عن وزارة الداخلية يختاره وزير الداخلية.
+    3. ممثل عن جهاز المخابرات العامة يختاره رئيس الجهاز.
+    4. ممثل عن هيئة الرقابة الإدارية يختاره رئيس الهيئة.
+    5. ممثل عن هيئة تنمية صناعة تكنولوجيا المعلومات يختاره رئيس مجلس إدارة الهيئة.
+    6. ممثل عن الجهاز القومي لتنظيم الاتصالات يختاره رئيس مجلس إدارة الجهاز.
+    7. الرئيس التنفيذي للمركز.
+    8. ثلاثة من ذوي الخبرة يختارهم الوزير المختص.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art20(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 20, para. 2
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: Board membership lasts three years and can be renewed. The board's formation and its members' pay are set by a
+    decision of the Prime Minister.
+  text_ar: وتكون مدة عضوية مجلس الإدارة ثلاث سنوات قابلة للتجديد ويصدر بتشكيله وتحديد المعاملة المالية لأعضائه قرار من رئيس
+    مجلس الوزراء.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art20(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 20, para. 3
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: The board may form one or more committees from its members and give them some tasks for a limited time. It may
+    delegate some of its powers to its chair or to the Centre's chief executive.
+  text_ar: ولمجلس الإدارة أن يشكل من بين أعضائه لجنة أو أكثر يعهد إليها بصفة مؤقتة ببعض المهام وللمجلس أن يفوض رئيس مجلس الإدارة
+    أو الرئيس التنفيذي للمركز في بعض اختصاصاته.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art21
+  standard: EG_PDPL_151_2020
+  ref: Art. 21
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: |-
+    The board of directors is the authority in charge of the Centre's affairs and the exercise of its powers. It may take any decisions it sees as needed to achieve the purposes of the Centre, the Law and its Executive Regulations. In particular it:
+    - approves the policies, strategic plans and programmes needed to protect personal data;
+    - approves the regulations, controls, measures and standards for protecting personal data;
+    - approves plans for international cooperation and exchange of expertise with international bodies and organisations;
+    - approves the Centre's organisational structure, its financial, administrative and human resources regulations, and its annual budget;
+    - approves opening Centre offices or branches across Egypt;
+    - accepts grants, donations and gifts needed for the Centre's purposes, after getting the approvals the law requires.
+  text_ar: |-
+    مجلس إدارة المركز هو السلطة المهيمنة على شئونه ومباشرة اختصاصاته، وله أن يتخذ ما يراه لازما من قرارات لتحقيق أغراض المركز والقانون ولائحته التنفيذية، وله على الأخص ما يأتي:
+    إقرار السياسات والخطط الاستراتيجية والبرامج اللازمة لحماية البيانات الشخصية.
+    اعتماد اللوائح والضوابط والتدابير والمعايير الخاصة بحماية البيانات الشخصية.
+    اعتماد خطط التعاون الدولي وتبادل الخبرات مع الجهات والمنظمات الدولية.
+    اعتماد الهيكل التنظيمي واللوائح المالية والإدارية والموارد البشرية والموازنة السنوية للمركز.
+    الموافقة على انشاء مكاتب أو فروع للمركز على مستوي الجمهورية.
+    قبول المنح والتبرعات والهبات اللازمة لتحقيق أغراض المركز بعد الحصول على الموافقات المتطلبة قانونا.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art22
+  standard: EG_PDPL_151_2020
+  ref: Art. 22
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: The board meets when its chair calls it, at least once a month and whenever needed. A meeting is valid if a
+    majority of members attend, and decisions need a two-thirds majority of the votes of members present. The chair may
+    invite anyone they choose to attend, without a vote.
+  text_ar: يجتمع مجلس إدارة المركز بدعوة من رئيسه مرة على الأقل كل شهر، وكلما دعت الحاجة لذلك، ويكون اجتماعه صحيحا بحضور أغلبية
+    أعضائه، وتصدر قراراته بأغلبية ثلثي أصوات الأعضاء الحاضرين، وللرئيس أن يدعو من يرى لحضور الاجتماع دون أن يكون له صوت معدود.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art23(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 23, para. 1
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: The Centre has a chief executive, appointed and paid as set by a decision of the Prime Minister on the competent
+    minister's proposal, for four years, renewable once.
+  text_ar: يكون للمركز رئيس تنفيذي يصدر بتعيينه وتحديد معاملته المالية قرار من رئيس مجلس الوزراء بناء على اقتراح الوزير المختص
+    لمدة أربعة سنوات قابلة للتجديد لمرة واحدة.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art23(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 23, para. 2
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: The chief executive answers to the board for the technical, administrative and financial running of the Centre,
+    and represents the Centre in its dealings with others and before the courts.
+  text_ar: ويكون مسئولا أمام مجلس الإدارة عن سير أعمال المركز فنيا وإداريا وماليا، ويمثله في صلاته بالغير وأمام القضاء.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art23(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 23, para. 3
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: |-
+    In particular, the chief executive:
+    1. supervises the carrying out of the board's decisions;
+    2. manages the Centre, supervises its work and runs its affairs;
+    3. gives the board periodic reports on the Centre's activity, progress and achievements against the set goals, plans and programmes, and identifies obstacles to performance and proposed solutions;
+    4. exercises other powers set by the Centre's regulations;
+    5. takes all steps needed to carry out all the Centre's tasks and powers in Article (21) of this Law.
+  text_ar: |-
+    وله على الأخص ما يأتي:
+    1. الاشراف على تنفيذ قرارات مجلس الإدارة.
+    2. إدارة المركز والاشراف على سير العمل به، وتصريف شئونه.
+    3. عرض تقارير دورية على مجلس الإدارة عن نشاط المركز وسير العمل به وما تم إنجازه وفقا للأهداف والخطط والبرامج الموضوعة، وتحديد معوقات الأداء، والحلول المقترحة لتفاديها.
+    4. ممارسة الاختصاصات الأخرى التي تحددها لوائح المركز.
+    5. اتخاذ كل ما يلزم لإنفاذ كافة مهام واختصاصات المركز الواردة في المادة (21) من هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art23(p4)
+  standard: EG_PDPL_151_2020
+  ref: Art. 23, para. 4
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: The chief executive is assisted by enough experts, technical staff and administrative staff, according to the
+    Centre's organisational structure.
+  text_ar: ويعاون الرئيس التنفيذي في مباشرة اختصاصاته عدد كاف من الخبراء والفنيين والاداريين وفقا للهيكل التنظيمي للمركز.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art24(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 24, para. 1
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: Members of the Centre's board and its staff may not reveal any documents, papers or data about cases the Centre
+    supervises or examines, or that are submitted or circulated while those cases are examined or decided. This duty
+    continues after their relationship with the Centre ends.
+  text_ar: يحظر على أعضاء مجلس إدارة المركز والعاملين به، إفشاء أية وثائق أو مستندات أو بيانات تتعلق بالحالات التي يقوم المركز
+    برقابتها أو فحصها أو التي يتم تقديمها أو تداولها أثناء فحص أو إصدار القرارات الخاصة بها، ويظل هذا الالتزام قائما بعد انتهاء
+    العلاقة بالمركز.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art24(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 24, para. 2
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: In all cases, the information, documents, papers and data referred to in this article may be disclosed only to
+    investigation authorities and judicial bodies.
+  text_ar: وفي جميع الأحوال لا يجوز الإفصاح عن المعلومات والوثائق والمستندات والبيانات المشار إليها في هذه المادة إلا لسلطات
+    التحقيق والجهات والهيئات القضائية.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art25
+  standard: EG_PDPL_151_2020
+  ref: Art. 25
+  title: Personal Data Protection Centre
+  title_status: verified
+  text: In coordination with the competent authorities, the Centre may cooperate with its counterparts in foreign
+    countries under ratified international, regional or bilateral cooperation agreements or protocols, or on the
+    principle of reciprocity, to protect personal data and to check whether controllers and processors outside Egypt
+    comply with the Law. The Centre works to exchange data and information that helps protect personal data and prevent
+    its violation, and that helps investigate related violations and crimes and track down those who commit them.
+  text_ar: للمركز بالتنسيق مع السلطات المختصة التعاون مع نظرائه بالبلاد الأجنبية وذلك في إطار اتفاقيات التعاون الدولية والإقليمية
+    والثنائية أو بروتوكولات التعاون المصدق عليها أو تطبيقاً لمبدأ المعاملة بالمثل بما من شأنه حماية البيانات الشخصية والتحقق من
+    مدى الامتثال للقانون من قبل المتحكمين والمعالجين خارج الجمهورية، ويعمل المركز على تبادل البيانات والمعلومات بما من شأنه أن
+    يكفل حماية البيانات الشخصية وعدم انتهاكها والمساعدة في التحقيق في الانتهاكات والجرائم ذات الصلة وتتبع مرتكبيها.الجمهورية،
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+
+# ---------------- Chapters 10-14: Licences, budget, requests and complaints, judicial police, crimes and penalties (Art. 26-49) ----------------
+- clause_id: EG-PDPL-Art26(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 26, para. 1
+  title: Types of licences, permits and accreditations
+  title_status: verified
+  text: |-
+    The Centre issues licences, permits and accreditations as follows:
+    1. the Centre classifies licences, permits and accreditations, sets their types, and sets the conditions for granting each type, as the Executive Regulations of this Law specify;
+    2. it issues licences or permits to controllers or processors to keep, deal with and process data under this Law;
+    3. it issues licences or permits for direct electronic marketing;
+    4. it issues licences or permits for processing by associations, unions or clubs of their members' personal data within their activities;
+    5. it issues licences or permits for visual surveillance in public places;
+    6. it issues licences or permits for controlling and processing sensitive personal data;
+    7. it issues permits and accreditations that allow bodies and individuals to give advice on personal data protection procedures and on complying with them;
+    8. it issues licences and permits for transferring personal data across borders.
+  text_ar: |-
+    يصدر المركز التراخيص أو التصاريح أو الاعتمادات على النحو الآتي:
+    1. يقوم المركز بتصنيف التراخيص والتصاريح والاعتمادات وتحديد أنواعها، ووضع الشروط الخاصة بمنح كل نوع منها، وذلك وفقا لما تحدده اللائحة التنفيذية لهذا القانون.
+    2. اصدار الترخيص او التصريح للمتحكم او المعالج لإجراء عمليات حفظ البيانات، والتعامل عليها ومعالجتها، وفقا لأحكام هذا القانون.
+    3. اصدار التراخيص او التصاريح الخاصة بالتسويق الالكتروني المباشر.
+    4. اصدار التراخيص او التصاريح الخاصة بالمعالجات التي تقوم بها الجمعيات او النقابات او النوادي للبيانات الشخصية لأعضاء تلك الجهات وفي إطار أنشطتها.
+    5. إصدار التراخيص أو التصاريح الخاصة بوسائل المراقبة البصرية في الأماكن العامة.
+    6. إصدار التراخيص أو التصاريح الخاصة بالتحكم ومعالجة البيانات الشخصية الحساسة.
+    7. إصدار التصاريح والاعتمادات الخاصة بالجهات والأفراد التي تتيح لهم تقديم الاستشارات في إجراءات حماية البيانات الشخصية وإجراءات الامتثال لها.
+    8. إصدار التراخيص والتصاريح الخاصة بنقل البيانات الشخصية عبر الحدود.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art26(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 26, para. 2
+  title: Types of licences, permits and accreditations
+  title_status: verified
+  text: The Executive Regulations of this Law set the types, categories and levels of these licences, permits and accreditations,
+    the procedures and conditions for issuing and renewing them, and the forms used. The fee may not exceed two million Egyptian
+    pounds for a licence, and five hundred thousand pounds for a permit or accreditation.
+  text_ar: وتحدد اللائحة التنفيذية لهذا القانون أنواع هذه التراخيص والتصاريح والاعتمادات وفئاتها ومستوياتها، وإجراءات وشروط
+    اصدارها وتجديدها ونماذجها المستخدمة، وذلك بمقابل رسوم لا تتجاوز مليوني جنيه بالنسبة إلى الترخيص، ومبلغ لا يتجاوز خمسمائة
+    ألف جنيه للتصريح أو الاعتماد.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art27(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 27, para. 1
+  title: Procedures for issuing licences, permits and accreditations
+  title_status: verified
+  text: Applications for licences, permits and accreditations are made on the Centre's forms, with all the documents and information
+    it specifies, and with proof of the applicant's financial capacity and of its ability to provide and meet the required
+    technical requirements and standards. The application is decided within no more than ninety days from the date all documents
+    and information are complete; otherwise it counts as refused.
+  text_ar: تقدم طلبات التراخيص والتصاريح والاعتمادات على النماذج التي يضعها المركز مشفوعة بجميع المستندات والمعلومات التي
+    يحددها، مع تقديم ما يثبت قدرة المتقدم المالية وقدرته على توفير وتنفيذ المتطلبات والمعايير الفنية المقررة، ويبت في الطلب
+    خلال مدة لا تجاوز تسعين يوما من تاريخ استيفائه لجميع المستندات والمعلومات وإلا اعتبر الطلب مرفوضا.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art27(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 27, para. 2
+  title: Procedures for issuing licences, permits and accreditations
+  title_status: verified
+  text: The Centre may ask for other data or documents to decide the application, and may ask for additional safeguards for
+    personal data if the protection shown in the documents submitted is not enough.
+  text_ar: ويجوز للمركز طلب بيانات أو وثائق أو مستندات أخرى للبت في الطلب، كما يكون له الحق في طلب توفير ضمانات إضافية لحماية
+    البيانات الشخصية إذا تبين عدم كفاية الحماية المبينة بالمستندات المقدمة إليه.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art27(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 27, para. 3
+  title: Procedures for issuing licences, permits and accreditations
+  title_status: verified
+  text: A controller or processor may also hold more than one licence or permit, depending on the type of personal data it
+    deals with.
+  text_ar: كما يجوز للمتحكم أو المعالج الحصول على أكثر من ترخيص أو تصريح وفقا لنوعية البيانات الشخصية المتعامل عليها.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art28
+  standard: EG_PDPL_151_2020
+  ref: Art. 28
+  title: Amending the conditions of licences and permits
+  title_status: verified
+  text: |-
+    For public interest reasons, the Centre may change the conditions of a licence or permit after issuing it in any of these cases:
+    1. to respond to related international or regional agreements or national laws;
+    2. at the licensee's request;
+    3. when the controller or processor merges with others inside or outside Egypt;
+    4. when the change is needed to achieve the aims of this Law.
+  text_ar: |-
+    يجوز للمركز وفقا لاعتبارات المصلحة العامة، تعديل شروط الترخيص أو التصريح بعد إصداره في أي من الحالات الآتية:
+    1. الاستجابة الى الاتفاقيات الدولية أو الإقليمية، أو القوانين الوطنية ذات الصلة.
+    2. بناء على طلب المرخص له.
+    3. اندماج المتحكم أو المعالج مع آخرين داخل جمهورية مصر العربية أو خارجها.
+    4. إذا كان التعديل ضروريا لتحقيق أهداف هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art29
+  standard: EG_PDPL_151_2020
+  ref: Art. 29
+  title: Cancelling licences, permits and accreditations
+  title_status: verified
+  text: |-
+    The Centre may cancel a licence, permit or accreditation after issuing it in any of these cases:
+    1. breach of the conditions of the licence, permit or accreditation;
+    2. failure to pay the renewal fee for the licence, permit or accreditation;
+    3. repeated failure to comply with the Centre's decisions;
+    4. transfer of the licence, permit or accreditation to another party without the Centre's approval;
+    5. a court judgment declaring the controller or processor bankrupt.
+  text_ar: |-
+    يجوز للمركز إلغاء الترخيص أو التصريح أو الاعتماد بعد إصداره في إحدى الحالات الاتية:
+    1. مخالفة شروط الترخيص أو التصريح أو الاعتماد.
+    2. عدم سداد رسوم تجديد الترخيص والتصريح أو الاعتماد.
+    3. تكرار عدم الامتثال لقرارات المركز.
+    4. التنازل عن الترخيص أو التصريح أو الاعتماد للغير دون موافقه المركز.
+    5. صدور حكم بإفلاس المتحكم أو المعالج.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art30
+  standard: EG_PDPL_151_2020
+  ref: Art. 30
+  title: Administrative penalties
+  title_status: verified
+  text: |-
+    Without affecting civil and criminal liability, if any provision of this Law is breached, the Centre's chief executive warns the offender to stop the breach and remove its causes or effects within a period the chief executive sets. If that period ends and the warning has not been carried out, the Centre's board may issue a reasoned decision to:
+    1. warn that the licence, permit or accreditation will be suspended, in part or in whole, for a set period;
+    2. suspend the licence, permit or accreditation, in part or in whole;
+    3. withdraw or cancel the licence, permit or accreditation, in part or in whole;
+    4. publish a statement of the proven breaches in one or more widely circulated media, at the offender's cost;
+    5. place the controller or processor under the Centre's technical supervision to secure the protection of personal data, at their own cost, as the case may be.
+  text_ar: |-
+    مع عدم الاخلال بأحكام المسئولية المدنية والجنائية، يقوم الرئيس التنفيذي للمركز، في حال ارتكاب أية مخالفة لأحكام هذا القانون بإنذار المخالف بالتوقف عن المخالفة وإزالة أسبابها أو آثارها خلال فترة زمنية يحددها، فإذا انقضت المدة المشار اليها دون تنفيذ مضمون ذلك الإنذار، كان لمجلس إدارة المركز أن يصد قرارا مسببا بما يأتي:
+    1. الإنذار بإيقاف الترخيص أو التصريح أو الاعتماد، جزئيا أو كليا، لمدة محددة.
+    2. إيقاف الترخيص أو التصريح أو الاعتماد، جزئيا أو كليا.
+    3. سحب الترخيص أو التصريح أو الاعتماد أو إلغائه جزئيا أو كليا.
+    4. نشر بيان بالمخالفات التي ثبت وقوعها في وسيلة إعلام أو أكثر واسعة الانتشار على نفقة المخالف.
+    5. إخضاع المتحكم أو المعالج للإشراف الفني للمركز لتأمين حماية البيانات الشخصية على نفقتهما بحسب الأحوال.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art31
+  standard: EG_PDPL_151_2020
+  ref: Art. 31
+  title: The Centre's budget and financial resources
+  title_status: verified
+  text: |-
+    The Centre has its own budget, prepared like the budgets of economic authorities under rules set by the Centre's regulations, following the unified accounting system and without being bound by government rules and systems. The Centre's financial year starts and ends with the State's financial year. The Centre has a special account at the Central Bank where its resources are deposited, and it may open an account in its name at a commercial bank with the approval of the Minister of Finance. Any budget surplus is carried over from one financial year to the next. Spending follows the Centre's financial regulations, in the areas set by its board. The Centre's resources are:
+    1. what is allocated to it from the budget of the Information Technology Industry Development Agency;
+    2. what is allocated to it from the State Treasury, at least one third of the fines imposed under this Law;
+    3. payment for the services the Centre provides;
+    4. fees and charges for the licences, permits and accreditations it issues, and the amounts of settlements it accepts;
+    5. returns on investing the Centre's funds;
+    6. grants, donations and gifts the board accepts.
+  text_ar: |-
+    يكون للمركز موازنة خاصة تعد على نمط موازنات الهيئات الاقتصادية طبقا للقواعد التي تحددها لائحة المركز وتتبع قواعد النظام المحاسبي الموحد، وذلك دون التقييد بالقواعد والنظم الحكومية، وتبدأ السنة المالية للمركز مع بداية السنة المالية للدولة وتنتهي بنهايتها، كما يكون للمركز حساب خاص لدى البنك المركزي تودع فيه موارده، ويجوز له إنشاء حساب باسمه لدى أحد البنوك التجارية بعد موافقة وزير المالية، ويرحل الفائض من موازنة المركز من سنة مالية إلى أخرى، ويتم الصرف من موارده وفقا للائحته المالية وذلك في المجالات التي يحددها مجلس إدارته، وتتكون موارده من الآتي:
+    1. ما يخصص له من موازنة هيئة تنمية صناعة تكنولوجيا المعلومات.
+    2. ما يخصص له من الخزانة العامة بما لا يقل عن ثلث حصيلة الغرامات المقضي بها تطبيقا لأحكام هذا القانون.
+    3. مقابل الخدمات التي يقوم المركز بتقديمها.
+    4. قيمة رسوم ومقابل التراخيص والتصاريح والاعتمادات التي يتم إصدارها وقيمة التصالحات التي يتم قبولها.
+    5. عائد استثمار أموال المركز.
+    6. ما يقبله مجلس الإدارة من المنح والتبرعات والهبات.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art32
+  standard: EG_PDPL_151_2020
+  ref: Art. 32
+  title: Requests
+  title_status: verified
+  text: The data subject, and any person with standing, may submit a request to any holder, controller or processor about
+    exercising their rights under this Law. Whoever receives the request must answer it within six working days of its submission.
+  text_ar: يجوز للشخص المعني بالبيانات ولكل ذي صفة أن يتقدم إلى أي حائز أو متحكم أو معالج بطلب يتعلق بممارسة حقوقه المنصوص
+    عليها في هذا القانون، ويلتزم المقدم إليه الطلب بالرد عليه خلال ستة أيام عمل من تاريخ تقديمه إليه.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art33(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 33, para. 1
+  title: Complaints
+  title_status: verified
+  text: |-
+    Without affecting the right to go to court, the data subject and any person with standing may complain in these cases:
+    1. the right to personal data protection is violated or breached;
+    2. the data subject is not allowed to obtain their rights;
+    3. decisions of the personal data protection officer at the processor or controller on requests submitted to them.
+  text_ar: |-
+    مع عدم الاخلال بالحق في اللجوء إلى القضاء، يكون للشخص المعني بالبيانات ولكل ذي صفة حق الشكوى في الحالات الآتية:
+    1. انتهاك حق حماية البيانات الشخصية أو الاخلال به.
+    2. الامتناع عن تمكين الشخص المعني بالبيانات من استيفاء حقوقه.
+    3. القرارات الصادرة عن المسئول عن حماية البيانات الشخصية لدى المعالج أو المتحكم بشأن الطلبات المقدمة إليه.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art33(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 33, para. 2
+  title: Complaints
+  title_status: verified
+  text: The complaint is made to the Centre, which may take any investigation steps needed. It must issue its decision within
+    thirty working days of the complaint's submission, and notify the decision to the complainant and to the party complained
+    against.
+  text_ar: وتقدم الشكوى إلى المركز، وله في ذلك اتخاذ ما يلزم من إجراءات التحقيق، وعليه أن يصدر قراره خلال ثلاثين يوم عمل من
+    تاريخ تقديمها إليه، على أن يخطر الشاكي والمشكو في حقه بالقرار.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art33(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 33, para. 3
+  title: Complaints
+  title_status: verified
+  text: The party complained against must carry out the Centre's decision within seven working days of being notified of it,
+    and tell the Centre what it has done to carry it out.
+  text_ar: ويلتزم المشكو في حقه بتنفيذ قرار المركز خلال سبعة أيام عمل من تاريخ إخطاره به، وإفادة المركز بما تم نحو تنفيذه.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art34
+  standard: EG_PDPL_151_2020
+  ref: Art. 34
+  title: Judicial police powers
+  title_status: verified
+  text: Centre staff named by a decision of the Minister of Justice, on the proposal of the competent minister, have judicial
+    police powers to record crimes committed in breach of this Law.
+  text_ar: يكون للعاملين بالمركز، الذين يصدر بتحديدهم قرار من وزير العدل بناء على اقتراح الوزير المختص، صفة الضبطية القضائية
+    في إثبات الجرائم التي تقع بالمخالفة لأحكام هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art35
+  standard: EG_PDPL_151_2020
+  ref: Art. 35
+  title: Crimes and penalties
+  title_status: verified
+  text: Without affecting any heavier penalty in any other law, and without affecting the injured party's right to compensation,
+    the crimes in the following articles are punished with the penalties set for them.
+  text_ar: مع عدم الاخلال بأية عقوبة أشد منصوص عليها في أي قانون آخر، ومع عدم الاخلال بحق المضرور في التعويض، يعاقب على الجرائم
+    المنصوص عليها في المواد التالية بالعقوبات المقررة لها.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art36(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 36, para. 1
+  title: Crimes and penalties
+  title_status: verified
+  text: Any holder, controller or processor who collects, processes, discloses, makes available or circulates electronically
+    processed personal data by any means, outside the cases the law allows or without the data subject's consent, is punished
+    with a fine of at least one hundred thousand and at most one million Egyptian pounds.
+  text_ar: يعاقب بغرامة لا تقل عن مائة ألف جنيه ولا تجاوز مليون جنيه كل حائز أو متحكم أو معالج جمع أو عالج أو أفشى أو أتاح
+    أو تداول بيانات شخصية معالجة الكترونياً بأية وسيلة من الوسائل في غير الأحوال المصرح بها قانونا أو بدون موافقة الشخص المعني
+    بالبيانات.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art36(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 36, para. 2
+  title: Crimes and penalties
+  title_status: verified
+  text: The penalty is imprisonment for at least six months and a fine of at least two hundred thousand and at most two million
+    pounds, or one of these two penalties, if the act is done in return for a material or moral benefit, or with the intent
+    of exposing the data subject to danger or harm.
+  text_ar: وتكون العقوبة الحبس مدة لا تقل عن ستة شهور وبغرامة لا تقل عن مائتي ألف جنيه ولا تجاوز مليوني جنيه، أو بإحدى هاتين
+    العقوبتين، إذا ارتكب ذلك مقابل الحصول على منفعة مادية أو أدبية، أو بقصد تعريض الشخص المعني بالبيانات للخطر أو الضرر.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art37
+  standard: EG_PDPL_151_2020
+  ref: Art. 37
+  title: Crimes and penalties
+  title_status: verified
+  text: Any holder, controller or processor who, without legal justification, refuses to let the data subject exercise their
+    rights under Article (2) of this Law is punished with a fine of at least one hundred thousand and at most one million
+    pounds. Anyone who collects personal data without meeting the conditions in Article (3) of this Law is punished with a
+    fine of at least two hundred thousand and at most two million pounds.
+  text_ar: يعاقب بغرامة لا تقل عن مائة ألف جنيه ولا تجاوز مليون جنيه، كل حائز أو متحكم أو معالج امتنع دون مقتضى من القانون
+    عن تمكين الشخص المعني بالبيانات من ممارسة حقوقه المنصوص عليها في المادة (2) من هذا القانون، ويعاقب بغرامة لا تقل عن مائتي
+    ألف جنيه ولا تجاوز مليوني جنيه كل من جمع بيانات شخصية بدون توافر الشروط المنصوص عليها في المادة (٣) من هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art38
+  standard: EG_PDPL_151_2020
+  ref: Art. 38
+  title: Crimes and penalties
+  title_status: verified
+  text: Any controller or processor who does not meet its duties under Articles (4, 5, 7) of this Law is punished with a fine
+    of at least three hundred thousand and at most three million pounds.
+  text_ar: يعاقب بغرامة لا تقل عن ثلاثمائة ألف جنيه ولا تجاوز ثلاثة ملايين جنيه، كل متحكم أو معالج لم يلتزم بواجباته المنصوص
+    عليها في المواد (4، 5، 7) من هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art39
+  standard: EG_PDPL_151_2020
+  ref: Art. 39
+  title: Crimes and penalties
+  title_status: verified
+  text: Any legal representative of a legal person who does not meet one of their duties under Article (8) of this Law is
+    punished with a fine of at least two hundred thousand and at most two million pounds.
+  text_ar: يعاقب بالغرامة التي لا تقل عن مائتي ألف جنيه ولا تجاوز مليوني جنيه، كل ممثل قانوني للشخص الاعتباري لم يلتزم بأحد
+    واجباته المنصوص عليها في المادة (٨) من هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art40(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 40, para. 1
+  title: Crimes and penalties
+  title_status: verified
+  text: Any personal data protection officer who does not meet the requirements of their role under Article (9) of this Law
+    is punished with a fine of at least two hundred thousand and at most two million pounds.
+  text_ar: يعاقب بغرامة لا تقل عن مائتي ألف جنيه ولا تجاوز مليوني جنيه، كل مسئول حماية بيانات شخصية لم يلتزم بمقتضيات وظيفته
+    المنصوص عليها في المادة (9) من هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art40(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 40, para. 2
+  title: Crimes and penalties
+  title_status: verified
+  text: The fine is at least fifty thousand and at most five hundred thousand pounds if the crime happened through the negligence
+    of the personal data protection officer.
+  text_ar: ويعاقب بغرامة لا تقل عن خمسين ألف جنيه ولا تجاوز خمسمائة ألف جنيه إذا وقعت الجريمة نتيجة لإهمال مسئول حماية البيانات
+    الشخصية.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art41
+  standard: EG_PDPL_151_2020
+  ref: Art. 41
+  title: Crimes and penalties
+  title_status: verified
+  text: Any holder, controller or processor who collects, makes available, circulates, processes, discloses, stores, transfers
+    or keeps sensitive personal data without the data subject's consent or outside the cases the law allows is punished with
+    imprisonment for at least three months and a fine of at least five hundred thousand and at most five million pounds, or
+    one of these two penalties.
+  text_ar: يعاقب بالحبس مدة لا تقل عن ثلاثة شهور وبغرامة لا تقل عن خمسمائة ألف جنيه ولا تجاوز خمسة ملايين جنيه أو بإحدى هاتين
+    العقوبتين، كل حائز أو متحكم أو معالج جمع أو أتاح أو تداول أو عالج أو أفشى أو خزن أو نقل أو حفظ بيانات شخصية حساسة بدون
+    موافقة الشخص المعنى بالبيانات أو في غير الأحوال المصرح بها قانونا.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art42
+  standard: EG_PDPL_151_2020
+  ref: Art. 42
+  title: Crimes and penalties
+  title_status: verified
+  text: Anyone who breaches the rules on cross-border movement of personal data in Articles (14, 15, 16) of this Law is punished
+    with imprisonment for at least three months and a fine of at least five hundred thousand and at most five million pounds,
+    or one of these two penalties.
+  text_ar: يعاقب بالحبس مدة لا تقل عن ثلاثة شهور وبغرامة لا تقل عن خمسمائة ألف جنيه ولا تجاوز خمسة ملايين جنيه أو بإحدى هاتين
+    العقوبتين، كل من خالف أحكام حركة البيانات الشخصية عبر الحدود المنصوص عليها في المواد (14، 15، 16) من هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art43
+  standard: EG_PDPL_151_2020
+  ref: Art. 43
+  title: Crimes and penalties
+  title_status: verified
+  text: Anyone who breaches the electronic marketing rules in Articles (17, 18) of this Law is punished with a fine of at
+    least two hundred thousand and at most two million pounds.
+  text_ar: يعاقب بغرامة لا تقل عن مائتي ألف جنيه ولا تجاوز مليوني جنيه كل من خالف أحكام التسويق الالكتروني المنصوص عليها في
+    المادتين (17، 18) من هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art44
+  standard: EG_PDPL_151_2020
+  ref: Art. 44
+  title: Crimes and penalties
+  title_status: verified
+  text: Any board member or member of staff of the Centre who breaches the duties in Article (24) of this Law is punished
+    with a fine of at least three hundred thousand and at most three million pounds.
+  text_ar: يعاقب بغرامة لا تقل عن ثلاثمائة ألف جنيه ولا تجاوز ثلاثة ملايين جنيه كل عضو مجلس إدارة أو أي من العاملين بالمركز
+    خالف الالتزامات المنصوص عليها في المادة (24) من هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art45
+  standard: EG_PDPL_151_2020
+  ref: Art. 45
+  title: Crimes and penalties
+  title_status: verified
+  text: Anyone who breaches the rules on licences, permits or accreditations in this Law is punished with a fine of at least
+    five hundred thousand and at most five million pounds.
+  text_ar: يعاقب بغرامة لا تقل عن خمسمائة ألف جنيه ولا تجاوز خمسة ملايين جنيه، كل من خالف أحكام التراخيص أو التصاريح أو الاعتمادات
+    المنصوص عليها في هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art46
+  standard: EG_PDPL_151_2020
+  ref: Art. 46
+  title: Crimes and penalties
+  title_status: verified
+  text: Anyone who prevents a Centre employee with judicial police powers from doing their work is punished with imprisonment
+    for at least six months and a fine of at least two hundred thousand and at most two million pounds, or one of these two
+    penalties.
+  text_ar: يعاقب بالحبس مدة لا تقل عن ستة أشهر وبغرامة لا تقل عن مائتي ألف جنيه ولا تجاوز مليوني جنيه أو بأحدي هاتين العقوبتين،
+    كل من منع أحد العاملين بالمركز ممن يتمتعون بصفة الضبطية القضائية من أداء عمله.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art47(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 47, para. 1
+  title: Crimes and penalties
+  title_status: verified
+  text: The person in charge of the actual management of an offending legal person receives the same penalties as those set
+    for acts committed in breach of this Law, if it is proved that they knew of the acts and their failure in the duties of
+    that management contributed to the crime.
+  text_ar: يعاقب المسئول عن الإدارة الفعلية للشخص الاعتباري المخالف بذات العقوبات المقررة عن الأفعال التي ترتكب بالمخالفة
+    لأحكام هذا القانون إذا ثبت علمه بها، وكان إخلاله بالواجبات التي تفرضها عليه تلك الإدارة قد أسهم في وقوع الجريمة.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art47(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 47, para. 2
+  title: Crimes and penalties
+  title_status: verified
+  text: The legal person is jointly liable to pay any compensation ordered if the breach was committed by one of its employees
+    in its name and for its benefit.
+  text_ar: ويكون الشخص الاعتباري مسئولا بالتضامن عن الوفاء بما يحكم به من تعويضات إذا كانت المخالفة قد ارتكبت من أحد العاملين
+    لديه وباسم الشخص الاعتباري ولصالحه.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art48(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 48, para. 1
+  title: Crimes and penalties
+  title_status: verified
+  text: In all cases, in addition to the penalties in this Law, the court orders the conviction to be published in two widely
+    circulated newspapers and on open electronic information networks, at the convicted person's cost.
+  text_ar: في جميع الأحوال، وفضلاً عن العقوبات المنصوص عليها في هذا القانون، تقضي المحكمة بنشر حكم الإدانة في جريدتين واسعتي
+    الانتشار، وعلى شبكات المعلومات الإلكترونية المفتوحة على نفقة المحكوم عليه.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art48(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 48, para. 2
+  title: Crimes and penalties
+  title_status: verified
+  text: For a repeat offence, the penalties in this chapter are doubled, both the minimum and the maximum.
+  text_ar: وفي حالة العود، تضاعف العقوبات الواردة في هذا الفصل بحديها الأقصى والأدنى.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art48(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 48, para. 3
+  title: Crimes and penalties
+  title_status: verified
+  text: An attempt to commit a crime in this Law is punished with half the penalty set for that crime.
+  text_ar: ويعاقب على الشروع في ارتكاب الجرائم المنصوص عليها في هذا القانون بنصف العقوبة المقررة لها.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art49(p1)
+  standard: EG_PDPL_151_2020
+  ref: Art. 49, para. 1
+  title: Reconciliation and settlement
+  title_status: verified
+  text: At any stage of the criminal case, and before the judgment becomes final, the accused may record a reconciliation
+    with the victim, the victim's special agent or general successor, with the Centre's approval, before the Public Prosecution
+    or the competent court, as the case may be, for the misdemeanours in Articles (36, 37, 38, 39, 40, 41, 43) of this Law.
+  text_ar: يجوز للمتهم في أية حالة كانت عليها الدعوى الجنائية، وقبل صيرورة الحكم باتا، اثبات الصلح مع المجني عليه أو وكيله
+    الخاص أو خلفه العام، وبموافقة المركز أمام النيابة العامة أو المحكمة المختصة بحسب الأحوال، وذلك في الجنح المنصوص عليها
+    في المواد (36، 37، 38، 39، 40، 41، 43) من هذا القانون.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art49(p2)
+  standard: EG_PDPL_151_2020
+  ref: Art. 49, para. 2
+  title: Reconciliation and settlement
+  title_status: verified
+  text: For the misdemeanours in Articles (42, 44, 45) of this Law, settlement is made with the Centre, at any stage of the
+    case.
+  text_ar: ويكون التصالح مع المركز في الجنح المنصوص عليها بالمواد (42، 44، 45) من هذا القانون في أي حالة كانت عليها الدعوى.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art49(p3)
+  standard: EG_PDPL_151_2020
+  ref: Art. 49, para. 3
+  title: Reconciliation and settlement
+  title_status: verified
+  text: In all cases, an accused who wants to settle before the criminal case is filed must pay an amount equal to half the
+    minimum fine set for the crime.
+  text_ar: وفي جميع الأحوال، يجب على المتهم الذي يرغب في التصالح أن يسدد قبل رفع الدعوي الجنائية مبلغا يعادل نصف الحد الأدنى
+    للغرامة المقررة للجريمة.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art49(p4)
+  standard: EG_PDPL_151_2020
+  ref: Art. 49, para. 4
+  title: Reconciliation and settlement
+  title_status: verified
+  text: An accused who wants to settle after the case is filed and before the judgment becomes final pays half the maximum
+    fine set for the crime, or the fine imposed by the court, whichever is higher.
+  text_ar: ويسدد المتهم راغب التصالح بعد رفع الدعوى وقبل صيرورة الحكم باتا نصف الحد الأقصى للغرامة المقررة للجريمة، أو قيمة
+    الغرامة المقضي بها أيهما أكثر.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art49(p5)
+  standard: EG_PDPL_151_2020
+  ref: Art. 49, para. 5
+  title: Reconciliation and settlement
+  title_status: verified
+  text: Payment is made to the treasury of the competent court, the Public Prosecution or the Centre, as the case may be.
+  text_ar: ويكون السداد في خزانة المحكمة المختصة أو النيابة العامة أو المركز بحسب الأحوال.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.
+- clause_id: EG-PDPL-Art49(p6)
+  standard: EG_PDPL_151_2020
+  ref: Art. 49, para. 6
+  title: Reconciliation and settlement
+  title_status: verified
+  text: Settlement ends the criminal case but does not affect the rights of anyone harmed by the crime.
+  text_ar: ويترتب على التصالح انقضاء الدعوى الجنائية ولا أثر له على حقوق المضرور من الجريمة.
+  text_type: unofficial_translation
+  source_url: https://www.privacylaws.com/media/3263/egypt-data-protection-law-151-of-2020.pdf
+  licence_note: Egyptian law text (public). Arabic as printed in the ADSERO copy; English is our own unofficial translation.

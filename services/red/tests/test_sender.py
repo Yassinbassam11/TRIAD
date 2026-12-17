@@ -188,3 +188,45 @@ def test_connection_errors_and_503_share_one_attempt_limit():
     result, seen, _ = _send_to_grc([httpx.ConnectError("refused"), _busy(), _busy()])
     assert (result.ok, result.status_code) == (False, 503)
     assert len(seen) == 3
+
+
+def _dropped_lines(caplog):
+    return [r.getMessage() for r in caplog.records if r.getMessage().startswith("finding_dropped")]
+
+
+def test_a_dropped_finding_after_connection_errors_is_logged_explicitly(caplog):
+    with caplog.at_level("WARNING"):
+        _send_to_grc([httpx.ConnectError("refused")])
+    lines = _dropped_lines(caplog)
+    assert len(lines) == 1
+    line = lines[0]
+    assert "finding_id=FND-1" in line
+    assert "run_id=EXR-20261215-001" in line
+    assert "last_error=" in line and "refused" in line
+    assert "tries=3" in line  # the default retry budget was spent
+
+
+def test_a_dropped_finding_after_repeated_503_is_logged_explicitly(caplog):
+    with caplog.at_level("WARNING"):
+        _send_to_grc([_busy("5")])
+    lines = _dropped_lines(caplog)
+    assert len(lines) == 1
+    line = lines[0]
+    assert "finding_id=FND-1" in line
+    assert "run_id=EXR-20261215-001" in line
+    assert "last_status=503" in line
+    assert "tries=3" in line
+
+
+def test_the_dropped_log_carries_no_body_value_or_key(caplog):
+    with caplog.at_level("WARNING"):
+        _send_to_grc([httpx.Response(503, json={"status": "overloaded", "detail": "secret"})])
+    line = _dropped_lines(caplog)[0]
+    assert "overloaded" not in line and "detail" not in line and "status=overloaded" not in line
+
+
+@pytest.mark.parametrize("status", [401, 403, 422, 500])
+def test_an_immediate_rejection_is_not_logged_as_a_drop(status, caplog):
+    with caplog.at_level("WARNING"):
+        _send_to_grc([httpx.Response(status)])
+    assert _dropped_lines(caplog) == []

@@ -32,6 +32,10 @@ class ActionSpec:
     domain: str  # finding.schema domain this action's candidates use
     description: str  # shown to the LLM so it knows what the action does
     run: ActionRunner  # run(http, base_url) -> VerifiedFinding | None
+    # SRS M01-03 X-Attack-Stage for this action's requests (fixed, from the allowed set in
+    # red.attack_stage; never from the LLM). None = no header. A chain action leaves this None
+    # and sets its own per-step `chain-<n>` stage inside the chain.
+    stage: str | None = None
 
 
 def _cors_runner(http: HttpTool, base_url: str) -> VerifiedFinding | None:
@@ -52,18 +56,18 @@ def default_actions() -> dict[str, ActionSpec]:
         ActionSpec(
             "check_cors", "web_session",
             "Send a GET with a foreign Origin header and see if it is reflected with credentials allowed.",
-            _cors_runner,
+            _cors_runner, stage="recon",  # only observes response headers, no exploitation
         ),
         ActionSpec(
             "check_clickjacking", "web_session",
             "Load the target's front page and check for a missing X-Frame-Options / CSP frame-ancestors.",
-            _clickjacking_runner,
+            _clickjacking_runner, stage="recon",  # only observes response headers, no exploitation
         ),
         ActionSpec(
             "run_leaked_token_bola_admin_chain", "business_logic",
             "Run the 3-step chain: forge a bearer token with no real credentials, use it to read another "
             "account's private vehicle location (BOLA), then an admin-only endpoint. Verified only end to end.",
-            _leaked_token_bola_admin_chain_runner,
+            _leaked_token_bola_admin_chain_runner,  # stage stays None: the chain sets chain-1/2/3 per step
         ),
     )
     return {spec.name: spec for spec in specs}

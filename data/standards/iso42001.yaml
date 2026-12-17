@@ -1,0 +1,87 @@
+# ISO/IEC 42001:2023, 6 main clauses that fit TRIAD's AI, plus 3 Annex A controls.
+# D-015: clause ID, title and a TEAM-WRITTEN summary only. Never paste ISO text here.
+# Main clause IDs and titles: verified against the table of contents of the official preview (iTeh, page 3)
+#   by Ganna and Claude on 2026-12-06. The preview ends at clause 4.4, so the summaries of these clauses
+#   could NOT be checked against the body text. They are our reading of the clause.
+# Annex A controls: not in the preview. IDs and titles are unverified until checked against the full standard.
+- clause_id: ISO42001-5.2
+  standard: ISO_42001_2023
+  ref: Clause 5.2
+  title: AI policy
+  title_status: verified
+  text: Top management sets an AI policy that fits the organisation's purpose, frames its AI objectives and commits to meeting requirements and improving.
+  text_type: summary
+  source_url: https://www.iso.org/standard/42001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO42001-6.1.2
+  standard: ISO_42001_2023
+  ref: Clause 6.1.2
+  title: AI risk assessment
+  title_status: verified
+  text: Define and run a repeatable process to find, analyse and rate the risks that AI systems bring to the organisation, to people and to society.
+  text_type: summary
+  source_url: https://www.iso.org/standard/42001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO42001-6.1.3
+  standard: ISO_42001_2023
+  ref: Clause 6.1.3
+  title: AI risk treatment
+  title_status: verified
+  text: Decide how to handle each assessed AI risk, choose the controls needed, compare them with Annex A and record the choices.
+  text_type: summary
+  source_url: https://www.iso.org/standard/42001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO42001-6.1.4
+  standard: ISO_42001_2023
+  ref: Clause 6.1.4
+  title: AI system impact assessment
+  title_status: verified
+  text: Define a process to judge how an AI system and its foreseeable uses could affect individuals, groups and society.
+  text_type: summary
+  source_url: https://www.iso.org/standard/42001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO42001-8.4
+  standard: ISO_42001_2023
+  ref: Clause 8.4
+  title: AI system impact assessment
+  title_status: verified
+  text: Carry out the AI system impact assessments at planned times and after major changes, and keep the results as records.
+  text_type: summary
+  source_url: https://www.iso.org/standard/42001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO42001-9.2
+  standard: ISO_42001_2023
+  ref: Clause 9.2
+  title: Internal audit
+  title_status: verified
+  text: Audit the AI management system at planned intervals to check that it meets its requirements and works in practice.
+  text_type: summary
+  source_url: https://www.iso.org/standard/42001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO42001-A.6.2.4
+  standard: ISO_42001_2023
+  ref: A.6.2.4
+  title: AI system verification and validation
+  title_status: unverified
+  text: Test the AI system against its requirements and set acceptance criteria before it is released.
+  text_type: summary
+  source_url: https://www.iso.org/standard/42001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO42001-A.6.2.6
+  standard: ISO_42001_2023
+  ref: A.6.2.6
+  title: AI system operation and monitoring
+  title_status: unverified
+  text: Run and watch the AI system in production, including errors, drift and performance problems.
+  text_type: summary
+  source_url: https://www.iso.org/standard/42001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
+- clause_id: ISO42001-A.9.2
+  standard: ISO_42001_2023
+  ref: A.9.2
+  title: Processes for responsible use of AI systems
+  title_status: unverified
+  text: Set up processes so AI systems are used only in responsible, approved ways.
+  text_type: summary
+  source_url: https://www.iso.org/standard/42001
+  licence_note: Licensed standard. Only ID, title and our own summary are stored (D-015).
