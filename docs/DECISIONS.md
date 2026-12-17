@@ -37,6 +37,7 @@
 | D-030 | Workflow tools (n8n): allowed, not adopted for now (2026-12-10; docs/PLAN.md section 10.6) | Accepted | Yassin | BLUE |
 | D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
 | D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Merged by team lead, Blue confirmation pending | Yassin | INTEGRATION, GRC, BLUE |
+| D-033 | Dynamic programming instead of OR-Tools for the budget optimizer (G-07) | Proposed | Ganna | GRC |
 
 ---
 
@@ -320,6 +321,22 @@
   4. (#71) GRC refuses to start if `RED_API_KEY` and `BLUE_API_KEY` are both empty or are equal.
 - **Consequences:** Omar and Hamza check the four points. A change Blue asks for goes in a new `contract-change` PR.
 - **Status:** Merged by team lead, Blue confirmation pending.
+
+## D-033 — Dynamic programming instead of OR-Tools for the budget optimizer
+
+- **Date / author:** 2026-12-17, Ganna
+- **Context:** SRS M11-02 and 419-P3 need a deterministic, budget-constrained optimizer (G-07). The SRS row names OR-Tools; the task card says "OR-Tools or simple DP". The problem is small: about 8 risks, a few safeguards each, one budget, and at most one safeguard per risk (#75), so it is a grouped knapsack.
+- **Options considered:**
+  - **A) OR-Tools (CP-SAT or MIP).**
+    - Handles dependencies between safeguards, exclusions and several budgets.
+    - Adds a large dependency and a solver we cannot explain line by line; ties are harder to control.
+  - **B) Exact dynamic programming (own code, about 80 lines).**
+    - Exact for this problem; no new dependency; works with the network off.
+    - Easy to test against brute force on small random cases; the tie-break is written in the code.
+    - Not suited to many safeguards, dependencies between them or several budgets.
+- **Choice:** B. Costs are whole EGP, divided by their greatest common divisor; reductions are points x 100, so all sums are exact. Tie-break: most total reduction, then lower total cost, then the sorted safeguard ids that come first. No LLM chooses anything.
+- **Consequences:** `grc/optimizer/solver.py` and its brute-force tests (G-07). SRS M11-02 notes the difference. If the team later needs dependencies or several budgets, a new decision can bring in OR-Tools; the brute-force tests still check any solver.
+- **Status:** Proposed
 
 ## Template for new decisions
 

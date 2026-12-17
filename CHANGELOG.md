@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Optimizer: exact grouped-knapsack solver (G-07, PR 2)
+
+- `grc/optimizer/solver.py`: dynamic programme, at most one safeguard per risk; most reduction, then lower cost, then lower ids. Tests compare it with brute force on 600 random cases. `Plan.chosen` is now a tuple of safeguard ids.
+- Decision D-033 (Proposed): dynamic programming instead of OR-Tools; SRS M11-02 notes the difference.
+
 ### 2026-12-17 — feature — Optimizer: safeguard model, loader and risk reduction (G-07, PR 1)
 
 - `grc/optimizer/`: `Safeguard` (cost in whole EGP, likelihood after), a loader that checks a safeguards file and reports every problem at once, and the reduction of one safeguard = score before - score after, using the analyst's method on the same scenario. No solver yet (next PR) and no `safeguards.yaml` yet: it waits for Ahmed's data; the tests use a synthetic fixture. Note: `octave_allegro` ignores likelihood, so every reduction is 0 with it.
