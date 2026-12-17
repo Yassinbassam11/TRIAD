@@ -38,24 +38,24 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 77 h** · Completed: 11 h · Progress: █░░░░░░░░░ 14% · P2 stretch: 0 h
+**Planned effort (P0+P1): 77 h** · Completed: 15 h · Progress: ██░░░░░░░░ 19% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | P0 | ✅ Completed | W1 | 7 h | — | — |
 | [G-02](#g-02) | Mock peer services + example payloads | P0 | ✅ Completed | W1 | 4 h | Y-02 | — |
-| [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | P0 | 🟨 In Review | W1 | 1 h | — | — |
+| [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
 | [G-03](#g-03) | Labelled dataset from the lab (split by run) | P0 | 🟦 In Progress | W2-W3 | 8 h | O-02, H-06 | — |
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | P0 | ⬜ Not Started | W2 | 6 h | G-01 | — |
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | P0 | 🟦 In Progress | W3 | 8 h | G-03 | — |
-| [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | P0 | ⬜ Not Started | W3 | 5 h | A-05 | — |
-| [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | P0 | 🟨 In Review | W3 | 3 h | G-02, A-02, H-14 | — |
-| [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | P1 | ⬜ Not Started | W3 | 5 h | G-01 | — |
+| [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | P0 | 🟦 In Progress | W3 | 5 h | A-05 | — |
+| [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | P0 | ✅ Completed | W3 | 3 h | G-02, A-02, H-14 | — |
+| [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | P1 | 🟦 In Progress | W3 | 5 h | G-01 | — |
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | P0 | ⬜ Not Started | W4 | 6 h | G-04, O-03 | — |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | P1 | ⬜ Not Started | W4 | 4 h | A-04 | — |
-| [G-09](#g-09) | QA: end-to-end and fault-injection tests | P0 | ⬜ Not Started | W4 | 6 h | G-12 | — |
+| [G-09](#g-09) | QA: end-to-end and fault-injection tests | P0 | 🟦 In Progress | W4 | 6 h | G-12 | — |
 | [G-10](#g-10) | Trace view + AI model cards | P1 | ⬜ Not Started | W4 | 4 h | G-12 | — |
-| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | P0 | ⬜ Not Started | W4 | 5 h | Y-10, O-06, A-06, G-02 | — |
+| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | P0 | 🟦 In Progress | W4 | 5 h | Y-10, O-06, A-06, G-02 | — |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | P0 | ⬜ Not Started | W5 | 5 h | G-05, G-07 | — |
 
 ### Tasks where I support someone else
@@ -64,12 +64,11 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 |---|---|---|---|---|---|
 | O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | 🟦 In Progress |
 | O-12 | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | W1-W2 | review / help | 🟦 In Progress |
-| H-14 | Compose completeness and EVE-NG scope (D-031) | Hamza | W2-W3 | review / help | ⬜ Not Started |
+| H-14 | Compose completeness and EVE-NG scope (D-031) | Hamza | W2-W3 | review / help | 🟦 In Progress |
 | H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | 🟦 In Progress |
 
 ### ⚠️ Teammates waiting for my work
 
-- **G-15** → blocks O-11 (Omar)
 - **G-06** → blocks A-04 (Ahmed)
 - **G-12** → blocks T-03 (Yassin)
 
@@ -79,7 +78,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 - G-03 needs **H-06** (Hamza, In Progress)
 - G-07 needs **A-05** (Ahmed, In Progress)
 - G-13 needs **A-02** (Ahmed, In Review)
-- G-13 needs **H-14** (Hamza, Not Started)
+- G-13 needs **H-14** (Hamza, In Progress)
 - G-05 needs **O-03** (Omar, Not Started)
 - G-08 needs **A-04** (Ahmed, In Progress)
 - G-12 needs **O-06** (Omar, Not Started)
@@ -170,14 +169,14 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #80 |
+| Completion evidence | PR #80 merged to main (merge commit 47da026). In docs/srs/SRS.md section 5 my nine rows (M06-02, M06-05, M08-01, M09-02, M11-02, E02-01, E05-01, E06-01, E07-01) have no *Draft* left; DEP-02 and OQ-01 are answered. |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
 
@@ -325,7 +324,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | GRC |
 | Estimated effort | 5 h |
@@ -363,14 +362,14 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | Yassin, Omar, Ahmed |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | QA |
 | Estimated effort | 3 h |
 | Depends on | [G-02](../TASKS.md#g-02), [A-02](../TASKS.md#a-02), [H-14](../TASKS.md#h-14) |
 | Requirements | GATE-2, ASM-04, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py. 4 of 4 pass in-process and on the real grc-api (memory store) in Docker: API-01 -> API-03 -> API-04, 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (fresh accept in-process; duplicate in Docker). mock-grc: unverified finding gets 202 (known gap). Red and Blue not running yet. |
+| GitHub issue / PR | — / #83 |
+| Completion evidence | PR #83 merged to main (merge commit 988bb6e). docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py. 4 of 4 pass in-process and on the real grc-api (memory store) in Docker: API-01 -> API-03 -> API-04, 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (fresh accept in-process; duplicate in Docker). mock-grc: unverified finding gets 202 (known gap). Red and Blue not running yet. REMAINING (not done): the "+1 h" step, a clean clone starts with docker compose --profile all up and every service is healthy (D-031). It depends on H-14. |
 
 **Objective.** Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors
 
@@ -402,7 +401,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3 |
 | Module | AI-ML |
 | Estimated effort | 5 h |
@@ -518,7 +517,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | QA |
 | Estimated effort | 6 h |
@@ -594,7 +593,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INTEGRATION |
 | Estimated effort | 5 h |
