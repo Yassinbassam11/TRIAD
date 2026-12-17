@@ -82,7 +82,7 @@ preflight check P4 fails if the code and this list differ.
 | 172.30.0.31–.37 | crapi-identity, -community, -workshop, postgresdb, mongodb, mailhog, crapi-gateway | — | — |
 | 172.30.0.41 | ollama (chatbot model) | — | — |
 
-Red sends traffic to the proxy, not to the target IPs, so that every request is logged with its `X-Exercise-Run-ID`. Targets call the OOB listener directly at `http://172.30.0.50:8080/<token>`; read the result with `GET /hits?token=<token>`. Proxy logs are in the `proxy-logs` volume (`access.json`, `modsec.json`).
+Red sends traffic to the proxy, not to the target IPs, so that every request is logged with its `X-Exercise-Run-ID`. Targets call the OOB listener directly at `http://172.30.0.50:8080/<token>`; read the result with `GET /hits?token=<token>`. Proxy logs are in the `proxy-logs` volume (`access.json`, `modsec.json`). The `proxy-forwarder` service sends both to Blue (`lab/collectors/README.md`, "Web proxy logs"); set `BLUE_INGEST_HOST` and `INGEST_TOKEN` in `.env`.
 
 **First time (needs internet):**
 

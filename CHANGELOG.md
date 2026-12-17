@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-14 — feature — Web proxy logs reach Blue (H-05, H-06; SRS M01-03)
+
+- `proxy-forwarder` (Fluent Bit, profiles `targets`/`all`, `lab/collectors/proxy/fluent-bit.conf`): ships the Red targets proxy's `access.json` and ModSecurity `modsec.json` to blue-api `/ingest/raw` as `web_proxy.access` / `web_proxy.modsec`; read positions and unsent chunks survive restarts. `BLUE_INGEST_HOST` in `.env.example`. The unused `proxy-logs` mount on blue-api is removed.
+- After Yassin's review: nginx `request_id` in every access line (repeated identical requests stay separate events); `deny` only when ModSecurity itself interrupted the request (`is_interrupted`), so an application's own 403 is never a WAF block; labels only from the two header fields, never from the URL; the forwarder's unsent buffer capped at 200 MB. Live check with the engine On.
+- `services/blue/blue/normalize/web.py`: access lines -> `http_request` events on the target behind the proxy port (so enrichment finds AST-SHOP-WEB etc.); ModSecurity transactions -> `waf_alert` / `deny` only past CRS's own anomaly threshold (949110), with rule ID, message and an ATT&CK hint. Run ID and attack stage only in `labels`. New optional fields `url`, `http_method`, `user_agent` (ECS names).
+- Normalizer: parsers may return `IGNORED` (recognised, not an event): counted as `ignored`, not dead-lettered.
+- `lab/proxy/nginx/triad.conf`: the access log also records `X-Attack-Stage` and the upstream address (M01-03 asks for both headers in the proxy log).
+
 ### 2026-12-15 — feature — One-command lab acceptance run for the cable meeting (H-07, H-03, H-05, H-08)
 
 - `scripts/lab/acceptance.py`: runs LAB_LINK tests L1-L8, SOAR block -> person check -> rollback on OPNsense, FortiGate, AD and Linux (S1-S4), the DC01 guard (S5), Fluent Bit cost on DC01 (P1) and "every device's lines parse" (R1); writes one evidence file. `--rehearse` runs on the local stack only, SOAR dry-run, no prompts.
