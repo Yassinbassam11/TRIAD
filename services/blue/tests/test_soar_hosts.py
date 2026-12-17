@@ -149,3 +149,19 @@ def test_only_blocks_expire_by_default():
     assert ttl(Namespace(ttl=None, kind="disable_account")) is None      # stays until a human re-enables it
     assert ttl(Namespace(ttl=None, kind="isolate_host")) is None
     assert ttl(Namespace(ttl=0, kind="block_ip")) is None                 # --ttl 0 = no expiry
+
+
+def test_ssh_uses_the_given_known_hosts_file_and_still_refuses_unknown_keys(tmp_path):
+    import paramiko
+
+    known = tmp_path / "known_hosts"
+    key = paramiko.RSAKey.generate(1024)
+    known.write_text(f"10.10.20.30 ssh-rsa {key.get_base64()}\n", encoding="utf-8")
+    runner = SshRunner("10.10.20.30", "triad-soar", "/run/soar/triad-soar_ed25519", str(known))
+    assert runner.client.get_host_keys().lookup("10.10.20.30") is not None
+    assert isinstance(runner.client._policy, paramiko.RejectPolicy)
+
+
+def test_ssh_with_a_missing_known_hosts_file_fails_at_start(tmp_path):
+    with pytest.raises(OSError):
+        SshRunner("10.10.20.30", "triad-soar", "key", str(tmp_path / "missing"))

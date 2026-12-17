@@ -6,7 +6,7 @@ import pytest
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 from grc.api.app import create_app  # noqa: E402
-from grc.risk.treatment import MemoryAuditor  # noqa: E402
+from grc.risk.treatment import MAX_TEXT, MemoryAuditor  # noqa: E402
 
 BASE = "/internal/v1/risks"
 RISK = "RSK-DC01-001"
@@ -97,3 +97,25 @@ def test_only_the_console_with_a_known_user_may_call(client, headers, status):
 def test_no_grc_key_configured_disables_the_endpoints(client, monkeypatch):
     monkeypatch.delenv("GRC_API_KEY")
     assert client.get(f"{BASE}/treatments", headers=CISO).status_code == 500
+
+
+@pytest.mark.unit
+def test_very_long_plan_and_rationale_are_refused_and_not_audited(client, audit):
+    """Yassin's review of #86: 2 MB was accepted. Nothing is audited for a refused request."""
+    long = {"treatment": "accept", "plan": "x" * (MAX_TEXT + 1)}
+    assert client.post(f"{BASE}/{RISK}/treatment", headers=ADMIN, json=long).status_code == 422
+    assert audit.entries == []
+    assert propose_accept(client).status_code == 201
+    sign = client.post(f"{BASE}/{RISK}/treatment/signoff", headers=CISO,
+                       json={"decision": "approve", "rationale": "y" * (MAX_TEXT + 1)})
+    assert sign.status_code == 422 and len(audit.entries) == 1
+    assert treatment_of(client)["approval"] == "PENDING_CISO_APPROVAL"
+
+
+@pytest.mark.unit
+def test_text_of_exactly_the_limit_is_accepted(client):
+    body = {"treatment": "mitigate", "plan": "x" * MAX_TEXT}
+    assert client.post(f"{BASE}/{RISK}/treatment", headers=ADMIN, json=body).status_code == 201
+    ok = client.post(f"{BASE}/{RISK}/treatment/signoff", headers=CISO,
+                     json={"decision": "approve", "rationale": "y" * MAX_TEXT})
+    assert ok.status_code == 200

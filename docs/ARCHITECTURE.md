@@ -87,8 +87,8 @@ sequenceDiagram
 | Language (backends) | **Python 3.12** | Whole team knows it; best ML/security libraries | D-002 |
 | API framework | **FastAPI + Pydantic v2** | Typed contracts, automatic OpenAPI docs | D-002 |
 | Database | **PostgreSQL 16 + pgvector**, one instance, schemas `red`, `blue`, `grc`, `common` | One DB to run and back up; JSONB for events; vectors for RAG | D-004 |
-| Queue inside Blue | **Redis 7 Streams** (`blue.raw`, `blue.events`, `blue.alerts`) | Back-pressure and replay inside the pipeline | D-009 |
-| Cross-course transport | **REST (handout endpoints) + transactional outbox** in `triad_common` | Handout mandates REST; outbox gives at-least-once delivery without a broker | D-009 |
+| Store between Blue stages | **Postgres tables**: `blue.raw_events` (every line as received) → `blue.events` (normalized), cursor in `blue.normalizer_state` | No broker to run; replay = move the cursor back; one transaction per batch, so nothing is lost or read twice | D-022 (replaces D-009) |
+| Cross-course transport | **REST (handout endpoints) + retry, duplicate check and dead-letter** (`triad_common.reliability`) | Handout mandates REST; the same `event_id` is sent again on retry and stored once | D-022 (replaces D-009) |
 | LLM serving | **Ollama** (local open-weight models, OpenAI-compatible API) | Lab data never leaves the lab; models chosen by benchmark (AI-01) | D-005, D-006 |
 | Agent orchestration | **Own planner loop** (LLM proposes JSON, policy scores and decides) | Fewer dependencies, easier to defend than a framework | D-011 |
 | RAG | **Own pipeline**: PyMuPDF → clause splitter → LLM extraction → sentence-transformers → pgvector → cross-encoder re-rank → LLM judge with quote check | Small, transparent, each step testable | D-013 |
@@ -125,8 +125,7 @@ Consumers accept either an envelope or a **bare handout payload** (they wrap bar
 ```mermaid
 flowchart LR
   subgraph Producer
-    A["Business logic"] -->|"same DB transaction"| OB[("outbox table")]
-    OB --> W["Retry worker<br/>exp. back-off 1s→5min"]
+    A["Business logic"] --> W["Sender: retry with back-off<br/>on 503 or no reply, same event_id<br/>(no outbox, D-022)"]
   end
   W -->|"POST envelope"| V
   subgraph Consumer
@@ -144,7 +143,7 @@ flowchart LR
 |---|---|---|
 | Duplicate event | Processed once (idempotent on `event_id`) | QA-05 |
 | Malformed event | 422 + dead-letter with reason; never reaches risk register | QA-05 |
-| Consumer down | Outbox retries; delivered after recovery | QA-05 |
+| Consumer down | Sender retries with back-off on 503 or no reply, with the same `event_id`; the consumer stores it once (D-022, contract rule from #72) | QA-05 |
 | Out-of-order (incident before finding) | Stored as pending_correlation, linked later | QA-05 |
 | GRC down / stale profiles | Cached profiles with `stale=true`; high-impact actions on tier 1–2 need approval | INT-07, QA-05 |
 | Clock skew | `received_time` set by consumer; skew > 5 s flagged | QA-05 |
@@ -175,7 +174,7 @@ flowchart TB
   OR -->|"verified: add capability"| ST
   ST --> PL
   OR -->|"verified only"| RP
-  RP -->|"outbox"| OUT["GRC + Blue"]
+  RP -->|"REST + retry"| OUT["GRC + Blue"]
 ```
 
 - **Domains → modules:** web/session verifiers (RED-06), business logic + API (RED-05), LLM/ML (RED-04).
@@ -188,9 +187,9 @@ flowchart TB
 ```mermaid
 flowchart LR
   SRC["Fluent Bit / syslog<br/>Windows · Linux · OPNsense · Suricata<br/>FortiGate · ASA · proxy"] --> ING["/ingest/raw"]
-  ING --> RAW[("Redis blue.raw")]
+  ING --> RAW[("Postgres blue.raw_events<br/>every line as received")]
   RAW --> NOR["Normalizer<br/>vendor parsers → common event (ECS names)<br/>+ asset enrichment (tier, stale flag)"]
-  NOR --> EV[("blue.events + Postgres")]
+  NOR --> EV[("Postgres blue.events<br/>+ blue.dead_letter")]
   EV --> RU["Rule engine<br/>(Sigma-style, windows)"]
   EV --> ML["ML detectors<br/>GBM + IsolationForest + SHAP"]
   RU & ML --> AL[("alerts + Explanation")]
@@ -280,7 +279,7 @@ flowchart TB
 |---|---|---|
 | `grc` | postgres, grc-api, console | 419 standalone demo (with mocks) |
 | `red` | postgres, red-api, oob-listener + `targets` | 418 standalone demo |
-| `blue` | postgres, redis, blue-api, blue-workers | 411 standalone demo (with lab VMs) |
+| `blue` | postgres, blue-api, fluent-bit, blue-normalizer, console (the other Blue stages join as they are built, D-031) | 411 standalone demo (with lab VMs) |
 | `targets` | juice-shop, crapi, chatbot, nginx-modsec | Red targets on the internal `lab_targets` network |
 | `mocks` | mock-grc, mock-red, mock-blue | Isolated development |
 | `all` | everything | Integrated bonus demo |
@@ -291,7 +290,7 @@ flowchart TB
 |---|---|---|
 | A — "Blue lab" (≥ 24–32 GB) | Windows DC (4 GB), Windows client (4 GB), Ubuntu (2 GB), OPNsense (2 GB), FortiGate-VM (2 GB), Kali (3 GB), optional CML-Free with 1 ASAv (~8 GB) | 17–25 GB |
 | B — "AI + Red" (GPU) | Ollama 7–8B model (6–8 GB VRAM/RAM), red-api, targets incl. crAPI (~3 GB) | 10–14 GB |
-| C — "Platform" | postgres, redis, grc-api, blue-api + workers, console | 4–6 GB |
+| C — "Platform" | postgres, grc-api, blue-api, fluent-bit, blue-normalizer and the other Blue stages, console | 4–6 GB |
 
 If a shared server with ≥ 64 GB exists, run everything on it (D-021). During the integrated demo, hosts connect through an **isolated** switch or offline hotspot with no internet uplink.
 
@@ -322,7 +321,7 @@ triad/
 ├── README.md · AI_CONTEXT.md · CONTRIBUTING.md · CHANGELOG.md
 ├── docker-compose.yml · Makefile · .env.example
 ├── contracts/            JSON Schemas + valid/invalid examples (shared contract)
-├── libs/triad_common/ shared Python package (contracts models, outbox, validation, LLM client)
+├── libs/triad_common/ shared Python package (contracts models, retry and back-off, validation, LLM client)
 ├── services/
 │   ├── red/              CNC 418 agent (own README, Dockerfile, tests)
 │   ├── blue/             CNC 411 pipeline

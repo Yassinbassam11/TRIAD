@@ -7,7 +7,7 @@ Owners: Omar (detection, triage, gate, incidents) · Hamza (collection, normaliz
 ```
 services/blue/
 ├── blue/
-│   ├── ingest/           BLU-01  /ingest/raw -> Redis blue.raw
+│   ├── ingest/           BLU-01  /ingest/raw -> Postgres blue.raw_events (H-05; no Redis, D-022)
 │   ├── normalize/        BLU-02  parsers/{windows,auditd,suricata,opnsense,fortigate,asa,nginx}.py, enrich.py
 │   ├── detect/
 │   │   ├── rules/        BLU-04  engine.py + rules/*.yml (Sigma-style subset)
@@ -31,6 +31,9 @@ services/blue/
 
 - Parsers: `windows.py` (Security, Sysmon), `network.py` (OPNsense filterlog/Suricata/Unbound in RFC 5424,
   FortiGate), `linux.py` (auth.log, syslog, auditd). A format no parser knows stays only in `blue.raw_events`.
+- DNS: `dns_query` comes from OPNsense Unbound and from Sysmon 22 on DC01, in the same form (no trailing dot).
+- Export for the ML dataset (G-03): `python scripts/lab/export_events.py --since 2026-12-16T10:00Z --until ...`
+  writes `blue.events` as JSON lines, one event per line, ordered by time (`--source` to filter).
 - `enrich.py`: `asset_id` and `criticality_tier` from GRC `GET /api/v1/assets/profile`, cached until `valid_until`.
   GRC down or profiles expired -> `stale_context: true` on the event (H-08 then needs approval).
   Loopback addresses (`127.0.0.1`, the Docker web targets) and addresses used by several assets are never matched
