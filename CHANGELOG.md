@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — docs — SRS E08-01: no "no lost records" without an outbox (G-09, D-022)
+
+- `docs/srs/SRS.md` row E08-01 only: Red's sender tries 3 times with the same `event_id`, then gives up (`finding_send_failed`, `ok=False`); nothing resends after GRC returns, so the finding is lost. Blue keeps cached profiles and marks them stale. "Differs from the draft" notes the changed promise.
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
