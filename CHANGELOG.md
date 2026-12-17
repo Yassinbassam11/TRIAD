@@ -8,6 +8,18 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-17 — docs — G-13 and G-15 marked Completed
 
 - G-13 (Gate 2 smoke test, PR #83) and G-15 (SRS rows, PR #80) are merged. G-13 keeps one open item: the clean-clone `docker compose --profile all up` check (D-031, needs H-14).
+### 2026-12-17 — docs — SRS E08-01: no "no lost records" without an outbox (G-09, D-022)
+
+- `docs/srs/SRS.md` row E08-01 only: Red's sender tries 3 times with the same `event_id`, then gives up (`finding_send_failed`, `ok=False`); nothing resends after GRC returns, so the finding is lost. Blue keeps cached profiles and marks them stale. "Differs from the draft" notes the changed promise.
+
+### 2026-12-17 — docs — Architecture matches what is built: no Redis, no outbox (D-009 superseded by D-022)
+
+- `docs/DECISIONS.md`: D-009 marked Superseded by D-022 (PLAN.md section 9). Nothing new is decided; the table now matches the accepted plan.
+- `docs/ARCHITECTURE.md`: Blue pipeline figure and tech table show Postgres `blue.raw_events` -> `blue.events` instead of Redis Streams; integration reliability shows retry with back-off and the same `event_id` instead of an outbox; compose profiles and the platform host list without Redis. `services/blue/README.md` and the H-10 report note updated.
+
+### 2026-12-16 — fix — Console keeps the first user pick after a server start (H-11)
+
+- `console/pages/` is renamed to `console/views/`. With a `pages/` folder, Streamlit ran the first script after a start in its old multipage mode and the first "Signed in as" pick was ignored. New pages go in `console/views/`.
 
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
