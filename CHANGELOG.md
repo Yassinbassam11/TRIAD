@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — fix — Treatment plan and rationale limited to 2000 characters (A-08, review on #86)
+
+- A treatment `plan` or sign-off `rationale` over 2000 characters is refused with 422 and nothing is written to the audit log (2 MB was accepted before).
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
