@@ -1,0 +1,16 @@
+{
+  "_note": "Used only for the 'estimated equivalent API cost' in llm_report. Our models are local and cost 0.",
+  "currency": "USD",
+  "per_tokens": 1000000,
+  "hosted_reference": {
+    "model": "gemini-3.5-flash-lite",
+    "display_name": "Gemini 3.5 Flash-Lite",
+    "tier": "paid, standard, text",
+    "input": 0.30,
+    "output": 2.50,
+    "output_includes_thinking_tokens": true,
+    "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "redirected_to": "https://aistudio.google.com/docs/pricing",
+    "read_on": "2026-12-16"
+  }
+}

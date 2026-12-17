@@ -179,7 +179,7 @@ def open_ciso_page() -> AppTest:
     app = AppTest.from_file(APP, default_timeout=30)
     app.session_state["user_picker"] = "c.owner"
     app.run()
-    app.switch_page("pages/ciso.py")
+    app.switch_page("views/ciso.py")
     app.run()
     return app
 
