@@ -63,7 +63,7 @@ Completed effort: 113 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 26 | 25 | 1 | 0 | 24 |
+| 76 | 26 | 26 | 1 | 0 | 23 |
 
 ## Progress per team member
 
@@ -71,7 +71,7 @@ Completed effort: 113 h of 402 h.
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 4 | 0 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 5 | 0 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 10 h | █░░░░░░░░░ 13% | 14 | 3 | 10 | 0 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 9 | 1 | 0 | 3 h |
 
@@ -160,6 +160,7 @@ Completed effort: 113 h of 402 h.
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
 - 🟦 **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza — In Progress
 - 🟦 **G-12** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC — Ganna — In Progress
+- 🟦 **G-03** Labelled dataset from the lab (split by run) — Ganna — In Progress
 - 🟦 **G-07** GRC: budget-constrained risk-treatment optimizer — Ganna — In Progress
 - 🟦 **G-09** QA: end-to-end and fault-injection tests — Ganna — In Progress
 - 🟦 **G-14** LLM metering, token budgets and fallback in the shared client (FinOps) — Ganna — In Progress
