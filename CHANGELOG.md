@@ -8,6 +8,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-17 — fix — Treatment plan and rationale limited to 2000 characters (A-08, review on #86)
 
 - A treatment `plan` or sign-off `rationale` over 2000 characters is refused with 422 and nothing is written to the audit log (2 MB was accepted before).
+
 ### 2026-12-17 — docs — G-13 and G-15 marked Completed
 
 - G-13 (Gate 2 smoke test, PR #83) and G-15 (SRS rows, PR #80) are merged. G-13 keeps one open item: the clean-clone `docker compose --profile all up` check (D-031, needs H-14).
