@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — chore — Pin matplotlib and test the figure (G-05)
+
+- `matplotlib==3.11.2` is pinned in `services/ml/requirements.txt` (direct import only). The figure uses the Agg backend, so CI needs no display, and a new test checks the PNG; it is skipped only off CI, like the model tests.
+
 ### 2026-12-17 — fix — Evaluation figure and git-ignore (G-05)
 
 - `data/evaluation/` is git-ignored. The sweep figure now has titles, window and run counts, a small-sample note and the 0.5 default marked. The `--budget` threshold is documented as informational: train benign windows are optimistic for the supervised model.

@@ -1,6 +1,7 @@
 """Evaluation (G-05). Synthetic predictions only: no lab data."""
 
 import csv
+import os
 
 import pytest
 from ml.evaluate import (
@@ -126,3 +127,17 @@ def test_missing_column_is_refused(tmp_path):
     path.write_text("run_id,score\nR1,0.5\n", encoding="utf-8")
     with pytest.raises(ValueError, match="missing columns"):
         read_predictions(path)
+
+
+def test_sweep_figure_is_written_headless(tmp_path):
+    """Skipped only on a laptop without matplotlib. In CI it is required, so the figure is always tested."""
+    if not os.getenv("CI"):
+        pytest.importorskip("matplotlib")
+    import matplotlib
+
+    write(tmp_path / "p.csv", sample())
+    evaluate(read_predictions(tmp_path / "p.csv"), tmp_path / "out")
+    image = tmp_path / "out" / "sweep_leak_free.png"
+    assert image.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert matplotlib.get_backend().lower() == "agg"
+    assert "sweep_leak_free.png" in (tmp_path / "out" / "report.md").read_text(encoding="utf-8")
