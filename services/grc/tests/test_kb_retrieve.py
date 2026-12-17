@@ -106,15 +106,30 @@ def test_missing_index_says_how_to_build_it(tmp_path):
         )
 
 
-def test_default_model_is_qwen3_even_if_the_environment_says_nomic(tmp_path, monkeypatch):
-    monkeypatch.setenv("EMBEDDING_MODEL", MODEL)  # what .env.example sets today
+def test_default_model_is_nomic_until_d006_changes(tmp_path, monkeypatch):
+    """D-006 is still Proposed: with no EMBEDDING_MODEL the code uses nomic-embed-text (768), not qwen3 (1024)."""
+    monkeypatch.delenv("EMBEDDING_MODEL", raising=False)
     standards, index_dir = tmp_path / "standards", tmp_path / "index"
     clauses = sample_clauses()
     write_standards(standards, clauses)
-    save_index(build_index(clauses, fake_embedder(), model=DEFAULT_MODEL, progress=lambda _m: None), index_dir)
-    assert DEFAULT_MODEL == "qwen3-embedding:0.6b"
+    save_index(build_index(clauses, fake_embedder(), model="nomic-embed-text", progress=lambda _m: None), index_dir)
+    assert DEFAULT_MODEL == "nomic-embed-text"
     hits = retrieve("least privilege", standards_dir=standards, index_dir=index_dir, embedder=fake_embedder())
     assert hits[0].clause_id == "NIST-AC-6"
+
+
+def test_embedding_model_setting_selects_the_model_and_only_it(tmp_path, monkeypatch):
+    """qwen3 is chosen by EMBEDDING_MODEL (or model=), never by the code default. Its index must exist."""
+    standards, index_dir = tmp_path / "standards", tmp_path / "index"
+    clauses = sample_clauses()
+    write_standards(standards, clauses)
+    save_index(build_index(clauses, fake_embedder(), model="qwen3-embedding:0.6b", progress=lambda _m: None), index_dir)
+    monkeypatch.setenv("EMBEDDING_MODEL", "qwen3-embedding:0.6b")
+    hits = retrieve("least privilege", standards_dir=standards, index_dir=index_dir, embedder=fake_embedder())
+    assert hits[0].clause_id == "NIST-AC-6"
+    monkeypatch.delenv("EMBEDDING_MODEL")
+    with pytest.raises(IndexNotFoundError):   # no nomic index here: the default did not silently become qwen3
+        retrieve("least privilege", standards_dir=standards, index_dir=index_dir, embedder=fake_embedder())
 
 
 def test_embedder_with_another_vector_size_is_an_error(kb):

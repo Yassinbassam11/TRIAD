@@ -74,7 +74,28 @@ make check                           # lint + contracts + PM files + tests
 docker compose --profile grc up -d   # start one subsystem (after H-02 is done)
 ```
 
-Profiles: `grc`, `red`, `blue`, `targets`, `mocks`, `all`. Lab VMs are set up separately ([`docs/lab/LAB_SETUP.md`](docs/lab/LAB_SETUP.md)).
+Profiles: `base`, `grc`, `red`, `blue`, `llm`, `targets`, `mocks`, `all`. Lab VMs are set up separately
+([`docs/lab/LAB_SETUP.md`](docs/lab/LAB_SETUP.md)).
+
+## Run the whole platform from a clean clone (D-031)
+
+Everything except the EVE-NG lab VMs runs from `docker-compose.yml` (what runs where: LAB_SETUP.md section 9).
+
+```powershell
+git clone https://github.com/Yassinbassam11/TRIAD.git triad
+cd triad
+python scripts/lab/make_env.py                    # .env with random passwords and API keys; prints only names
+docker compose --profile all up -d --build --wait # first run downloads several GB of images
+python scripts/lab/llm_models.py                  # pull the models named in .env into the llm service
+python scripts/preflight.py                       # isolation checks: must end with 0 failed
+```
+
+- **Models on another drive:** set `OLLAMA_MODELS_DIR=D:/triad-models` in `.env` before the first `up`.
+- **GPU:** add `-f docker-compose.yml -f docker-compose.gpu.yml` to the `up` command (NVIDIA only). Without it the
+  models run on the CPU, slower but the same results.
+- **A laptop that cannot run Docker** (Omar's, the EVE host) uses a native Ollama: set `LLM_BASE_URL` to it and run
+  `python scripts/lab/llm_models.py --native`.
+- Stop with `docker compose --profile all down` (add `-v` only to delete all data).
 
 ## Safety rules (non-negotiable)
 

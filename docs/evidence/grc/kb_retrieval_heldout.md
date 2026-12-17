@@ -3,7 +3,7 @@
 - Run once: 2026-12-16T17:46:31+00:00, code at commit `231781d`.
 - 6 new questions (3 English, 3 Arabic) from `services/grc/tests/kb_questions_heldout.yaml`, written by Ganna.
 - Search over all 335 clauses, no standard filter. Clause hash `090ef22ac23056f6f59341ac74c2b52630e52bec030c43ee321d4d00df57d89f`.
-- **qwen3 (`qwen3-embedding:0.6b`, the default) is the reported result.** The nomic indexes are for reference.
+- **qwen3 (`qwen3-embedding:0.6b`, the proposed model) is the reported result.** The nomic indexes are for reference.
 - **strict**: only the primary clause counts. **lenient**: primary or an accepted extra (only N05 has one).
 - Nothing was changed or tuned after seeing these results.
 

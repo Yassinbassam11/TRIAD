@@ -11,7 +11,7 @@ services/console/
 │   ├── roles.py          synthetic users, roles, PAGES (which role may open which page)
 │   ├── context.py        require(page) guard, record(action, ...) audit helper
 │   ├── data.py           Red findings loader (schema-checked), GRC asset table, LLM routing
-│   └── pages/            home, red_operator, soc_analyst (O-08), ciso (A-10), admin
+│   └── views/            home, red_operator, soc_analyst (O-08), ciso (A-10), admin
 ├── tests/test_console.py
 ├── Dockerfile            built by compose with extra contexts libs, red, contracts
 └── requirements.txt
@@ -66,13 +66,13 @@ An existing database (created before H-11) needs the script once:
 
 ## Add a page (O-08, A-10)
 
-1. Put the file in `console/pages/`, starting with `require("<key>")`.
+1. Put the file in `console/views/` (not `pages/`, which Streamlit treats specially), starting with `require("<key>")`.
 2. Add one `Page(...)` line to `PAGES` in `console/roles.py` with the roles that may open it.
 3. Write every decision through `record(...)` before acting.
 
 ## CISO / Risk Owner workspace (A-10)
 
-`console/pages/ciso.py`, one tab per executive step: Assets and BIA, Risk register, Sign-off queue,
+`console/views/ciso.py`, one tab per executive step: Assets and BIA, Risk register, Sign-off queue,
 After-action review, Regulations, Optimizer. All data comes from GRC over HTTP (`console/grc_client.py`) with
 `GRC_API_KEY` plus `X-TRIAD-User` / `X-TRIAD-Role`; GRC applies the rules (CISO only, not your own proposal). To sign, use two CISO users: `r.owner` proposes, `c.owner` signs (or the other way round).
 A tab whose GRC endpoint is not deployed yet says which task it waits for. Sign-off and proposals write the console

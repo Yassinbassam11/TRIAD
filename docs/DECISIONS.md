@@ -16,7 +16,7 @@
 | D-006 | Models selected by benchmark (AI-01), not assumed | Proposed | Ganna | All AI |
 | D-007 | Fluent Bit as the single telemetry agent; no Wazuh/Zeek by default | Proposed | Hamza | BLUE |
 | D-008 | Multi-vendor plan: OPNsense + FortiGate-VM trial + Cisco ASAv (CML-Free); recorded-log fallback | Proposed | Hamza | BLUE |
-| D-009 | REST + transactional outbox between courses; Redis Streams only inside Blue | Proposed | Yassin | INTEGRATION |
+| D-009 | REST + transactional outbox between courses; Redis Streams only inside Blue | Superseded by D-022 (PLAN.md section 9): REST stays; no outbox, no Redis | Yassin | INTEGRATION |
 | D-010 | Keep handout field names/paths exactly; tolerant reader; accept bare payloads | Proposed | Yassin | INTEGRATION |
 | D-011 | Own planner loop instead of LangGraph | Proposed | Yassin | RED |
 | D-012 | Evidence Court as a module inside Red, not a separate service | Proposed | Yassin | RED |
@@ -37,6 +37,7 @@
 | D-030 | Workflow tools (n8n): allowed, not adopted for now (2026-12-10; docs/PLAN.md section 10.6) | Accepted | Yassin | BLUE |
 | D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
 | D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Merged by team lead, Blue confirmation pending | Yassin | INTEGRATION, GRC, BLUE |
+| D-033 | Dynamic programming instead of OR-Tools for the budget optimizer (G-07) | Proposed | Ganna | GRC |
 
 ---
 
@@ -97,7 +98,10 @@
 - **Context:** Handout defines REST endpoints. Proposal also listed Redis Streams/RabbitMQ.
 - **Choice:** Cross-course: REST on the handout endpoints, with a transactional outbox + retry in the producer and idempotent validation in the consumer (`triad_common`). Inside Blue: Redis Streams.
 - **Why:** No broker to operate across hosts; the mandated interface stays the real interface.
-- **Status:** Proposed.
+- **Status:** Superseded by D-022 (`docs/PLAN.md` section 9, 2026-12-04). REST on the handout endpoints stays. The outbox
+  became plain REST + retry + duplicate check + dead-letter (`triad_common.reliability`, H-08). Inside Blue there is no
+  Redis: Blue stages pass data through Postgres tables (`blue.raw_events` -> `blue.events`), as built in H-05/H-06.
+  Recorded on 2026-12-17 so the summary table matches the plan; nothing new is decided here.
 
 ## D-010 — Interface compatibility with peer pipelines
 
@@ -320,6 +324,22 @@
   4. (#71) GRC refuses to start if `RED_API_KEY` and `BLUE_API_KEY` are both empty or are equal.
 - **Consequences:** Omar and Hamza check the four points. A change Blue asks for goes in a new `contract-change` PR.
 - **Status:** Merged by team lead, Blue confirmation pending.
+
+## D-033 — Dynamic programming instead of OR-Tools for the budget optimizer
+
+- **Date / author:** 2026-12-17, Ganna
+- **Context:** SRS M11-02 and 419-P3 need a deterministic, budget-constrained optimizer (G-07). The SRS row names OR-Tools; the task card says "OR-Tools or simple DP". The problem is small: about 8 risks, a few safeguards each, one budget, and at most one safeguard per risk (#75), so it is a grouped knapsack.
+- **Options considered:**
+  - **A) OR-Tools (CP-SAT or MIP).**
+    - Handles dependencies between safeguards, exclusions and several budgets.
+    - Adds a large dependency and a solver we cannot explain line by line; ties are harder to control.
+  - **B) Exact dynamic programming (own code, about 80 lines).**
+    - Exact for this problem; no new dependency; works with the network off.
+    - Easy to test against brute force on small random cases; the tie-break is written in the code.
+    - Not suited to many safeguards, dependencies between them or several budgets.
+- **Choice:** B. Costs are whole EGP, divided by their greatest common divisor; reductions are points x 100, so all sums are exact. Tie-break: most total reduction, then lower total cost, then the sorted safeguard ids that come first. No LLM chooses anything.
+- **Consequences:** `grc/optimizer/solver.py` and its brute-force tests (G-07). SRS M11-02 notes the difference. If the team later needs dependencies or several budgets, a new decision can bring in OR-Tools; the brute-force tests still check any solver.
+- **Status:** Proposed
 
 ## Template for new decisions
 
