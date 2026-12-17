@@ -17,12 +17,12 @@ import numpy as np
 from grc.kb.embedder import Embedder, ollama_embedder
 from grc.kb.models import Clause
 from grc.kb.store import (
-    DEFAULT_MODEL,
     PREFIXES,
     STANDARDS,
     Index,
     KBIndexError,
     data_dir,
+    default_model,
     index_paths,
     load_clauses,
     load_index,
@@ -87,8 +87,8 @@ def retrieve(
 ) -> list[Hit]:
     """Return up to `k` clauses, best first. `standards` limits the search (values of grc.kb.models.Standard).
 
-    `model` defaults to DEFAULT_MODEL (qwen3-embedding:0.6b); pass model="nomic-embed-text" to use nomic.
-    EMBEDDING_MODEL is not read here (.env.example still says nomic, see README.md).
+    `model` defaults to EMBEDDING_MODEL, else nomic-embed-text (D-006); pass model="qwen3-embedding:0.6b" or set
+    EMBEDDING_MODEL to use qwen3 (a proposal, see README.md). Its index must have been built with that model.
     `prefix_mode` must match the index that was built ("none", or "nomic" for the search_document / search_query
     prefixes). A clause is scored by its best row, so an Arabic question can match the Arabic row of a PDPL clause
     and an English one the English row.
@@ -102,7 +102,7 @@ def retrieve(
     wanted = set(standards) if standards else None
     if wanted and not wanted <= STANDARDS:
         raise ValueError(f"unknown standard(s) {sorted(wanted - STANDARDS)}; valid: {sorted(STANDARDS)}")
-    model = norm_model(model or DEFAULT_MODEL)
+    model = norm_model(model or default_model())
 
     standards_path = Path(standards_dir) if standards_dir else data_dir() / "standards"
     index_path = Path(index_dir) if index_dir else data_dir() / "index"

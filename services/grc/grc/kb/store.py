@@ -35,7 +35,7 @@ from grc.kb.models import Clause, Standard
 FORMAT_VERSION = 1
 RECIPE_VERSION = "2026-12-12.1"  # change it when the row text or the split rule changes: old indexes become stale
 MAX_ROW_TOKENS = 1000  # split rule (decided for G-06): a row is cut into chunks above this estimate
-DEFAULT_MODEL = "qwen3-embedding:0.6b"  # D-006 follow-up (proposal), see README.md
+DEFAULT_MODEL = "nomic-embed-text"  # D-006 (768 dimensions); qwen3-embedding:0.6b is only a proposal (EMBEDDING_MODEL)
 BATCH_SIZE = 32  # texts per embedding call; one call with 32 texts costs about as much as one with 1
 BUILD_HINT = "python -m grc.kb.build_index --model <model> [--prefix none|nomic]"
 
@@ -110,6 +110,11 @@ def data_dir() -> Path:
 def norm_model(name: str) -> str:
     name = name.strip()
     return name[: -len(":latest")] if name.endswith(":latest") else name
+
+
+def default_model() -> str:
+    """EMBEDDING_MODEL if set, else DEFAULT_MODEL. The code itself never moves to another vector size."""
+    return norm_model(os.getenv("EMBEDDING_MODEL", "").strip() or DEFAULT_MODEL)
 
 
 def index_stem(model: str, prefix_mode: str) -> str:
