@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Optimizer: safeguard model, loader and risk reduction (G-07, PR 1)
+
+- `grc/optimizer/`: `Safeguard` (cost in whole EGP, likelihood after), a loader that checks a safeguards file and reports every problem at once, and the reduction of one safeguard = score before - score after, using the analyst's method on the same scenario. No solver yet (next PR) and no `safeguards.yaml` yet: it waits for Ahmed's data; the tests use a synthetic fixture. Note: `octave_allegro` ignores likelihood, so every reduction is 0 with it.
+
 ### 2026-12-17 — docs — G-09 fault injection report
 
 - `docs/evidence/int/G-09_fault_injection_report.md`: pass/fail per case from a real run (13 passed). 4 PASS, 2 differ from the docs (TESTING F3, F4), 3 not tested yet. G-09 stays In Progress.
