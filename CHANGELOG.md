@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Red sends X-Attack-Stage on its own lab traffic (SRS M01-03; Y-03, Y-09, Y-11)
+
+- New `services/red/red/attack_stage.py`: the `X-Attack-Stage` header and a fixed allowed set of stage names (`recon`, `exploit`, `verify`, `cleanup`, `chain-<n>`; a subset of what the Blue normalizer accepts). `validate_attack_stage` refuses anything else, so the value can never come from a target response or LLM text (no header injection).
+- `red/net/http.py`: the scoped transport (sync + async) places the header **after** the scope check, like `X-Exercise-Run-ID`, so it never goes to a host outside the allowlist; default is no header. `HttpTool`/`BrowserTool`/`ApiClient`/`ChatClient` take an optional `attack_stage`, and the stage is mutable per step (`set_attack_stage`).
+- Planner (Y-09) labels each step with its action's stage; the chain (Y-11) sets `chain-1/2/3` per step. The Reporter is unchanged, so findings to GRC/Blue carry no stage.
+- `docs/srs/SRS.md` M01-03 updated: X-Attack-Stage and its proxy-log field are now built (the field and Blue label came with H-05/H-06).
+
 ### 2026-12-17 — fix — vehicle_bola seeds add_vehicle from the signup mail (Y-11)
 
 - `services/red/red/domains/web/vehicle_bola.py`: the chain's step 2 no longer sends the crAPI spec's hard-coded example VIN/pincode (rejected 403 by a live instance, since crAPI mails each account its own VIN/pincode). It now reads the account's own values back from its "Welcome to crAPI" mail via MailHog (`<base>/mailhog/api/v2/search`), through the same scoped `HttpTool`. `EXAMPLE_VIN`/`EXAMPLE_PINCODE` removed; `run()` gained `mailhog_base` (default `<base_url>/mailhog`). Oracle and scope guard unchanged.
