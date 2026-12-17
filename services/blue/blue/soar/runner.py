@@ -41,6 +41,11 @@ VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now() + make_interval(mins => %s
 """
 
 
+STEP_FIELDS = ("logged_at", "step", "status", "kind", "target", "adapter", "requested_by", "reason", "incident_id",
+               "detail", "expires_at")
+STEPS = f"SELECT {', '.join(STEP_FIELDS)} FROM blue.soar_actions WHERE action_id = %s ORDER BY id"  # noqa: S608
+
+
 class ActionLog(Protocol):
     def write(self, action: Action, adapter: str, step: str, status: str, detail: str) -> None: ...
 
@@ -56,6 +61,12 @@ class PostgresActionLog:
             conn.execute(INSERT, (action.action_id, step, status, action.kind, action.target, adapter,
                                   action.requested_by, action.reason, action.incident_id, detail[:2000],
                                   action.ttl_minutes if status == "contained" else None))
+
+    def steps(self, action_id: str) -> list[dict]:
+        """Every logged step of one action, oldest first (the blue-soar service reads it for rollback and status)."""
+        with psycopg.connect(self.url) as conn:
+            rows = conn.execute(STEPS, (action_id,)).fetchall()
+        return [dict(zip(STEP_FIELDS, row, strict=True)) for row in rows]
 
 
 @dataclass(frozen=True)

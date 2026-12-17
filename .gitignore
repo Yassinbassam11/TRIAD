@@ -48,3 +48,6 @@ Thumbs.db
 # Red reports read by the console (H-11); only the README is kept
 data/red-reports/*
 !data/red-reports/README.md
+
+# LLM usage records (G-14), written where the service runs
+**/data/llm_usage/
