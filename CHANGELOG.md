@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Purple runner, standalone mode (G-12, part 1)
+
+- `scripts/purple_run.py` (`make e2e`): one run ID through the real GRC code (fresh in-memory store, fake keys) with stand-in Red and Blue events from the contract examples; JSON and Markdown evidence.
+- G-12 stays open: stand-in steps are marked STAND-IN and the alert step MISSING. Integrated mode is not implemented.
+
 ### 2026-12-16 — feature — LLM usage report and first measured numbers (G-14, part 3)
 
 - `python -m triad_common.llm_report`: calls, tokens, latency p50/p95/total and estimated equivalent API cost per run, module and role; per-finding/alert/document figures only from counts the caller gives. `--log` takes several files (identical files count once); a missing file is an error.
