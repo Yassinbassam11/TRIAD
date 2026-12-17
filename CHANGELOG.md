@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — docs — G-13 and G-15 marked Completed
+
+- G-13 (Gate 2 smoke test, PR #83) and G-15 (SRS rows, PR #80) are merged. G-13 keeps one open item: the clean-clone `docker compose --profile all up` check (D-031, needs H-14).
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.

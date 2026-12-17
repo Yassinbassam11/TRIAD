@@ -93,7 +93,7 @@ Rules:
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 6 h | G-04, O-03 | — | — |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | A-04 | — | — |
 | [G-09](#g-09) | QA: end-to-end and fault-injection tests | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 6 h | G-12 | — | — |
-| [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | 🟨 In Review | W3 | M3 | 3 h | G-02, A-02, H-14 | — | docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/in |
+| [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | ✅ Completed | W3 | M3 | 3 h | G-02, A-02, H-14 | — | PR #83 merged to main (merge commit 988bb6e). docs/evidence/ |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
 | [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | G-12 | — | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | 🟦 In Progress | W3-W4 | M4 | 7 h | H-02, G-02 | — | — |
@@ -101,7 +101,7 @@ Rules:
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | A-08 | — | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ⬜ Not Started | W5 | M5 | 5 h | G-05, G-07 | — | — |
-| [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | Ganna | — | P0 | 🟨 In Review | W1 | M2 | 1 h | — | — | — |
+| [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | Ganna | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #80 merged to main (merge commit 47da026). In docs/srs/SR |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | 🟦 In Progress | W4-W5 | M5 | 6 h | H-07 | — | — |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | Hamza | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #26 merged 2026-12-08 (CI lint, contracts, pm-check, secr |
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | O-06 | — | — |
@@ -2402,14 +2402,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | Yassin, Omar, Ahmed |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | QA |
 | Estimated effort | 3 h |
 | Depends on | [G-02](#g-02), [A-02](#a-02), [H-14](#h-14) |
 | Requirements | GATE-2, ASM-04, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py. 4 of 4 pass in-process and on the real grc-api (memory store) in Docker: API-01 -> API-03 -> API-04, 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (fresh accept in-process; duplicate in Docker). mock-grc: unverified finding gets 202 (known gap). Red and Blue not running yet. |
+| GitHub issue / PR | — / #83 |
+| Completion evidence | PR #83 merged to main (merge commit 988bb6e). docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py. 4 of 4 pass in-process and on the real grc-api (memory store) in Docker: API-01 -> API-03 -> API-04, 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (fresh accept in-process; duplicate in Docker). mock-grc: unverified finding gets 202 (known gap). Red and Blue not running yet. REMAINING (not done): the "+1 h" step, a clean clone starts with docker compose --profile all up and every service is healthy (D-031). It depends on H-14. |
 
 **Objective.** Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors
 
@@ -2712,14 +2712,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1 |
 | Module | DOCS |
 | Estimated effort | 1 h |
 | Depends on | None |
 | Requirements | SRS-DOC, GATE-1 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #80 |
+| Completion evidence | PR #80 merged to main (merge commit 47da026). In docs/srs/SRS.md section 5 my nine rows (M06-02, M06-05, M08-01, M09-02, M11-02, E02-01, E05-01, E06-01, E07-01) have no *Draft* left; DEP-02 and OQ-01 are answered. |
 
 **Objective.** Review and confirm my rows in the team SRS (Gate 1)
 
