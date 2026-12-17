@@ -92,7 +92,7 @@ Rules:
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 3 h | O-04 | — | — |
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 6 h | G-04, O-03 | — | — |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | A-04 | — | — |
-| [G-09](#g-09) | QA: end-to-end and fault-injection tests | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 6 h | G-12 | — | — |
+| [G-09](#g-09) | QA: end-to-end and fault-injection tests | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | G-12 | — | — |
 | [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | 🟨 In Review | W3 | M3 | 3 h | G-02, A-02, H-14 | — | docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/in |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
 | [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | G-12 | — | — |
@@ -2364,7 +2364,7 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | QA |
 | Estimated effort | 6 h |

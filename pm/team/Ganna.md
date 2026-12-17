@@ -53,7 +53,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | P1 | ⬜ Not Started | W3 | 5 h | G-01 | — |
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | P0 | ⬜ Not Started | W4 | 6 h | G-04, O-03 | — |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | P1 | ⬜ Not Started | W4 | 4 h | A-04 | — |
-| [G-09](#g-09) | QA: end-to-end and fault-injection tests | P0 | ⬜ Not Started | W4 | 6 h | G-12 | — |
+| [G-09](#g-09) | QA: end-to-end and fault-injection tests | P0 | 🟦 In Progress | W4 | 6 h | G-12 | — |
 | [G-10](#g-10) | Trace view + AI model cards | P1 | ⬜ Not Started | W4 | 4 h | G-12 | — |
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | P0 | 🟦 In Progress | W4 | 5 h | Y-10, O-06, A-06, G-02 | — |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | P0 | ⬜ Not Started | W5 | 5 h | G-05, G-07 | — |
@@ -518,7 +518,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | QA |
 | Estimated effort | 6 h |

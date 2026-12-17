@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Fault tests inside a Purple run (G-09, part 1)
+
+- `tests/integration/test_faults.py`: duplicate, malformed and late events injected into the standalone run.
+- Finding: an incident that arrives before its finding gives the same final risk values, but the risk history never names the incident, and there is no pending correlation (`docs/TESTING.md` F3). The test records this actual behaviour.
+
 ### 2026-12-17 — feature — Purple runner, standalone mode (G-12, part 1)
 
 - `scripts/purple_run.py` (`make e2e`): one run ID through the real GRC code (fresh in-memory store, fake keys) with stand-in Red and Blue events from the contract examples; JSON and Markdown evidence.
