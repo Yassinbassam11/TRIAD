@@ -1,5 +1,6 @@
 """Training, prediction, explanations and DEP-02 (G-04). Synthetic rows only."""
 
+import csv
 import importlib.util
 import json
 import os
@@ -8,7 +9,7 @@ import pytest
 from ml.build_dataset import LABEL_COLUMNS, write_csv
 from ml.features import FEATURE_COLUMNS, LeakError, build_tables
 from ml.labels import LabelledWindow
-from ml.predict import FALLBACK_METHOD, SHAP_METHOD, Detector
+from ml.predict import FALLBACK_METHOD, SCORE_COLUMNS, SHAP_METHOD, Detector, score_split
 from ml.train import fit, main, read_split
 from ml.windows import make_windows
 from synthetic import benign_run, event
@@ -69,7 +70,9 @@ def test_dep02_run_id_and_stage_do_not_change_predictions(tmp_path, sklearn):
     tags = {"exercise_run_id": "EXR-20260101-ZZZ9", "attack_stage": "exploit"}
     changed, _ = matrix({**tags, "labels": tags, "run_id": "EXR-20260101-ZZZ9", "raw_log": "EXR-20260101-ZZZ9"})
     plain, _ = matrix()
+    assert len(plain) == 80 and changed == plain                     # not two empty matrices
     model = trained(tmp_path)
+    assert model.supervised.n_features_in_ == model.anomaly.n_features_in_ == len(FEATURE_COLUMNS) == 20
     expected = model.predict(FEATURE_COLUMNS, plain)
     assert model.predict(FEATURE_COLUMNS, changed) == expected
     other = trained(tmp_path, "b", run_id="EXR-20260101-ZZZ9", stage="exploit")
@@ -110,6 +113,26 @@ def test_metadata_has_stats_and_no_identifiers(tmp_path, sklearn):
     assert (metadata["train"]["malicious"], metadata["train"]["benign"]) == (40, 40)
     assert metadata["versions"]["scikit-learn"]
     assert "EXR-" not in text and "10.10." not in text
+
+
+def test_predictions_keep_the_label_columns_next_to_the_scores(tmp_path, sklearn):
+    trained(tmp_path)
+    data = tmp_path / "data-a"
+    rows, _ = matrix()
+    kinds = [("EXR-20260101-R001", "0", "0", "", "", ""),
+             ("EXR-20260101-R002", "0", "1", "spray", "T1110.003", "ip"),
+             ("EXR-20260101-R003", "1", "1", "roast", "T1558.003", "hint")]
+    labels = [(n, run, "ad", variant, "10.10.30.50", "", bad, stage, technique, reason)
+              for n, (run, variant, bad, stage, technique, reason) in enumerate(kinds)]
+    write_csv(data / "test_features.csv", FEATURE_COLUMNS, [rows[0], rows[1], rows[1]])
+    write_csv(data / "test_labels.csv", LABEL_COLUMNS, labels)
+    with score_split(tmp_path / "a", data).open(encoding="utf-8", newline="") as handle:
+        written = list(csv.DictReader(handle))
+    assert list(written[0]) == [*LABEL_COLUMNS, *SCORE_COLUMNS]
+    assert [[row[name] for name in LABEL_COLUMNS] for row in written] == [[str(v) for v in row] for row in labels]
+    assert [row["predicted_malicious"] for row in written] == ["0", "1", "1"]
+    # Same features, other variant, stage, technique and label_reason: same scores.
+    assert [written[1][name] for name in SCORE_COLUMNS] == [written[2][name] for name in SCORE_COLUMNS]
 
 
 def test_one_class_is_refused():

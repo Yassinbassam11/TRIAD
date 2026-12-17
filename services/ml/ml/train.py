@@ -32,16 +32,22 @@ def library_versions() -> dict[str, str | None]:
     return versions
 
 
-def read_split(dataset: Path, side: str) -> tuple[list[list[float]], list[int]]:
-    """Features and the malicious column only. Run ID, entity and stage in the labels file are never used."""
+def read_table(dataset: Path, side: str) -> tuple[list[list[float]], list[dict[str, str]]]:
+    """(feature rows, label rows), same order."""
     with (dataset / f"{side}_features.csv").open(encoding="utf-8", newline="") as handle:
         header, *lines = list(csv.reader(handle))
     check_matrix(header, lines)   # DEP-02
     with (dataset / f"{side}_labels.csv").open(encoding="utf-8", newline="") as handle:
-        labels = [int(row["malicious"]) for row in csv.DictReader(handle)]
+        labels = list(csv.DictReader(handle))
     if len(labels) != len(lines):
         raise ValueError(f"{side}: {len(lines)} feature rows but {len(labels)} label rows")
     return [[float(value) for value in line] for line in lines], labels
+
+
+def read_split(dataset: Path, side: str) -> tuple[list[list[float]], list[int]]:
+    """For training: only the malicious column of the labels file. The other columns are never used."""
+    rows, labels = read_table(dataset, side)
+    return rows, [int(row["malicious"]) for row in labels]
 
 
 def fit(columns, rows: list[list[float]], labels: list[int], seed: int = SEED):

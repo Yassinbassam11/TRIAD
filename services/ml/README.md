@@ -8,8 +8,13 @@ PowerShell, from the repository root:
     $env:PYTHONPATH = "services/ml"
     python -m ml.build_dataset --runs data/datasets/runs.jsonl --events data/datasets/events.jsonl.gz --out data/datasets/
     python -m ml.train --dataset data/datasets/ --out data/models/
+    python -m ml.predict --dataset data/datasets/ --models data/models/
 
 `data/datasets/` and `data/models/` are git-ignored. Copy the class ratio that `train` prints into the datasheet.
+
+`predict` writes `data/datasets/test_predictions.csv`: the label columns (`variant`, `stage`, `technique`,
+`label_reason`, ...) and the scores, so G-05 can report per technique, the leak-free subset (benign and `ip` rows)
+and the variant runs.
 
 Use the model (the columns must be `FEATURE_COLUMNS`, DEP-02):
 
