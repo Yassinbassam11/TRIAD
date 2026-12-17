@@ -46,16 +46,22 @@ class WinrmRunner:
 
 
 class SshRunner:
-    """Shell on LNX-APP01 over SSH with a key; host key must already be known."""
+    """Shell on LNX-APP01 over SSH with a key; host key must already be known.
 
-    def __init__(self, host: str, username: str, key_path: str):
+    known_hosts: a file with LNX-APP01's host key (LINUX_SSH_KNOWN_HOSTS, /run/soar/known_hosts in blue-soar).
+    Without it, the user's own ~/.ssh/known_hosts is used. An unknown host key is always refused."""
+
+    def __init__(self, host: str, username: str, key_path: str, known_hosts: str | None = None):
         import paramiko
 
         if not is_lab_device(host):
             raise ValueError(f"SSH host {host} is not a lab address")
         self.host, self.username, self.key_path = host, username, key_path
         self.client = paramiko.SSHClient()
-        self.client.load_system_host_keys()
+        if known_hosts:
+            self.client.load_host_keys(known_hosts)   # missing file -> error at start, not a silent trust
+        else:
+            self.client.load_system_host_keys()
         self.client.set_missing_host_key_policy(paramiko.RejectPolicy())
         self.errors = (paramiko.SSHException, OSError)
 

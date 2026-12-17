@@ -112,6 +112,25 @@ services:
     depends_on:
       blue-api: { condition: service_healthy }   # blue-api creates blue.raw_events
     healthcheck: { disable: true }
+
+  blue-soar:                              # H-07, D-031: containment service; the approval gate (O-05) calls it
+    <<: *service-common
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
+    profiles: [blue, all]
+    command: ["uvicorn", "--factory", "blue.soar.api:app_from_env", "--host", "0.0.0.0", "--port", "8091"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    # SSH key, known_hosts and the lab CA file for the adapters, read-only (lab/soar/README.md). Never in git.
+    volumes:
+      - ${SOAR_SECRETS_DIR:-./lab/soar/secrets}:/run/soar:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8091/healthz', timeout=2)"]
+      interval: 10s
+      retries: 5
+    # No host port on purpose: only services on the platform network (the gate) reach it, as http://blue-soar:8091.
+
   llm:                                    # D-031 / H-14: local models for Red, Blue and GRC (LLM_BASE_URL in .env)
     image: ollama/ollama:0.40.21          # same pin as the chatbot's model server, but a separate service: the
     profiles: [llm, all]                  # targets' ollama sits on lab_targets and must never reach the platform
