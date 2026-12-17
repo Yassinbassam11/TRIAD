@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Optimizer: safeguard model, loader and risk reduction (G-07, PR 1)
+
+- `grc/optimizer/`: `Safeguard` (cost in whole EGP, likelihood after), a loader that checks a safeguards file and reports every problem at once, and the reduction of one safeguard = score before - score after, using the analyst's method on the same scenario. No solver yet (next PR) and no `safeguards.yaml` yet: it waits for Ahmed's data; the tests use a synthetic fixture. Note: `octave_allegro` ignores likelihood, so every reduction is 0 with it.
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
