@@ -227,7 +227,7 @@
   owner: Ganna
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W2 Core engines 1
   milestone: M2
   week: W2
@@ -253,7 +253,7 @@
   - Retrieval returns the right clause for 10 test questions.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: docs/evidence/grc/kb_retrieval_comparison.md; docs/evidence/grc/kb_retrieval_heldout.md
 - id: G-07
   title: 'GRC: budget-constrained risk-treatment optimizer'
   owner: Ganna
@@ -292,7 +292,7 @@
   owner: Ganna
   support: []
   priority: P1
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4

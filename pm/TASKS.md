@@ -83,7 +83,7 @@ Rules:
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | A-05 | — | — |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | Ahmed | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | A-03 | — | — |
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | Ahmed | — | P2 | 🟦 In Progress | W5 | M5 | 3 h | A-06 | — | — |
-| [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | Ganna | — | P0 | ⬜ Not Started | W2 | M2 | 6 h | G-01 | — | — |
+| [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | Ganna | — | P0 | 🟨 In Review | W2 | M2 | 6 h | G-01 | — | docs/evidence/grc/kb_retrieval_comparison.md; docs/evidence/ |
 | [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | Ganna | — | P0 | 🟦 In Progress | W3 | M3 | 5 h | A-05 | — | — |
 | [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | Ganna | — | P0 | ✅ Completed | W1 | M1 | 7 h | — | — | PR #1 merged to main. Branch feature/int-llm-benchmark. Benc |
 | [G-03](#g-03) | Labelled dataset from the lab (split by run) | Ganna | — | P0 | 🟦 In Progress | W2-W3 | M3 | 8 h | O-02, H-06 | — | — |
@@ -91,7 +91,7 @@ Rules:
 | [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | Ganna | — | P1 | 🟦 In Progress | W3 | M4 | 5 h | G-01 | — | — |
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 3 h | O-04 | — | — |
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | G-04, O-03 | — | — |
-| [G-08](#g-08) | GRC: mapping quality check (gold set) | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | A-04 | — | — |
+| [G-08](#g-08) | GRC: mapping quality check (gold set) | Ganna | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | A-04 | — | — |
 | [G-09](#g-09) | QA: end-to-end and fault-injection tests | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | G-12 | — | — |
 | [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | ✅ Completed | W3 | M3 | 3 h | G-02, A-02, H-14 | — | PR #83 merged to main (merge commit 988bb6e). docs/evidence/ |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
@@ -2019,14 +2019,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | GRC |
 | Estimated effort | 6 h |
 | Depends on | [G-01](#g-01) |
 | Requirements | 419-P1, 419-C1, M08-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/grc/kb_retrieval_comparison.md; docs/evidence/grc/kb_retrieval_heldout.md |
 
 **Objective.** GRC: standards knowledge base + RAG retrieval (licence-safe)
 
@@ -2329,7 +2329,7 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | QA |
 | Estimated effort | 4 h |

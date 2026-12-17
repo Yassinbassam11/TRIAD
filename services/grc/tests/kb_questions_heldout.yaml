@@ -1,0 +1,46 @@
+# Held-out test questions for knowledge-base retrieval (G-06). Questions written by Ganna, in Ganna's own words.
+# Not used to choose the model or to change the code: nothing may be tuned on them.
+# Same fields as kb_questions.yaml. The FIRST expected_clause_id is the primary answer (strict score);
+# the others are accepted extras (they also count in the lenient score).
+- id: N01
+  language: en
+  type: detail
+  question: "Can a person take back their consent, and must that be as easy as giving it?"
+  expected_standard: GDPR
+  expected_ref: "Art. 7(3)"
+  expected_clause_id: ["GDPR-Art7(3)"]
+- id: N02
+  language: en
+  type: idea
+  question: "Which part of the AI management standard asks us to judge how an AI system could affect people and society?"
+  expected_standard: ISO_42001_2023
+  expected_ref: "Clause 6.1.4"
+  expected_clause_id: ["ISO42001-6.1.4"]
+- id: N03
+  language: en
+  type: idea
+  question: "Which control requires keeping copies of our data and testing that we can restore them?"
+  expected_standard: ISO_27001_2022
+  expected_ref: "A.8.13"
+  expected_clause_id: ["ISO27001-A.8.13"]
+- id: N04
+  language: ar
+  type: idea
+  question: "هل يلتزم المتحكم بتعيين مسؤول لحماية البيانات الشخصية؟"
+  expected_standard: EG_PDPL_151_2020
+  expected_ref: "Art. 8"
+  expected_clause_id: ["EG-PDPL-Art8(p2)"]
+- id: N05
+  language: ar
+  type: detail
+  question: "ما المدة المسموح بها للاحتفاظ بالبيانات الشخصية؟"
+  expected_standard: EG_PDPL_151_2020
+  expected_ref: "Art. 3"
+  expected_clause_id: ["EG-PDPL-Art3(p1)", "EG-PDPL-Art4(p1)"]  # primary, accepted extra
+- id: N06
+  language: ar
+  type: idea
+  question: "ما الإجراءات التي يجب أن يتخذها المتحكم لتأمين البيانات الشخصية؟"
+  expected_standard: EG_PDPL_151_2020
+  expected_ref: "Art. 4"
+  expected_clause_id: ["EG-PDPL-Art4(p1)"]
