@@ -1,7 +1,8 @@
 """Metering of LLM calls (task G-14, SRS E05-01): one record per attempt, counts and timing only.
 
 A record never holds prompt, answer or error text. Records go to the logger "triad_common.llm.usage" and, when a
-log path is set (LLM_USAGE_LOG), are appended to that file as JSON lines. A failed write never breaks the call.
+log path is set (LLM_USAGE_LOG), are appended to that file as JSON lines. A failed write never breaks the call: the
+record goes to stderr as the same JSON line (kept by `docker logs`), with one warning per process.
 
 A caller says which run its calls belong to; nothing else in the call changes:
 
@@ -17,6 +18,7 @@ import json
 import logging
 import math
 import re
+import sys
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -102,6 +104,24 @@ def _warn_no_run_id() -> None:
     logger.warning("LLM call without a run_id: it is metered, but no run budget can apply (use llm_context)")
 
 
+@lru_cache(maxsize=1)  # warn once per process; every record still goes to stderr
+def _warn_not_written(path: str, error: str) -> None:
+    logger.warning("LLM usage log not written to %s (%s): records go to stderr as JSON lines", path, error)
+
+
+def _append(path: str, line: str) -> None:
+    try:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        with _write_lock, open(path, "a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+    except (OSError, ValueError) as exc:
+        _warn_not_written(path, type(exc).__name__)
+        try:
+            print(line, file=sys.stderr, flush=True)
+        except (OSError, ValueError):  # stderr is closed: nothing left to write to, the call still works
+            pass
+
+
 def record_call(
     *,
     path: str,
@@ -142,10 +162,5 @@ def record_call(
     line = json.dumps(asdict(record))
     logger.info("llm_usage %s", line)
     if path:
-        try:
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            with _write_lock, open(path, "a", encoding="utf-8") as handle:
-                handle.write(line + "\n")
-        except (OSError, ValueError) as exc:
-            logger.warning("LLM usage log not written (%s)", type(exc).__name__)
+        _append(path, line)
     return record

@@ -22,6 +22,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `triad_common/llm_usage.py` + `llm.py`: one record per LLM attempt (module, role, model, run_id, unit, latency, outcome, token counts; `estimated` when the server sends none), never prompt, answer or error text. Callers label work with `llm_context(run_id, unit)`; file path in `LLM_USAGE_LOG`.
 - With `LLM_PROVIDER=ollama`, a base URL that is not local is now refused (D-005). **If your `.env` uses `host.docker.internal`, add `LLM_ALLOWED_HOSTS=host.docker.internal`.**
 - Budgets, fallback, prices and reports are not in this part.
+- After Hamza's review: `.env.example` uses `LLM_USAGE_LOG=/var/log/triad/llm_usage.jsonl`; if the file cannot be written, records go to stderr as JSON lines with one warning. `::1` counts as local. The volume and image folders come with H-14.
 
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
