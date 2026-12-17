@@ -1,5 +1,6 @@
 """Unit tests for metering and the local-host check (G-14, D-005). A fake client replaces Ollama."""
 
+import io
 import json
 import logging
 from types import SimpleNamespace
@@ -117,10 +118,48 @@ def test_embeddings_are_metered(tmp_path) -> None:
     assert (record["kind"], record["module"], record["role"], record["prompt_tokens"]) == ("embed", "grc", None, 7)
 
 
-def test_failed_log_write_does_not_break_the_call(tmp_path, caplog) -> None:
-    client, _ = make(tmp_path, answer('{"ok": true}'), usage_log=str(tmp_path))  # a folder, not a file
+def not_writable(tmp_path, monkeypatch, how: str) -> str:
+    """A log path that cannot be written, as in a container that runs as a non-root user."""
+    llm_usage._warn_not_written.cache_clear()
+    if how == "permission":
+        def refuse(*_args: object, **_kwargs: object) -> None:
+            raise PermissionError(13, "Permission denied")
+
+        monkeypatch.setattr(llm_usage.Path, "mkdir", refuse)
+    (tmp_path / "file").write_text("", encoding="utf-8")  # a file where the log folder should be
+    return str(tmp_path / "file" / "usage.jsonl")
+
+
+@pytest.mark.parametrize("how", ["permission", "parent_is_a_file"])
+def test_unwritable_log_sends_every_record_to_stderr_and_warns_once(
+    tmp_path, monkeypatch, caplog, capsys, how
+) -> None:
+    path = not_writable(tmp_path, monkeypatch, how)
+    client, _ = make(tmp_path, answer('{"ok": true}'), answer('{"ok": true}'), usage_log=path)
+    with llm_context(run_id="RUN-1"):
+        assert ask(client, user="SECRET-USER").data == {"ok": True}
+        assert ask(client).data == {"ok": True}
+    printed = capsys.readouterr().err
+    rows = [json.loads(line) for line in printed.splitlines() if line.startswith("{")]
+    assert [(r["run_id"], r["outcome"], r["prompt_tokens"]) for r in rows] == [("RUN-1", "ok", 30)] * 2
+    assert caplog.text.count("usage log not written") == 1
+    assert "SECRET" not in printed + caplog.text
+
+
+def test_closed_stderr_does_not_break_the_call(tmp_path, monkeypatch) -> None:
+    path = not_writable(tmp_path, monkeypatch, "parent_is_a_file")
+    closed = io.StringIO()
+    closed.close()
+    monkeypatch.setattr(llm_usage.sys, "stderr", closed)
+    client, _ = make(tmp_path, answer('{"ok": true}'), usage_log=path)
     assert ask(client).data == {"ok": True}
-    assert "usage log not written" in caplog.text
+
+
+def test_written_records_are_not_repeated_on_stderr(tmp_path, capsys) -> None:
+    client, _ = make(tmp_path, answer('{"ok": true}'))
+    with llm_context(run_id="RUN-1"):
+        ask(client)
+    assert len(records(client)) == 1 and '"latency_s"' not in capsys.readouterr().err
 
 
 def test_call_without_run_id_is_metered_and_warned_once(tmp_path, caplog) -> None:
@@ -154,7 +193,8 @@ def test_non_local_host_is_refused_before_anything_is_sent(tmp_path, url) -> Non
     assert fake.calls == 0
 
 
-@pytest.mark.parametrize("url", ["http://localhost:11434/v1", "http://127.0.0.1:11434/v1", "http://llm:11434/v1"])
+@pytest.mark.parametrize("url", ["http://localhost:11434/v1", "http://127.0.0.1:11434/v1", "http://llm:11434/v1",
+                                 "http://[::1]:11434/v1"])
 def test_local_hosts_are_accepted(tmp_path, url) -> None:
     client, _ = make(tmp_path, answer('{"ok": true}'), base_url=url)
     assert ask(client).data == {"ok": True}

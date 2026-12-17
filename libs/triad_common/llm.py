@@ -11,7 +11,7 @@ LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL_PLANNER, LLM_MODEL_TRIAGE, LLM_MODEL_GRC, 
 HOSTED_LLM_API_KEY, LLM_TIMEOUT_S, LLM_MAX_ATTEMPTS, LLM_MAX_TOKENS, LLM_REASONING_EFFORT, LLM_ALLOWED_HOSTS,
 LLM_USAGE_LOG.
 
-With LLM_PROVIDER=ollama the base URL must point at localhost, 127.0.0.1, the compose service `llm`, or a host
+With LLM_PROVIDER=ollama the base URL must point at localhost, 127.0.0.1, ::1, the compose service `llm`, or a host
 named in LLM_ALLOWED_HOSTS (comma separated). Anything else is refused, so lab data cannot leave by a typo (D-005).
 
 LLM_MAX_TOKENS (default 512) is a loop guard: a model stuck repeating text is cut early and the call is
@@ -65,7 +65,7 @@ Role = Literal["planner", "triage", "grc"]
 DataClass = Literal["lab", "synthetic", "public"]
 
 HOSTED_ALLOWED: frozenset[str] = frozenset({"synthetic", "public"})
-LOCAL_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "llm"})  # for LLM_PROVIDER=ollama
+LOCAL_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1", "llm"})  # for LLM_PROVIDER=ollama
 _ROLE_ENV = {"planner": "LLM_MODEL_PLANNER", "triage": "LLM_MODEL_TRIAGE", "grc": "LLM_MODEL_GRC"}
 _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
 _CODE_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
