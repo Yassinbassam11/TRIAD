@@ -22,11 +22,28 @@ def attack_run() -> Run:
 
 
 def mixed_events() -> list[dict]:
-    """A spray, DNS queries and Linux activity: at least one event for most features."""
+    """A spray, Kerberoasting, DNS queries and Linux activity: at least one event for most features."""
     return [
         *(event(i, "logon_failure", user=f"user{i}") for i in range(5)),
         event(20, "logon_success", user="user1", dst_ip="10.10.20.10", dst_port=445),
         event(30, "dns_query", src_ip="10.10.20.20", dns_query="a1b2c3d4.tunnel.example"),
+        *kerberoast(40),
         event(70, "sudo_command", src_ip=None, host="LNX-APP01", user="user2"),
         event(71, "process_start", src_ip=None, host="LNX-APP01"),
     ]
+
+
+def kerberoast(second: float) -> list[dict]:
+    """Kerberoasting-like: one account asks for RC4 service tickets for three services in three seconds."""
+    return [event(second + i, "kerberos_service_ticket", user="user1", mitre_hint="T1558.003") for i in range(3)]
+
+
+def run_row(number: int, kind: str = "attack", **changes) -> dict:
+    """One line of runs.jsonl: a 5-minute run that starts 10 * number minutes after 10:00:00."""
+    attack = kind == "attack"
+    minute = 10 * number
+    return {"run_id": f"EXR-20260101-R{number:03d}", "kind": kind, "scenario": "ad", "variant": False,
+            "start_utc": f"2026-01-01T{10 + minute // 60}:{minute % 60:02d}:00Z",
+            "end_utc": f"2026-01-01T{10 + minute // 60}:{minute % 60 + 5:02d}:00Z",
+            "attacker_ips": ["10.10.30.50"] if attack else [], "target_hosts": ["DC01"] if attack else [],
+            "status": "completed", **changes}

@@ -71,6 +71,21 @@ def test_each_counted_action(action, column):
     assert only(features(event(0, action))) == {column: 1}
 
 
+@pytest.mark.parametrize(("action", "hint", "expected"), [
+    ("kerberos_service_ticket", "T1558.003", 1), ("kerberos_service_ticket", None, 0),
+    ("kerberos_service_ticket", "T1558.004", 0), ("kerberos_tgt_request", "T1558.003", 0),
+])
+def test_rc4_service_tickets_are_counted(action, hint, expected):
+    assert features(event(0, action, mitre_hint=hint))["kerberos_rc4_ticket_count"] == expected
+
+
+def test_kerberoasting_pattern_reaches_the_matrix():
+    matrix, info = matrix_of(mixed_events())
+    column = FEATURE_COLUMNS.index("kerberos_rc4_ticket_count")
+    assert {row.entity: values[column] for row, values in zip(info, matrix, strict=True)} == {
+        "10.10.30.50": 3, "10.10.20.20": 0, "LNX-APP01": 0}
+
+
 def test_run_id_entity_and_label_are_in_a_separate_table():
     matrix, info = matrix_of(mixed_events())
     check_matrix(FEATURE_COLUMNS, matrix)
@@ -80,10 +95,15 @@ def test_run_id_entity_and_label_are_in_a_separate_table():
         ("EXR-20260101-SYN1", "LNX-APP01", False)}
 
 
-@pytest.mark.parametrize("column", ["labels", "run_id", "exercise_run_id", "attack_stage", "entity", "malicious"])
+@pytest.mark.parametrize("column", ["labels", "run_id", "exercise_run_id", "attack_stage", "entity",
+                                    "malicious", "mitre_hint"])
 def test_dep02_an_added_column_fails(column):
     with pytest.raises(LeakError, match=column):
         check_matrix((*FEATURE_COLUMNS, column), [])
+
+
+def test_dep02_the_fixed_columns_are_twenty():
+    assert len(set(FEATURE_COLUMNS)) == len(FEATURE_COLUMNS) == 20
 
 
 def test_dep02_wrong_order_or_row_width_fails():

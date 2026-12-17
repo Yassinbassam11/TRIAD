@@ -10,12 +10,17 @@ One JSON object per line:
     attacker_ips  list of IP addresses (empty for a benign run)
     target_hosts  list of host names or IP addresses (empty for a benign run)
     status        completed | aborted
-    stages        optional list, not used for labels
+    stages        optional list of {name, technique, start_utc, end_utc} inside the run; [] is fine.
+                  Stages only fill the stage columns of the labels file, never the malicious label.
+
+The file may be gzipped (.jsonl.gz).
 """
 
+import gzip
 import ipaddress
 import json
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -27,10 +32,19 @@ SCENARIOS = ("network", "ad", "linux")
 STATUSES = ("completed", "aborted")
 REQUIRED = ("run_id", "kind", "scenario", "variant", "start_utc", "end_utc", "attacker_ips", "target_hosts", "status")
 OPTIONAL = ("stages",)
+STAGE_KEYS = ("name", "technique", "start_utc", "end_utc")
 
 
 class RunFileError(ValueError):
     """The run list is wrong. Nothing is loaded: a bad label is worse than no dataset."""
+
+
+@dataclass(frozen=True)
+class Stage:
+    name: str
+    technique: str
+    start: datetime
+    end: datetime
 
 
 @dataclass(frozen=True)
@@ -44,6 +58,7 @@ class Run:
     attacker_ips: frozenset[str]
     target_hosts: frozenset[str]   # lower case, so "DC01" and "dc01" match
     status: str
+    stages: tuple[Stage, ...] = ()
 
 
 def _time(value) -> datetime:
@@ -56,6 +71,16 @@ def _texts(value, name: str) -> list[str]:
     if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
         raise ValueError(f"{name} must be a list of non-empty strings")
     return [item.strip() for item in value]
+
+
+def _stage(data, start: datetime, end: datetime) -> Stage:
+    if not isinstance(data, dict) or set(data) != set(STAGE_KEYS):
+        raise ValueError(f"a stage must be an object with exactly {STAGE_KEYS}")
+    name, technique = _texts([data["name"], data["technique"]], "stage name and technique")
+    stage = Stage(name=name, technique=technique, start=_time(data["start_utc"]), end=_time(data["end_utc"]))
+    if not start <= stage.start < stage.end <= end:
+        raise ValueError(f"stage {name!r} must start before it ends and lie inside the run")
+    return stage
 
 
 def parse_run(data: dict) -> Run:
@@ -87,15 +112,23 @@ def parse_run(data: dict) -> Run:
         raise ValueError("a benign run must have empty attacker_ips and target_hosts")
 
     return Run(run_id=data["run_id"], kind=data["kind"], scenario=data["scenario"], variant=data["variant"],
-               start=start, end=end, attacker_ips=attackers, target_hosts=targets, status=data["status"])
+               start=start, end=end, attacker_ips=attackers, target_hosts=targets, status=data["status"],
+               stages=tuple(_stage(item, start, end) for item in data.get("stages", [])))
+
+
+def read_jsonl(path: Path) -> Iterator[tuple[int, str]]:
+    """(line number, text) for every non-empty line of a .jsonl or .jsonl.gz file."""
+    opener = gzip.open if Path(path).suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8-sig") as handle:
+        for number, line in enumerate(handle, start=1):
+            if line.strip():
+                yield number, line
 
 
 def load_runs(path: Path) -> list[Run]:
     """Return the completed runs, oldest first. Every line is checked, aborted runs too."""
     runs: list[Run] = []
-    for number, line in enumerate(Path(path).read_text(encoding="utf-8-sig").splitlines(), start=1):
-        if not line.strip():
-            continue
+    for number, line in read_jsonl(path):
         try:
             runs.append(parse_run(json.loads(line)))
         except ValueError as error:
