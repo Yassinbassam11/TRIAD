@@ -10,6 +10,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - New package `services/ml/` (owner Ganna). `ml/runs.py` checks `data/datasets/runs.jsonl` and returns completed runs; `ml/windows.py` makes 60 s windows per source IP or host; `ml/labels.py` labels them by attacker IP or target host and drops windows that are near a run, outside every run or over two runs.
 - Tested with synthetic rows only. No features, split or real dataset yet.
 - After Hamza's review: `web_proxy` events are grouped by target host (the proxy sees only the Docker gateway address), and silence-monitor events (source `other`) make no window.
+
 ### 2026-12-17 — feature — Optimizer: safeguard model, loader and risk reduction (G-07, PR 1)
 
 - `grc/optimizer/`: `Safeguard` (cost in whole EGP, likelihood after), a loader that checks a safeguards file and reports every problem at once, and the reduction of one safeguard = score before - score after, using the analyst's method on the same scenario. No solver yet (next PR) and no `safeguards.yaml` yet: it waits for Ahmed's data; the tests use a synthetic fixture. Note: `octave_allegro` ignores likelihood, so every reduction is 0 with it.
