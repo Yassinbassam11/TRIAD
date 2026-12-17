@@ -20,7 +20,7 @@ embedding (`<ref> <title>` plus text). Egypt PDPL clauses also get a separate Ar
 are never joined in one vector. Rows go through a local embedding model (Ollama, called only through
 `triad_common.llm`, D-005) and are saved in a numpy index. The mapping engine calls
 `retrieve(question, k, standards)`, which returns the best clauses with cosine score, reference, text type and source
-URL. A clause scores as its best row. If a clause file changes, the index is stale and `retrieve()` refuses to run
+URL. If a clause file changes, the index is stale and `retrieve()` refuses to run
 instead of answering from old data.
 
 **Licence-safe knowledge base (D-015).** The base holds 335 clauses: GDPR 121, Egypt PDPL 116, NIST SP 800-53 30,
@@ -77,11 +77,11 @@ Source: `docs/evidence/grc/kb_retrieval_comparison.md` and `kb_retrieval_heldout
 
 ## 3. Demo narration (about 40 seconds)
 
-"This is the standards knowledge base: 335 clauses from GDPR, the Egypt data protection law, NIST, ISO and PCI. For ISO and PCI we keep only the ID, the title and our own short summary, so no licensed text is stored.
+"This is the standards knowledge base: 335 clauses from GDPR, the Egypt law, NIST, ISO and PCI. For ISO and PCI we keep only IDs, titles and our own summaries, so no licensed text is stored.
 
-I ask: how long do we have to tell the regulator about a data leak? The system compares the question with every clause and returns the best matches, each with a score and a source link. The top result is the GDPR notification article.
+I ask: how long do we have to tell the regulator about a data leak? The system returns the best clauses, each with a score and a source link. The top result is the GDPR notification article.
 
-Arabic works too, but the right article is not always first, so we read the top ten. Uploading an unseen regulation and mapping it to controls is done by the mapping engine, Ahmed's A-03 and A-04, on top of this retrieval."
+Arabic works too, but the right article is not always first, so we read the top ten. Uploading an unseen regulation and mapping it to controls is done by Ahmed's mapping engine (A-03, A-04) on top of this retrieval."
 
 (Before recording, check that the top result for the leak question is really GDPR Art. 33(1) on the demo machine. In the
 14-question set this question, Q01, was at rank 1 with qwen3. Do not say it in the video if the live run differs.)
