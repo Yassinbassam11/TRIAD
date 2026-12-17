@@ -6,6 +6,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ## [Unreleased]
 
 ### 2026-12-15 — feature — GRC trace graph of an exercise run (BONUS-3D, A-10)
+### 2026-12-17 — contract — Trace is console only (BONUS-3D, A-10, review on #104)
+
+- `GET /api/v1/trace/{exercise_run_id}`: only the GRC console key (`GRC_API_KEY`) may read it; the Red and Blue keys get 403 (added to `openapi.json` and `CONTRACTS.md`). The trace holds Red's findings and Blue's detections, so either team reading it during a running exercise would see the other side's ground truth (Omar, Blue). Access after a run is closed would be a later minor change.
+
+### 2026-12-15 — contract — Trace graph schema for GET /api/v1/trace/{exercise_run_id} (BONUS-3D, A-10)
 
 - `GET /api/v1/trace/{exercise_run_id}` (`grc/trace.py`; Red, Blue or console key): asset -> finding -> detection -> incident -> containment -> risk update -> CISO decision, built only from stored events, the A-06 risk history and A-08 sign-offs. Each node keeps its producer's provenance (verified PoC, deterministic rule, AI conclusion, human approval); only links with both ends present. Response follows `trace.schema.json` (contract-change PR).
 - Trace: an incident whose `containment_action` is `none` gets no containment node (nothing was done to contain it).
