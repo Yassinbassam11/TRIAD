@@ -46,8 +46,8 @@ documented step by step and was run once on 14 Dec ([LAB_SETUP.md](../lab/LAB_SE
 
 ### 1.2 The Blue pipeline
 
-`TODO(figure)`: the Blue part of [ARCHITECTURE.md](../ARCHITECTURE.md) §7, redrawn to show what is built. Note for
-the figure: raw logs go to **Postgres** `blue.raw_events`, not Redis as the early plan said.
+Figure: the Blue part of [ARCHITECTURE.md](../ARCHITECTURE.md) §7, which now shows what is built: raw logs go to
+**Postgres** `blue.raw_events`, not Redis as the early plan said (D-009 superseded by D-022).
 
 1. **Collect** (H-05, ✅): Fluent Bit everywhere. Agents on DC01 and LNX-APP01; one aggregator container receives
    syslog from the firewalls (5514 OPNsense + Suricata, 5515 FortiGate, 5516 Cisco ASA 🟡 #102); a forwarder ships
