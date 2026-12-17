@@ -66,6 +66,8 @@ def build_trace(run_id: str, events: list[dict], register: dict, scenarios: dict
                  details={"rule_id": explanation.get("rule_id")})
             links.append((det, iid, "raised", None))
             links += [(det, fid, "detected", None) for fid in i.get("related_finding_ids") or []]
+        if i["containment_action"] == "none":
+            continue                          # nothing was done to contain it, so there is no containment to show
         approval = i.get("approval") or {}
         decision = approval.get("decision")   # approved_by is also set on a rejection
         decided = decision in ("approved", "rejected") and approval.get("approved_by")

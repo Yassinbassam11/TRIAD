@@ -8,6 +8,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-15 — feature — GRC trace graph of an exercise run (BONUS-3D, A-10)
 
 - `GET /api/v1/trace/{exercise_run_id}` (`grc/trace.py`; Red, Blue or console key): asset -> finding -> detection -> incident -> containment -> risk update -> CISO decision, built only from stored events, the A-06 risk history and A-08 sign-offs. Each node keeps its producer's provenance (verified PoC, deterministic rule, AI conclusion, human approval); only links with both ends present. Response follows `trace.schema.json` (contract-change PR).
+- Trace: an incident whose `containment_action` is `none` gets no containment node (nothing was done to contain it).
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.

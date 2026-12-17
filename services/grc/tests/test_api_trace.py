@@ -174,3 +174,13 @@ def test_a_key_with_non_ascii_bytes_is_401_not_500(monkeypatch):
     client = TestClient(create_app(), raise_server_exceptions=False)
     response = client.get(f"/api/v1/trace/{RUN}", headers={"X-TRIAD-Key": "kéy".encode("latin-1")})
     assert response.status_code == 401, response.text
+
+
+def test_no_containment_node_when_nothing_was_done(client):
+    """Yassin's nit on #105: containment_action none is not a containment."""
+    client.post("/api/v1/findings", json=FINDING, headers=RED)
+    client.post("/api/v1/incidents", json=blue("open", containment_action="none"), headers=BLUE)
+    graph = trace(client)
+    assert "containment" not in kinds(graph) and len(kinds(graph)["incident"]) == 1
+    ids = {n["id"] for n in graph["nodes"]}
+    assert all(link["from"] in ids and link["to"] in ids for link in graph["links"])      # no dangling link
