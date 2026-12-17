@@ -71,7 +71,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
 | O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | 🟦 In Progress |
-| G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | 🟨 In Review |
+| G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ✅ Completed |
 
 ### ⚠️ Teammates waiting for my work
 
@@ -79,7 +79,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 
 ### What I am waiting for (dependencies owned by others)
 
-- T-03 needs **G-12** (Ganna, Not Started)
+- T-03 needs **G-12** (Ganna, In Progress)
 - Y-14 needs **O-10** (Omar, Not Started)
 - Y-14 needs **A-11** (Ahmed, In Progress)
 

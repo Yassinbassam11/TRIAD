@@ -5,7 +5,7 @@
   owner: Ganna
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -259,7 +259,7 @@
   owner: Ganna
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -323,7 +323,7 @@
   owner: Ganna
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -425,7 +425,7 @@
   - Omar
   - Ahmed
   priority: P0
-  status: In Review
+  status: Completed
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -456,19 +456,21 @@
   acceptance:
   - Smoke-test log in docs/evidence/ shows all three calls pass and the 422 case.
   issue: ''
-  pr: ''
+  pr: '#83'
   evidence: >-
-    docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py.
+    PR #83 merged to main (merge commit 988bb6e). docs/evidence/int/2026-12-12_g13-gate2-smoke.md and tests/integration/test_gate2_smoke.py.
     4 of 4 pass in-process and on the real grc-api (memory store) in Docker: API-01 -> API-03 ->
     API-04, 422 for a schema-invalid and an unverified finding, and a SARIF 2.1.0 finding (fresh
     accept in-process; duplicate in Docker). mock-grc: unverified finding gets 202 (known gap).
     Red and Blue not running yet.
+    REMAINING (not done): the "+1 h" step, a clean clone starts with docker compose --profile all up
+    and every service is healthy (D-031). It depends on H-14.
 - id: G-14
   title: LLM metering, token budgets and fallback in the shared client (FinOps)
   owner: Ganna
   support: []
   priority: P1
-  status: Not Started
+  status: In Progress
   phase: W3 Core engines 2
   milestone: M4
   week: W3
@@ -505,7 +507,7 @@
   owner: Ganna
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W1 Foundations
   milestone: M2
   week: W1
@@ -531,5 +533,5 @@
   acceptance:
   - Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#80'
+  evidence: 'PR #80 merged to main (merge commit 47da026). In docs/srs/SRS.md section 5 my nine rows (M06-02, M06-05, M08-01, M09-02, M11-02, E02-01, E05-01, E06-01, E07-01) have no *Draft* left; DEP-02 and OQ-01 are answered.'
