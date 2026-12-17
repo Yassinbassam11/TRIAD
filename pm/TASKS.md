@@ -48,7 +48,7 @@ Rules:
 | [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | H-07 | — | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-ho |
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | ⬜ Not Started | W2-W3 | M3 | 2 h | H-02 | — | — |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
-| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
+| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | 🟦 In Progress | W3 | M3 | 5 h | Y-02 | — | — |
 | [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ✅ Completed | W1 | M1 | 2 h | — | — | PR #14 merged 2026-12-06 (approved by Yassin). Incident sche |
 | [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | — | — | PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC |
@@ -622,7 +622,7 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INTEGRATION |
 | Estimated effort | 5 h |

@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Purple runner, standalone mode (G-12, part 1)
+
+- `scripts/purple_run.py` (`make e2e`): one run ID through the real GRC code (fresh in-memory store, fake keys) with stand-in Red and Blue events from the contract examples; JSON and Markdown evidence.
+- G-12 stays open: stand-in steps are marked STAND-IN and the alert step MISSING. Integrated mode is not implemented.
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
