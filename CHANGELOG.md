@@ -10,6 +10,89 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - New package `services/ml/` (owner Ganna). `ml/runs.py` checks `data/datasets/runs.jsonl` and returns completed runs; `ml/windows.py` makes 60 s windows per source IP or host; `ml/labels.py` labels them by attacker IP or target host and drops windows that are near a run, outside every run or over two runs.
 - Tested with synthetic rows only. No features, split or real dataset yet.
 - After Hamza's review: `web_proxy` events are grouped by target host (the proxy sees only the Docker gateway address), and silence-monitor events (source `other`) make no window.
+### 2026-12-17 — feature — Optimizer: safeguard model, loader and risk reduction (G-07, PR 1)
+
+- `grc/optimizer/`: `Safeguard` (cost in whole EGP, likelihood after), a loader that checks a safeguards file and reports every problem at once, and the reduction of one safeguard = score before - score after, using the analyst's method on the same scenario. No solver yet (next PR) and no `safeguards.yaml` yet: it waits for Ahmed's data; the tests use a synthetic fixture. Note: `octave_allegro` ignores likelihood, so every reduction is 0 with it.
+
+### 2026-12-17 — docs — G-09 fault injection report
+
+- `docs/evidence/int/G-09_fault_injection_report.md`: pass/fail per case from a real run (13 passed). 4 PASS, 2 differ from the docs (TESTING F3, F4), 3 not tested yet. G-09 stays In Progress.
+
+### 2026-12-17 — feature — Fault test: GRC stopped (G-09, part 2a)
+
+- `tests/integration/test_faults_grc_down.py`: Red's sender against an unreachable GRC that comes back.
+- Finding: after 3 tries the finding is not sent again (no outbox, D-022), and Red has no cached asset profile. `docs/TESTING.md` F4 still says otherwise.
+
+### 2026-12-17 — fix — Secret scan false positive on PR #132 (G-09)
+
+- Reworded the docstring of `tests/integration/test_faults.py` and added `.gitleaksignore` for the one finding in the earlier commit. No secret was involved.
+
+### 2026-12-17 — feature — Fault tests inside a Purple run (G-09, part 1)
+
+- `tests/integration/test_faults.py`: duplicate, malformed and late events injected into the standalone run.
+- Finding: an incident that arrives before its finding gives the same final risk values, but the risk history never names the incident, and there is no pending correlation (`docs/TESTING.md` F3). The test records this actual behaviour.
+
+### 2026-12-17 — feature — Purple runner, standalone mode (G-12, part 1)
+
+- `scripts/purple_run.py` (`make e2e`): one run ID through the real GRC code (fresh in-memory store, fake keys) with stand-in Red and Blue events from the contract examples; JSON and Markdown evidence.
+- G-12 stays open: stand-in steps are marked STAND-IN and the alert step MISSING. Integrated mode is not implemented.
+
+### 2026-12-16 — feature — LLM usage report and first measured numbers (G-14, part 3)
+
+- `python -m triad_common.llm_report`: calls, tokens, latency p50/p95/total and estimated equivalent API cost per run, module and role; per-finding/alert/document figures only from counts the caller gives. `--log` takes several files (identical files count once); a missing file is an error.
+- `triad_common/llm_prices.json`: one hosted reference price (Gemini 3.5 Flash-Lite, official page, read 2026-12-16). Real cost of our local models is 0.
+- `docs/evidence/llm/`: GRC obligation extraction measured on a GDPR excerpt. Red and Blue are not measured yet.
+
+### 2026-12-16 — feature — LLM token budgets and timeout fallback (G-14, part 2)
+
+- Token budget per `run_id` and role (`LLM_BUDGET_*`, unlimited by default), checked before each attempt; `BudgetExceeded` (an `LLMError`) is raised and recorded.
+- On timeout: one retry, then the role's fallback model (`LLM_FALLBACK_*`, `llama3.2:3b` for triage only), then `LLMTimeoutError`. Before, a timeout was tried 3 times.
+- Calls to local model hosts no longer go through `HTTP_PROXY`/`HTTPS_PROXY` (D-005).
+
+### 2026-12-16 — feature — LLM call metering and local-host check (G-14, part 1)
+
+- `triad_common/llm_usage.py` + `llm.py`: one record per LLM attempt (module, role, model, run_id, unit, latency, outcome, token counts; `estimated` when the server sends none), never prompt, answer or error text. Callers label work with `llm_context(run_id, unit)`; file path in `LLM_USAGE_LOG`.
+- With `LLM_PROVIDER=ollama`, a base URL that is not local is now refused (D-005). **If your `.env` uses `host.docker.internal`, add `LLM_ALLOWED_HOSTS=host.docker.internal`.**
+- Budgets, fallback, prices and reports are not in this part.
+- After Hamza's review: `.env.example` uses `LLM_USAGE_LOG=/var/log/triad/llm_usage.jsonl`; if the file cannot be written, records go to stderr as JSON lines with one warning. `::1` counts as local. The volume and image folders come with H-14.
+
+### 2026-12-17 — feature — blue-soar containment service for the approval gate (H-07, D-031)
+
+- `services/blue/blue/soar/api.py`, compose service `blue-soar` (profiles `blue`/`all`, no host port): `POST /soar/v1/actions`, rollback, status. Same guard, runner and `blue.soar_actions` log as the CLI; a device changes only with `execute: true` and `SOAR_ALLOW_EXECUTE=true`; GRC protected assets are added to the guard, and without GRC's list no device is changed; key `SOAR_API_KEY` (generated by `make_env.py`); the expiry loop runs inside the service. API for Omar: `docs/blue/SOAR_API.md`.
+- The SSH adapter can read a `known_hosts` file (`LINUX_SSH_KNOWN_HOSTS`); blue-soar mounts `SOAR_SECRETS_DIR` read-only at `/run/soar` for the SSH key, known_hosts and the lab CA (`lab/soar/README.md`).
+
+### 2026-12-16 — infra — Platform llm service and compose completeness (H-14, D-031)
+
+- `llm` service (Ollama, profiles `llm`/`all`, platform network only, separate from the targets' own `ollama`): models in `OLLAMA_MODELS_DIR` or the `llm-models` volume, healthcheck, host port `LLM_HOST_PORT` (11435), optional GPU with `docker-compose.gpu.yml`. `LLM_BASE_URL` now defaults to `http://llm:11434/v1`.
+- `scripts/lab/llm_models.py`: pulls the models named in `.env` into the llm service (or a native Ollama with `--native`).
+- LAB_SETUP section 9: what runs in EVE-NG and every compose service by SRS layer, with the placeholders still owed. README: clean-clone steps. CI job `compose`: `docker compose --profile all config -q`, also with the GPU file.
+
+### 2026-12-16 — feature — Sysmon DNS queries and an events export for the ML dataset (H-06, for Ganna's G-03)
+
+- Sysmon event 22 (DNS on DC01) now fills `dns_query`, in the same form as the OPNsense Unbound parser.
+- `scripts/lab/export_events.py`: `blue.events` for a UTC time range as JSON lines, ordered, optional `--source` filter; reads Postgres through the compose container. Events stored before a parser change keep their old fields.
+
+### 2026-12-17 — fix — Treatment plan and rationale limited to 2000 characters (A-08, review on #86)
+
+- A treatment `plan` or sign-off `rationale` over 2000 characters is refused with 422 and nothing is written to the audit log (2 MB was accepted before).
+
+### 2026-12-17 — docs — G-13 and G-15 marked Completed
+
+- G-13 (Gate 2 smoke test, PR #83) and G-15 (SRS rows, PR #80) are merged. G-13 keeps one open item: the clean-clone `docker compose --profile all up` check (D-031, needs H-14).
+
+### 2026-12-17 — docs — SRS E08-01: no "no lost records" without an outbox (G-09, D-022)
+
+- `docs/srs/SRS.md` row E08-01 only: Red's sender tries 3 times with the same `event_id`, then gives up (`finding_send_failed`, `ok=False`); nothing resends after GRC returns, so the finding is lost. Blue keeps cached profiles and marks them stale. "Differs from the draft" notes the changed promise.
+
+### 2026-12-17 — docs — Architecture matches what is built: no Redis, no outbox (D-009 superseded by D-022)
+
+- `docs/DECISIONS.md`: D-009 marked Superseded by D-022 (PLAN.md section 9). Nothing new is decided; the table now matches the accepted plan.
+- `docs/ARCHITECTURE.md`: Blue pipeline figure and tech table show Postgres `blue.raw_events` -> `blue.events` instead of Redis Streams; integration reliability shows retry with back-off and the same `event_id` instead of an outbox; compose profiles and the platform host list without Redis. `services/blue/README.md` and the H-10 report note updated.
+
+### 2026-12-16 — fix — Console keeps the first user pick after a server start (H-11)
+
+- `console/pages/` is renamed to `console/views/`. With a `pages/` folder, Streamlit ran the first script after a start in its old multipage mode and the first "Signed in as" pick was ignored. New pages go in `console/views/`.
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
