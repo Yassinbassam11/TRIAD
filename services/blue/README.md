@@ -7,7 +7,7 @@ Owners: Omar (detection, triage, gate, incidents) · Hamza (collection, normaliz
 ```
 services/blue/
 ├── blue/
-│   ├── ingest/           BLU-01  /ingest/raw -> Redis blue.raw
+│   ├── ingest/           BLU-01  /ingest/raw -> Postgres blue.raw_events (H-05; no Redis, D-022)
 │   ├── normalize/        BLU-02  parsers/{windows,auditd,suricata,opnsense,fortigate,asa,nginx}.py, enrich.py
 │   ├── detect/
 │   │   ├── rules/        BLU-04  engine.py + rules/*.yml (Sigma-style subset)
