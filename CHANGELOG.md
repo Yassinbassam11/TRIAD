@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — docs — RAG section draft for the CNC 419 report (G-11, part 1)
+
+- `docs/reports/419/G-11_rag_section.md`: report text, results table, demo narration and defense Q&A for the knowledge base and retrieval. Numbers come from `docs/evidence/grc/`. G-11 stays In Progress (the 411 ML part and the video are not done).
+
 ### 2026-12-16 — feature — GRC standards knowledge base and retrieval (G-06)
 
 - `data/standards/nist_800_30.yaml`: 15 tasks and 12 concepts from NIST SP 800-30 Rev. 1.
