@@ -71,7 +71,6 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 - **H-03** → blocks O-02 (Omar)
 - **H-06** → blocks O-03 (Omar), G-03 (Ganna)
-- **H-14** → blocks G-13 (Ganna)
 - **H-07** → blocks O-07 (Omar)
 
 ### What I am waiting for (dependencies owned by others)
