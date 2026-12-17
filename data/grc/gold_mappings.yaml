@@ -1,7 +1,7 @@
 # G-08 gold set for the mapping quality check (SRS M09-02). SYNTHETIC. Labels are written BY HAND by Ganna.
 #
-# Nobody and nothing pre-fills the label fields (expected_type, expected_no_mapping, rationale, labelled_by), so the
-# set can measure Ahmed's mapping engine (A-04) without circularity. Only the pairs and conflict set-up are prepared.
+# The labels were written by Ganna by hand (reviewed; first draft by Claude) and are kept apart from Ahmed's mapping
+# engine (A-04), so the set can measure it without circularity.
 # requirement_ref = clause_id in data/standards/*.yaml; control_id = control_id in data/horusmart/controls.yaml.
 # No clause text is copied here (D-015). To read a pair:   python -m grc.gold show GM-01
 #
@@ -18,180 +18,180 @@ pairs:
   - id: GM-01
     requirement_ref: GDPR-Art17(1)
     control_id: CTL-DAT-01
-    expected_type: null
-    expected_no_mapping: null
-    conflict_with: EG-PDPL-Art3(p1)
-    rationale: ""
-    labelled_by: ""
+    expected_type: overlapping
+    expected_no_mapping: false
+    conflict_with: null
+    rationale: "The control covers the core of Art. 17(1): deletion on customer request and at the end of retention. It does not mention the grounds (a)-(f) or \"without undue delay\"."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-02
     requirement_ref: EG-PDPL-Art14(p1)
     control_id: CTL-DAT-02
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: partial
+    expected_no_mapping: false
     conflict_with: GDPR-Art44
-    rationale: ""
-    labelled_by: ""
-    notes: ""
+    rationale: "The control stops personal data going to outside AI services, one channel only; PDPL Art. 14 covers any transfer or storage abroad and needs a licence from the Centre."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
+    notes: "conflict = tension between two regimes, not a strict contradiction: PDPL needs a licence from the Centre, GDPR needs Chapter V conditions (adequacy, SCCs); satisfying one does not satisfy the other; a human must decide the procedure."
   - id: GM-03
     requirement_ref: NIST-AC-6
     control_id: CTL-ACC-03
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: equivalent
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "The control states the same least-privilege principle (only the rights needed) and adds object-level checks."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-04
     requirement_ref: PCI-Req8
     control_id: CTL-ACC-01
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: partial
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "The control gives MFA to administrators only; Req. 8 also needs unique IDs and strong authentication for all access to the card data environment."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-05
     requirement_ref: ISO27001-A.8.13
     control_id: CTL-BCK-01
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: equivalent
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "Both require backups under a policy and tested restores."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-06
     requirement_ref: GDPR-Art33(1)
     control_id: CTL-INC-02
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: equivalent
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "Both require notifying the regulator of a breach within the legal deadline; the control is wider (it also covers affected people, GDPR Art. 34)."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-07
     requirement_ref: NIST-SC-8
     control_id: CTL-CRY-01
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: overlapping
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "The control (TLS 1.2+) covers customer and admin traffic; SC-8 covers all transmitted information, including internal traffic."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-08
     requirement_ref: PCI-Req3
     control_id: CTL-CRY-02
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: partial
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "The control covers only unreadable stored card numbers; Req. 3 also asks to minimise stored card data and not to store sensitive authentication data."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-09
     requirement_ref: ISO27001-A.8.15
     control_id: CTL-LOG-01
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: overlapping
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "The control records events centrally and keeps logs unalterable for 12 months; it does not mention reviewing the logs."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-10
     requirement_ref: NIST-RA-3
     control_id: CTL-GOV-02
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: partial
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "The control scores risks per critical asset with CISO sign-off; RA-3 also asks to identify threats and vulnerabilities, privacy impact on individuals, documentation, dissemination, review and update."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-11
     requirement_ref: PCI-Req10
     control_id: CTL-LOG-02
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: partial
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "The control covers monitoring and raising incidents; Req. 10 also asks to log all access and protect the logs (CTL-LOG-01)."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-12
     requirement_ref: GDPR-Art28(1)
     control_id: CTL-SUP-01
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: overlapping
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "Contracts with security duties, service levels and audit rights support \"sufficient guarantees\", but Art. 28(1) is about choosing processors (due diligence), the control is about contract clauses."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-13
     requirement_ref: EG-PDPL-Art7(p1)
     control_id: CTL-INC-02
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: overlapping
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "The control is the same duty (report the breach to the regulator within the legal deadline) but does not list the six required contents of the report or the national-security rule."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-14
     requirement_ref: ISO42001-6.1.2
     control_id: CTL-GOV-02
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: framework-specific
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
-    notes: ""
+    rationale: "Clause 6.1.2 asks for a risk assessment of AI risks to the organisation, people and society; there is no general control for it (CTL-GOV-02 is a general asset risk assessment)."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
+    notes: "considered \"partial\" (the process could be extended to AI systems); chose framework-specific."
   - id: GM-15
     requirement_ref: NIST30-T2-3
     control_id: CTL-VUL-01
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: partial
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "Monthly scanning finds technical vulnerabilities; Task 2-3 also covers predisposing conditions (non-technical), and patching is not identification."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-16
     requirement_ref: GDPR-Art30(1)
     control_id: CTL-DAT-03
-    expected_type: null
-    expected_no_mapping: null
+    expected_type: overlapping
+    expected_no_mapping: false
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "The control is the same record (DPO list of processes, purpose, data types, retention) but misses controller/DPO details, categories of data subjects, recipients, third-country transfers and the security measures description."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-17
     requirement_ref: EG-PDPL-Art17
     control_id: CTL-NET-02
     expected_type: null
-    expected_no_mapping: null
+    expected_no_mapping: true
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "Direct-marketing consent rules have nothing to do with a web application firewall."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-18
     requirement_ref: PCI-Req9
     control_id: CTL-HR-01
     expected_type: null
-    expected_no_mapping: null
+    expected_no_mapping: true
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "Req. 9 is about physical access to card data; security awareness training does not control who can enter or touch devices."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-19
     requirement_ref: ISO42001-9.2
     control_id: CTL-CRY-01
     expected_type: null
-    expected_no_mapping: null
+    expected_no_mapping: true
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "Internal audit of an AI management system is unrelated to encryption in transit."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""
   - id: GM-20
     requirement_ref: NIST-MP-6
     control_id: CTL-DEV-03
     expected_type: null
-    expected_no_mapping: null
+    expected_no_mapping: true
     conflict_with: null
-    rationale: ""
-    labelled_by: ""
+    rationale: "Media sanitisation before disposal is unrelated to production change management."
+    labelled_by: "Ganna (reviewed; first draft by Claude)"
     notes: ""

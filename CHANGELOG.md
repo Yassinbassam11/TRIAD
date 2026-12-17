@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Gold set labels written (G-08 part 1b)
+
+- `data/grc/gold_mappings.yaml`: all 20 pairs labelled by hand by Ganna (type or no mapping, rationale, labelled_by "reviewed; first draft by Claude"). GM-01 conflict candidate removed; GM-02 is the one conflict pair (GDPR Art. 44 vs PDPL Art. 14).
+- Counts: equivalent 3, overlapping 6, partial 6, framework-specific 1, no mapping 4. Part 2 (scorer for the A-04 engine) is not done.
 ### 2026-12-17 — feature — Gold set skeleton for the mapping quality check (G-08 part 1)
 
 - `data/grc/gold_mappings.yaml`: 20 requirement -> control pairs (GM-01..GM-20) with empty label fields; the labels are written by hand by Ganna.

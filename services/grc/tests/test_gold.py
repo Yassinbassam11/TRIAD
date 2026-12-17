@@ -127,6 +127,6 @@ def test_cli_with_files(tmp_path, capsys, monkeypatch):
 
 
 @pytest.mark.unit
-def test_real_gold_file_is_valid_and_unlabelled_by_the_tool():
+def test_real_gold_file_is_valid():
     found, _ = gold.check_pairs(gold.load_pairs(), gold.load_clauses(), gold.load_controls())
     assert found == []
