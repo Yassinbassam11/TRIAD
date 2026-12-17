@@ -22,6 +22,7 @@ TREATMENTS = ("mitigate", "transfer", "avoid", "accept")
 PENDING = "PENDING_CISO_APPROVAL"
 MIN_RATIONALE = 10
 MIN_ACCEPT_RATIONALE = 30
+MAX_TEXT = 2000                  # plan and rationale: a few paragraphs, not a document (they go into the audit log)
 SIGNER_ROLE = "ciso"
 
 
@@ -74,6 +75,8 @@ def propose(current: Treatment, treatment: str, plan: str, user: str, role: str,
         raise TreatmentError(f"treatment must be one of {list(TREATMENTS)}, got {treatment!r}")
     if len(plan.strip()) < MIN_RATIONALE:
         raise TreatmentError(f"plan must say what will be done (at least {MIN_RATIONALE} characters)")
+    if len(plan) > MAX_TEXT:
+        raise TreatmentError(f"plan is too long (at most {MAX_TEXT} characters)")
     audit.record(actor=user, role=role, action="risk.treatment_propose", target=current.risk_id,
                  reason=plan.strip(), details={"treatment": treatment}, source="grc/treatment")
     return Treatment(current.risk_id, "treatment_proposed", treatment, plan.strip(), PENDING, user, utc_now())
@@ -89,6 +92,8 @@ def sign(current: Treatment, approve: bool, rationale: str, user: str, role: str
     needed = MIN_ACCEPT_RATIONALE if approve and current.treatment == "accept" else MIN_RATIONALE
     if len(rationale.strip()) < needed:
         raise TreatmentError(f"a signed rationale of at least {needed} characters is required")
+    if len(rationale) > MAX_TEXT:
+        raise TreatmentError(f"rationale is too long (at most {MAX_TEXT} characters)")
     decision = "APPROVED" if approve else "REJECTED"
     audit.record(actor=user, role=role, action=f"risk.treatment_{decision.lower()}", target=current.risk_id,
                  reason=rationale.strip(), details={"treatment": current.treatment}, source="grc/treatment")
