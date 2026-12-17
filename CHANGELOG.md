@@ -8,6 +8,21 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-15 — contract — Trace graph schema for GET /api/v1/trace/{exercise_run_id} (BONUS-3D, A-10)
 
 - New `contracts/schemas/trace.schema.json` (1.0.0) and the path in `openapi.json` (1.0.0 -> 1.1.0) for the endpoint CONTRACTS.md already lists: nodes (asset, finding, detection, incident, containment, risk, risk_update, decision, aar), each with `provenance` and `source_system`, and links with a fixed `relation` list. One valid and three invalid examples. Additive only: no existing field changes. Needs Red, Blue and GRC owner approval (`contract-change`).
+### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
+
+- `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
+
+### 2026-12-16 — fix — CISO page: second CISO, safe IDs, plain text (A-10, review on #92)
+
+- `console/roles.py`: second synthetic CISO `r.owner`. With one CISO nothing could be signed, because nobody signs their own proposal.
+- Typed IDs are checked before they become part of a URL path (letters, digits, `.`, `_`, `-`), so `../` cannot reach another GRC endpoint with the console key.
+- Text written by users or other services (plans, AAR suggestions, file names, GRC errors) is escaped: no Markdown links or images.
+- Follow-up (Yassin): escaping still let bare web and email addresses become links, so that text is now shown inside an inline code span, where nothing is formatted or linked.
+
+### 2026-12-14 — feature — CISO / Risk Owner workspace in the console (A-10)
+
+- `console/pages/ciso.py` replaces the H-11 placeholder: tabs for assets and BIA, risk register, sign-off queue, after-action review, regulations and optimizer. Reads GRC over HTTP (`console/grc_client.py`); a tab whose endpoint is in an unmerged GRC PR says what it waits for. Proposals and sign-offs write the console audit entry first and call GRC only if that worked.
+- GRC `GET /internal/v1/bia?budget=low|medium|high` (`grc/api/bia.py`, console key only): the A-07 BIA rule checks, recommended resumption site and SLA audit findings per asset.
 
 ### 2026-12-12 — feature — GRC reads DOCX regulations (A-03)
 

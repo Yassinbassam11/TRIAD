@@ -29,6 +29,9 @@ docker compose --profile grc up -d
 | 6:10–6:45 | **Trace** tab, run `EXR-20261215-001` | The whole run on one screen; each step says who concluded it: Red's proof is *verified*, a model's guess would say *AI conclusion (not checked)*, the containment and sign-off are *human decisions* | 🟡 #104, #105, #92 |
 | 6:45–7:00 | Summary | The AI proposes, deterministic code and the CISO decide | — |
 
+In the lab users pick their own identity, so this only demonstrates separation of duties.
+Say this at the sign-off step.
+
 Not in the live demo yet, add when built: regulation upload + mapping report with a flagged conflict (419-V1, V2),
 optimizer (419-V5), breach-notification countdown, Policy-to-Proof view for CTL-ACC-03 (A-12 step 3; the logic is in #107).
 
