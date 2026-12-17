@@ -11,7 +11,8 @@ docs/evidence/blue/ with every result, and a second file with sample raw lines p
 - Automatic steps measure by themselves (ping, TCP, counts in Postgres, SOAR exit status, times).
 - Steps that only a person can see (Kali's ping stops, a logon fails) ask a y/n question. The answer is written down as
   the operator's answer, never as a measurement.
-- SOAR runs `python -m blue.soar` inside the blue-api container, the same CLI as the H-07 lab steps. Only the real run
+- SOAR runs `python -m blue.soar` inside the blue-soar container (#127), the same CLI as the H-07 lab steps; it has the
+  SSH key, known_hosts and lab CA at /run/soar (lab/soar/README.md), which blue-api does not. Only the real run
   passes --execute; --rehearse never changes a device.
 - Postgres is read with psql inside the postgres container, so no password is typed or printed.
 """
@@ -37,7 +38,7 @@ from preflight import read_env_file, setting  # noqa: E402  (scripts/ is not a p
 
 EVIDENCE = ROOT / "docs" / "evidence" / "blue"
 COMPOSE = ["docker", "compose"]
-SOAR = [*COMPOSE, "exec", "-T", "blue-api", "python", "-m", "blue.soar"]
+SOAR = [*COMPOSE, "exec", "-T", "blue-soar", "python", "-m", "blue.soar"]
 # Rehearsal only: placeholder values so every adapter is built and the dry-run plan and guard run. They are not
 # credentials, and nothing is contacted: a dry run never calls a device (blue.soar.runner).
 REHEARSAL_ADAPTERS = ["OPNSENSE_API_KEY", "OPNSENSE_API_SECRET", "FORTIGATE_API_TOKEN", "WINRM_USERNAME",
@@ -230,7 +231,7 @@ def syslog_line(text: str) -> str:
 
 
 def soar(run: Run, *args: str, execute: bool = False) -> tuple[int, str, tuple[str, str, str] | None, float]:
-    """Run the H-07 CLI in the blue-api container. Returns (exit, output, parsed last line, seconds)."""
+    """Run the H-07 CLI in the blue-soar container. Returns (exit, output, parsed last line, seconds)."""
     command = [*SOAR, *args, "--by", "acceptance-run", "--reason", "H-07 lab acceptance"]
     if run.rehearse:
         placeholders = [part for name in REHEARSAL_ADAPTERS for part in ("-e", f"{name}=rehearsal-placeholder")]

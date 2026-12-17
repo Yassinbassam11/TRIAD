@@ -7,11 +7,13 @@ fills the `TODO(result)` items of `docs/blue/REPORT_411_HAMZA.md` (sections 2.2,
 
 **Hamza (services host):**
 
-1. Stack up: `docker compose --profile blue --profile grc up -d --build --wait`.
+1. Stack up: `docker compose --profile blue --profile grc up -d --build --wait` (this starts `blue-soar` too; the
+   SOAR steps run the CLI inside it, because only blue-soar has the lab files at `/run/soar`).
 2. Rehearse: `python scripts/lab/acceptance.py --rehearse` must end with `0 FAIL`.
-3. Generate the SSH key pair for `triad-soar` on this laptop (`ssh-keygen -t ed25519`); give Omar only the
-   **public** key. The private key path goes into `LINUX_SSH_KEY_PATH`. A step whose adapter is missing in `.env` is
-   reported as SKIP, not FAIL.
+3. SOAR files in `lab/soar/secrets/` (git ignores it; `lab/soar/README.md`): the `triad-soar` SSH key pair (give
+   Omar only the **public** key), `known_hosts` for LNX-APP01 (`ssh-keyscan`, at the meeting), and `lab-ca.pem`. In
+   `.env`: `LINUX_SSH_KEY_PATH=/run/soar/triad-soar_ed25519`, `LINUX_SSH_KNOWN_HOSTS=/run/soar/known_hosts`,
+   `SOAR_CA_BUNDLE=/run/soar/lab-ca.pem`. A step whose adapter is missing in `.env` is reported as SKIP, not FAIL.
 4. Cable and addresses as in `docs/lab/LAB_LINK.md` sections 3 and 4.
 5. L7 and L9 need the silence monitor (#110) and the `SILENCE_*` lines in `.env` (see `.env.example`).
 
