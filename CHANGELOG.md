@@ -9,6 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - Sysmon event 22 (DNS on DC01) now fills `dns_query`, in the same form as the OPNsense Unbound parser.
 - `scripts/lab/export_events.py`: `blue.events` for a UTC time range as JSON lines, ordered, optional `--source` filter; reads Postgres through the compose container. Events stored before a parser change keep their old fields.
+
 ### 2026-12-17 — fix — Treatment plan and rationale limited to 2000 characters (A-08, review on #86)
 
 - A treatment `plan` or sign-off `rationale` over 2000 characters is refused with 422 and nothing is written to the audit log (2 MB was accepted before).
