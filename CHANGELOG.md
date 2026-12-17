@@ -10,6 +10,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `GET /api/v1/trace/{exercise_run_id}` now needs the GRC console key (`GRC_API_KEY`): Red and Blue keys get 403, a missing or wrong key 401. This matches the contract change in #104. D-029 corrected: it said Red and Blue may read the trace.
 
 ### 2026-12-15 — feature — GRC trace graph of an exercise run (BONUS-3D, A-10)
+### 2026-12-17 — docs — Note the trace's unused `aar`/`reviews` values (review on #104)
+
+- `contracts/schemas/trace.schema.json`: `aar` (node kind) and `reviews` (link relation) stay in the schema per Omar's second option on his review of #104 (keep them, document as unused), rather than dropping them. No producer builds either in 1.1.0. Schema behaviour is unchanged; description text only. Pushed on Yassin's (Red) call, still pending Omar's and Ahmed's confirmation that this is the resolution they want.
+
 ### 2026-12-17 — contract — Trace is console only (BONUS-3D, A-10, review on #104)
 
 - `GET /api/v1/trace/{exercise_run_id}`: only the GRC console key (`GRC_API_KEY`) may read it; the Red and Blue keys get 403 (added to `openapi.json` and `CONTRACTS.md`). The trace holds Red's findings and Blue's detections, so either team reading it during a running exercise would see the other side's ground truth (Omar, Blue). Access after a run is closed would be a later minor change.
@@ -18,6 +22,8 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `GET /api/v1/trace/{exercise_run_id}` (`grc/trace.py`; Red, Blue or console key): asset -> finding -> detection -> incident -> containment -> risk update -> CISO decision, built only from stored events, the A-06 risk history and A-08 sign-offs. Each node keeps its producer's provenance (verified PoC, deterministic rule, AI conclusion, human approval); only links with both ends present. Response follows `trace.schema.json` (contract-change PR).
 - Trace: an incident whose `containment_action` is `none` gets no containment node (nothing was done to contain it).
+- New `contracts/schemas/trace.schema.json` (1.0.0) and the path in `openapi.json` (1.0.0 -> 1.1.0) for the endpoint CONTRACTS.md already lists: nodes (asset, finding, detection, incident, containment, risk, risk_update, decision, aar), each with `provenance` and `source_system`, and links with a fixed `relation` list. One valid and three invalid examples. Additive only: no existing field changes. Needs Red, Blue and GRC owner approval (`contract-change`).
+
 ### 2026-12-17 — feature — Red sends X-Attack-Stage on its own lab traffic (SRS M01-03; Y-03, Y-09, Y-11)
 
 - New `services/red/red/attack_stage.py`: the `X-Attack-Stage` header and a fixed allowed set of stage names (`recon`, `exploit`, `verify`, `cleanup`, `chain-<n>`; a subset of what the Blue normalizer accepts). `validate_attack_stage` refuses anything else, so the value can never come from a target response or LLM text (no header injection).

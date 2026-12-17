@@ -36,7 +36,8 @@
         "id": {"type": "string", "minLength": 1, "description": "Unique in this graph, e.g. the finding_id, incident_id or risk_id"},
         "kind": {
           "type": "string",
-          "enum": ["asset", "finding", "detection", "incident", "containment", "risk", "risk_update", "decision", "aar"]
+          "enum": ["asset", "finding", "detection", "incident", "containment", "risk", "risk_update", "decision", "aar"],
+          "description": "`aar` is listed but not produced by anything in 1.1.0 (Omar's open point on PR #104; kept per his second option, pending his confirmation)"
         },
         "label": {"type": "string", "minLength": 1, "description": "Short text for people"},
         "provenance": {
@@ -65,7 +66,7 @@
         "relation": {
           "type": "string",
           "enum": ["targets", "detected", "raised", "contains", "on_asset", "changes", "caused_by", "decides", "reviews"],
-          "description": "finding or incident targets asset; detection detected finding; detection raised incident; containment contains incident; risk on_asset asset; risk_update changes risk; risk_update caused_by finding or incident; decision decides risk; aar reviews incident"
+          "description": "finding or incident targets asset; detection detected finding; detection raised incident; containment contains incident; risk on_asset asset; risk_update changes risk; risk_update caused_by finding or incident; decision decides risk; aar reviews incident. `reviews` is likewise not produced yet in 1.1.0 (same open point, pending Omar's confirmation)"
         },
         "source_event_id": {"type": "string"}
       }
