@@ -9,6 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `python -m ml.train` trains HistGradientBoosting and an Isolation Forest (benign windows only) on the train split; `ml/predict.py` returns both scores with their top features (TreeSHAP, or a named fallback without shap). Columns other than `FEATURE_COLUMNS` are refused; tests show run ID and stage do not change predictions.
 - `python -m ml.predict` writes `<split>_predictions.csv`: the label columns (`label_reason`, `stage`, `technique`, `variant`) next to the scores, never as features, for the G-05 reports.
+- Pinned the ML packages in `services/ml/requirements.txt` (adds numpy) and fixed the TreeSHAP path, now run by tests; CI must not skip the model or SHAP tests.
 - New `services/ml/requirements.txt`. Tested with synthetic rows only: no real model or numbers yet.
 
 ### 2026-12-17 — feature — ML dataset part 4: labels by stage, ambiguous windows dropped (G-03, SRS M06-02)

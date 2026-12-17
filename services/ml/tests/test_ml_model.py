@@ -25,6 +25,13 @@ def sklearn():
         pytest.importorskip("sklearn")
 
 
+@pytest.fixture
+def shap_library(sklearn):
+    """The same rule for shap: without it the detector falls back, so CI must not pass without testing TreeSHAP."""
+    if not os.getenv("CI"):
+        pytest.importorskip("shap")
+
+
 def matrix(extra: dict | None = None):
     """40 spray and 40 normal windows (a few mistyped passwords), built by the real feature code.
     `extra` is added to every event."""
@@ -97,10 +104,25 @@ def test_known_limit_isolation_forest_does_not_see_past_the_benign_maximum(tmp_p
     assert spray["anomaly_score"] == two_typos["anomaly_score"]   # the Isolation Forest does not
 
 
-def test_the_fallback_explanation_says_it_is_not_shap(tmp_path, sklearn):
+def test_tree_shap_explains_both_models(tmp_path, shap_library):
     model = trained(tmp_path)
-    assert model.method == (SHAP_METHOD if importlib.util.find_spec("shap") else FALLBACK_METHOD)
-    model.method = FALLBACK_METHOD
+    rows, _ = matrix()
+    result = model.predict(FEATURE_COLUMNS, rows)[1]
+    assert result["explanation"]["method"] == result["anomaly_explanation"]["method"] == SHAP_METHOD
+    score = model.supervised.decision_function
+    base = score(rows) - [sum(parts) for parts in model._contributions(model.supervised, score, rows, 1)]
+    assert base.max() - base.min() < 1e-6   # one base value for all rows: the contributions add up to the score
+    unusual = -model.anomaly.score_samples(rows)
+    parts = [sum(row) for row in model._contributions(model.anomaly, None, rows, -1)]
+    pairs = sorted(zip(unusual, parts, strict=True))
+    assert pairs[0][1] < pairs[-1][1]       # the most unusual row has the larger sum: the sign is right
+
+
+def test_the_fallback_explanation_says_it_is_not_shap(tmp_path, sklearn, monkeypatch):
+    model = trained(tmp_path)
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: None)   # as if shap were not installed
+    model = Detector(model.supervised, model.anomaly, model.metadata)
+    assert model.method == FALLBACK_METHOD
     result = model.predict(FEATURE_COLUMNS, matrix()[0][:2])[1]
     assert "not SHAP" in result["explanation"]["method"] and result["explanation"]["top_features"]
 

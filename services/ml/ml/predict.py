@@ -7,6 +7,8 @@ G-05 reports) and the scores next to them. The model only gets FEATURE_COLUMNS.
 
 Explanations are TreeSHAP values when shap is installed. Without it, a simpler fallback is used and named in the
 output: how much the score changes when one feature is set back to its usual benign value. It is not SHAP.
+TreeSHAP units: log-odds for the supervised model (they add up to its score); for the Isolation Forest, tree path
+length with the sign turned, so compare them with each other, not with anomaly_score.
 Only load model files that you trained yourself: joblib files can run code.
 """
 
@@ -42,9 +44,10 @@ class Detector:
     def _contributions(self, model, score, rows, sign: int) -> list[list[float]]:
         """One number per row and feature. Positive pushes towards "malicious" or "unusual"."""
         if self.method == SHAP_METHOD:
+            import numpy as np
             import shap
 
-            return (sign * shap.TreeExplainer(model).shap_values(rows)).tolist()
+            return (sign * shap.TreeExplainer(model).shap_values(np.asarray(rows, dtype=float))).tolist()
         base, full = self.metadata["benign_median"], score(rows)
         changes = [full - score([[*row[:i], base[i], *row[i + 1:]] for row in rows]) for i in range(len(base))]
         return [[float(change[number]) for change in changes] for number in range(len(rows))]

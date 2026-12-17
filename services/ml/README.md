@@ -24,4 +24,5 @@ Use the model (the columns must be `FEATURE_COLUMNS`, DEP-02):
 
 Each result has `score` (supervised), `anomaly_score` (Isolation Forest) and the top features behind both.
 Explanations use TreeSHAP when `shap` is installed; otherwise `method` says that a fallback was used.
+TreeSHAP units are log-odds (supervised) and tree path length (Isolation Forest), not `anomaly_score` units.
 Only load model files that you trained yourself: a joblib file can run code.
