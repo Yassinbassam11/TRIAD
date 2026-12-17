@@ -298,7 +298,7 @@
     - `/internal/v1/regulations`.
   - They accept only the console's key, `GRC_API_KEY`; Red and Blue keys are refused. Routes that read or record a CISO decision (risks, treatments, sign-off) also need `X-TRIAD-User` / `X-TRIAD-Role`; BIA and AAR are read-only and need the key alone.
   - The contract guard test (`test_api_openapi.py`) fails if any GRC route under `/api/v1/` is missing from the contract. `/internal/v1/` routes are outside it.
-  - **Anything another subsystem reads goes under `/api/v1/`**, through a `contract-change` PR. For example, the trace graph (#104): Red and Blue may read it, so it is in the contract.
+  - **Anything another subsystem reads goes under `/api/v1/`**, through a `contract-change` PR. The one exception is the trace graph (#104): it was already listed in `CONTRACTS.md` section 2 as `GET /api/v1/trace/{exercise_run_id}`, so it stays there, but only the console may read it. Red and Blue get 403, because it holds the other side's findings and detections during a running exercise (Omar, Blue, and Yassin, Red; 2026-12-17).
 - **Consequences:**
   - The console is the only client of `/internal/v1/`. A route moves to `/api/v1/` (through a `contract-change` PR) as soon as Red or Blue needs it.
   - Known limit: whoever holds `GRC_API_KEY` can claim any console role, because the role is a header. This is acceptable in the isolated lab, and written in the report's limitations.

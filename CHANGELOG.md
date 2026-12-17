@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — fix — Trace endpoint is console only (BONUS-3D, A-10, review on #104)
+
+- `GET /api/v1/trace/{exercise_run_id}` now needs the GRC console key (`GRC_API_KEY`): Red and Blue keys get 403, a missing or wrong key 401. This matches the contract change in #104. D-029 corrected: it said Red and Blue may read the trace.
+
 ### 2026-12-15 — feature — GRC trace graph of an exercise run (BONUS-3D, A-10)
 ### 2026-12-17 — contract — Trace is console only (BONUS-3D, A-10, review on #104)
 

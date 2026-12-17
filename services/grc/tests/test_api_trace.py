@@ -128,7 +128,16 @@ def test_unknown_run_and_keys(client):
     assert client.get("/api/v1/trace/EXR-20991231-999", headers=CONSOLE).status_code == 404
     assert client.get(f"/api/v1/trace/{RUN}").status_code == 401
     assert client.get(f"/api/v1/trace/{RUN}", headers={"X-TRIAD-Key": "wrong"}).status_code == 401
-    assert all(client.get(f"/api/v1/trace/{RUN}", headers=h).status_code == 200 for h in (RED, BLUE, CONSOLE))
+    assert client.get(f"/api/v1/trace/{RUN}", headers=CONSOLE).status_code == 200
+
+
+def test_red_and_blue_cannot_read_the_trace(client):
+    """Omar and Yassin on #104: the trace holds the other side's ground truth during a running exercise."""
+    client.post("/api/v1/findings", json=FINDING, headers=RED)
+    client.post("/api/v1/incidents", json=INCIDENT, headers=BLUE)
+    for headers in (RED, BLUE):
+        response = client.get(f"/api/v1/trace/{RUN}", headers=headers)
+        assert response.status_code == 403 and "nodes" not in response.text
 
 
 def test_containment_is_human_only_when_someone_approved_it(client):

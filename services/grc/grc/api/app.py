@@ -17,7 +17,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from grc.aar import load_slas, load_targets
-from grc.api.aar import aar_router
+from grc.api.aar import aar_router, require_console_key
 from grc.api.bia import bia_router
 from grc.api.regulations import default_llm, regulations_router
 from grc.api.risks import risks_router
@@ -37,7 +37,6 @@ log = logging.getLogger("grc.api")
 
 # Each caller has its own key (.env), so the log shows who sent each event (CONTRACTS.md section 2).
 CALLER_KEYS = {"red": "RED_API_KEY", "blue": "BLUE_API_KEY"}
-READER_KEYS = {**CALLER_KEYS, "console": "GRC_API_KEY"}  # who may read the trace graph
 
 
 def identify_caller(request: Request, x_triad_key: str | None = Header(default=None)) -> str:
@@ -53,16 +52,6 @@ def identify_caller(request: Request, x_triad_key: str | None = Header(default=N
         if x_triad_key and hmac.compare_digest(x_triad_key.encode(), key.encode()):
             return caller
     log.warning("refused %s %s: missing or wrong X-TRIAD-Key", request.method, request.url.path)
-    raise HTTPException(401, "missing or wrong X-TRIAD-Key")
-
-
-def require_reader(request: Request, x_triad_key: str | None = Header(default=None)) -> str:
-    """GET /api/v1/trace: Red, Blue and the console may read the shared trace of a run."""
-    keys = {caller: os.environ[name] for caller, name in READER_KEYS.items() if os.environ.get(name)}
-    for caller, key in keys.items():
-        if x_triad_key and hmac.compare_digest(x_triad_key.encode(), key.encode()):  # str needs ASCII
-            log.info("caller=%s %s %s", caller, request.method, request.url.path)
-            return caller
     raise HTTPException(401, "missing or wrong X-TRIAD-Key")
 
 
@@ -190,9 +179,10 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
         store.ping()
         return {"status": "ok", "assets": len(register["assets"]), "store": type(store).__name__}
 
-    @app.get("/api/v1/trace/{exercise_run_id}", dependencies=[Depends(require_reader)])
+    @app.get("/api/v1/trace/{exercise_run_id}", dependencies=[Depends(require_console_key)])  # D-029, #104
     def get_trace(exercise_run_id: str) -> dict:
-        """BONUS-3D: asset -> finding -> detection -> incident -> containment -> risk update -> decision."""
+        """BONUS-3D: asset -> finding -> detection -> incident -> containment -> risk update -> decision.
+        Console only: it holds Red's findings and Blue's detections, so Red and Blue get 403 (contract, #104)."""
         graph = build_trace(exercise_run_id, store.events(), register, scenarios, live.history, treatment_store.all())
         if graph is None:
             raise HTTPException(404, f"no finding or incident for {exercise_run_id}")
