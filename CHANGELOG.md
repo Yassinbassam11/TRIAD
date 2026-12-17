@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Optimizer: reasons per safeguard and budget sweep (G-07, PR 3)
+
+- `grc/optimizer/explain.py`: one fixed-template reason per safeguard, from numbers only (chosen with score before/after, reduction, cost and points per 100,000 EGP; not chosen because of zero reduction, same risk, over budget, or a better use of the budget). If no reason is true the plan is refused instead of explained.
+- `grc/optimizer/sweep.py`: the solver over a list of budgets (default: 0, then 10% steps of the cheapest way to treat every risk, up to the dearest), and the budgets where the chosen set changes.
+
 ### 2026-12-17 — feature — Optimizer: exact grouped-knapsack solver (G-07, PR 2)
 
 - `grc/optimizer/solver.py`: dynamic programme, at most one safeguard per risk; most reduction, then lower cost, then lower ids. Tests compare it with brute force on 600 random cases. `Plan.chosen` is now a tuple of safeguard ids.
