@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — docs — G-09 fault injection report
+
+- `docs/evidence/int/G-09_fault_injection_report.md`: pass/fail per case from a real run (13 passed). 4 PASS, 2 differ from the docs (TESTING F3, F4), 3 not tested yet. G-09 stays In Progress.
+
 ### 2026-12-17 — feature — Fault test: GRC stopped (G-09, part 2a)
 
 - `tests/integration/test_faults_grc_down.py`: Red's sender against an unreachable GRC that comes back.
