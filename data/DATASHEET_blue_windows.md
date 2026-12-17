@@ -75,6 +75,10 @@ that is not in `FEATURE_COLUMNS`. Run ID, entity and label are only in the label
 - Sysmon DNS events (ID 22) have no `dns_query` field yet: they are counted, but give no entropy or name length.
 - NTLM checks (event 4776) are counted as neither success nor failure.
 - Windows without events do not exist, so silence is not a row.
+- The Isolation Forest cannot use a feature that has the same value in every benign train window (for example no
+  setuid call at all): a change in only that feature does not raise its score.
+- It also scores a value far above the benign maximum the same as the maximum. Check this in the unseen-variant
+  test (G-05); do not assume that it flags large values.
 
 ## To fill after the real build
 | Item | Value |
