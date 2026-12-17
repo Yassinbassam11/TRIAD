@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Fault test: GRC stopped (G-09, part 2a)
+
+- `tests/integration/test_faults_grc_down.py`: Red's sender against an unreachable GRC that comes back.
+- Finding: after 3 tries the finding is not sent again (no outbox, D-022), and Red has no cached asset profile. `docs/TESTING.md` F4 still says otherwise.
+
 ### 2026-12-17 — fix — Secret scan false positive on PR #132 (G-09)
 
 - Reworded the docstring of `tests/integration/test_faults.py` and added `.gitleaksignore` for the one finding in the earlier commit. No secret was involved.
