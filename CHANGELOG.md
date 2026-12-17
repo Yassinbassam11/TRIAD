@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Red logs a dropped finding explicitly (Y-10; D-022)
+
+- `services/red/red/report/sender.py`: when a finding is given up on after the retry budget is spent (connection errors or repeated 503, the same cases as before), the sender now logs one `finding_dropped` line with `finding_id`, `run_id`, the last status or transport error, and the number of tries. No value or key from the reply body is logged. Retry behaviour is unchanged.
+- `docs/DECISIONS.md`: added the missing D-022 entry (final 5-week plan, strict roles, no outbox: plain REST + retry + duplicate check + dead-letter), copied faithfully from `docs/PLAN.md` section 9, status kept as "Proposed — approve at the kick-off".
+
 ### 2026-12-14 — feature — Web proxy logs reach Blue (H-05, H-06; SRS M01-03)
 
 - `proxy-forwarder` (Fluent Bit, profiles `targets`/`all`, `lab/collectors/proxy/fluent-bit.conf`): ships the Red targets proxy's `access.json` and ModSecurity `modsec.json` to blue-api `/ingest/raw` as `web_proxy.access` / `web_proxy.modsec`; read positions and unsent chunks survive restarts. `BLUE_INGEST_HOST` in `.env.example`. The unused `proxy-logs` mount on blue-api is removed.
