@@ -10,6 +10,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `llm` service (Ollama, profiles `llm`/`all`, platform network only, separate from the targets' own `ollama`): models in `OLLAMA_MODELS_DIR` or the `llm-models` volume, healthcheck, host port `LLM_HOST_PORT` (11435), optional GPU with `docker-compose.gpu.yml`. `LLM_BASE_URL` now defaults to `http://llm:11434/v1`.
 - `scripts/lab/llm_models.py`: pulls the models named in `.env` into the llm service (or a native Ollama with `--native`).
 - LAB_SETUP section 9: what runs in EVE-NG and every compose service by SRS layer, with the placeholders still owed. README: clean-clone steps. CI job `compose`: `docker compose --profile all config -q`, also with the GPU file.
+
 ### 2026-12-16 — feature — Sysmon DNS queries and an events export for the ML dataset (H-06, for Ganna's G-03)
 
 - Sysmon event 22 (DNS on DC01) now fills `dns_query`, in the same form as the OPNsense Unbound parser.
