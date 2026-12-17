@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse
 
 from grc.aar import load_slas, load_targets
 from grc.api.aar import aar_router
+from grc.api.bia import bia_router
 from grc.api.regulations import default_llm, regulations_router
 from grc.api.risks import risks_router
 from grc.api.treatments import treatments_router
@@ -164,7 +165,9 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     app.state.regulation_store = regulation_store
     app.include_router(regulations_router(regulation_store, llm_factory))  # A-03 regulation upload
     # A-08 after-action review. Targets and SLAs are read once at start: a bad targets file stops the service.
-    app.include_router(aar_router(store, register, load_targets(), load_slas()))
+    slas = load_slas()
+    app.include_router(aar_router(store, register, load_targets(), slas))
+    app.include_router(bia_router(register, slas))  # A-10 CISO console: BIA, sites, SLA audit
     app.state.auditor = auditor or MemoryAuditor()
     scenarios = load_scenarios(register=register)
     live = app.state.live = LiveRisk(scenarios)  # A-06: inherent / residual risk from Red and Blue events
