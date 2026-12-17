@@ -12,6 +12,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Default embedding model is `qwen3-embedding:0.6b` (1024 dimensions). This differs from D-006 (`nomic-embed-text`): a follow-up proposal is in `grc/kb/README.md`, Yassin must approve.
 - Question sets: 14 (used to choose the model; 12 in the top 5) and 6 held out (6 in the top 5, 3 at rank 1). Small sets, indicative only.
 - Limit: `retrieve()` does not work in the GRC container yet (the Dockerfile copies only `data/horusmart`).
+
 ### 2026-12-17 — feature — Optimizer: API endpoint and command line (G-07, PR 4)
 
 - `POST /internal/v1/optimizer` (console key, like the risk register): budget in EGP, optional method, `before` = `estimate` or `live` residual, optional `sweep`. Answers with the chosen set, totals, points per 100,000 EGP and a reason per safeguard. Bad budget or method gives 422; a missing or wrong safeguards file gives 503 with the reason (no made-up data). Outside the frozen contract (D-029), so no schema change.
