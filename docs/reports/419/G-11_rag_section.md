@@ -5,6 +5,12 @@ Draft by Ganna. Sources: `services/grc/grc/kb/README.md`, `docs/evidence/grc/kb_
 Course-report folder: none existed in the repo, so this file lives in `docs/reports/419/`.
 Only public text and our own evidence are used. No licensed standard text is copied.
 
+**Before the final PDF: when Yassin approves D-006** (this note is not part of the report text). Then:
+- Remove the "Proposed" wording about D-006 and the qwen3 default; state qwen3 as the decided model.
+- Update the `.env.example` limit: it no longer names nomic once `EMBEDDING_MODEL` is changed, so rewrite that bullet.
+- Re-check the "Honest limits" bullets and the defense answer 1 against the final D-006 text.
+`DECISIONS.md` and `.env.example` are not edited here.
+
 ---
 
 ## 1. Report text (for "Tools, models and frameworks" and "Engineering decisions, Pillar I")
@@ -31,8 +37,8 @@ tuning afterwards. qwen3 found all 6 in the top 5 and 3 of 6 at rank 1; nomic fo
 question moves a score by 0.07 (14 questions) or 0.17 (6 questions), so the numbers are indicative, not proof. The
 default is therefore qwen3 (1024 dimensions). It costs more memory (1.23 GB against 0.34 GB loaded).
 
-**Arabic.** On the held-out set no Arabic question had the right clause at rank 1; all three were within the top 5.
-So callers read `k=10`, not only the first hit.
+**Arabic.** In the held-out set no Arabic question was at rank 1 (ranks 2, 4, 2), and in the first set one English
+question was at rank 9. So callers read `k=10`, not only the first hit.
 
 **Use by the mapping engine.** Ahmed's task A-04 plans to take candidate controls from `retrieve()`, then the LLM
 types the relation and quotes evidence, and deterministic checks decide. Retrieval only proposes candidates.
@@ -73,9 +79,9 @@ Source: `docs/evidence/grc/kb_retrieval_comparison.md` and `kb_retrieval_heldout
 
 "This is the standards knowledge base: 335 clauses from GDPR, the Egypt data protection law, NIST, ISO and PCI. For ISO and PCI we keep only the ID, the title and our own short summary, so no licensed text is stored.
 
-I ask in plain words: how long do we have to tell the regulator about a data leak? The system compares the question with every clause and returns the best matches, each with a score and a source link. The top result is the GDPR notification article.
+I ask: how long do we have to tell the regulator about a data leak? The system compares the question with every clause and returns the best matches, each with a score and a source link. The top result is the GDPR notification article.
 
-Arabic questions work too, but the right article is not always first. So the mapping engine reads the top ten, and a person or a check confirms."
+Arabic works too, but the right article is not always first, so we read the top ten. Uploading an unseen regulation and mapping it to controls is done by the mapping engine, Ahmed's A-03 and A-04, on top of this retrieval."
 
 (Before recording, check that the top result for the leak question is really GDPR Art. 33(1) on the demo machine. In the
 14-question set this question, Q01, was at rank 1 with qwen3. Do not say it in the video if the live run differs.)
