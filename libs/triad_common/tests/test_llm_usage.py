@@ -63,7 +63,7 @@ def test_record_has_the_fields_and_measured_counts(tmp_path) -> None:
         ask(client)
     (record,) = records(client)
     assert set(record) == {"time", "kind", "module", "role", "model", "run_id", "unit", "attempt", "outcome",
-                           "latency_s", "prompt_tokens", "output_tokens", "estimated"}
+                           "latency_s", "prompt_tokens", "output_tokens", "estimated", "fallback"}
     assert (record["module"], record["role"], record["model"]) == ("grc", "grc", "test-model")
     assert (record["run_id"], record["unit"], record["outcome"]) == ("RUN-1", "document", "ok")
     assert (record["prompt_tokens"], record["output_tokens"], record["estimated"]) == (30, 6, False)

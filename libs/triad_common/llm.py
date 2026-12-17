@@ -2,17 +2,26 @@
 
 All Red, Blue and GRC LLM calls go through this module. It gives one OpenAI-compatible client with:
 - a provider switch: local Ollama by default, a hosted API only for public or synthetic text (D-005);
-- a timeout and a bounded number of retries;
+- a timeout and a bounded number of retries, then a fallback model for the role if one is set (E06-01);
+- an optional token budget per run and role (G-14);
 - structured JSON output, checked against a JSON schema before the caller sees it;
 - metering: every attempt is recorded with token counts and latency, never text (see llm_usage.py, G-14).
 
 Configuration comes only from environment variables (see .env.example):
 LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL_PLANNER, LLM_MODEL_TRIAGE, LLM_MODEL_GRC, EMBEDDING_MODEL,
 HOSTED_LLM_API_KEY, LLM_TIMEOUT_S, LLM_MAX_ATTEMPTS, LLM_MAX_TOKENS, LLM_REASONING_EFFORT, LLM_ALLOWED_HOSTS,
-LLM_USAGE_LOG.
+LLM_USAGE_LOG, LLM_BUDGET_PLANNER/TRIAGE/GRC, LLM_FALLBACK_PLANNER/TRIAGE/GRC.
+
+Budgets (tokens per run_id and role; empty = unlimited) apply only inside llm_context(run_id=...). They are checked
+BEFORE each attempt, so the attempt that crosses the line still runs: one call (or each of several parallel calls)
+can overshoot. Counts live in this process only. A call that timed out has unknown tokens and counts as 0.
+
+Timeouts: one retry, then one attempt with the role's fallback model, then LLMTimeoutError. The client only raises
+or falls back; what happens next (deterministic path, queue) is the caller's decision.
 
 With LLM_PROVIDER=ollama the base URL must point at localhost, 127.0.0.1, ::1, the compose service `llm`, or a host
 named in LLM_ALLOWED_HOSTS (comma separated). Anything else is refused, so lab data cannot leave by a typo (D-005).
+Calls to these local hosts also ignore HTTP_PROXY/HTTPS_PROXY.
 
 LLM_MAX_TOKENS (default 512) is a loop guard: a model stuck repeating text is cut early and the call is
 retried, instead of generating until the timeout.
@@ -54,9 +63,9 @@ from urllib.parse import urlsplit
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
-from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI, RateLimitError
+from openai import APIConnectionError, APIStatusError, APITimeoutError, DefaultHttpxClient, OpenAI, RateLimitError
 
-from triad_common.llm_usage import estimate_tokens, record_call
+from triad_common.llm_usage import estimate_tokens, record_call, run_tokens
 
 Provider = Literal["ollama", "hosted"]
 Role = Literal["planner", "triage", "grc"]
@@ -67,6 +76,7 @@ DataClass = Literal["lab", "synthetic", "public"]
 HOSTED_ALLOWED: frozenset[str] = frozenset({"synthetic", "public"})
 LOCAL_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1", "llm"})  # for LLM_PROVIDER=ollama
 _ROLE_ENV = {"planner": "LLM_MODEL_PLANNER", "triage": "LLM_MODEL_TRIAGE", "grc": "LLM_MODEL_GRC"}
+DEFAULT_FALLBACKS = {"triage": "llama3.2:3b"}  # none for planner (Red has its code order) and grc (it queues)
 _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
 _CODE_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 
@@ -92,6 +102,27 @@ class LLMOutputError(LLMError):
         self.attempts = attempts
 
 
+class LLMTimeoutError(LLMOutputError):
+    """The model did not answer in time, also after the retry and the fallback model (if one is set)."""
+
+
+class BudgetExceeded(LLMError):  # noqa: N818 - name fixed by the G-14 design
+    """The run has used up the token budget of this role. Nothing was sent."""
+
+
+def _budgets_from_env() -> dict[str, int]:
+    budgets = {}
+    for role in _ROLE_ENV:
+        name = f"LLM_BUDGET_{role.upper()}"
+        value = os.getenv(name, "").strip()
+        if not value:
+            continue
+        if not value.isdigit():
+            raise LLMConfigError(f"{name} must be a whole number of tokens or empty, got {value!r}")
+        budgets[role] = int(value)
+    return budgets
+
+
 @dataclass(frozen=True)
 class LLMSettings:
     provider: Provider = "ollama"
@@ -105,6 +136,8 @@ class LLMSettings:
     reasoning_effort: str | None = None  # "none" disables thinking; None = do not send the field
     allowed_hosts: tuple[str, ...] = ()  # extra local hosts for provider "ollama"
     usage_log: str = ""  # JSON-lines file for usage records; empty = logger only
+    budgets: dict[str, int] = field(default_factory=dict)  # role -> tokens per run; missing = unlimited
+    fallbacks: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_FALLBACKS))  # role -> model, "" = none
 
     @classmethod
     def from_env(cls) -> LLMSettings:
@@ -128,6 +161,11 @@ class LLMSettings:
                 h.strip().lower() for h in os.getenv("LLM_ALLOWED_HOSTS", "").split(",") if h.strip()
             ),
             usage_log=os.getenv("LLM_USAGE_LOG", "").strip(),
+            budgets=_budgets_from_env(),
+            fallbacks={
+                role: os.getenv(f"LLM_FALLBACK_{role.upper()}", DEFAULT_FALLBACKS.get(role, "")).strip()
+                for role in _ROLE_ENV
+            },
         )
 
 
@@ -167,8 +205,11 @@ class LLMClient:
     def __init__(self, settings: LLMSettings, client: OpenAI | None = None) -> None:
         self.settings = settings
         # max_retries=0: the SDK must not retry on its own; this class counts every attempt.
+        # A local model must be reached directly: trust_env=False ignores HTTP_PROXY/HTTPS_PROXY (D-005).
+        direct = client is None and settings.provider == "ollama"
         self._client = client or OpenAI(
-            base_url=settings.base_url, api_key=settings.api_key, timeout=settings.timeout_s, max_retries=0
+            base_url=settings.base_url, api_key=settings.api_key, timeout=settings.timeout_s, max_retries=0,
+            http_client=DefaultHttpxClient(trust_env=False) if direct else None,
         )
 
     @classmethod
@@ -196,6 +237,16 @@ class LLMClient:
             outcome=outcome, latency_s=time.perf_counter() - start, **counts,
         )
 
+    def _check_budget(self, role: Role | None, model: str, attempt: int, fallback: bool) -> None:
+        budget = self.settings.budgets.get(role or "")
+        if budget is None:
+            return
+        run = run_tokens(role or "")
+        if run is None or run[1] < budget:
+            return
+        self._meter("chat", role, model, attempt, time.perf_counter(), "budget_exceeded", fallback=fallback)
+        raise BudgetExceeded(f"run {run[0]}: role {role} has used {run[1]} of {budget} tokens")
+
     def _model_for(self, role: Role | None, model: str | None) -> str:
         name = model or (self.settings.models.get(role, "") if role else "")
         if not name:
@@ -220,7 +271,9 @@ class LLMClient:
         """Ask the model for JSON that matches `schema`; return it parsed and validated.
 
         On invalid output, the next attempt tells the model what was wrong. Raises LLMOutputError
-        when no attempt succeeds, LLMPolicyError when D-005 forbids the call.
+        when no attempt succeeds, LLMTimeoutError (a subclass) when the model does not answer in time,
+        BudgetExceeded when the run has no tokens left, LLMPolicyError when D-005 forbids the call.
+        The fallback model is used only when the model comes from `role`, not when `model` is passed.
         """
         self._check_policy(data_class)
         model_name = self._model_for(role, model)
@@ -237,7 +290,11 @@ class LLMClient:
         response_format = {"type": "json_schema", "json_schema": {"name": "output", "schema": schema, "strict": True}}
         raw = ""
         last_problem = ""
-        for attempt in range(1, attempts + 1):
+        fallback = "" if model or self.settings.provider != "ollama" else self.settings.fallbacks.get(role or "", "")
+        on_fallback, timed_out, timeouts, attempt = False, False, 0, 0
+        while attempt < attempts:
+            attempt += 1
+            self._check_budget(role, model_name, attempt, on_fallback)
             start = time.perf_counter()
             try:
                 resp = self._client.chat.completions.create(
@@ -250,12 +307,24 @@ class LLMClient:
                     **optional,
                 )
             except (APITimeoutError, APIConnectionError, RateLimitError) as exc:
-                self._meter("chat", role, model_name, attempt, start, _failure(exc))
+                self._meter("chat", role, model_name, attempt, start, _failure(exc), fallback=on_fallback)
                 last_problem = f"transport error: {type(exc).__name__}"
+                if not isinstance(exc, APITimeoutError):
+                    continue
+                timeouts += 1
+                if on_fallback:
+                    timed_out = True
+                elif timeouts == 2 or attempt == attempts:  # retried once, or no attempt left for a retry
+                    if not fallback:
+                        timed_out = True
+                        break
+                    model_name, on_fallback = fallback, True
+                    attempts = attempt + 1  # exactly one attempt with the fallback model
+                    messages = messages[:2]
                 continue
             except APIStatusError as exc:
-                self._meter("chat", role, model_name, attempt, start, _failure(exc))
-                if exc.status_code >= 500:
+                self._meter("chat", role, model_name, attempt, start, _failure(exc), fallback=on_fallback)
+                if exc.status_code >= 500 or on_fallback:  # a fallback that is not pulled ends as LLMTimeoutError
                     last_problem = f"server error {exc.status_code}"
                     continue
                 raise  # 4xx (bad model name, bad request) will not fix itself by retrying
@@ -265,6 +334,7 @@ class LLMClient:
             usage = getattr(resp, "usage", None)
             prompt_tokens, output_tokens = _count(usage, "prompt_tokens"), _count(usage, "completion_tokens")
             counts = {
+                "fallback": on_fallback,
                 "estimated": prompt_tokens is None or output_tokens is None,
                 "prompt_tokens": estimate_tokens(*(m["content"] for m in messages))
                 if prompt_tokens is None else prompt_tokens,
@@ -297,7 +367,8 @@ class LLMClient:
                 {"role": "assistant", "content": raw},
                 {"role": "user", "content": f"Your answer was rejected ({last_problem}). Reply again with JSON only."},
             ]
-        raise LLMOutputError(f"{model_name}: no valid output after {attempts} attempts ({last_problem})", raw, attempts)
+        error = LLMTimeoutError if on_fallback or timed_out else LLMOutputError
+        raise error(f"{model_name}: no valid output after {attempt} attempts ({last_problem})", raw, attempt)
 
     def embed(self, texts: list[str], *, data_class: DataClass = "lab", model: str | None = None) -> list[list[float]]:
         """Return one embedding vector per text (for GRC retrieval / pgvector)."""
