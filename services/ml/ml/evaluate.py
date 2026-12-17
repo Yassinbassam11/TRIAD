@@ -18,6 +18,8 @@ import argparse
 import csv
 from pathlib import Path
 
+from ml.drift import AUTO_ACTION_NOTE, BAND_HIGH, BAND_LOW, HIGH, blind_spot, bucket_table, count_buckets
+
 DEFAULT_THRESHOLD = 0.5
 SMALL = 20                        # fewer windows than this: small sample warning
 NOT_MEASURABLE = {"T1557.002": "ARP spoofing has no events, so no feature: not measurable by ML, not a miss"}
@@ -173,7 +175,8 @@ def figure(rows: list[dict], path: Path) -> bool:
 METRICS = ["windows", "runs", "tp", "fp", "tn", "fn", "precision", "recall", "f1", "accuracy"]
 
 
-def evaluate(rows: list[dict], out: Path, train_rows: list[dict] | None = None, budget: float = 0.01) -> Path:
+def evaluate(rows: list[dict], out: Path, train_rows: list[dict] | None = None, budget: float = 0.01,
+             limits: dict | None = None) -> Path:
     if not rows:
         raise ValueError("no prediction rows to evaluate")
     out.mkdir(parents=True, exist_ok=True)
@@ -236,6 +239,25 @@ def evaluate(rows: list[dict], out: Path, train_rows: list[dict] | None = None, 
                  "training), so this threshold is informational, not a final operating point.", ""]
     text += ["## Variant windows (separate, never in the headline)", ""]
     text += [table(variant_table, ["model", *METRICS], confusion_warning)] if variant else ["No variant windows."]
+    limits = limits or {}
+    shown = {"high": HIGH, "low": BAND_LOW, "top": BAND_HIGH, **limits}
+    columns = ["group", "bucket", "windows", "share", "group_windows", "runs"]
+    normal_buckets, variant_buckets = bucket_table(normal, **limits), bucket_table(variant, **limits)
+    write_csv(out / "buckets_normal.csv", normal_buckets)
+    write_csv(out / "buckets_variant.csv", variant_buckets)
+    attack_counts = count_buckets([r for r in variant if r["malicious"]], **limits)
+    text += ["", "## Decision buckets", "",
+             f"alert: score >= {shown['high']}, or score >= {DEFAULT_THRESHOLD} and the Isolation Forest agrees. "
+             f"analyst review: the models disagree, or the score is in [{shown['low']}, {shown['top']}]. "
+             "ignore: the rest. These limits are fixed defaults and must not be tuned on the test set. "
+             + AUTO_ACTION_NOTE, "",
+             "Normal test windows (false alarms = benign windows in `alert`; review is a workload, not an alert):", "",
+             table(normal_buckets, columns, lambda r: warning(r["group_windows"])), "",
+             "Variant windows:", "",
+             table(variant_buckets, columns, lambda r: warning(r["group_windows"])) if variant
+             else "No variant windows.",
+             "", blind_spot(attack_counts) if variant else "No variant windows: no blind-spot statement.", "",
+             "Feature drift of the variant windows: run `python -m ml.drift` (needs the feature files).", ""]
     (out / "report.md").write_text("\n".join(text) + "\n", encoding="utf-8")
     return out / "report.md"
 
@@ -246,9 +268,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--out", type=Path, default=Path("data/evaluation"))
     parser.add_argument("--train-predictions", type=Path)
     parser.add_argument("--budget", type=float, default=0.01, help="target false-alarm rate on train benign windows")
+    parser.add_argument("--high", type=float, default=HIGH, help="score that is an alert on its own")
+    parser.add_argument("--band-low", type=float, default=BAND_LOW, help="start of the uncertain band")
+    parser.add_argument("--band-high", type=float, default=BAND_HIGH, help="end of the uncertain band")
     args = parser.parse_args(argv)
+    limits = {"high": args.high, "low": args.band_low, "top": args.band_high}
     train = read_predictions(args.train_predictions) if args.train_predictions else None
-    print(evaluate(read_predictions(args.predictions), args.out, train, args.budget))
+    print(evaluate(read_predictions(args.predictions), args.out, train, args.budget, limits))
 
 
 if __name__ == "__main__":
