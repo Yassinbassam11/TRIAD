@@ -6,7 +6,7 @@ Course-report folder: none existed in the repo, so this file lives in `docs/repo
 Only public text and our own evidence are used. No licensed standard text is copied.
 
 **Before the final PDF: when Yassin approves D-006** (this note is not part of the report text). Then:
-- Remove the "Proposed" wording about D-006 and the qwen3 default; state qwen3 as the decided model.
+- Remove the "Proposed" wording about D-006 and the qwen3 proposal; state qwen3 as the decided model (and then change the code default in `grc/kb/store.py`).
 - Update the `.env.example` limit: it no longer names nomic once `EMBEDDING_MODEL` is changed, so rewrite that bullet.
 - Re-check the "Honest limits" bullets and the defense answer 1 against the final D-006 text.
 `DECISIONS.md` and `.env.example` are not edited here.
@@ -35,7 +35,7 @@ questions and nomic for 10 of 14. On English alone nomic was better (10/10 again
 and nomic 0/4. Because we used these 14 questions to choose, we then ran 6 new held-out questions once, with no
 tuning afterwards. qwen3 found all 6 in the top 5 and 3 of 6 at rank 1; nomic found 3 of 6. Both sets are small: one
 question moves a score by 0.07 (14 questions) or 0.17 (6 questions), so the numbers are indicative, not proof. The
-default is therefore qwen3 (1024 dimensions). It costs more memory (1.23 GB against 0.34 GB loaded).
+model we propose is therefore qwen3 (1024 dimensions). It costs more memory (1.23 GB against 0.34 GB loaded).
 
 **Arabic.** In the held-out set no Arabic question was at rank 1 (ranks 2, 4, 2), and in the first set one English
 question was at rank 9. So callers read `k=10`, not only the first hit.
@@ -50,7 +50,7 @@ types the relation and quotes evidence, and deterministic checks decide. Retriev
   Annex A controls are unverified, and summaries could not be checked against the body text.
 - The PDPL text comes from a law-firm copy, not checked against the Official Gazette.
 - No cross-encoder re-ranking yet, which differs from the wording of D-013.
-- The qwen3 default is a proposal: D-006 and `.env.example` still say nomic, and D-005, D-006, D-013 and D-015 are
+- qwen3 is a proposal: D-006 and `.env.example` still say nomic, the code default is still `nomic-embed-text` (qwen3 only through `EMBEDDING_MODEL`), and D-005, D-006, D-013 and D-015 are
   marked "Proposed" in `DECISIONS.md`.
 - Current gaps: with qwen3, Q04 (GDPR Art. 28(3)) was at rank 19 and Q05 (NIST AC-2) at rank 9.
 
