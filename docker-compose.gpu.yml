@@ -1,0 +1,13 @@
+# Optional GPU for the platform llm service (H-14, D-031). Needs an NVIDIA GPU and the NVIDIA container support of
+# Docker Desktop (WSL2) or the NVIDIA Container Toolkit (Linux). Without it, leave this file out: llm runs on the CPU.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile all up -d
+services:
+  llm:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

@@ -27,6 +27,7 @@ the planner.
 
 import logging
 
+from red import attack_stage
 from red.adapters.http import HttpTool
 from red.domains.web import vehicle_bola
 from red.domains.web.token_checks import check_exposed_management_endpoint, check_weak_jwt
@@ -82,16 +83,19 @@ def run_chain(http: HttpTool, *, base_url: str) -> ChainResult:
     base = base_url.rstrip("/")
     steps: list[ChainStep] = []
 
+    attack_stage.tag_tool(http, "chain-1")  # SRS M01-03: label each chain step's requests
     step1 = check_weak_jwt(http, base_url=base)
     steps.append(_step(1, "mobile_api", "forge an alg=none bearer token", step1, target=base))
     if step1 is None or step1.verdict is not Verdict.VERIFIED:
         return ChainResult(None, steps)
 
+    attack_stage.tag_tool(http, "chain-2")
     step2 = vehicle_bola.run(http, base_url=base)
     steps.append(_step(2, "business_logic", "read another account's vehicle location (BOLA)", step2, target=base))
     if step2 is None or step2.verdict is not Verdict.VERIFIED:
         return ChainResult(None, steps)
 
+    attack_stage.tag_tool(http, "chain-3")
     step3 = check_exposed_management_endpoint(http, base_url=base)
     steps.append(_step(3, "business_logic", "read the workshop management user list (admin-only)", step3, target=base))
     if step3 is None or step3.verdict is not Verdict.VERIFIED:

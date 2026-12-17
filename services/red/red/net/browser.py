@@ -100,9 +100,10 @@ async def scoped_browser_context(
     *,
     guard: ScopeGuard | None = None,
     inner: httpx.AsyncBaseTransport | None = None,
+    attack_stage: str | None = None,
 ) -> AsyncIterator[BrowserContext]:
     """The only way the Red agent opens a browser."""
-    transport = AsyncScopedTransport(run_id, guard, inner)
+    transport = AsyncScopedTransport(run_id, guard, inner, attack_stage)
 
     async def handle(route: Route, request: Request) -> None:
         await _handle(route, request, transport)
@@ -126,11 +127,12 @@ async def scoped_browser_context(
 
 @asynccontextmanager
 async def scoped_browser_session(
-    run_id: str, *, guard: ScopeGuard | None = None, inner: httpx.AsyncBaseTransport | None = None
+    run_id: str, *, guard: ScopeGuard | None = None, inner: httpx.AsyncBaseTransport | None = None,
+    attack_stage: str | None = None,
 ) -> AsyncIterator[BrowserContext]:
     """scoped_browser_context() for code outside red.net, which may not import Playwright."""
     async with (
         async_playwright() as playwright,
-        scoped_browser_context(playwright, run_id, guard=guard, inner=inner) as context,
+        scoped_browser_context(playwright, run_id, guard=guard, inner=inner, attack_stage=attack_stage) as context,
     ):
         yield context

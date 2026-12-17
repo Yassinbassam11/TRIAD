@@ -1,0 +1,323 @@
+# NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments (September 2012): 15 tasks and 12 key concepts.
+# Text is copied word for word from the official PDF (US Government work). Short titles of tasks are our own labels.
+# Page numbers in `ref` are the printed page numbers of the PDF.
+- clause_id: NIST30-T1-1
+  standard: NIST_SP_800_30_R1
+  ref: Task 1-1, p. 24
+  title: Purpose
+  title_status: unverified
+  text: Identify the purpose of the risk assessment in terms of the information that the assessment is intended to produce
+    and the decisions the assessment is intended to support.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T1-2
+  standard: NIST_SP_800_30_R1
+  ref: Task 1-2, p. 25
+  title: Scope
+  title_status: unverified
+  text: Identify the scope of the risk assessment in terms of organizational applicability, time frame supported, and architectural/technology
+    considerations.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T1-3
+  standard: NIST_SP_800_30_R1
+  ref: Task 1-3, p. 25
+  title: Assumptions and constraints
+  title_status: unverified
+  text: Identify the specific assumptions and constraints under which the risk assessment is conducted.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T1-4
+  standard: NIST_SP_800_30_R1
+  ref: Task 1-4, p. 27
+  title: Information sources
+  title_status: unverified
+  text: Identify the sources of descriptive, threat, vulnerability, and impact information to be used in the risk assessment.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T1-5
+  standard: NIST_SP_800_30_R1
+  ref: Task 1-5, p. 28
+  title: Risk model and approach
+  title_status: unverified
+  text: Identify the risk model and analytic approach to be used in the risk assessment.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T2-1
+  standard: NIST_SP_800_30_R1
+  ref: Task 2-1, p. 30
+  title: Threat sources
+  title_status: unverified
+  text: Identify and characterize threat sources of concern, including capability, intent, and targeting characteristics for
+    adversarial threats and range of effects for non-adversarial threats.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T2-2
+  standard: NIST_SP_800_30_R1
+  ref: Task 2-2, p. 31
+  title: Threat events
+  title_status: unverified
+  text: Identify potential threat events, relevance of the events, and the threat sources that could initiate the events.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T2-3
+  standard: NIST_SP_800_30_R1
+  ref: Task 2-3, p. 32
+  title: Vulnerabilities
+  title_status: unverified
+  text: Identify vulnerabilities and predisposing conditions that affect the likelihood that threat events of concern result
+    in adverse impacts.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T2-4
+  standard: NIST_SP_800_30_R1
+  ref: Task 2-4, p. 33
+  title: Likelihood
+  title_status: unverified
+  text: 'Determine the likelihood that threat events of concern result in adverse impacts, considering: (i) the characteristics
+    of the threat sources that could initiate the events; (ii) the vulnerabilities/predisposing conditions identified; and
+    (iii) the organizational susceptibility reflecting the safeguards/countermeasures planned or implemented to impede such
+    events.'
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T2-5
+  standard: NIST_SP_800_30_R1
+  ref: Task 2-5, p. 34
+  title: Impact
+  title_status: unverified
+  text: 'Determine the adverse impacts from threat events of concern considering: (i) the characteristics of the threat sources
+    that could initiate the events; (ii) the vulnerabilities/predisposing conditions identified; and (iii) the susceptibility
+    reflecting the safeguards/countermeasures planned or implemented to impede such events.'
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T2-6
+  standard: NIST_SP_800_30_R1
+  ref: Task 2-6, p. 35
+  title: Risk
+  title_status: unverified
+  text: 'Determine the risk to the organization from threat events of concern considering: (i) the impact that would result
+    from the events; and (ii) the likelihood of the events occurring.'
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T3-1
+  standard: NIST_SP_800_30_R1
+  ref: Task 3-1, p. 37
+  title: Communicate results
+  title_status: unverified
+  text: Communicate risk assessment results to organizational decision makers to support risk responses.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T3-2
+  standard: NIST_SP_800_30_R1
+  ref: Task 3-2, p. 37
+  title: Share information
+  title_status: unverified
+  text: Share risk-related information produced during the risk assessment with appropriate organizational personnel.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T4-1
+  standard: NIST_SP_800_30_R1
+  ref: Task 4-1, p. 38
+  title: Monitor risk factors
+  title_status: unverified
+  text: Conduct ongoing monitoring of the risk factors that contribute to changes in risk to organizational operations and
+    assets, individuals, other organizations, or the Nation.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-T4-2
+  standard: NIST_SP_800_30_R1
+  ref: Task 4-2, p. 39
+  title: Update assessment
+  title_status: unverified
+  text: Update existing risk assessment using the results from ongoing monitoring of risk factors.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. The short title
+    is our own label; the text is NIST''s.'
+- clause_id: NIST30-C-Threat
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-13
+  title: Threat
+  title_status: verified
+  text: Any circumstance or event with the potential to adversely impact organizational operations (including mission, functions,
+    image, or reputation), organizational assets, individuals, other organizations, or the Nation through an information system
+    via unauthorized access, destruction, disclosure, or modification of information, and/or denial of service.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. NIST quotes
+    this definition from CNSSI No. 4009.'
+- clause_id: NIST30-C-ThreatSource
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-13
+  title: Threat Source
+  title_status: verified
+  text: The intent and method targeted at the intentional exploitation of a vulnerability or a situation and method that may
+    accidentally exploit a vulnerability.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. NIST quotes
+    this definition from CNSSI No. 4009.'
+- clause_id: NIST30-C-ThreatEvent
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-13
+  title: Threat Event
+  title_status: verified
+  text: An event or situation that has the potential for causing undesirable consequences or impact.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn.'
+- clause_id: NIST30-C-ThreatScenario
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-13
+  title: Threat Scenario
+  title_status: verified
+  text: A set of discrete threat events, associated with a specific threat source or multiple threat sources, partially ordered
+    in time. Synonym for Threat Campaign.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn.'
+- clause_id: NIST30-C-Vulnerability
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-13
+  title: Vulnerability
+  title_status: verified
+  text: Weakness in an information system, system security procedures, internal controls, or implementation that could be
+    exploited by a threat source.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. NIST quotes
+    this definition from CNSSI No. 4009.'
+- clause_id: NIST30-C-Predisposing
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-8
+  title: Predisposing Condition
+  title_status: verified
+  text: A condition that exists within an organization, a mission/business process, enterprise architecture, or information
+    system including its environment of operation, which contributes to (i.e., increases or decreases) the likelihood that
+    one or more threat events, once initiated, will result in undesirable consequences or adverse impact to organizational
+    operations and assets, individuals, other organizations, or the Nation.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn.'
+- clause_id: NIST30-C-Likelihood
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-7
+  title: Likelihood of Occurrence
+  title_status: verified
+  text: A weighted factor based on a subjective analysis of the probability that a given threat is capable of exploiting a
+    given vulnerability or a set of vulnerabilities.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. NIST quotes
+    this definition from CNSSI No. 4009 (adapted).'
+- clause_id: NIST30-C-Impact
+  standard: NIST_SP_800_30_R1
+  ref: Sec. 2.3.1, p. 11
+  title: Impact
+  title_status: unverified
+  text: The level of impact from a threat event is the magnitude of harm that can be expected to result from the consequences
+    of unauthorized disclosure of information, unauthorized modification of information, unauthorized destruction of information,
+    or loss of information or information system availability.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. NIST has no
+    glossary entry named Impact (only Impact Level), so this is the Sec. 2.3.1 sentence and the short title is our own label.'
+- clause_id: NIST30-C-Risk
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-9
+  title: Risk
+  title_status: verified
+  text: 'A measure of the extent to which an entity is threatened by a potential circumstance or event, and typically a function
+    of: (i) the adverse impacts that would arise if the circumstance or event occurs; and (ii) the likelihood of occurrence.
+    See Information System-Related Security Risk.'
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. NIST quotes
+    this definition from CNSSI No. 4009.'
+- clause_id: NIST30-C-RiskFactor
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-9
+  title: Risk Factor
+  title_status: verified
+  text: A characteristic used in a risk model as an input to determining the level of risk in a risk assessment.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn.'
+- clause_id: NIST30-C-RiskModel
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-10
+  title: Risk Model
+  title_status: verified
+  text: A key component of a risk assessment methodology (in addition to assessment approach and analysis approach) that defines
+    key terms and assessable risk factors.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn.'
+- clause_id: NIST30-C-RiskAssessment
+  standard: NIST_SP_800_30_R1
+  ref: Glossary, p. B-9
+  title: Risk Assessment
+  title_status: verified
+  text: The process of identifying, estimating, and prioritizing risks to organizational operations (including mission, functions,
+    image, reputation), organizational assets, individuals, other organizations, and the Nation, resulting from the operation
+    of an information system. Part of risk management, incorporates threat and vulnerability analyses, and considers mitigations
+    provided by security controls planned or in place. Synonymous with risk analysis.
+  text_type: official
+  source_url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf
+  licence_note: 'NIST SP 800-30 Rev. 1 (September 2012). US Government work, not subject to copyright in the US (p. iii).
+    Official text, copied word for word. NIST CSRC page checked on 2026-12-12: listed as final, not withdrawn. NIST quotes
+    this definition from NIST SP 800-39.'

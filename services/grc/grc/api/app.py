@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse
 from grc.aar import load_slas, load_targets
 from grc.api.aar import aar_router, require_console_key
 from grc.api.bia import bia_router
+from grc.api.optimizer import optimizer_router
 from grc.api.regulations import default_llm, regulations_router
 from grc.api.risks import risks_router
 from grc.api.treatments import treatments_router
@@ -165,6 +166,7 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     app.state.treatment_store = treatment_store
     app.include_router(treatments_router(treatment_store, app.state.auditor))  # A-08 treatment + CISO sign-off
     app.include_router(risks_router(scenarios, treatment_store, live))  # A-10 / A-06 risk register for the console
+    app.include_router(optimizer_router(scenarios, live))  # G-07 budget optimizer (safeguards file: see its docstring)
 
     @app.exception_handler(StoreUnavailable)
     async def store_unavailable(request: Request, error: StoreUnavailable) -> JSONResponse:

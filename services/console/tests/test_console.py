@@ -8,6 +8,7 @@ import httpx
 import pytest
 from console.data import fetch_assets, finding_rows, llm_routing, load_findings
 from console.roles import PAGES, ROLES, USERS, can_open, pages_for, role_of
+from streamlit.runtime.pages_manager import PagesManager
 from streamlit.testing.v1 import AppTest
 
 pytestmark = pytest.mark.unit
@@ -94,3 +95,13 @@ def test_app_shows_only_the_users_workspace(monkeypatch, user, own, hidden):
     pages = next(m.value for m in app.markdown if m.value.startswith("Your pages:"))
     assert own in pages and hidden not in pages
     assert any("Audit log offline" in e.value for e in app.error)     # sign-in could not be recorded, and says so
+
+
+def test_the_first_user_pick_after_a_server_start_is_kept(monkeypatch):
+    """A folder called pages/ next to app.py makes a freshly started Streamlit run the first script in its old
+    multipage mode. Widgets then get other IDs than in later runs, so the first pick was thrown away."""
+    monkeypatch.delenv("CONSOLE_DATABASE_URL", raising=False)
+    monkeypatch.setattr(PagesManager, "uses_pages_directory", None)   # as in a server that has just started
+    app = AppTest.from_file(str(APP), default_timeout=30).run()
+    app.selectbox(key="user_picker").select("c.owner").run()
+    assert app.session_state["user"] == "c.owner"

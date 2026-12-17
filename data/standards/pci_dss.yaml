@@ -1,0 +1,111 @@
+# PCI DSS v4.0.1, the 12 principal requirements.
+# D-015: requirement ID, title and a TEAM-WRITTEN summary only. Never paste PCI text here.
+# Titles verified against PCI DSS v4.0.1 (June 2024, PCI SSC) by Ganna and Claude on 2026-12-06.
+- clause_id: PCI-Req1
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 1
+  title: Install and Maintain Network Security Controls
+  title_status: verified
+  text: Use firewalls or similar controls to limit traffic into and out of the card data environment, with documented rules.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req2
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 2
+  title: Apply Secure Configurations to All System Components
+  title_status: verified
+  text: Harden every system, change vendor default passwords and turn off services that are not needed.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req3
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 3
+  title: Protect Stored Account Data
+  title_status: verified
+  text: Keep as little card data as possible, never store sensitive authentication data after approval, and make stored card numbers unreadable.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req4
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 4
+  title: Protect Cardholder Data with Strong Cryptography During Transmission Over Open, Public Networks
+  title_status: verified
+  text: Encrypt card data with strong protocols whenever it travels over the internet or other public networks.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req5
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 5
+  title: Protect All Systems and Networks from Malicious Software
+  title_status: verified
+  text: Run anti-malware on systems at risk, keep it updated, and protect users against phishing.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req6
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 6
+  title: Develop and Maintain Secure Systems and Software
+  title_status: verified
+  text: Build software securely, patch known vulnerabilities quickly, and protect public web applications from attacks.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req7
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 7
+  title: Restrict Access to System Components and Cardholder Data by Business Need to Know
+  title_status: verified
+  text: Give each person only the access to card data and systems that their job needs, and review it.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req8
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 8
+  title: Identify Users and Authenticate Access to System Components
+  title_status: verified
+  text: Give every user a unique ID, use strong authentication and multi-factor sign-in for access to the card data environment.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req9
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 9
+  title: Restrict Physical Access to Cardholder Data
+  title_status: verified
+  text: Control who can physically enter places and touch devices or media that hold card data.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req10
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 10
+  title: Log and Monitor All Access to System Components and Cardholder Data
+  title_status: verified
+  text: Log all access to card data and systems, keep the logs safe, and review them to find suspicious activity.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req11
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 11
+  title: Test Security of Systems and Networks Regularly
+  title_status: verified
+  text: Scan for vulnerabilities, run penetration tests and detect intrusions or unexpected file changes on a schedule.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).
+- clause_id: PCI-Req12
+  standard: PCI_DSS_4_0_1
+  ref: Requirement 12
+  title: Support Information Security with Organizational Policies and Programs
+  title_status: verified
+  text: Keep a security policy, assess risk, train staff, manage service providers and be ready to respond to incidents.
+  text_type: summary
+  source_url: https://www.pcisecuritystandards.org/document_library/
+  licence_note: Licensed standard (PCI SSC). Only ID, title and our own summary are stored (D-015).

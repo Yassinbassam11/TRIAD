@@ -18,6 +18,215 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `GET /api/v1/trace/{exercise_run_id}` (`grc/trace.py`; Red, Blue or console key): asset -> finding -> detection -> incident -> containment -> risk update -> CISO decision, built only from stored events, the A-06 risk history and A-08 sign-offs. Each node keeps its producer's provenance (verified PoC, deterministic rule, AI conclusion, human approval); only links with both ends present. Response follows `trace.schema.json` (contract-change PR).
 - Trace: an incident whose `containment_action` is `none` gets no containment node (nothing was done to contain it).
+### 2026-12-17 — feature — Red sends X-Attack-Stage on its own lab traffic (SRS M01-03; Y-03, Y-09, Y-11)
+
+- New `services/red/red/attack_stage.py`: the `X-Attack-Stage` header and a fixed allowed set of stage names (`recon`, `exploit`, `verify`, `cleanup`, `chain-<n>`; a subset of what the Blue normalizer accepts). `validate_attack_stage` refuses anything else, so the value can never come from a target response or LLM text (no header injection).
+- `red/net/http.py`: the scoped transport (sync + async) places the header **after** the scope check, like `X-Exercise-Run-ID`, so it never goes to a host outside the allowlist; default is no header. `HttpTool`/`BrowserTool`/`ApiClient`/`ChatClient` take an optional `attack_stage`, and the stage is mutable per step (`set_attack_stage`).
+- Planner (Y-09) labels each step with its action's stage; the chain (Y-11) sets `chain-1/2/3` per step. The Reporter is unchanged, so findings to GRC/Blue carry no stage.
+- `docs/srs/SRS.md` M01-03 updated: X-Attack-Stage and its proxy-log field are now built (the field and Blue label came with H-05/H-06).
+
+### 2026-12-17 — fix — vehicle_bola seeds add_vehicle from the signup mail (Y-11)
+
+- `services/red/red/domains/web/vehicle_bola.py`: the chain's step 2 no longer sends the crAPI spec's hard-coded example VIN/pincode (rejected 403 by a live instance, since crAPI mails each account its own VIN/pincode). It now reads the account's own values back from its "Welcome to crAPI" mail via MailHog (`<base>/mailhog/api/v2/search`), through the same scoped `HttpTool`. `EXAMPLE_VIN`/`EXAMPLE_PINCODE` removed; `run()` gained `mailhog_base` (default `<base_url>/mailhog`). Oracle and scope guard unchanged.
+- Proven live: the 3-step chain `chain_leaked_token_bola_admin.run_chain()` now verifies end to end against the running crAPI, and `export_chain_to_grc.py` exported it (run_id `EXR-20261217-TW01`, 3 steps) to a throwaway GRC+Postgres — accepted, then duplicate on a re-run with no new row. Evidence updated in `docs/evidence/red/2026-12-11_y11-vehicle-bola-add-vehicle-403.md` and `..._y13-export-chain-to-grc.md`.
+
+### 2026-12-17 — feature — Red logs a dropped finding explicitly (Y-10; D-022)
+
+- `services/red/red/report/sender.py`: when a finding is given up on after the retry budget is spent (connection errors or repeated 503, the same cases as before), the sender now logs one `finding_dropped` line with `finding_id`, `run_id`, the last status or transport error, and the number of tries. No value or key from the reply body is logged. Retry behaviour is unchanged.
+- `docs/DECISIONS.md`: added the missing D-022 entry (final 5-week plan, strict roles, no outbox: plain REST + retry + duplicate check + dead-letter), copied faithfully from `docs/PLAN.md` section 9, status kept as "Proposed — approve at the kick-off".
+
+### 2026-12-14 — feature — Web proxy logs reach Blue (H-05, H-06; SRS M01-03)
+
+- `proxy-forwarder` (Fluent Bit, profiles `targets`/`all`, `lab/collectors/proxy/fluent-bit.conf`): ships the Red targets proxy's `access.json` and ModSecurity `modsec.json` to blue-api `/ingest/raw` as `web_proxy.access` / `web_proxy.modsec`; read positions and unsent chunks survive restarts. `BLUE_INGEST_HOST` in `.env.example`. The unused `proxy-logs` mount on blue-api is removed.
+- After Yassin's review: nginx `request_id` in every access line (repeated identical requests stay separate events); `deny` only when ModSecurity itself interrupted the request (`is_interrupted`), so an application's own 403 is never a WAF block; labels only from the two header fields, never from the URL; the forwarder's unsent buffer capped at 200 MB. Live check with the engine On.
+- `services/blue/blue/normalize/web.py`: access lines -> `http_request` events on the target behind the proxy port (so enrichment finds AST-SHOP-WEB etc.); ModSecurity transactions -> `waf_alert` / `deny` only past CRS's own anomaly threshold (949110), with rule ID, message and an ATT&CK hint. Run ID and attack stage only in `labels`. New optional fields `url`, `http_method`, `user_agent` (ECS names).
+- Normalizer: parsers may return `IGNORED` (recognised, not an event): counted as `ignored`, not dead-lettered.
+- `lab/proxy/nginx/triad.conf`: the access log also records `X-Attack-Stage` and the upstream address (M01-03 asks for both headers in the proxy log).
+
+### 2026-12-15 — feature — One-command lab acceptance run for the cable meeting (H-07, H-03, H-05, H-08)
+
+- `scripts/lab/acceptance.py`: runs LAB_LINK tests L1-L8, SOAR block -> person check -> rollback on OPNsense, FortiGate, AD and Linux (S1-S4), the DC01 guard (S5), Fluent Bit cost on DC01 (P1) and "every device's lines parse" (R1); writes one evidence file. `--rehearse` runs on the local stack only, SOAR dry-run, no prompts.
+- `docs/lab/ACCEPTANCE_RUN.md`: who does what before and during the meeting. 16 unit tests in `tests/infra/test_acceptance.py`.
+- Rehearsal evidence `docs/evidence/blue/2026-12-15_lab-acceptance-rehearsal_services-host.md`: 6 PASS, 0 FAIL, 4 DRY (SOAR planned only), 6 SKIP (lab-only steps). Fixed after Omar's review: S3 network logon on DC01, L4 sure filterlog line, rollback always runs, DRY status, setup list for the lab accounts.
+
+### 2026-12-17 — feature — Gold set labels written (G-08 part 1b)
+
+- `data/grc/gold_mappings.yaml`: all 20 pairs labelled by hand by Ganna (type or no mapping, rationale, labelled_by "reviewed; first draft by Claude"). GM-01 conflict candidate removed; GM-02 is the one conflict pair (GDPR Art. 44 vs PDPL Art. 14).
+- Counts: equivalent 3, overlapping 6, partial 6, framework-specific 1, no mapping 4. Part 2 (scorer for the A-04 engine) is not done.
+
+### 2026-12-17 — feature — Gold set skeleton for the mapping quality check (G-08 part 1)
+
+- `data/grc/gold_mappings.yaml`: 20 requirement -> control pairs (GM-01..GM-20) with empty label fields; the labels are written by hand by Ganna.
+- `grc.gold`: `show GM-01` prints both sides of a pair; `check` validates the file; `check --complete` fails until all 20 are labelled.
+- The 20 pairs include 2 set up as GDPR vs PDPL conflicts and 4 expected to have no mapping. Part 2 (measuring Ahmed's engine) is not done.
+
+### 2026-12-17 — docs — RAG section draft for the CNC 419 report (G-11, part 1)
+
+- `docs/reports/419/G-11_rag_section.md`: report text, results table, demo narration and defense Q&A for the knowledge base and retrieval. Numbers come from `docs/evidence/grc/`. G-11 stays In Progress (the 411 ML part and the video are not done).
+
+### 2026-12-16 — feature — GRC standards knowledge base and retrieval (G-06)
+
+- `data/standards/nist_800_30.yaml`: 15 tasks and 12 concepts from NIST SP 800-30 Rev. 1.
+- `grc/kb/`: local embedding index (numpy files in `data/index/`, not committed) and `retrieve()` over 335 clauses; GDPR clauses cleaned of leftover HTML and headings.
+- Default embedding model is `qwen3-embedding:0.6b` (1024 dimensions). This differs from D-006 (`nomic-embed-text`): a follow-up proposal is in `grc/kb/README.md`, Yassin must approve.
+- Question sets: 14 (used to choose the model; 12 in the top 5) and 6 held out (6 in the top 5, 3 at rank 1). Small sets, indicative only.
+- Limit: `retrieve()` does not work in the GRC container yet (the Dockerfile copies only `data/horusmart`).
+
+### 2026-12-17 — feature — Optimizer: API endpoint and command line (G-07, PR 4)
+
+- `POST /internal/v1/optimizer` (console key, like the risk register): budget in EGP, optional method, `before` = `estimate` or `live` residual, optional `sweep`. Answers with the chosen set, totals, points per 100,000 EGP and a reason per safeguard. Bad budget or method gives 422; a missing or wrong safeguards file gives 503 with the reason (no made-up data). Outside the frozen contract (D-029), so no schema change.
+- `python -m grc.optimizer --budget N [--sweep] [--json]`: the same report as text or JSON; exit code 2 on bad input. `grc/optimizer/report.py` builds the report for both.
+- The safeguards file is read from `GRC_SAFEGUARDS_PATH`, else `data/horusmart/safeguards.yaml` (not created yet: it waits for the GRC owner's data).
+
+### 2026-12-17 — feature — Optimizer: reasons per safeguard and budget sweep (G-07, PR 3)
+
+- `grc/optimizer/explain.py`: one fixed-template reason per safeguard, from numbers only (chosen with score before/after, reduction, cost and points per 100,000 EGP; not chosen because of zero reduction, same risk, over budget, or a better use of the budget). If no reason is true the plan is refused instead of explained.
+- `grc/optimizer/sweep.py`: the solver over a list of budgets (default: 0, then 10% steps of the cheapest way to treat every risk, up to the dearest), and the budgets where the chosen set changes.
+
+### 2026-12-17 — feature — Optimizer: exact grouped-knapsack solver (G-07, PR 2)
+
+- `grc/optimizer/solver.py`: dynamic programme, at most one safeguard per risk; most reduction, then lower cost, then lower ids. Tests compare it with brute force on 600 random cases. `Plan.chosen` is now a tuple of safeguard ids.
+- Decision D-033 (Proposed): dynamic programming instead of OR-Tools; SRS M11-02 notes the difference.
+
+### 2026-12-17 — feature — Unseen variant: decision buckets and drift (G-05, second part)
+
+- `ml.evaluate` puts each window in `alert`, `analyst review` or `ignore` (supervised score + Isolation Forest flag; fixed default limits, not tuned on test). Variant windows get their own bucket table and a blind-spot line; false alarms are counted on normal benign windows. Analyst review is never auto-actioned: Blue SOAR must not use it for containment.
+- New `python -m ml.drift`: PSI per feature of the variant windows against the train windows of the same class, with a top-features table, a small-sample warning and a summary (PSI > 0.25 is a rule of thumb).
+- Synthetic tests only; no real numbers yet. G-05 stays In Progress.
+
+### 2026-12-17 — chore — Pin matplotlib and test the figure (G-05)
+
+- `matplotlib==3.11.2` is pinned in `services/ml/requirements.txt` (direct import only). The figure uses the Agg backend, so CI needs no display, and a new test checks the PNG; it is skipped only off CI, like the model tests.
+
+### 2026-12-17 — fix — Evaluation figure and git-ignore (G-05)
+
+- `data/evaluation/` is git-ignored. The sweep figure now has titles, window and run counts, a small-sample note and the 0.5 default marked. The `--budget` threshold is documented as informational: train benign windows are optimistic for the supervised model.
+
+### 2026-12-17 — feature — Evaluation core, first part (G-05, SRS M06-05)
+
+- `python -m ml.evaluate` reads `<split>_predictions.csv` and writes a Markdown report and CSV tables: confusion matrix, precision, recall, F1 and accuracy (supervised at 0.5, Isolation Forest at its own rule), for all windows and for the leak-free subset (benign + `ip` rows), recall per technique and scenario, and a threshold sweep.
+- Variant windows are in their own section, never in the headline. ARP spoofing (T1557.002) is listed as not measurable by ML, not as a miss. Every table shows windows and runs; fewer than 20 windows gets a small sample warning.
+- The sweep is a curve; the operating point stays 0.5. The optional alert-budget threshold uses train predictions only. Figures need matplotlib (not installed here, so skipped).
+- Tested with synthetic predictions only: no real numbers yet. G-05 is In Progress.
+
+### 2026-12-17 — feature — ML detectors and explanations, first part (G-04, SRS M06-02, M06-03, DEP-02)
+
+- `python -m ml.train` trains HistGradientBoosting and an Isolation Forest (benign windows only) on the train split; `ml/predict.py` returns both scores with their top features (TreeSHAP, or a named fallback without shap). Columns other than `FEATURE_COLUMNS` are refused; tests show run ID and stage do not change predictions.
+- `python -m ml.predict` writes `<split>_predictions.csv`: the label columns (`label_reason`, `stage`, `technique`, `variant`) next to the scores, never as features, for the G-05 reports.
+- Pinned the ML packages in `services/ml/requirements.txt` (adds numpy) and fixed the TreeSHAP path, now run by tests; CI must not skip the model or SHAP tests.
+- New `services/ml/requirements.txt`. Tested with synthetic rows only: no real model or numbers yet.
+
+### 2026-12-17 — feature — ML dataset part 4: labels by stage, ambiguous windows dropped (G-03, SRS M06-02)
+
+- Agreed with Omar (O-02): a window of an attack run is malicious only if it overlaps a stage and has an attacker IP or a `mitre_hint` matching the stage technique or its parent. Other windows of the run are dropped and counted in `stats.json`.
+- `web_proxy` events are excluded from the dataset (no HTTP feature); `target_hosts` no longer changes a label.
+- Labels files have `label_reason` (`ip` or `hint`), counted per split in `stats.json`, so G-05 can report metrics without the hint-labelled windows.
+
+### 2026-12-17 — feature — ML dataset: several event files and an RC4 ticket feature (G-03, SRS M06-02)
+
+- After Omar's review: `build_dataset --events` takes several `.jsonl` / `.jsonl.gz` files; repeated `event_id`s count once.
+- New feature `kerberos_rc4_ticket_count` (service tickets with `mitre_hint` T1558.003); 20 fixed features now.
+- Datasheet: ARP spoofing is not an ML miss; web events are grouped by target host; `other` events are dropped.
+
+### 2026-12-17 — feature — ML dataset part 3: split, build and datasheet (G-03)
+
+- `python -m ml.build_dataset` writes train and test CSV files (features and labels apart) and `stats.json`; `ml/split.py` splits by run, per scenario, seed 42, variants always in test. `runs.jsonl` stages are now checked objects, and `.jsonl.gz` input is accepted.
+- `data/DATASHEET_blue_windows.md` is a template: no real data and no real numbers yet.
+
+### 2026-12-16 — feature — ML dataset part 2: features and DEP-02 guard (G-03, SRS M06-02)
+
+- `ml/features.py`: 19 fixed features per window (authentication, DNS, lateral movement, host activity). Feature code reads only a few copied fields, never labels, run ID, attack stage, raw log or source IP; `check_matrix` refuses any other column. Run ID, entity and label go in a separate table.
+- SRS M06-02: windows are labelled by attacker IP or target host. Tested with synthetic rows only.
+
+### 2026-12-16 — feature — ML dataset part 1: runs, windows, labels (G-03, SRS M06-02)
+
+- New package `services/ml/` (owner Ganna). `ml/runs.py` checks `data/datasets/runs.jsonl` and returns completed runs; `ml/windows.py` makes 60 s windows per source IP or host; `ml/labels.py` labels them by attacker IP or target host and drops windows that are near a run, outside every run or over two runs.
+- Tested with synthetic rows only. No features, split or real dataset yet.
+- After Hamza's review: `web_proxy` events are grouped by target host (the proxy sees only the Docker gateway address), and silence-monitor events (source `other`) make no window.
+
+### 2026-12-17 — feature — Optimizer: safeguard model, loader and risk reduction (G-07, PR 1)
+
+- `grc/optimizer/`: `Safeguard` (cost in whole EGP, likelihood after), a loader that checks a safeguards file and reports every problem at once, and the reduction of one safeguard = score before - score after, using the analyst's method on the same scenario. No solver yet (next PR) and no `safeguards.yaml` yet: it waits for Ahmed's data; the tests use a synthetic fixture. Note: `octave_allegro` ignores likelihood, so every reduction is 0 with it.
+
+### 2026-12-17 — docs — G-09 fault injection report
+
+- `docs/evidence/int/G-09_fault_injection_report.md`: pass/fail per case from a real run (13 passed). 4 PASS, 2 differ from the docs (TESTING F3, F4), 3 not tested yet. G-09 stays In Progress.
+
+### 2026-12-17 — feature — Fault test: GRC stopped (G-09, part 2a)
+
+- `tests/integration/test_faults_grc_down.py`: Red's sender against an unreachable GRC that comes back.
+- Finding: after 3 tries the finding is not sent again (no outbox, D-022), and Red has no cached asset profile. `docs/TESTING.md` F4 still says otherwise.
+
+### 2026-12-17 — fix — Secret scan false positive on PR #132 (G-09)
+
+- Reworded the docstring of `tests/integration/test_faults.py` and added `.gitleaksignore` for the one finding in the earlier commit. No secret was involved.
+
+### 2026-12-17 — feature — Fault tests inside a Purple run (G-09, part 1)
+
+- `tests/integration/test_faults.py`: duplicate, malformed and late events injected into the standalone run.
+- Finding: an incident that arrives before its finding gives the same final risk values, but the risk history never names the incident, and there is no pending correlation (`docs/TESTING.md` F3). The test records this actual behaviour.
+
+### 2026-12-17 — feature — Purple runner, standalone mode (G-12, part 1)
+
+- `scripts/purple_run.py` (`make e2e`): one run ID through the real GRC code (fresh in-memory store, fake keys) with stand-in Red and Blue events from the contract examples; JSON and Markdown evidence.
+- G-12 stays open: stand-in steps are marked STAND-IN and the alert step MISSING. Integrated mode is not implemented.
+
+### 2026-12-16 — feature — LLM usage report and first measured numbers (G-14, part 3)
+
+- `python -m triad_common.llm_report`: calls, tokens, latency p50/p95/total and estimated equivalent API cost per run, module and role; per-finding/alert/document figures only from counts the caller gives. `--log` takes several files (identical files count once); a missing file is an error.
+- `triad_common/llm_prices.json`: one hosted reference price (Gemini 3.5 Flash-Lite, official page, read 2026-12-16). Real cost of our local models is 0.
+- `docs/evidence/llm/`: GRC obligation extraction measured on a GDPR excerpt. Red and Blue are not measured yet.
+
+### 2026-12-16 — feature — LLM token budgets and timeout fallback (G-14, part 2)
+
+- Token budget per `run_id` and role (`LLM_BUDGET_*`, unlimited by default), checked before each attempt; `BudgetExceeded` (an `LLMError`) is raised and recorded.
+- On timeout: one retry, then the role's fallback model (`LLM_FALLBACK_*`, `llama3.2:3b` for triage only), then `LLMTimeoutError`. Before, a timeout was tried 3 times.
+- Calls to local model hosts no longer go through `HTTP_PROXY`/`HTTPS_PROXY` (D-005).
+
+### 2026-12-16 — feature — LLM call metering and local-host check (G-14, part 1)
+
+- `triad_common/llm_usage.py` + `llm.py`: one record per LLM attempt (module, role, model, run_id, unit, latency, outcome, token counts; `estimated` when the server sends none), never prompt, answer or error text. Callers label work with `llm_context(run_id, unit)`; file path in `LLM_USAGE_LOG`.
+- With `LLM_PROVIDER=ollama`, a base URL that is not local is now refused (D-005). **If your `.env` uses `host.docker.internal`, add `LLM_ALLOWED_HOSTS=host.docker.internal`.**
+- Budgets, fallback, prices and reports are not in this part.
+- After Hamza's review: `.env.example` uses `LLM_USAGE_LOG=/var/log/triad/llm_usage.jsonl`; if the file cannot be written, records go to stderr as JSON lines with one warning. `::1` counts as local. The volume and image folders come with H-14.
+
+### 2026-12-17 — feature — blue-soar containment service for the approval gate (H-07, D-031)
+
+- `services/blue/blue/soar/api.py`, compose service `blue-soar` (profiles `blue`/`all`, no host port): `POST /soar/v1/actions`, rollback, status. Same guard, runner and `blue.soar_actions` log as the CLI; a device changes only with `execute: true` and `SOAR_ALLOW_EXECUTE=true`; GRC protected assets are added to the guard, and without GRC's list no device is changed; key `SOAR_API_KEY` (generated by `make_env.py`); the expiry loop runs inside the service. API for Omar: `docs/blue/SOAR_API.md`.
+- The SSH adapter can read a `known_hosts` file (`LINUX_SSH_KNOWN_HOSTS`); blue-soar mounts `SOAR_SECRETS_DIR` read-only at `/run/soar` for the SSH key, known_hosts and the lab CA (`lab/soar/README.md`).
+
+### 2026-12-16 — infra — Platform llm service and compose completeness (H-14, D-031)
+
+- `llm` service (Ollama, profiles `llm`/`all`, platform network only, separate from the targets' own `ollama`): models in `OLLAMA_MODELS_DIR` or the `llm-models` volume, healthcheck, host port `LLM_HOST_PORT` (11435), optional GPU with `docker-compose.gpu.yml`. `LLM_BASE_URL` now defaults to `http://llm:11434/v1`.
+- `scripts/lab/llm_models.py`: pulls the models named in `.env` into the llm service (or a native Ollama with `--native`).
+- LAB_SETUP section 9: what runs in EVE-NG and every compose service by SRS layer, with the placeholders still owed. README: clean-clone steps. CI job `compose`: `docker compose --profile all config -q`, also with the GPU file.
+
+### 2026-12-16 — feature — Sysmon DNS queries and an events export for the ML dataset (H-06, for Ganna's G-03)
+
+- Sysmon event 22 (DNS on DC01) now fills `dns_query`, in the same form as the OPNsense Unbound parser.
+- `scripts/lab/export_events.py`: `blue.events` for a UTC time range as JSON lines, ordered, optional `--source` filter; reads Postgres through the compose container. Events stored before a parser change keep their old fields.
+
+### 2026-12-17 — fix — Treatment plan and rationale limited to 2000 characters (A-08, review on #86)
+
+- A treatment `plan` or sign-off `rationale` over 2000 characters is refused with 422 and nothing is written to the audit log (2 MB was accepted before).
+
+### 2026-12-17 — docs — G-13 and G-15 marked Completed
+
+- G-13 (Gate 2 smoke test, PR #83) and G-15 (SRS rows, PR #80) are merged. G-13 keeps one open item: the clean-clone `docker compose --profile all up` check (D-031, needs H-14).
+
+### 2026-12-17 — docs — SRS E08-01: no "no lost records" without an outbox (G-09, D-022)
+
+- `docs/srs/SRS.md` row E08-01 only: Red's sender tries 3 times with the same `event_id`, then gives up (`finding_send_failed`, `ok=False`); nothing resends after GRC returns, so the finding is lost. Blue keeps cached profiles and marks them stale. "Differs from the draft" notes the changed promise.
+
+### 2026-12-17 — docs — Architecture matches what is built: no Redis, no outbox (D-009 superseded by D-022)
+
+- `docs/DECISIONS.md`: D-009 marked Superseded by D-022 (PLAN.md section 9). Nothing new is decided; the table now matches the accepted plan.
+- `docs/ARCHITECTURE.md`: Blue pipeline figure and tech table show Postgres `blue.raw_events` -> `blue.events` instead of Redis Streams; integration reliability shows retry with back-off and the same `event_id` instead of an outbox; compose profiles and the platform host list without Redis. `services/blue/README.md` and the H-10 report note updated.
+
+### 2026-12-16 — fix — Console keeps the first user pick after a server start (H-11)
+
+- `console/pages/` is renamed to `console/views/`. With a `pages/` folder, Streamlit ran the first script after a start in its old multipage mode and the first "Signed in as" pick was ignored. New pages go in `console/views/`.
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
@@ -430,6 +639,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - New: `docs/srs/SRS.md` (team SRS skeleton, proposed answers to DEP-01/02 and OQ-01..04 for owners to confirm), `docs/srs/BUSINESS_CANVAS.md` (empty Canvas). `docs/PLAN.md` section 10 (SRS alignment, gate mapping, questions for Dr. Hataba, D-023). `AI_CONTEXT.md` updated.
 - Contracts draft v0.2 (hostname, chain_steps, normalized_event, OpenAPI) are in the separate `contract-change` PR #18 (Y-02).
 - Defaults taken (team can still object in review): all five ISRM methods; `hostname` required now; Omar leads the SRS and Canvas; gates mapped to W2 / end W3 / end W4 / W5 until Dr. Hataba confirms the dates.
+
+### 2026-12-06 — feature — GRC knowledge base: ISO, PCI and Egypt PDPL clause files (D-015)
+
+- `data/standards/iso27001.yaml`: 20 Annex A IDs and titles verified against ISO/IEC 27001:2022 (A.5.34 title corrected). Team summaries only.
+- `data/standards/iso42001.yaml`: 6 main clauses (titles verified from the official preview's contents page) and 3 Annex A controls (unverified). Team summaries only.
+- `data/standards/pci_dss.yaml`: standard renamed to `PCI_DSS_4_0_1`; 12 requirement titles verified against PCI DSS v4.0.1. Team summaries only.
+- `data/standards/eg_pdpl.yaml`: Law 151/2020, all 7 issuing-law and 49 law articles (116 paragraph-level records). Arabic text (`text_ar`) is the source; English is our own unofficial translation.
 
 ### 2026-12-06 — feature — Red session hijacking check, verified live (Y-06)
 

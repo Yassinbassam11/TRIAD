@@ -18,6 +18,7 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from red import attack_stage
 from red.adapters.http import HttpTool
 from red.planner.actions import ActionSpec
 from red.planner.budget import PayloadDedup, RateLimiter, StepBudget, StepBudgetExceeded
@@ -175,6 +176,7 @@ class Planner:
             self.run_id, decision.action, decision.target_id, decision.reasoning,
         )
         http = self._http_factory(self.run_id)
+        attack_stage.tag_tool(http, action.stage)  # SRS M01-03: label this step's requests (None = no header)
         try:
             finding = action.run(http, target.ip_or_url)
         finally:
