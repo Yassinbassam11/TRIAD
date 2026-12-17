@@ -9,6 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `grc/optimizer/solver.py`: dynamic programme, at most one safeguard per risk; most reduction, then lower cost, then lower ids. Tests compare it with brute force on 600 random cases. `Plan.chosen` is now a tuple of safeguard ids.
 - Decision D-033 (Proposed): dynamic programming instead of OR-Tools; SRS M11-02 notes the difference.
+
 ### 2026-12-17 — feature — Unseen variant: decision buckets and drift (G-05, second part)
 
 - `ml.evaluate` puts each window in `alert`, `analyst review` or `ignore` (supervised score + Isolation Forest flag; fixed default limits, not tuned on test). Variant windows get their own bucket table and a blind-spot line; false alarms are counted on normal benign windows. Analyst review is never auto-actioned: Blue SOAR must not use it for containment.
