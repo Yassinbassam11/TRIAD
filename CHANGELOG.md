@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Optimizer: API endpoint and command line (G-07, PR 4)
+
+- `POST /internal/v1/optimizer` (console key, like the risk register): budget in EGP, optional method, `before` = `estimate` or `live` residual, optional `sweep`. Answers with the chosen set, totals, points per 100,000 EGP and a reason per safeguard. Bad budget or method gives 422; a missing or wrong safeguards file gives 503 with the reason (no made-up data). Outside the frozen contract (D-029), so no schema change.
+- `python -m grc.optimizer --budget N [--sweep] [--json]`: the same report as text or JSON; exit code 2 on bad input. `grc/optimizer/report.py` builds the report for both.
+- The safeguards file is read from `GRC_SAFEGUARDS_PATH`, else `data/horusmart/safeguards.yaml` (not created yet: it waits for the GRC owner's data).
+
 ### 2026-12-17 — feature — Optimizer: reasons per safeguard and budget sweep (G-07, PR 3)
 
 - `grc/optimizer/explain.py`: one fixed-template reason per safeguard, from numbers only (chosen with score before/after, reduction, cost and points per 100,000 EGP; not chosen because of zero reduction, same risk, over budget, or a better use of the budget). If no reason is true the plan is refused instead of explained.

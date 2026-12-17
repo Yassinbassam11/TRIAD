@@ -14,6 +14,7 @@ The file lists safeguards, each with its cost and the likelihood of its risk aft
 """
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,13 +23,23 @@ import yaml
 
 from grc.mapping.controls import load_controls
 from grc.optimizer.model import Safeguard
-from grc.risk.scenarios import is_rating, load_scenarios
+from grc.risk.scenarios import default_scenarios_path, is_rating, load_scenarios
 
 SAFEGUARD_ID = re.compile(r"^SG-\d{2,3}$")
 
 
 class SafeguardError(ValueError):
     """The safeguards file breaks a rule; the message lists every problem."""
+
+
+class SafeguardsMissing(SafeguardError):
+    """There is no safeguards file yet (it comes from the GRC owner); nothing is made up in its place."""
+
+
+def default_safeguards_path() -> Path:
+    """GRC_SAFEGUARDS_PATH, else data/horusmart/safeguards.yaml next to risks.yaml."""
+    configured = os.environ.get("GRC_SAFEGUARDS_PATH")
+    return Path(configured) if configured else default_scenarios_path().parent / "safeguards.yaml"
 
 
 @dataclass(frozen=True)
@@ -65,6 +76,9 @@ def check_safeguard(raw: dict, estimates: dict[str, int], control_ids: set[str])
 
 def load_safeguards(path: Path, scenarios: dict | None = None, control_ids: set[str] | None = None) -> Loaded:
     """Read a safeguards file and check it. Raises SafeguardError listing every problem."""
+    if not path.is_file():
+        raise SafeguardsMissing(f"the safeguards file is missing: {path.name} (expected in data/horusmart/, or set "
+                                "GRC_SAFEGUARDS_PATH). It comes from the GRC owner; nothing is made up in its place")
     scenarios = scenarios or load_scenarios()
     if control_ids is None:
         control_ids = {c.control_id for c in load_controls()}
