@@ -1,0 +1,10 @@
+# TEST-ONLY fixture for the G-07 optimizer tests. SYNTHETIC: the risk ids are real (data/horusmart/risks.yaml),
+# the costs and likelihoods are invented for the tests. This is NOT HorusMart's safeguard list (that waits for Ahmed).
+safeguards_version: 1
+safeguards:
+  - {safeguard_id: SG-03, name: Rate limit per client address, risk_id: RSK-WAF-PROXY-001, cost_egp: 30000, likelihood_after: 1}
+  - {safeguard_id: SG-01, name: Parameterised queries in product search, risk_id: RSK-SHOP-WEB-001, cost_egp: 80000, likelihood_after: 1, control_id: CTL-ACC-03}
+  - {safeguard_id: SG-02, name: Web application firewall rule for search, risk_id: RSK-SHOP-WEB-001, cost_egp: 25000, likelihood_after: 3}
+  - {safeguard_id: SG-04, name: Owner check on every API object, risk_id: RSK-MOBILE-API-001, cost_egp: 120000, likelihood_after: 2, control_id: CTL-ACC-03}
+  - {safeguard_id: SG-05, name: Long random service account passwords, risk_id: RSK-DC01-001, cost_egp: 40000, likelihood_after: 1}
+  - {safeguard_id: SG-06, name: Staff reminder about the chatbot, risk_id: RSK-ASSIST-LLM-001, cost_egp: 5000, likelihood_after: 3}
