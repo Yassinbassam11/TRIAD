@@ -29,7 +29,8 @@ def configured_adapters() -> dict[str, Adapter]:
     if os.environ.get("LINUX_SSH_USERNAME"):
         adapters["linux"] = LinuxIsolateAdapter(SshRunner(os.environ["LINUX_SSH_HOST"],
                                                           os.environ["LINUX_SSH_USERNAME"],
-                                                          os.environ["LINUX_SSH_KEY_PATH"]))
+                                                          os.environ["LINUX_SSH_KEY_PATH"],
+                                                          os.environ.get("LINUX_SSH_KNOWN_HOSTS") or None))
     return adapters
 
 

@@ -177,15 +177,35 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 
 ## 9. What runs where (D-031)
 
-| In EVE-NG | In docker-compose |
-|---|---|
-| OPNsense + Suricata | red-api |
-| FortiGate-VM | blue stages (each its own service) |
-| Windows AD DC + Sysmon | grc-api, console |
-| Ubuntu + auditd | postgres, fluent-bit |
-| Kali (optional) | targets, mocks, llm, attack-runner |
+**In EVE-NG, and nothing else:** OPNsense + Suricata, FortiGate-VM, Windows AD DC (DC01, with Sysmon), Ubuntu
+(LNX-APP01, with auditd), and Kali (optional, manual use only).
 
-Kali is optional and for manual use only.
+**In docker-compose, everything else.** A clean clone starts all of it with `docker compose --profile all up`
+(README, "Run the whole platform"). CI checks `docker compose --profile all config` on every PR.
+
+| SRS layer (SRS section 3) | Compose service | Profile | State on `main` |
+|---|---|---|---|
+| 1. User experience | `console` (role workspaces H-11, O-08, A-10) | grc, red, blue, all | ✅ service |
+| 2. Business services | `red-api` (planner, chain engine) | red, all | ✅ service |
+| 2. Business services | `grc-api` (mapping, ISRM, BIA, AAR, optimizer) | grc, all | ✅ service |
+| 2. Business services | `blue-api` (ingest, `/ingest/raw`) | blue, all | ✅ service |
+| 2. Business services | `blue-detector` (O-03), `blue-triage` (O-04) | blue, all | placeholder: Omar adds the service and Dockerfile |
+| 2. Business services | `blue-soar` (H-07) | blue, all | placeholder: today the CLI `python -m blue.soar` in the blue image; becomes a service when the gate (O-05) calls it |
+| 2. Business services | `blue-incidents` (O-06) | blue, all | placeholder: Omar |
+| 3. Identity, safety & governance | `blue-gate` (O-05, tiers and never-block list) | blue, all | placeholder: Omar |
+| 3. Identity, safety & governance | scope guard (Y-03), sign-off (A-08), AI register (A-09) | - | ✅ inside `red-api` and `grc-api` |
+| 4. Intelligence & assets | `llm` (local Ollama, D-005, H-14) | llm, all | ✅ service (GPU: `docker-compose.gpu.yml`) |
+| 4. Intelligence & assets | verifiers (Y-06..Y-08), RAG KB (G-06) | - | inside `red-api` and `grc-api` |
+| 4. Intelligence & assets | ML + SHAP (G-04) | blue, all | placeholder: Ganna and Omar decide if it is part of the detector or its own service |
+| 5. Integration & persistence | `postgres` (+ pgvector) | base and every profile | ✅ service |
+| 5. Integration & persistence | `fluent-bit` (syslog aggregator) | blue, all | ✅ service |
+| 5. Integration & persistence | `proxy-forwarder` (proxy logs to Blue, H-05) | targets, all | in PR #99 |
+| 5. Integration & persistence | `blue-normalizer` (H-06, H-08) | blue, all | ✅ service |
+| Lab support | targets (`proxy`, Juice Shop, crAPI, chatbot and its own `ollama`, `oob-listener`) | targets, all | ✅ services |
+| Lab support | `attack-runner` (O-02: attack scripts against the EVE lab) | lab (new) | placeholder: Omar |
+| Lab support | `mock-grc` (G-02) | mocks | ✅ service (not in `all`: the real GRC is) |
+
+A placeholder means the code is not on `main` yet; the owner adds the compose service in the same PR as the code.
 
 ## 10. Step-by-step rebuild (H-09)
 

@@ -58,7 +58,7 @@ Missing for this section: ISO 42001 and Egypt PDPL refs (no texts yet); the KB /
 | 419-P4 CSIRT escalation | No code found. `TODO(Ahmed)`: decide if a written procedure (SOP-INC) is enough | `docs/grc/POLICY_HIERARCHY.md` | ❌ |
 | 419-P4 breach notification | Countdown not built: needs the PDPL deadline (A-08.2) | — | ❌ blocked |
 | **419-A1** | BIA ✅; optimizer ❌ (see P3) | | |
-| **419-A2** HITL | No treatment without a CISO signature; nobody signs their own proposal; console and GRC both write the audit log | `treatment.py`, `console/pages/ciso.py` | 🟡 #86, #92 |
+| **419-A2** HITL | No treatment without a CISO signature; nobody signs their own proposal; console and GRC both write the audit log | `treatment.py`, `console/views/ciso.py` | 🟡 #86, #92 |
 | **419-A3** AAR | Timeline, MTTD/MTTC vs tier targets, MTTR vs RTO and SLA, rule-based suggestions, status draft; false positive → no timing checks, only "tune the rule"; still open → no AAR yet (409) | `grc/aar.py` | 🟡 #87 |
 | **419-I1** | `GET /api/v1/assets/profile` with the handout fields | `grc/api/app.py` | ✅ |
 | **419-I2** | `POST /api/v1/findings` (JSON, envelope, SARIF; chains explicit) + risk update | `app.py`, `live.py` | ✅ intake; 🟡 #100 update |

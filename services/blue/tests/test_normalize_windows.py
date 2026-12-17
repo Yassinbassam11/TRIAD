@@ -75,6 +75,17 @@ def test_sysmon_process_and_dns():
     assert {e["action"] for e in events} == {"process_start", "dns_query"}
 
 
+def test_sysmon_22_fills_dns_query_like_unbound():
+    """Ganna's G-03 features read dns_query; Sysmon 22 (DNS on Windows) must fill it, in the Unbound form."""
+    events = [normalize("sysmon", "dc01", r) for r in SYSMON]
+    dns = [e for e in events if e["event_code"] == "22"]
+    assert dns and all(e["dns_query"] and not e["dns_query"].endswith(".") for e in dns)
+    assert "DC01.horusmart.lab" in {e["dns_query"] for e in dns}           # real DC01 export, 7 Dec
+    assert all(e.get("dns_query") is None for e in events if e["event_code"] != "22")
+    trailing = {**SYSMON[0], "event_id": 22, "data": {"UtcTime": "2026-12-07 11:54:44.655", "QueryName": "x.lab."}}
+    assert normalize("sysmon", "dc01", trailing)["dns_query"] == "x.lab"
+
+
 def test_unknown_shape_is_not_guessed():
     assert normalize("windows_security", "dc01", {"Message": "some other agent format"}) is None
     assert normalize("web_proxy", "proxy", {"log": "not parsed yet"}) is None
