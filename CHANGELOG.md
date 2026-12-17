@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — fix — vehicle_bola seeds add_vehicle from the signup mail (Y-11)
+
+- `services/red/red/domains/web/vehicle_bola.py`: the chain's step 2 no longer sends the crAPI spec's hard-coded example VIN/pincode (rejected 403 by a live instance, since crAPI mails each account its own VIN/pincode). It now reads the account's own values back from its "Welcome to crAPI" mail via MailHog (`<base>/mailhog/api/v2/search`), through the same scoped `HttpTool`. `EXAMPLE_VIN`/`EXAMPLE_PINCODE` removed; `run()` gained `mailhog_base` (default `<base_url>/mailhog`). Oracle and scope guard unchanged.
+- Proven live: the 3-step chain `chain_leaked_token_bola_admin.run_chain()` now verifies end to end against the running crAPI, and `export_chain_to_grc.py` exported it (run_id `EXR-20261217-TW01`, 3 steps) to a throwaway GRC+Postgres — accepted, then duplicate on a re-run with no new row. Evidence updated in `docs/evidence/red/2026-12-11_y11-vehicle-bola-add-vehicle-403.md` and `..._y13-export-chain-to-grc.md`.
+
 ### 2026-12-17 — feature — Red logs a dropped finding explicitly (Y-10; D-022)
 
 - `services/red/red/report/sender.py`: when a finding is given up on after the retry budget is spent (connection errors or repeated 503, the same cases as before), the sender now logs one `finding_dropped` line with `finding_id`, `run_id`, the last status or transport error, and the number of tries. No value or key from the reply body is logged. Retry behaviour is unchanged.
