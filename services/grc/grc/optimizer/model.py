@@ -32,10 +32,10 @@ class Reduction:
 
 @dataclass(frozen=True)
 class Plan:
-    """The answer of one optimizer run (filled by the solver in the next PR)."""
+    """The answer of one optimizer run (solver.py)."""
     budget_egp: int
     method: str
-    chosen: tuple[Reduction, ...]
+    chosen: tuple[str, ...]      # safeguard ids, sorted
     total_cost_egp: int
-    total_reduction: float
+    total_reduction: float       # risk points, in the unit of the method's score
     budget_left_egp: int
