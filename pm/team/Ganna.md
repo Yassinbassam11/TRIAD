@@ -64,7 +64,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 |---|---|---|---|---|---|
 | O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | 🟦 In Progress |
 | O-12 | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | W1-W2 | review / help | 🟦 In Progress |
-| H-14 | Compose completeness and EVE-NG scope (D-031) | Hamza | W2-W3 | review / help | ⬜ Not Started |
+| H-14 | Compose completeness and EVE-NG scope (D-031) | Hamza | W2-W3 | review / help | 🟦 In Progress |
 | H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | 🟦 In Progress |
 
 ### ⚠️ Teammates waiting for my work
@@ -78,7 +78,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 - G-03 needs **H-06** (Hamza, In Progress)
 - G-07 needs **A-05** (Ahmed, In Progress)
 - G-13 needs **A-02** (Ahmed, In Review)
-- G-13 needs **H-14** (Hamza, Not Started)
+- G-13 needs **H-14** (Hamza, In Progress)
 - G-05 needs **O-03** (Omar, Not Started)
 - G-08 needs **A-04** (Ahmed, In Progress)
 - G-12 needs **O-06** (Omar, Not Started)
