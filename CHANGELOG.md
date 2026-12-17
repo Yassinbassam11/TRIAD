@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — feature — GRC standards knowledge base and retrieval (G-06)
+
+- `data/standards/nist_800_30.yaml`: 15 tasks and 12 concepts from NIST SP 800-30 Rev. 1.
+- `grc/kb/`: local embedding index (numpy files in `data/index/`, not committed) and `retrieve()` over 335 clauses; GDPR clauses cleaned of leftover HTML and headings.
+- Default embedding model is `qwen3-embedding:0.6b` (1024 dimensions). This differs from D-006 (`nomic-embed-text`): a follow-up proposal is in `grc/kb/README.md`, Yassin must approve.
+- Question sets: 14 (used to choose the model; 12 in the top 5) and 6 held out (6 in the top 5, 3 at rank 1). Small sets, indicative only.
+- Limit: `retrieve()` does not work in the GRC container yet (the Dockerfile copies only `data/horusmart`).
+
 ### 2026-12-17 — feature — Optimizer: API endpoint and command line (G-07, PR 4)
 
 - `POST /internal/v1/optimizer` (console key, like the risk register): budget in EGP, optional method, `before` = `estimate` or `live` residual, optional `sweep`. Answers with the chosen set, totals, points per 100,000 EGP and a reason per safeguard. Bad budget or method gives 422; a missing or wrong safeguards file gives 503 with the reason (no made-up data). Outside the frozen contract (D-029), so no schema change.
@@ -568,6 +576,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - New: `docs/srs/SRS.md` (team SRS skeleton, proposed answers to DEP-01/02 and OQ-01..04 for owners to confirm), `docs/srs/BUSINESS_CANVAS.md` (empty Canvas). `docs/PLAN.md` section 10 (SRS alignment, gate mapping, questions for Dr. Hataba, D-023). `AI_CONTEXT.md` updated.
 - Contracts draft v0.2 (hostname, chain_steps, normalized_event, OpenAPI) are in the separate `contract-change` PR #18 (Y-02).
 - Defaults taken (team can still object in review): all five ISRM methods; `hostname` required now; Omar leads the SRS and Canvas; gates mapped to W2 / end W3 / end W4 / W5 until Dr. Hataba confirms the dates.
+
+### 2026-12-06 — feature — GRC knowledge base: ISO, PCI and Egypt PDPL clause files (D-015)
+
+- `data/standards/iso27001.yaml`: 20 Annex A IDs and titles verified against ISO/IEC 27001:2022 (A.5.34 title corrected). Team summaries only.
+- `data/standards/iso42001.yaml`: 6 main clauses (titles verified from the official preview's contents page) and 3 Annex A controls (unverified). Team summaries only.
+- `data/standards/pci_dss.yaml`: standard renamed to `PCI_DSS_4_0_1`; 12 requirement titles verified against PCI DSS v4.0.1. Team summaries only.
+- `data/standards/eg_pdpl.yaml`: Law 151/2020, all 7 issuing-law and 49 law articles (116 paragraph-level records). Arabic text (`text_ar`) is the source; English is our own unofficial translation.
 
 ### 2026-12-06 — feature — Red session hijacking check, verified live (Y-06)
 

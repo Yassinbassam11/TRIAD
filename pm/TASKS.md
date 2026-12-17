@@ -83,7 +83,7 @@ Rules:
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | A-05 | — | — |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | Ahmed | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | A-03 | — | — |
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | Ahmed | — | P2 | 🟦 In Progress | W5 | M5 | 3 h | A-06 | — | — |
-| [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | Ganna | — | P0 | ⬜ Not Started | W2 | M2 | 6 h | G-01 | — | — |
+| [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | Ganna | — | P0 | 🟨 In Review | W2 | M2 | 6 h | G-01 | — | docs/evidence/grc/kb_retrieval_comparison.md; docs/evidence/ |
 | [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | Ganna | — | P0 | 🟦 In Progress | W3 | M3 | 5 h | A-05 | — | — |
 | [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | Ganna | — | P0 | ✅ Completed | W1 | M1 | 7 h | — | — | PR #1 merged to main. Branch feature/int-llm-benchmark. Benc |
 | [G-03](#g-03) | Labelled dataset from the lab (split by run) | Ganna | — | P0 | 🟦 In Progress | W2-W3 | M3 | 8 h | O-02, H-06 | — | — |
@@ -2019,14 +2019,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | GRC |
 | Estimated effort | 6 h |
 | Depends on | [G-01](#g-01) |
 | Requirements | 419-P1, 419-C1, M08-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/grc/kb_retrieval_comparison.md; docs/evidence/grc/kb_retrieval_heldout.md |
 
 **Objective.** GRC: standards knowledge base + RAG retrieval (licence-safe)
 

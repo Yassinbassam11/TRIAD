@@ -63,7 +63,7 @@ Completed effort: 113 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 26 | 28 | 1 | 0 | 21 |
+| 76 | 26 | 28 | 2 | 0 | 20 |
 
 ## Progress per team member
 
@@ -71,7 +71,7 @@ Completed effort: 113 h of 402 h.
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 2 | 0 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 7 | 0 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 7 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 10 h | █░░░░░░░░░ 13% | 14 | 3 | 10 | 0 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 9 | 1 | 0 | 3 h |
 
@@ -126,7 +126,7 @@ Completed effort: 113 h of 402 h.
 | A-02 GRC API: asset profile, findings, incidents | Ahmed | 🟨 In Review | W1-W2 | O-06 (Omar) |
 | H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | 🟦 In Progress | W2-W3 | O-03 (Omar), G-03 (Ganna) |
 | O-03 Detection rules mapped to ATT&CK, severity weighted by  | Omar | ⬜ Not Started | W2-W3 | G-05 (Ganna) |
-| G-06 GRC: standards knowledge base + RAG retrieval (licence- | Ganna | ⬜ Not Started | W2 | A-04 (Ahmed) |
+| G-06 GRC: standards knowledge base + RAG retrieval (licence- | Ganna | 🟨 In Review | W2 | A-04 (Ahmed) |
 | A-04 Cross-framework mapping, gaps and conflicts | Ahmed | 🟦 In Progress | W2-W3 | G-08 (Ganna) |
 | O-06 Incident manager: correlate Red run, MTTD/MTTC/MTTR, se | Omar | ⬜ Not Started | W3-W4 | G-12 (Ganna), A-06 (Ahmed) |
 | O-05 Explanation object + human approval gate | Omar | ⬜ Not Started | W3 | H-13 (Hamza) |
@@ -141,7 +141,6 @@ Completed effort: 113 h of 402 h.
 
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
-- [ ] **G-06** GRC: standards knowledge base + RAG retrieval (licence-safe) — Ganna (P0, W2)
 - [ ] **Y-13** CNC 418 report (8-10 p), video (3-5 min), README — Yassin (P0, W4-W5)
 - [ ] **T-05** Closed-loop evasion round (Red adapts to Blue) - stretch — Yassin (P2, W5)
 
@@ -163,6 +162,7 @@ Completed effort: 113 h of 402 h.
 - 🟦 **G-03** Labelled dataset from the lab (split by run) — Ganna — In Progress
 - 🟦 **G-04** ML anomaly detector with SHAP explanations — Ganna — In Progress
 - 🟦 **G-05** Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant — Ganna — In Progress
+- 🟨 **G-06** GRC: standards knowledge base + RAG retrieval (licence-safe) — Ganna — In Review
 - 🟦 **G-07** GRC: budget-constrained risk-treatment optimizer — Ganna — In Progress
 - 🟦 **G-09** QA: end-to-end and fault-injection tests — Ganna — In Progress
 - 🟦 **G-14** LLM metering, token budgets and fallback in the shared client (FinOps) — Ganna — In Progress
