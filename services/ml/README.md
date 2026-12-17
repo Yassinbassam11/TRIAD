@@ -23,7 +23,7 @@ Evaluate (G-05), after `ml.predict`:
 It writes `report.md` and CSV tables (`headline`, `per_technique`, `per_scenario`, `variant`, `sweep_*`) to `data/evaluation/`
 (git-ignored; copy the aggregate numbers into `docs/evidence/` yourself). `sweep_leak_free.png` is written only if matplotlib
 is installed. The headline is the leak-free subset. Do not tune the threshold on the test set: `--train-predictions` and
-`--budget` compute an alert-budget threshold from train data.
+`--budget` compute an alert-budget threshold from train data. Train benign windows are optimistic for the supervised model (it saw them in training), so that threshold is informational, not a final operating point.
 
 Use the model (the columns must be `FEATURE_COLUMNS`, DEP-02):
 

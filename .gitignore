@@ -20,6 +20,7 @@ htmlcov/
 # Data and models (commit small samples only)
 data/datasets/
 data/models/
+data/evaluation/
 data/private/
 data/standards/licensed/
 models/*.bin

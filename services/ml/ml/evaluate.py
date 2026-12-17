@@ -145,7 +145,7 @@ def figure(rows: list[dict], path: Path) -> bool:
         import matplotlib.pyplot as plt
     except ImportError:
         return False
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.6))
     t = [r["threshold"] for r in rows]
     for name in ("precision", "recall", "f1"):
         axes[0].plot(t, [r[name] if r[name] is not None else float("nan") for r in rows], label=name)
@@ -156,7 +156,15 @@ def figure(rows: list[dict], path: Path) -> bool:
     axes[1].axvline(DEFAULT_THRESHOLD, color="grey", linestyle="--")
     axes[1].set_xlabel("threshold")
     axes[1].set_ylabel("false alarms (benign windows)")
-    fig.tight_layout()
+    first = rows[0]
+    note = warning(first["windows"], first["tp"] + first["fn"], first["tn"] + first["fp"])
+    axes[0].set_ylabel("score")
+    axes[0].set_title("Precision, recall, F1")
+    axes[1].set_title("False alarms")
+    fig.suptitle(f"Supervised model, leak-free subset: {first['windows']} windows, {first['runs']} runs"
+                 + (f"\n{note}" if note else "") + "\nThreshold sweep, not an operating point (default 0.5)",
+                 fontsize=9)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(path, dpi=150)
     plt.close(fig)
     return True
@@ -224,7 +232,8 @@ def evaluate(rows: list[dict], out: Path, train_rows: list[dict] | None = None, 
     else:
         text += [f"Alert-budget threshold: {chosen} keeps the false-alarm rate on TRAIN benign windows at or below "
                  f"{budget}. It comes from train data only. Its test numbers are in the sweep row of the same "
-                 "threshold.", ""]
+                 "threshold. TRAIN benign windows are optimistic for the supervised model (it saw them in "
+                 "training), so this threshold is informational, not a final operating point.", ""]
     text += ["## Variant windows (separate, never in the headline)", ""]
     text += [table(variant_table, ["model", *METRICS], confusion_warning)] if variant else ["No variant windows."]
     (out / "report.md").write_text("\n".join(text) + "\n", encoding="utf-8")

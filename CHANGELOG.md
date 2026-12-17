@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — fix — Evaluation figure and git-ignore (G-05)
+
+- `data/evaluation/` is git-ignored. The sweep figure now has titles, window and run counts, a small-sample note and the 0.5 default marked. The `--budget` threshold is documented as informational: train benign windows are optimistic for the supervised model.
+
 ### 2026-12-17 — feature — Evaluation core, first part (G-05, SRS M06-05)
 
 - `python -m ml.evaluate` reads `<split>_predictions.csv` and writes a Markdown report and CSV tables: confusion matrix, precision, recall, F1 and accuracy (supervised at 0.5, Isolation Forest at its own rule), for all windows and for the leak-free subset (benign + `ip` rows), recall per technique and scenario, and a threshold sweep.
