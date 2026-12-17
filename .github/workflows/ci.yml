@@ -37,6 +37,16 @@ jobs:
       - name: Generated PM files are up to date
         run: python scripts/pm/generate.py --check
 
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose --profile all is valid (D-031, H-14)
+        run: |
+          cp .env.example .env
+          docker compose --profile all config -q
+          docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile all config -q
+
   secrets:
     runs-on: ubuntu-latest
     permissions:
