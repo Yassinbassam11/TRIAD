@@ -3,12 +3,23 @@
 Each test runs scripts/purple_run.py's standalone run (real GRC code, fresh MemoryStore, fake keys; Red and Blue are
 stand-ins) and replaces its `post` function to inject the fault at the point where the run sends that event.
 
-Already covered on single requests, not repeated here:
-- duplicate: services/grc/tests test_same_event_twice_is_a_duplicate, test_same_incident_opened_twice_is_a_duplicate,
-  test_a_duplicate_event_does_not_change_risk_twice
-- malformed: test_broken_json_is_rejected, services/grc/tests/test_api_hardening.py, test_gate2_smoke.py (G-13)
-- late: test_arrival_order_does_not_change_the_result, test_a_late_older_containment_never_hides_a_newer_proof,
-  services/blue/tests test_late_events_keep_their_own_time
+Already covered on single requests, not repeated here.
+
+Duplicate
+    test_same_event_twice_is_a_duplicate
+    test_same_incident_opened_twice_is_a_duplicate
+    test_a_duplicate_event_does_not_change_risk_twice
+
+Malformed
+    test_broken_json_is_rejected
+    test_malformed_sarif_result_is_422_and_dead_lettered
+    test_invalid_utf8_is_422_and_dead_lettered
+    test_schema_invalid_finding_gets_422
+
+Late
+    test_arrival_order_does_not_change_the_result
+    test_a_late_older_containment_never_hides_a_newer_proof
+    test_late_events_keep_their_own_time
 """
 
 import copy

@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — fix — Secret scan false positive on PR #132 (G-09)
+
+- Reworded the docstring of `tests/integration/test_faults.py` and added `.gitleaksignore` for the one finding in the earlier commit. No secret was involved.
+
 ### 2026-12-17 — feature — Fault tests inside a Purple run (G-09, part 1)
 
 - `tests/integration/test_faults.py`: duplicate, malformed and late events injected into the standalone run.
