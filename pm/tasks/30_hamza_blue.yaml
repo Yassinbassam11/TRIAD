@@ -73,7 +73,8 @@
 - id: H-03
   title: 'Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali'
   owner: Hamza
-  support: []
+  support:
+  - Omar
   priority: P0
   status: In Progress
   phase: W1 Foundations
@@ -109,8 +110,10 @@
   issue: ''
   pr: '#23'
   evidence: 'Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/,
-    clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md.
-    Still open: OPNsense, Ubuntu, Kali, FortiGate images.'
+    clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md,
+    docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate):
+    EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows
+    images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Still open: Kali node, FortiGate node (H-04).'
 - id: H-04
   title: FortiGate-VM (Cisco ASAv only if hardware allows)
   owner: Hamza
@@ -147,7 +150,8 @@
 - id: H-05
   title: Log collection with Fluent Bit (Windows, Linux, firewalls)
   owner: Hamza
-  support: []
+  support:
+  - Omar
   priority: P0
   status: In Progress
   phase: W2 Core engines 1
@@ -173,6 +177,7 @@
     to the services host.'
   - 'Windows: keep 4624/4625, 4688, 4769 and Sysmon registry/WMI persistence events (IDs 12-14, 19-21); measure
     Fluent Bit CPU and RAM on the DC (no performance hit).'
+  - 'Support (Omar, lab side): installs the Fluent Bit agents with the 60 s heartbeat on DC01 and LNX-APP01.'
   tools: []
   learn: []
   deliverable: Events from every host type land in Postgres within seconds.
@@ -221,7 +226,8 @@
 - id: H-07
   title: SOAR containment adapters with rollback
   owner: Hamza
-  support: []
+  support:
+  - Omar
   priority: P0
   status: In Progress
   phase: W3 Core engines 2
@@ -252,6 +258,7 @@
   - This stage runs as its own compose service with its own Dockerfile (D-031).
   - Decision logic, tier checks, the never-block list and the drivers stay in our code. A workflow tool such as n8n (D-030)
     may only carry the approval request and the answer.
+  - 'Support (Omar, lab side): creates the device accounts the adapters use (OPNsense API user, FortiGate API admin, DC01 WinRM/SOAR account, triad-soar on LNX-APP01) and runs the acceptance run with Hamza.'
   tools: []
   learn: []
   deliverable: Each adapter blocks and then rolls back in the lab; never-block list is respected.
