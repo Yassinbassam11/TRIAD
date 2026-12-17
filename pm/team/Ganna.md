@@ -50,7 +50,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | P0 | ⬜ Not Started | W3 | 8 h | G-03 | — |
 | [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | P0 | ⬜ Not Started | W3 | 5 h | A-05 | — |
 | [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | P0 | ✅ Completed | W3 | 3 h | G-02, A-02, H-14 | — |
-| [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | P1 | ⬜ Not Started | W3 | 5 h | G-01 | — |
+| [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | P1 | 🟦 In Progress | W3 | 5 h | G-01 | — |
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | P0 | ⬜ Not Started | W4 | 6 h | G-04, O-03 | — |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | P1 | ⬜ Not Started | W4 | 4 h | A-04 | — |
 | [G-09](#g-09) | QA: end-to-end and fault-injection tests | P0 | ⬜ Not Started | W4 | 6 h | G-12 | — |
@@ -401,7 +401,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3 |
 | Module | AI-ML |
 | Estimated effort | 5 h |

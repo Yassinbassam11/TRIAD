@@ -3,11 +3,16 @@
 All Red, Blue and GRC LLM calls go through this module. It gives one OpenAI-compatible client with:
 - a provider switch: local Ollama by default, a hosted API only for public or synthetic text (D-005);
 - a timeout and a bounded number of retries;
-- structured JSON output, checked against a JSON schema before the caller sees it.
+- structured JSON output, checked against a JSON schema before the caller sees it;
+- metering: every attempt is recorded with token counts and latency, never text (see llm_usage.py, G-14).
 
 Configuration comes only from environment variables (see .env.example):
 LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL_PLANNER, LLM_MODEL_TRIAGE, LLM_MODEL_GRC, EMBEDDING_MODEL,
-HOSTED_LLM_API_KEY, LLM_TIMEOUT_S, LLM_MAX_ATTEMPTS, LLM_MAX_TOKENS, LLM_REASONING_EFFORT.
+HOSTED_LLM_API_KEY, LLM_TIMEOUT_S, LLM_MAX_ATTEMPTS, LLM_MAX_TOKENS, LLM_REASONING_EFFORT, LLM_ALLOWED_HOSTS,
+LLM_USAGE_LOG.
+
+With LLM_PROVIDER=ollama the base URL must point at localhost, 127.0.0.1, ::1, the compose service `llm`, or a host
+named in LLM_ALLOWED_HOSTS (comma separated). Anything else is refused, so lab data cannot leave by a typo (D-005).
 
 LLM_MAX_TOKENS (default 512) is a loop guard: a model stuck repeating text is cut early and the call is
 retried, instead of generating until the timeout.
@@ -45,10 +50,13 @@ import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
 from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI, RateLimitError
+
+from triad_common.llm_usage import estimate_tokens, record_call
 
 Provider = Literal["ollama", "hosted"]
 Role = Literal["planner", "triage", "grc"]
@@ -57,6 +65,7 @@ Role = Literal["planner", "triage", "grc"]
 DataClass = Literal["lab", "synthetic", "public"]
 
 HOSTED_ALLOWED: frozenset[str] = frozenset({"synthetic", "public"})
+LOCAL_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1", "llm"})  # for LLM_PROVIDER=ollama
 _ROLE_ENV = {"planner": "LLM_MODEL_PLANNER", "triage": "LLM_MODEL_TRIAGE", "grc": "LLM_MODEL_GRC"}
 _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
 _CODE_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
@@ -94,6 +103,8 @@ class LLMSettings:
     max_attempts: int = 3
     max_tokens: int = 512  # loop guard; normal answers in the AI-01 benchmark were far shorter
     reasoning_effort: str | None = None  # "none" disables thinking; None = do not send the field
+    allowed_hosts: tuple[str, ...] = ()  # extra local hosts for provider "ollama"
+    usage_log: str = ""  # JSON-lines file for usage records; empty = logger only
 
     @classmethod
     def from_env(cls) -> LLMSettings:
@@ -113,6 +124,10 @@ class LLMSettings:
             max_attempts=int(os.getenv("LLM_MAX_ATTEMPTS", "3")),
             max_tokens=int(os.getenv("LLM_MAX_TOKENS", "512")),
             reasoning_effort=os.getenv("LLM_REASONING_EFFORT") or None,
+            allowed_hosts=tuple(
+                h.strip().lower() for h in os.getenv("LLM_ALLOWED_HOSTS", "").split(",") if h.strip()
+            ),
+            usage_log=os.getenv("LLM_USAGE_LOG", "").strip(),
         )
 
 
@@ -132,6 +147,22 @@ def parse_json_text(text: str) -> Any:
     return json.loads(cleaned)
 
 
+def _count(usage: Any, name: str) -> int | None:
+    value = getattr(usage, name, None)
+    return value if isinstance(value, int) else None
+
+
+def _failure(exc: Exception) -> str:
+    """Outcome name for a call that got no answer. Only the kind of error, never its text."""
+    if isinstance(exc, APITimeoutError):  # a subclass of APIConnectionError, so test it first
+        return "timeout"
+    if isinstance(exc, RateLimitError):
+        return "rate_limited"
+    if isinstance(exc, APIStatusError):
+        return "server_error" if exc.status_code >= 500 else "client_error"
+    return "connection_error"
+
+
 class LLMClient:
     def __init__(self, settings: LLMSettings, client: OpenAI | None = None) -> None:
         self.settings = settings
@@ -149,6 +180,21 @@ class LLMClient:
             raise LLMPolicyError(
                 f"D-005: data_class={data_class!r} may not go to a hosted LLM; use LLM_PROVIDER=ollama"
             )
+        if self.settings.provider == "ollama":
+            host = urlsplit(self.settings.base_url).hostname
+            if host not in LOCAL_HOSTS and host not in self.settings.allowed_hosts:
+                raise LLMPolicyError(
+                    f"D-005: LLM_BASE_URL host {host!r} is not local. With LLM_PROVIDER=ollama use one of "
+                    f"{sorted(LOCAL_HOSTS)}, or add your own local host to LLM_ALLOWED_HOSTS."
+                )
+
+    def _meter(
+        self, kind: str, role: Role | None, model: str, attempt: int, start: float, outcome: str, **counts: Any
+    ) -> None:
+        record_call(
+            path=self.settings.usage_log, kind=kind, role=role, model=model, attempt=attempt,
+            outcome=outcome, latency_s=time.perf_counter() - start, **counts,
+        )
 
     def _model_for(self, role: Role | None, model: str | None) -> str:
         name = model or (self.settings.models.get(role, "") if role else "")
@@ -204,9 +250,11 @@ class LLMClient:
                     **optional,
                 )
             except (APITimeoutError, APIConnectionError, RateLimitError) as exc:
+                self._meter("chat", role, model_name, attempt, start, _failure(exc))
                 last_problem = f"transport error: {type(exc).__name__}"
                 continue
             except APIStatusError as exc:
+                self._meter("chat", role, model_name, attempt, start, _failure(exc))
                 if exc.status_code >= 500:
                     last_problem = f"server error {exc.status_code}"
                     continue
@@ -214,8 +262,17 @@ class LLMClient:
             latency = time.perf_counter() - start
             choice = resp.choices[0]
             raw = choice.message.content or ""
+            usage = getattr(resp, "usage", None)
+            prompt_tokens, output_tokens = _count(usage, "prompt_tokens"), _count(usage, "completion_tokens")
+            counts = {
+                "estimated": prompt_tokens is None or output_tokens is None,
+                "prompt_tokens": estimate_tokens(*(m["content"] for m in messages))
+                if prompt_tokens is None else prompt_tokens,
+                "output_tokens": estimate_tokens(raw) if output_tokens is None else output_tokens,
+            }
             if choice.finish_reason == "length":
                 # Cut at max_tokens: usually a repetition loop. Do not echo the loop back to the model.
+                self._meter("chat", role, model_name, attempt, start, "length", **counts)
                 last_problem = "answer too long, cut at max_tokens (possible repetition loop)"
                 messages = messages[:2] + [
                     {
@@ -227,9 +284,11 @@ class LLMClient:
             try:
                 data = parse_json_text(raw)
             except json.JSONDecodeError as exc:
+                self._meter("chat", role, model_name, attempt, start, "invalid_json", **counts)
                 last_problem = f"invalid JSON: {exc.msg}"
             else:
                 errors = sorted(validator.iter_errors(data), key=lambda e: list(e.path))
+                self._meter("chat", role, model_name, attempt, start, "schema_error" if errors else "ok", **counts)
                 if not errors:
                     return LLMResult(data=data, model=model_name, latency_s=latency, attempts=attempt, raw=raw)
                 last_problem = "schema errors: " + "; ".join(e.message for e in errors[:3])
@@ -246,5 +305,15 @@ class LLMClient:
         name = model or self.settings.embedding_model
         if not name:
             raise LLMConfigError("No embedding model set; set EMBEDDING_MODEL")
-        resp = self._client.embeddings.create(model=name, input=texts)
+        start = time.perf_counter()
+        try:
+            resp = self._client.embeddings.create(model=name, input=texts)
+        except (APIConnectionError, APIStatusError) as exc:
+            self._meter("embed", None, name, 1, start, _failure(exc))
+            raise
+        tokens = _count(getattr(resp, "usage", None), "prompt_tokens")
+        self._meter(
+            "embed", None, name, 1, start, "ok", estimated=tokens is None,
+            prompt_tokens=estimate_tokens(*texts) if tokens is None else tokens, output_tokens=0,
+        )
         return [item.embedding for item in resp.data]

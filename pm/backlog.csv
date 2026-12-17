@@ -25,7 +25,7 @@ G-10,Trace view + AI model cards,Ganna,,P1,Not Started,M4,W4,UI,4,G-12,priority:
 G-11,"Report sections (ML in 411, RAG + optimizer in 419)",Ganna,,P0,Not Started,M5,W5,DOCS,5,G-05;G-07,priority:P0;module:docs;week:W5
 G-12,Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC,Ganna,,P0,Not Started,M4,W4,INTEGRATION,5,Y-10;O-06;A-06;G-02,priority:P0;module:integration;week:W4
 G-13,Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors,Ganna,Yassin;Omar;Ahmed,P0,Completed,M3,W3,QA,3,G-02;A-02;H-14,priority:P0;module:qa;week:W3
-G-14,"LLM metering, token budgets and fallback in the shared client (FinOps)",Ganna,,P1,Not Started,M4,W3,AI-ML,5,G-01,priority:P1;module:ai-ml;week:W3
+G-14,"LLM metering, token budgets and fallback in the shared client (FinOps)",Ganna,,P1,In Progress,M4,W3,AI-ML,5,G-01,priority:P1;module:ai-ml;week:W3
 G-15,Review and confirm my rows in the team SRS (Gate 1),Ganna,,P0,Completed,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
 H-01,"Finish GitHub setup (labels, board, branch protection, CI workflows)",Hamza,,P0,Completed,M1,W1,INFRA,3,,priority:P0;module:infra;week:W1
 H-02,"Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks)",Hamza,,P0,Completed,M1,W1,INFRA,6,,priority:P0;module:infra;week:W1

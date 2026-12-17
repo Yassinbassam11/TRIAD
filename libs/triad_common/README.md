@@ -19,6 +19,9 @@ Owners: Hamza (reliability, INT-03), Yassin (contracts models, INT-01), Ganna (L
 - Settings come from `.env` (`LLM_*`, `EMBEDDING_MODEL`); models chosen in D-006, see `docs/evidence/llm_benchmark.md`.
 - Copy the example at the top of `llm.py`: `LLMClient.from_env().complete_json(role=..., system=..., user=..., schema=..., data_class=...)`.
 - `role`: `planner` (Red), `triage` (Blue), `grc` (GRC). `data_class="lab"` (default) is never sent to a hosted LLM (D-005).
+- Metering (G-14): wrap work in `with llm_context(run_id=..., unit=...)` (from `triad_common.llm_usage`). Every attempt is recorded (counts and timing, no text); set `LLM_USAGE_LOG` to keep them as JSON lines.
+- In containers use `LLM_USAGE_LOG=/var/log/triad/llm_usage.jsonl` with a volume on `/var/log/triad` that the service user can write (one volume per user ID). If the file cannot be written, each record is printed to stderr as a JSON line (see `docker logs`) and one warning is logged; the LLM call still works.
+- With `LLM_PROVIDER=ollama` only `localhost`, `127.0.0.1`, `::1`, `llm` and hosts in `LLM_ALLOWED_HOSTS` are accepted (D-005).
 - Until the package is installable, run with `PYTHONPATH=libs` (pytest sets this from `pyproject.toml`).
 - Needs `openai` and `jsonschema`: `pip install -r libs/triad_common/requirements.txt`.
 
