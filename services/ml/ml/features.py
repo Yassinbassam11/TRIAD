@@ -53,6 +53,9 @@ class RowInfo:
     entity: str
     window_start: datetime
     malicious: bool
+    stage: str = ""
+    technique: str = ""
+    label_reason: str = ""
 
 
 def feature_input(event: dict) -> FeatureInput:
@@ -132,5 +135,8 @@ def build_tables(labelled: Iterable[LabelledWindow]) -> tuple[list[list[float]],
         check_matrix(tuple(values), [list(values.values())])
         matrix.append(list(values.values()))
         info.append(RowInfo(run_id=item.run_id, scenario=item.scenario, variant=item.variant,
-                            entity=item.window.entity, window_start=item.window.start, malicious=item.malicious))
+                            entity=item.window.entity, window_start=item.window.start, malicious=item.malicious,
+                            stage=item.stage.name if item.stage else "",
+                            technique=item.stage.technique if item.stage else "",
+                            label_reason=item.reason))
     return matrix, info

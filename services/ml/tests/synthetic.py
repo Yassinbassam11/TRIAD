@@ -13,11 +13,12 @@ def event(second: float, action: str | None = None, src_ip: str | None = "10.10.
             "src_ip": src_ip, "action": action, **fields}
 
 
-def attack_run() -> Run:
+def benign_run() -> Run:
+    """Every window of it is labelled, whatever its IPs: for tests about features, not labels."""
     return parse_run({
-        "run_id": "EXR-20260101-SYN1", "kind": "attack", "scenario": "ad", "variant": False,
+        "run_id": "EXR-20260101-SYN1", "kind": "benign", "scenario": "ad", "variant": False,
         "start_utc": "2026-01-01T10:00:00Z", "end_utc": "2026-01-01T10:05:00Z",
-        "attacker_ips": ["10.10.30.50"], "target_hosts": ["DC01"], "status": "completed",
+        "attacker_ips": [], "target_hosts": [], "status": "completed",
     })
 
 
@@ -42,8 +43,10 @@ def run_row(number: int, kind: str = "attack", **changes) -> dict:
     """One line of runs.jsonl: a 5-minute run that starts 10 * number minutes after 10:00:00."""
     attack = kind == "attack"
     minute = 10 * number
+    start = f"2026-01-01T{10 + minute // 60}:{minute % 60:02d}:00Z"
+    end = f"2026-01-01T{10 + minute // 60}:{minute % 60 + 5:02d}:00Z"
+    stages = [{"name": "attack", "technique": "T1110.003", "start_utc": start, "end_utc": end}] if attack else []
     return {"run_id": f"EXR-20260101-R{number:03d}", "kind": kind, "scenario": "ad", "variant": False,
-            "start_utc": f"2026-01-01T{10 + minute // 60}:{minute % 60:02d}:00Z",
-            "end_utc": f"2026-01-01T{10 + minute // 60}:{minute % 60 + 5:02d}:00Z",
+            "start_utc": start, "end_utc": end, "stages": stages,
             "attacker_ips": ["10.10.30.50"] if attack else [], "target_hosts": ["DC01"] if attack else [],
             "status": "completed", **changes}

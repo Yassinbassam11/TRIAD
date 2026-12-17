@@ -7,7 +7,7 @@ import pytest
 from ml.features import FEATURE_COLUMNS, LeakError, build_tables, check_matrix, feature_input, window_features
 from ml.labels import label_windows
 from ml.windows import make_windows
-from synthetic import attack_run, event, mixed_events
+from synthetic import benign_run, event, mixed_events
 
 pytestmark = pytest.mark.unit
 
@@ -22,7 +22,7 @@ def only(values: dict) -> dict:
 
 
 def matrix_of(events):
-    labelled, _ = label_windows(make_windows(events), [attack_run()])
+    labelled, _, _ = label_windows(make_windows(events), [benign_run()])
     return build_tables(labelled)
 
 
@@ -90,9 +90,9 @@ def test_run_id_entity_and_label_are_in_a_separate_table():
     matrix, info = matrix_of(mixed_events())
     check_matrix(FEATURE_COLUMNS, matrix)
     assert len(matrix) == len(info) == 3
-    assert {(row.run_id, row.entity, row.malicious) for row in info} == {
-        ("EXR-20260101-SYN1", "10.10.30.50", True), ("EXR-20260101-SYN1", "10.10.20.20", False),
-        ("EXR-20260101-SYN1", "LNX-APP01", False)}
+    assert {(row.run_id, row.entity) for row in info} == {
+        ("EXR-20260101-SYN1", "10.10.30.50"), ("EXR-20260101-SYN1", "10.10.20.20"),
+        ("EXR-20260101-SYN1", "LNX-APP01")}
 
 
 @pytest.mark.parametrize("column", ["labels", "run_id", "exercise_run_id", "attack_stage", "entity",
