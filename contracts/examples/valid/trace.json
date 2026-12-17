@@ -1,0 +1,134 @@
+{
+  "exercise_run_id": "EXR-20261215-001",
+  "generated_at": "2026-12-15T10:30:00.000Z",
+  "nodes": [
+    {
+      "id": "AST-MOBILE-API",
+      "kind": "asset",
+      "label": "HorusMart mobile API (tier 2)",
+      "provenance": "deterministic",
+      "source_system": "grc"
+    },
+    {
+      "id": "FND-EXR-20261215-001-001",
+      "kind": "finding",
+      "label": "BOLA on vehicle location endpoint",
+      "provenance": "verified",
+      "source_system": "red",
+      "time": "2026-12-15T10:02:05.480Z",
+      "source_event_id": "6f1c2a1e-8a43-4c1d-9a6b-2f0d8e7b9c11",
+      "evidence_refs": [
+        "evidence/EXR-20261215-001/FND-001/request.txt",
+        "evidence/EXR-20261215-001/FND-001/response.txt"
+      ],
+      "details": {
+        "cwe_id": "CWE-639",
+        "oracle": "bola_two_account_marker"
+      }
+    },
+    {
+      "id": "DET-WEB-BOLA-001",
+      "kind": "detection",
+      "label": "Rule WEB-BOLA-001 matched",
+      "provenance": "deterministic",
+      "source_system": "blue",
+      "time": "2026-12-15T10:02:50.320Z",
+      "evidence_refs": [
+        "EVT-9f2c1",
+        "EVT-9f2c4",
+        "EVT-9f2d0"
+      ]
+    },
+    {
+      "id": "INC-EXR-20261215-001-01",
+      "kind": "incident",
+      "label": "Incident on AST-MOBILE-API",
+      "provenance": "human_approved",
+      "source_system": "blue",
+      "time": "2026-12-15T10:02:50.320Z",
+      "source_event_id": "0b8e5d1f-2c7a-4e9b-8f13-6d2a9c4e7b55"
+    },
+    {
+      "id": "DEC-EXR-20261215-001-01",
+      "kind": "containment",
+      "label": "virtual_patch, approved by analyst.omar",
+      "provenance": "human_approved",
+      "source_system": "blue",
+      "time": "2026-12-15T10:04:25.320Z"
+    },
+    {
+      "id": "RSK-MOBILE-API-001",
+      "kind": "risk",
+      "label": "Broken object-level authorization on the mobile API",
+      "provenance": "deterministic",
+      "source_system": "grc"
+    },
+    {
+      "id": "RU-1",
+      "kind": "risk_update",
+      "label": "inherent likelihood 4 -> 5: verified Red finding",
+      "provenance": "deterministic",
+      "source_system": "grc",
+      "time": "2026-12-15T10:02:05.500Z",
+      "source_event_id": "6f1c2a1e-8a43-4c1d-9a6b-2f0d8e7b9c11"
+    },
+    {
+      "id": "RU-3",
+      "kind": "risk_update",
+      "label": "residual likelihood 5 -> 4: Blue reports contained",
+      "provenance": "deterministic",
+      "source_system": "grc",
+      "time": "2026-12-15T10:04:25.400Z",
+      "source_event_id": "0b8e5d1f-2c7a-4e9b-8f13-6d2a9c4e7b55"
+    }
+  ],
+  "links": [
+    {
+      "from": "FND-EXR-20261215-001-001",
+      "to": "AST-MOBILE-API",
+      "relation": "targets"
+    },
+    {
+      "from": "DET-WEB-BOLA-001",
+      "to": "FND-EXR-20261215-001-001",
+      "relation": "detected"
+    },
+    {
+      "from": "DET-WEB-BOLA-001",
+      "to": "INC-EXR-20261215-001-01",
+      "relation": "raised"
+    },
+    {
+      "from": "DEC-EXR-20261215-001-01",
+      "to": "INC-EXR-20261215-001-01",
+      "relation": "contains"
+    },
+    {
+      "from": "RSK-MOBILE-API-001",
+      "to": "AST-MOBILE-API",
+      "relation": "on_asset"
+    },
+    {
+      "from": "RU-1",
+      "to": "RSK-MOBILE-API-001",
+      "relation": "changes"
+    },
+    {
+      "from": "RU-1",
+      "to": "FND-EXR-20261215-001-001",
+      "relation": "caused_by",
+      "source_event_id": "6f1c2a1e-8a43-4c1d-9a6b-2f0d8e7b9c11"
+    },
+    {
+      "from": "RU-3",
+      "to": "RSK-MOBILE-API-001",
+      "relation": "changes"
+    },
+    {
+      "from": "RU-3",
+      "to": "INC-EXR-20261215-001-01",
+      "relation": "caused_by",
+      "source_event_id": "0b8e5d1f-2c7a-4e9b-8f13-6d2a9c4e7b55"
+    }
+  ]
+}

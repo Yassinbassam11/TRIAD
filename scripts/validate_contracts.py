@@ -38,6 +38,7 @@ PREFIX = {
     "incident": "incident.schema.json",
     "envelope": "envelope.schema.json",
     "normalized_event": "normalized_event.schema.json",
+    "trace": "trace.schema.json",
 }
 
 
