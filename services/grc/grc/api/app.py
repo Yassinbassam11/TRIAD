@@ -17,7 +17,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from grc.aar import load_slas, load_targets
-from grc.api.aar import aar_router
+from grc.api.aar import aar_router, require_console_key
 from grc.api.bia import bia_router
 from grc.api.optimizer import optimizer_router
 from grc.api.regulations import default_llm, regulations_router
@@ -32,6 +32,7 @@ from grc.risk.treatment import MemoryAuditor
 from grc.risk.treatment_store import MemoryTreatmentStore
 from grc.sarif import SarifError, sarif_to_findings
 from grc.store import MemoryStore, StoreUnavailable
+from grc.trace import build_trace
 
 log = logging.getLogger("grc.api")
 
@@ -179,6 +180,15 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
         """For the Docker HEALTHCHECK. Checks the store too, so a lost database shows as unhealthy (503)."""
         store.ping()
         return {"status": "ok", "assets": len(register["assets"]), "store": type(store).__name__}
+
+    @app.get("/api/v1/trace/{exercise_run_id}", dependencies=[Depends(require_console_key)])  # D-029, #104
+    def get_trace(exercise_run_id: str) -> dict:
+        """BONUS-3D: asset -> finding -> detection -> incident -> containment -> risk update -> decision.
+        Console only: it holds Red's findings and Blue's detections, so Red and Blue get 403 (contract, #104)."""
+        graph = build_trace(exercise_run_id, store.events(), register, scenarios, live.history, treatment_store.all())
+        if graph is None:
+            raise HTTPException(404, f"no finding or incident for {exercise_run_id}")
+        return graph
 
     @app.get("/api/v1/assets/profile")
     def get_asset_profile(asset_id: str | None = None) -> dict:

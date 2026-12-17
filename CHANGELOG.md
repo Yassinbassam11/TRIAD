@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — fix — Trace endpoint is console only (BONUS-3D, A-10, review on #104)
+
+- `GET /api/v1/trace/{exercise_run_id}` now needs the GRC console key (`GRC_API_KEY`): Red and Blue keys get 403, a missing or wrong key 401. This matches the contract change in #104. D-029 corrected: it said Red and Blue may read the trace.
+
+### 2026-12-15 — feature — GRC trace graph of an exercise run (BONUS-3D, A-10)
 ### 2026-12-17 — docs — Note the trace's unused `aar`/`reviews` values (review on #104)
 
 - `contracts/schemas/trace.schema.json`: `aar` (node kind) and `reviews` (link relation) stay in the schema per Omar's second option on his review of #104 (keep them, document as unused), rather than dropping them. No producer builds either in 1.1.0. Schema behaviour is unchanged; description text only. Pushed on Yassin's (Red) call, still pending Omar's and Ahmed's confirmation that this is the resolution they want.
@@ -15,6 +20,8 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ### 2026-12-15 — contract — Trace graph schema for GET /api/v1/trace/{exercise_run_id} (BONUS-3D, A-10)
 
+- `GET /api/v1/trace/{exercise_run_id}` (`grc/trace.py`; Red, Blue or console key): asset -> finding -> detection -> incident -> containment -> risk update -> CISO decision, built only from stored events, the A-06 risk history and A-08 sign-offs. Each node keeps its producer's provenance (verified PoC, deterministic rule, AI conclusion, human approval); only links with both ends present. Response follows `trace.schema.json` (contract-change PR).
+- Trace: an incident whose `containment_action` is `none` gets no containment node (nothing was done to contain it).
 - New `contracts/schemas/trace.schema.json` (1.0.0) and the path in `openapi.json` (1.0.0 -> 1.1.0) for the endpoint CONTRACTS.md already lists: nodes (asset, finding, detection, incident, containment, risk, risk_update, decision, aar), each with `provenance` and `source_system`, and links with a fixed `relation` list. One valid and three invalid examples. Additive only: no existing field changes. Needs Red, Blue and GRC owner approval (`contract-change`).
 
 ### 2026-12-17 — feature — Red sends X-Attack-Stage on its own lab traffic (SRS M01-03; Y-03, Y-09, Y-11)
@@ -321,6 +328,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `data/horusmart/risks.yaml`: 8 synthetic risk scenarios (one per asset), likelihood and impact 0-5 in the five OCTAVE impact areas (CNC 419 Lec. 3 scales); `grc/risk/scenarios.py` checks them.
 - `grc/risk/methods/`: one `RiskScore` shape (score, scale, level, steps, source) and `METHODS` by name; `iso27005_nist80030` (likelihood x worst impact, slide 17 matrix) and `octave_allegro` (sum of area priority x Low/Moderate/High).
+
+### 2026-12-15 — contract — Trace graph schema for GET /api/v1/trace/{exercise_run_id} (BONUS-3D, A-10)
+
+- New `contracts/schemas/trace.schema.json` (1.0.0) and the path in `openapi.json` (1.0.0 -> 1.1.0) for the endpoint CONTRACTS.md already lists: nodes (asset, finding, detection, incident, containment, risk, risk_update, decision, aar), each with `provenance` and `source_system`, and links with a fixed `relation` list. One valid and three invalid examples. Additive only: no existing field changes. Needs Red, Blue and GRC owner approval (`contract-change`).
 
 ### 2026-12-14 — infra — OPNsense and LNX-APP01 built in EVE-NG (H-03)
 
