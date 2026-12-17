@@ -19,6 +19,8 @@ htmlcov/
 
 # Data and models (commit small samples only)
 data/datasets/
+data/models/
+data/evaluation/
 data/private/
 data/standards/licensed/
 models/*.bin
@@ -51,3 +53,6 @@ data/red-reports/*
 
 # Embedding index of the standards KB; rebuildable (G-06)
 data/index/
+
+# LLM usage records (G-14), written where the service runs
+**/data/llm_usage/
