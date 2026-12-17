@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Unseen variant: decision buckets and drift (G-05, second part)
+
+- `ml.evaluate` puts each window in `alert`, `analyst review` or `ignore` (supervised score + Isolation Forest flag; fixed default limits, not tuned on test). Variant windows get their own bucket table and a blind-spot line; false alarms are counted on normal benign windows. Analyst review is never auto-actioned: Blue SOAR must not use it for containment.
+- New `python -m ml.drift`: PSI per feature of the variant windows against the train windows of the same class, with a top-features table, a small-sample warning and a summary (PSI > 0.25 is a rule of thumb).
+- Synthetic tests only; no real numbers yet. G-05 stays In Progress.
+
 ### 2026-12-17 — chore — Pin matplotlib and test the figure (G-05)
 
 - `matplotlib==3.11.2` is pinned in `services/ml/requirements.txt` (direct import only). The figure uses the Agg backend, so CI needs no display, and a new test checks the PNG; it is skipped only off CI, like the model tests.
