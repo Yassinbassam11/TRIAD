@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — contract — Trace is console only (BONUS-3D, A-10, review on #104)
+
+- `GET /api/v1/trace/{exercise_run_id}`: only the GRC console key (`GRC_API_KEY`) may read it; the Red and Blue keys get 403 (added to `openapi.json` and `CONTRACTS.md`). The trace holds Red's findings and Blue's detections, so either team reading it during a running exercise would see the other side's ground truth (Omar, Blue). Access after a run is closed would be a later minor change.
+
 ### 2026-12-15 — contract — Trace graph schema for GET /api/v1/trace/{exercise_run_id} (BONUS-3D, A-10)
 
 - New `contracts/schemas/trace.schema.json` (1.0.0) and the path in `openapi.json` (1.0.0 -> 1.1.0) for the endpoint CONTRACTS.md already lists: nodes (asset, finding, detection, incident, containment, risk, risk_update, decision, aar), each with `provenance` and `source_system`, and links with a fixed `relation` list. One valid and three invalid examples. Additive only: no existing field changes. Needs Red, Blue and GRC owner approval (`contract-change`).

@@ -220,6 +220,7 @@
         ],
         "operationId": "getTrace",
         "summary": "Trace graph of one exercise run (GRC): asset -> finding -> detection -> incident -> containment -> risk update -> decision / AAR, each node with its provenance.",
+        "description": "Console only: send the GRC console's key, GRC_API_KEY, in X-TRIAD-Key. The Red and Blue keys get 403, because the trace holds Red's findings and Blue's detections: reading it during a running exercise would show either team the other side's ground truth.",
         "parameters": [
           {
             "name": "exercise_run_id",
@@ -249,6 +250,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "GRC has no finding or incident for this exercise_run_id",
