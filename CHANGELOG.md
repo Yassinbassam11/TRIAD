@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — feature — LLM usage report and first measured numbers (G-14, part 3)
+
+- `python -m triad_common.llm_report`: calls, tokens, latency p50/p95/total and estimated equivalent API cost per run, module and role; per-finding/alert/document figures only from counts the caller gives. `--log` takes several files (identical files count once); a missing file is an error.
+- `triad_common/llm_prices.json`: one hosted reference price (Gemini 3.5 Flash-Lite, official page, read 2026-12-16). Real cost of our local models is 0.
+- `docs/evidence/llm/`: GRC obligation extraction measured on a GDPR excerpt. Red and Blue are not measured yet.
+
 ### 2026-12-16 — feature — LLM token budgets and timeout fallback (G-14, part 2)
 
 - Token budget per `run_id` and role (`LLM_BUDGET_*`, unlimited by default), checked before each attempt; `BudgetExceeded` (an `LLMError`) is raised and recorded.
