@@ -29,6 +29,7 @@
 | D-019 | Task data in YAML; TASKS/PROGRESS/member files generated | Proposed | Yassin | PM |
 | D-020 | 8-week relative roadmap with milestones M1–M6 | Proposed | Yassin | PM |
 | D-021 | Lab host placement (filled after INF-03) | Open | Hamza | INFRA |
+| D-022 | Final 5-week plan, strict roles, simpler design (no outbox: plain REST + retry + duplicate check + dead-letter), fixed hardware plan (2026-12-04; docs/PLAN.md sections 9–10) | Proposed — approve at the kick-off | Yassin | All |
 | D-025 | Contracts v1 frozen (schemas + OpenAPI at 1.0.0) | Approved | Yassin | INTEGRATION |
 | D-026 | Live risk rules: fixed likelihood values from verified findings and Blue outcomes, ordered by when they happened | Proposed | Ahmed | GRC, BLUE |
 | D-027 | An LLM quote is kept only if it appears word for word in the source (no similarity matching) | Proposed | Ahmed | GRC, AI |
@@ -171,6 +172,22 @@
 ## D-021 — Lab host placement
 
 - **Status:** Open. Filled by Hamza after INF-03.
+
+## D-022 — Final 5-week plan, strict roles, simpler design, fixed hardware plan
+
+This entry records the decision that already lives in `docs/PLAN.md` section 9 (and is used throughout section 10)
+so the decision log is complete; the wording is copied from the plan and nothing new is decided here.
+
+- **Date / author:** 2026-12-04, Yassin (with AI assistance).
+- **Context:** The first plan (8 weeks, 77 tasks) was over-engineered and gave Red tasks to Blue members. The team asked for 4–5 weeks, strict roles, and no hardware upgrades.
+- **Choice:**
+  1. **Roles:** Yassin = Red + leader. Omar and Hamza = Blue. Ganna = AI/ML, Data & QA + GRC support. Ahmed = GRC.
+  2. **Plan:** 5 weeks, 58 tasks + 5 team-wide items (T-01..T-05). Milestones M0..M5. Only 3 stretch items (Y-12, A-12, T-05).
+  3. **Simpler design:** no Redis Streams and no outbox (plain REST + retry + duplicate check + dead-letter; supersedes the outbox part of D-009/D-010, W1–W8 in D-020, and the open D-021). Two risk plug-ins (NIST 800-30 / ISO 27005 style, and OCTAVE Allegro). No separate trace ledger or hash-chained audit log (trace view only). No mandatory Cisco ASAv.
+  4. **Hardware (nobody adds hardware):** Omar's laptop runs EVE-NG in VMware Workstation and Ollama (Blue). Yassin's laptop runs the Red stack in Docker Desktop and Ollama (Red). Hamza's laptop is the services host. Ganna's laptop runs Ollama (GRC/ML). Ahmed's laptop is development only. Docker Desktop must not run on the EVE host (Hyper-V breaks VMware nesting).
+  5. **Licensing:** Cisco ASAv images from CML-Free may only be used inside CML. H-04 offers CML-Free on a separate machine or a log parser tested on labelled sample logs.
+- **Consequences:** Old task IDs are retired (the full old → new map is in `docs/PLAN.md` section 9). `pm/tasks/*.yaml` was replaced. Requirement coverage is unchanged: all 90 requirement IDs are covered by at least one task (418-R3S and PROPOSAL-A5 by stretch tasks only). Some older docs (ARCHITECTURE, TESTING, service READMEs) may still use old task IDs, Redis or the outbox; use the map and treat this plan as the newer source. Red's part of the "plain REST + retry + duplicate check + dead-letter" design is the sender that retries then drops a finding once the retry budget is spent (`services/red/red/report/sender.py`).
+- **Status:** Proposed — approve at the kick-off.
 
 ## D-025 — Contracts v1 frozen
 
