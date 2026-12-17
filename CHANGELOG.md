@@ -8,6 +8,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-17 — docs — G-13 and G-15 marked Completed
 
 - G-13 (Gate 2 smoke test, PR #83) and G-15 (SRS rows, PR #80) are merged. G-13 keeps one open item: the clean-clone `docker compose --profile all up` check (D-031, needs H-14).
+
 ### 2026-12-17 — docs — SRS E08-01: no "no lost records" without an outbox (G-09, D-022)
 
 - `docs/srs/SRS.md` row E08-01 only: Red's sender tries 3 times with the same `event_id`, then gives up (`finding_send_failed`, `ok=False`); nothing resends after GRC returns, so the finding is lost. Blue keeps cached profiles and marks them stale. "Differs from the draft" notes the changed promise.

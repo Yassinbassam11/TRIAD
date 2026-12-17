@@ -43,7 +43,7 @@ Rules:
 | [Y-01](#y-01) | Kick-off, instructor questions, weekly sync | Yassin | — | P0 | ⬜ Not Started | W1-W5 | M5 | 6 h | — | — | — |
 | [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 3 h | — | — | PR #9 merged 2026-12-05 with all 5 CI checks green; CI also  |
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 6 h | — | — | PR #10 merged 2026-12-05, CI green on main (bda25d2). docs/e |
-| [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | — | P0 | 🟦 In Progress | W1-W2 | M2 | 12 h | H-02 | — | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4 |
+| [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | Omar | P0 | 🟦 In Progress | W1-W2 | M2 | 12 h | H-02 | — | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4 |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | — | P1 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | H-07 | — | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-ho |
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | ⬜ Not Started | W2-W3 | M3 | 2 h | H-02 | — | — |
@@ -63,9 +63,9 @@ Rules:
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | ✅ Completed | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | Merged into main (PR #56). Reviewed and accepted by Yassin,  |
 | [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | Yassin | — | P2 | ✅ Completed | W4 | M4 | 4 h | Y-11 | — | Merged into main (PR #57). Reviewed and accepted by Yassin.  |
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | Yassin | — | P1 | ✅ Completed | W2-W3 | M3 | 4 h | Y-06, Y-07 | — | Merged into main (PR #55). Reviewed and accepted by Yassin.  |
-| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | — | P0 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | — |
+| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | — |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | H-05, Y-02 | — | — |
-| [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | — | P0 | 🟦 In Progress | W3-W4 | M4 | 10 h | H-06 | — | — |
+| [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | Omar | P0 | 🟦 In Progress | W3-W4 | M4 | 10 h | H-06 | — | — |
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | ⬜ Not Started | W4-W5 | M5 | 4 h | O-05, H-07 | — | — |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ⬜ Not Started | W1-W3 | M3 | 11 h | H-03 | — | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | ⬜ Not Started | W2-W3 | M3 | 10 h | H-06 | — | — |
@@ -425,7 +425,7 @@ Rules:
 | Field | Value |
 |---|---|
 | Owner | **Hamza** |
-| Support | — |
+| Support | Omar |
 | Priority | P0 |
 | Status | 🟦 In Progress |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
@@ -434,7 +434,7 @@ Rules:
 | Depends on | [H-02](#h-02) |
 | Requirements | 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #23 |
-| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Still open: OPNsense, Ubuntu, Kali, FortiGate images. |
+| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Still open: Kali node, FortiGate node (H-04). |
 
 **Objective.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 
@@ -1221,7 +1221,7 @@ Rules:
 | Field | Value |
 |---|---|
 | Owner | **Hamza** |
-| Support | — |
+| Support | Omar |
 | Priority | P0 |
 | Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
@@ -1244,6 +1244,7 @@ Rules:
 - [ ] Syslog input for OPNsense/Suricata and FortiGate.
 - [ ] Web proxy logs from Y-04 (with X-Exercise-Run-ID): a Fluent Bit container on Yassin's laptop forwards them to the services host.
 - [ ] Windows: keep 4624/4625, 4688, 4769 and Sysmon registry/WMI persistence events (IDs 12-14, 19-21); measure Fluent Bit CPU and RAM on the DC (no performance hit).
+- [ ] Support (Omar, lab side): installs the Fluent Bit agents with the 60 s heartbeat on DC01 and LNX-APP01.
 
 **Tools and knowledge.** —
 
@@ -1299,7 +1300,7 @@ Rules:
 | Field | Value |
 |---|---|
 | Owner | **Hamza** |
-| Support | — |
+| Support | Omar |
 | Priority | P0 |
 | Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
@@ -1324,6 +1325,7 @@ Rules:
 - [ ] Driver list for OQ-03: FortiGate REST API, OPNsense API, iptables over SSH, AD account disable (LDAP/PowerShell). Windows Firewall only if time allows.
 - [ ] This stage runs as its own compose service with its own Dockerfile (D-031).
 - [ ] Decision logic, tier checks, the never-block list and the drivers stay in our code. A workflow tool such as n8n (D-030) may only carry the approval request and the answer.
+- [ ] Support (Omar, lab side): creates the device accounts the adapters use (OPNsense API user, FortiGate API admin, DC01 WinRM/SOAR account, triad-soar on LNX-APP01) and runs the acceptance run with Hamza.
 
 **Tools and knowledge.** —
 
