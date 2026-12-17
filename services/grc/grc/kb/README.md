@@ -27,8 +27,8 @@ for h in hits:
 `clause_id, standard, ref, title, text, text_type, score, source_url`. `score` is the cosine similarity (-1 to 1).
 
 - `standards` is a list of `Standard` values from `models.py`. An unknown name raises `ValueError`.
-- `model` defaults to `qwen3-embedding:0.6b` (see "D-006 follow-up" below); `model="nomic-embed-text"` still works.
-  `EMBEDDING_MODEL` is not read by `retrieve()` or `build_index`.
+- `model` defaults to `EMBEDDING_MODEL`, else `nomic-embed-text` (D-006). To use `qwen3-embedding:0.6b` (a proposal, see
+  "D-006 follow-up" below) set `EMBEDDING_MODEL` or pass `model=`; the index must be built with the same model.
 - `prefix_mode` must match the index that was built (`none` or `nomic`, see below).
 - `text` is English. For the Egypt PDPL it is our own unofficial translation; for ISO and PCI it is our own summary.
   Check `text_type` before you quote a clause as the law's or the standard's own words.
@@ -39,8 +39,8 @@ for h in hits:
 Ollama must be running with the model pulled. From `services/grc`:
 
 ```bash
-PYTHONPATH=../../libs python -m grc.kb.build_index                             # qwen3-embedding:0.6b, the default
-PYTHONPATH=../../libs python -m grc.kb.build_index --model nomic-embed-text
+PYTHONPATH=../../libs python -m grc.kb.build_index                             # EMBEDDING_MODEL, else nomic-embed-text
+PYTHONPATH=../../libs python -m grc.kb.build_index --model qwen3-embedding:0.6b   # the proposal, 1024 dimensions
 PYTHONPATH=../../libs python -m grc.kb.build_index --model nomic-embed-text --prefix nomic   # prefixes on
 ```
 
@@ -118,11 +118,11 @@ G-06 asks that retrieval returns the right clause for 10 test questions. Measure
 
 | Index | all (14) | English (10) | Arabic (4) | MRR (all) |
 |---|---|---|---|---|
-| `qwen3-embedding:0.6b` (default) | 12/14 | 8/10 | 4/4 | 0.649 |
+| `qwen3-embedding:0.6b` (proposal) | 12/14 | 8/10 | 4/4 | 0.649 |
 | `nomic-embed-text`, no prefix | 10/14 | 10/10 | 0/4 | 0.555 |
 | `nomic-embed-text`, prefix | 10/14 | 9/10 | 1/4 | 0.524 |
 
-With the default model two questions fail: Q04 (GDPR Art. 28(3) at rank 19) and Q05 (NIST AC-2 at rank 9).
+With qwen3 two questions fail: Q04 (GDPR Art. 28(3) at rank 19) and Q05 (NIST AC-2 at rank 9).
 The set is small (one question moves an overall score by 0.07), and it has been used to choose the model, so it is
 not an unseen test. Full results, including accepted extra answers, recall@1 and recall@10:
 `docs/evidence/grc/kb_retrieval_comparison.md` (`services/grc/tests/kb_compare.py`).
@@ -143,8 +143,9 @@ the nomic numbers: `docs/evidence/grc/kb_retrieval_heldout.md` (questions in `te
 
 ## D-006 follow-up (proposal, Yassin must approve)
 
-D-006 picked `nomic-embed-text` on a benchmark of 22 clauses and 10 queries. This code now defaults to
-`qwen3-embedding:0.6b`. `DECISIONS.md` and `.env.example` are not changed.
+D-006 picked `nomic-embed-text` on a benchmark of 22 clauses and 10 queries. This code can also use
+`qwen3-embedding:0.6b`, but does not default to it. `DECISIONS.md` and `.env.example` are not changed, and the code default stays
+`nomic-embed-text` until D-006 is approved: qwen3 is used only when `EMBEDDING_MODEL` (or `model=`) says so.
 
 - **Why:** Arabic. With `nomic-embed-text` none of the 4 Arabic questions had the right clause in the top 5 (1 of 4
   with prefixes); with qwen3 all 4 did. Egypt PDPL questions in Arabic are a real use of this knowledge base.
