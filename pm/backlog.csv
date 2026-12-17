@@ -16,7 +16,7 @@ G-01,Local LLM serving (Ollama) + model benchmark,Ganna,,P0,Completed,M1,W1,AI-M
 G-02,Mock peer services + example payloads,Ganna,,P0,Completed,M1,W1,INTEGRATION,4,Y-02,priority:P0;module:integration;week:W1
 G-03,Labelled dataset from the lab (split by run),Ganna,,P0,In Progress,M3,W2-W3,AI-ML,8,O-02;H-06,priority:P0;module:ai-ml;week:W2-W3
 G-04,ML anomaly detector with SHAP explanations,Ganna,,P0,In Progress,M3,W3,AI-ML,8,G-03,priority:P0;module:ai-ml;week:W3
-G-05,"Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant",Ganna,,P0,Not Started,M4,W4,QA,6,G-04;O-03,priority:P0;module:qa;week:W4
+G-05,"Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant",Ganna,,P0,In Progress,M4,W4,QA,6,G-04;O-03,priority:P0;module:qa;week:W4
 G-06,GRC: standards knowledge base + RAG retrieval (licence-safe),Ganna,,P0,Not Started,M2,W2,GRC,6,G-01,priority:P0;module:grc;week:W2
 G-07,GRC: budget-constrained risk-treatment optimizer,Ganna,,P0,Not Started,M3,W3,GRC,5,A-05,priority:P0;module:grc;week:W3
 G-08,GRC: mapping quality check (gold set),Ganna,,P1,Not Started,M4,W4,QA,4,A-04,priority:P1;module:qa;week:W4

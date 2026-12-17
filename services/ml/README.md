@@ -16,6 +16,15 @@ PowerShell, from the repository root:
 `label_reason`, ...) and the scores, so G-05 can report per technique, the leak-free subset (benign and `ip` rows)
 and the variant runs.
 
+Evaluate (G-05), after `ml.predict`:
+
+    python -m ml.evaluate --predictions data/datasets/test_predictions.csv --out data/evaluation/
+
+It writes `report.md` and CSV tables (`headline`, `per_technique`, `per_scenario`, `variant`, `sweep_*`) to `data/evaluation/`
+(git-ignored; copy the aggregate numbers into `docs/evidence/` yourself). `sweep_leak_free.png` is written only if matplotlib
+is installed. The headline is the leak-free subset. Do not tune the threshold on the test set: `--train-predictions` and
+`--budget` compute an alert-budget threshold from train data.
+
 Use the model (the columns must be `FEATURE_COLUMNS`, DEP-02):
 
     from ml.features import FEATURE_COLUMNS

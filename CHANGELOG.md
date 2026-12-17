@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Evaluation core, first part (G-05, SRS M06-05)
+
+- `python -m ml.evaluate` reads `<split>_predictions.csv` and writes a Markdown report and CSV tables: confusion matrix, precision, recall, F1 and accuracy (supervised at 0.5, Isolation Forest at its own rule), for all windows and for the leak-free subset (benign + `ip` rows), recall per technique and scenario, and a threshold sweep.
+- Variant windows are in their own section, never in the headline. ARP spoofing (T1557.002) is listed as not measurable by ML, not as a miss. Every table shows windows and runs; fewer than 20 windows gets a small sample warning.
+- The sweep is a curve; the operating point stays 0.5. The optional alert-budget threshold uses train predictions only. Figures need matplotlib (not installed here, so skipped).
+- Tested with synthetic predictions only: no real numbers yet. G-05 is In Progress.
+
 ### 2026-12-17 — feature — ML detectors and explanations, first part (G-04, SRS M06-02, M06-03, DEP-02)
 
 - `python -m ml.train` trains HistGradientBoosting and an Isolation Forest (benign windows only) on the train split; `ml/predict.py` returns both scores with their top features (TreeSHAP, or a named fallback without shap). Columns other than `FEATURE_COLUMNS` are refused; tests show run ID and stage do not change predictions.
