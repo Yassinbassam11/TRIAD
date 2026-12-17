@@ -11,7 +11,7 @@ from ml.labels import LabelledWindow
 from ml.predict import FALLBACK_METHOD, SHAP_METHOD, Detector
 from ml.train import fit, main, read_split
 from ml.windows import make_windows
-from synthetic import attack_run, event
+from synthetic import benign_run, event
 
 pytestmark = pytest.mark.unit
 FORBIDDEN = ["exercise_run_id", "attack_stage", "labels", "run_id", "src_ip"]
@@ -27,7 +27,7 @@ def sklearn():
 def matrix(extra: dict | None = None):
     """40 spray and 40 normal windows (a few mistyped passwords), built by the real feature code.
     `extra` is added to every event."""
-    run, items, labels = attack_run(), [], []
+    run, items, labels = benign_run(), [], []
     for number in range(80):
         bad = number % 2
         events = ([event(i, "logon_failure", user=f"u{i}") for i in range(8 + number % 5)] if bad

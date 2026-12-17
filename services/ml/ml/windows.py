@@ -2,6 +2,9 @@
 
 Window size and step are both 60 s (no overlap), aligned to the clock, so the same events always give the same
 windows. The entity is src_ip, else host_id. It only groups events and finds their label; it is never a feature.
+
+Skipped sources: "other" (the silence monitor: pipeline health, not host activity) and "web_proxy" (no feature
+measures HTTP; web detection stays with the rules and ModSecurity, O-03).
 """
 
 import ipaddress
@@ -10,6 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 WINDOW = timedelta(seconds=60)
+SKIPPED_SOURCES = {"other", "web_proxy"}
 
 
 @dataclass(frozen=True)
@@ -40,7 +44,7 @@ def window_start(moment: datetime) -> datetime:
 
 def make_windows(events: Iterable[dict]) -> list[Window]:
     """Events seen twice (same event_id) count once. Minutes without events give no window."""
-    unique = {event["event_id"]: event for event in events}
+    unique = {event["event_id"]: event for event in events if event.get("source") not in SKIPPED_SOURCES}
     grouped: dict[tuple[datetime, str], list[tuple[datetime, str, dict]]] = {}
     for event_id, event in unique.items():
         moment = datetime.fromisoformat(event["timestamp_utc"].replace("Z", "+00:00"))

@@ -10,6 +10,18 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `python -m ml.train` trains HistGradientBoosting and an Isolation Forest (benign windows only) on the train split; `ml/predict.py` returns both scores with their top features (TreeSHAP, or a named fallback without shap). Columns other than `FEATURE_COLUMNS` are refused; tests show run ID and stage do not change predictions.
 - New `services/ml/requirements.txt`. Tested with synthetic rows only: no real model or numbers yet.
 
+### 2026-12-17 — feature — ML dataset part 4: labels by stage, ambiguous windows dropped (G-03, SRS M06-02)
+
+- Agreed with Omar (O-02): a window of an attack run is malicious only if it overlaps a stage and has an attacker IP or a `mitre_hint` matching the stage technique or its parent. Other windows of the run are dropped and counted in `stats.json`.
+- `web_proxy` events are excluded from the dataset (no HTTP feature); `target_hosts` no longer changes a label.
+- Labels files have `label_reason` (`ip` or `hint`), counted per split in `stats.json`, so G-05 can report metrics without the hint-labelled windows.
+
+### 2026-12-17 — feature — ML dataset: several event files and an RC4 ticket feature (G-03, SRS M06-02)
+
+- After Omar's review: `build_dataset --events` takes several `.jsonl` / `.jsonl.gz` files; repeated `event_id`s count once.
+- New feature `kerberos_rc4_ticket_count` (service tickets with `mitre_hint` T1558.003); 20 fixed features now.
+- Datasheet: ARP spoofing is not an ML miss; web events are grouped by target host; `other` events are dropped.
+
 ### 2026-12-17 — feature — ML dataset part 3: split, build and datasheet (G-03)
 
 - `python -m ml.build_dataset` writes train and test CSV files (features and labels apart) and `stats.json`; `ml/split.py` splits by run, per scenario, seed 42, variants always in test. `runs.jsonl` stages are now checked objects, and `.jsonl.gz` input is accepted.
@@ -24,6 +36,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - New package `services/ml/` (owner Ganna). `ml/runs.py` checks `data/datasets/runs.jsonl` and returns completed runs; `ml/windows.py` makes 60 s windows per source IP or host; `ml/labels.py` labels them by attacker IP or target host and drops windows that are near a run, outside every run or over two runs.
 - Tested with synthetic rows only. No features, split or real dataset yet.
+- After Hamza's review: `web_proxy` events are grouped by target host (the proxy sees only the Docker gateway address), and silence-monitor events (source `other`) make no window.
+
+### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
+
+- `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
 
 ### 2026-12-16 — fix — CISO page: second CISO, safe IDs, plain text (A-10, review on #92)
 

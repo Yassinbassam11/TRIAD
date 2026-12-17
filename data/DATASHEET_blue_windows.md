@@ -16,22 +16,40 @@ PowerShell, from the repository root:
     $env:PYTHONPATH = "services/ml"
     python -m ml.build_dataset --runs data/datasets/runs.jsonl --events data/datasets/events.jsonl.gz --out data/datasets/
 
-`events.jsonl` holds one normalized event per line.
+`events.jsonl` holds one normalized event per line. `--events` takes several files, `.jsonl` and `.jsonl.gz` mixed;
+an event with the same `event_id` counts once. File names must differ. PowerShell does not expand `*`, so write:
+`--events (Get-ChildItem data/datasets/events*.jsonl*).FullName`
 
 ## Rows and files
 - One row is one 60 s window (no overlap) for one entity: `src_ip`, else `host_id`. Loopback counts as no IP.
+- Events with source `other` (silence monitor) are excluded: they are pipeline health, not host activity.
+- Events with source `web_proxy` are excluded: none of the 20 features measures HTTP. Web detection stays with the
+  rules and ModSecurity (O-03).
 - `train_features.csv`, `test_features.csv`: the columns of `FEATURE_COLUMNS` only.
 - `train_labels.csv`, `test_labels.csv`: run, entity, window start, label, stage and technique, in the same order.
-- Dropped windows: over two runs, within 30 s of a run, or outside every run. `stats.json` counts them.
+- Dropped windows: ambiguous, over two runs, within 30 s of a run, or outside every run. `stats.json` counts them,
+  and lists the ambiguous ones per scenario and run.
 
 ## Labelling rule
-A window is malicious when it overlaps an attack run and its entity is an attacker IP or a target host of that run.
+Agreed with the run list owner (O-02).
+- **Benign:** a window of a benign run. Windows outside every run are dropped: they have no `run_id` to split by.
+- **Malicious:** a window of an attack run that overlaps a stage AND (the entity is an attacker IP, OR an event has an
+  attacker IP as source or destination, OR an event has a `mitre_hint` equal to the stage technique or its parent).
+- **Ambiguous:** every other window of an attack run, also between stages. Dropped, never labelled.
+- The labels files name the matched stage and technique (the earliest if several match).
+- `label_reason`: `ip` (attacker IP rule, even if a hint also matches), `hint` (only the `mitre_hint` rule), empty for
+  benign. `stats.json` counts `ip` and `hint` per split. Because `hint` labels and `kerberos_rc4_ticket_count` read the
+  same field, G-05 reports its leak-free number on the benign rows plus the `ip` rows only (`hint` rows left out).
 
-**Label noise:**
-- Normal activity on a target host during a run is labelled malicious.
-- A window that only partly overlaps a run is still labelled by that run.
-- Events on a target host grouped under its own IP are benign unless that IP is in `target_hosts`.
-- Traffic that continues more than 30 s after a run ends is not labelled malicious.
+**Label noise and limits:**
+- Smaller than with the old rule (every window of a target host was malicious), but not zero: normal events in the
+  same window as attack events share its label.
+- A window that only partly overlaps a stage can be labelled by it.
+- Attack activity with no attacker IP and no matching hint is dropped as ambiguous, so it is never scored.
+- A hint more specific than the stage technique does not match: stages should name the sub-technique.
+- The label and some features come from the same events (`mitre_hint`, and `kerberos_rc4_ticket_count` reads it), so
+  scores on windows labelled by a hint can look better than real detection.
+- `target_hosts` does not change a label.
 
 ## Class balance
 No resampling. Training uses `class_weight="balanced"`.
@@ -42,11 +60,18 @@ By run, never by window. Per scenario, attack and benign runs separately: order 
 30 % (rounded up) to test, at least one stays in train. A single run goes to train. Variant runs are always test.
 Each scenario needs at least 2 attack runs that are not variants.
 
+## Features
+20 fixed columns (`FEATURE_COLUMNS` in `ml/features.py`). A feature may read only: event time, `host_id`, `action`,
+`dst_ip`, `dst_port`, `user`, `dns_query` and `mitre_hint`. The normalizer sets `mitre_hint` from the raw event, not
+from run labels. `kerberos_rc4_ticket_count` counts `kerberos_service_ticket` events with hint `T1558.003`.
+
 ## Leakage guard (DEP-02)
 Features never read `labels`, `run_id`, `attack_stage`, `raw_log` or `src_ip`. `check_matrix` refuses any column
 that is not in `FEATURE_COLUMNS`. Run ID, entity and label are only in the labels files.
 
 ## Known gaps
+- ARP spoofing (T1557.002) has no events, so its windows are dropped as ambiguous and not counted as ML misses.
+  A window with attacker-IP events during that stage is still malicious.
 - Sysmon DNS events (ID 22) have no `dns_query` field yet: they are counted, but give no entropy or name length.
 - NTLM checks (event 4776) are counted as neither success nor failure.
 - Windows without events do not exist, so silence is not a row.
