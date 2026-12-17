@@ -130,6 +130,23 @@ services:
       interval: 10s
       retries: 5
     # No host port on purpose: only services on the platform network (the gate) reach it, as http://blue-soar:8091.
+
+  llm:                                    # D-031 / H-14: local models for Red, Blue and GRC (LLM_BASE_URL in .env)
+    image: ollama/ollama:0.40.21          # same pin as the chatbot's model server, but a separate service: the
+    profiles: [llm, all]                  # targets' ollama sits on lab_targets and must never reach the platform
+    volumes:
+      # A host folder (OLLAMA_MODELS_DIR, for example on D:) or, when it is empty, the named volume llm-models.
+      - ${OLLAMA_MODELS_DIR:-llm-models}:/root/.ollama
+    # For scripts on this laptop; 11435 so a native Ollama on 11434 can keep running. Containers use llm:11434.
+    ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:${LLM_HOST_PORT:-11435}:11434"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      start_period: 20s
+      retries: 10
+    networks: [platform]
+    # GPU: add -f docker-compose.gpu.yml. Models: python scripts/lab/llm_models.py
+
   # ---------------------------------------------------------------- Console
   console:                                # H-11: one app, four role workspaces, shared audit log
     <<: *service-common
@@ -472,3 +489,4 @@ volumes:
   crapi-pg:
   crapi-mongo:
   ollama-models:
+  llm-models:                             # platform models (llm service), unless OLLAMA_MODELS_DIR is set
