@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-17 — feature — Gold set skeleton for the mapping quality check (G-08 part 1)
+
+- `data/grc/gold_mappings.yaml`: 20 requirement -> control pairs (GM-01..GM-20) with empty label fields; the labels are written by hand by Ganna.
+- `grc.gold`: `show GM-01` prints both sides of a pair; `check` validates the file; `check --complete` fails until all 20 are labelled.
+- The 20 pairs include 2 set up as GDPR vs PDPL conflicts and 4 expected to have no mapping. Part 2 (measuring Ahmed's engine) is not done.
 ### 2026-12-16 — feature — GRC standards knowledge base and retrieval (G-06)
 
 - `data/standards/nist_800_30.yaml`: 15 tasks and 12 concepts from NIST SP 800-30 Rev. 1.

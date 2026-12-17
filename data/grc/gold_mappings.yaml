@@ -1,0 +1,197 @@
+# G-08 gold set for the mapping quality check (SRS M09-02). SYNTHETIC. Labels are written BY HAND by Ganna.
+#
+# Nobody and nothing pre-fills the label fields (expected_type, expected_no_mapping, rationale, labelled_by), so the
+# set can measure Ahmed's mapping engine (A-04) without circularity. Only the pairs and conflict set-up are prepared.
+# requirement_ref = clause_id in data/standards/*.yaml; control_id = control_id in data/horusmart/controls.yaml.
+# No clause text is copied here (D-015). To read a pair:   python -m grc.gold show GM-01
+#
+# How to label a pair:
+#   expected_type        equivalent | overlapping | partial | framework-specific
+#   expected_no_mapping  true if the control does NOT address the requirement (then leave expected_type null)
+#   conflict_with        set up in advance for a conflict pair: the other requirement_ref that clashes with this one
+#   rationale            one or two sentences in your own words (why this type, or why no mapping)
+#   labelled_by          your name
+# Check progress:  python -m grc.gold check      Final check:  python -m grc.gold check --complete
+
+gold_version: 1
+pairs:
+  - id: GM-01
+    requirement_ref: GDPR-Art17(1)
+    control_id: CTL-DAT-01
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: EG-PDPL-Art3(p1)
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-02
+    requirement_ref: EG-PDPL-Art14(p1)
+    control_id: CTL-DAT-02
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: GDPR-Art44
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-03
+    requirement_ref: NIST-AC-6
+    control_id: CTL-ACC-03
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-04
+    requirement_ref: PCI-Req8
+    control_id: CTL-ACC-01
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-05
+    requirement_ref: ISO27001-A.8.13
+    control_id: CTL-BCK-01
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-06
+    requirement_ref: GDPR-Art33(1)
+    control_id: CTL-INC-02
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-07
+    requirement_ref: NIST-SC-8
+    control_id: CTL-CRY-01
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-08
+    requirement_ref: PCI-Req3
+    control_id: CTL-CRY-02
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-09
+    requirement_ref: ISO27001-A.8.15
+    control_id: CTL-LOG-01
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-10
+    requirement_ref: NIST-RA-3
+    control_id: CTL-GOV-02
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-11
+    requirement_ref: PCI-Req10
+    control_id: CTL-LOG-02
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-12
+    requirement_ref: GDPR-Art28(1)
+    control_id: CTL-SUP-01
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-13
+    requirement_ref: EG-PDPL-Art7(p1)
+    control_id: CTL-INC-02
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-14
+    requirement_ref: ISO42001-6.1.2
+    control_id: CTL-GOV-02
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-15
+    requirement_ref: NIST30-T2-3
+    control_id: CTL-VUL-01
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-16
+    requirement_ref: GDPR-Art30(1)
+    control_id: CTL-DAT-03
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-17
+    requirement_ref: EG-PDPL-Art17
+    control_id: CTL-NET-02
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-18
+    requirement_ref: PCI-Req9
+    control_id: CTL-HR-01
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-19
+    requirement_ref: ISO42001-9.2
+    control_id: CTL-CRY-01
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
+  - id: GM-20
+    requirement_ref: NIST-MP-6
+    control_id: CTL-DEV-03
+    expected_type: null
+    expected_no_mapping: null
+    conflict_with: null
+    rationale: ""
+    labelled_by: ""
+    notes: ""
