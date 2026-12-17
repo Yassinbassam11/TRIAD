@@ -16,7 +16,7 @@
 | D-006 | Models selected by benchmark (AI-01), not assumed | Proposed | Ganna | All AI |
 | D-007 | Fluent Bit as the single telemetry agent; no Wazuh/Zeek by default | Proposed | Hamza | BLUE |
 | D-008 | Multi-vendor plan: OPNsense + FortiGate-VM trial + Cisco ASAv (CML-Free); recorded-log fallback | Proposed | Hamza | BLUE |
-| D-009 | REST + transactional outbox between courses; Redis Streams only inside Blue | Proposed | Yassin | INTEGRATION |
+| D-009 | REST + transactional outbox between courses; Redis Streams only inside Blue | Superseded by D-022 (PLAN.md section 9): REST stays; no outbox, no Redis | Yassin | INTEGRATION |
 | D-010 | Keep handout field names/paths exactly; tolerant reader; accept bare payloads | Proposed | Yassin | INTEGRATION |
 | D-011 | Own planner loop instead of LangGraph | Proposed | Yassin | RED |
 | D-012 | Evidence Court as a module inside Red, not a separate service | Proposed | Yassin | RED |
@@ -98,7 +98,10 @@
 - **Context:** Handout defines REST endpoints. Proposal also listed Redis Streams/RabbitMQ.
 - **Choice:** Cross-course: REST on the handout endpoints, with a transactional outbox + retry in the producer and idempotent validation in the consumer (`triad_common`). Inside Blue: Redis Streams.
 - **Why:** No broker to operate across hosts; the mandated interface stays the real interface.
-- **Status:** Proposed.
+- **Status:** Superseded by D-022 (`docs/PLAN.md` section 9, 2026-12-04). REST on the handout endpoints stays. The outbox
+  became plain REST + retry + duplicate check + dead-letter (`triad_common.reliability`, H-08). Inside Blue there is no
+  Redis: Blue stages pass data through Postgres tables (`blue.raw_events` -> `blue.events`), as built in H-05/H-06.
+  Recorded on 2026-12-17 so the summary table matches the plan; nothing new is decided here.
 
 ## D-010 — Interface compatibility with peer pipelines
 
