@@ -2,7 +2,8 @@
 
 There is no real login in the lab: the user picker selects one of these synthetic users. The rule "each role sees
 only its pages" is enforced twice: the navigation lists only allowed pages, and every page calls `require()` first.
-To add a workspace page (O-08 SOC, A-10 GRC): put the file in console/pages/ and add one line to PAGES.
+To add a workspace page (O-08 SOC, A-10 GRC): put the file in console/views/ and add one line to PAGES.
+(The folder must not be called pages/: Streamlit would then lose the first user pick after a server start.)
 """
 
 from dataclasses import dataclass
@@ -36,11 +37,11 @@ class Page:
 
 EVERYONE: Final = frozenset(ROLES)
 PAGES: Final = (
-    Page("home", "pages/home.py", "Home", EVERYONE, "H-11"),
-    Page("red_operator", "pages/red_operator.py", "Red run", frozenset({"red_operator"}), "H-11 / Y-10"),
-    Page("soc_analyst", "pages/soc_analyst.py", "SOC alerts and approvals", frozenset({"soc_analyst"}), "O-08"),
-    Page("ciso", "pages/ciso.py", "GRC and sign-off", frozenset({"ciso"}), "A-10"),
-    Page("admin", "pages/admin.py", "Admin", frozenset({"admin"}), "H-11"),
+    Page("home", "views/home.py", "Home", EVERYONE, "H-11"),
+    Page("red_operator", "views/red_operator.py", "Red run", frozenset({"red_operator"}), "H-11 / Y-10"),
+    Page("soc_analyst", "views/soc_analyst.py", "SOC alerts and approvals", frozenset({"soc_analyst"}), "O-08"),
+    Page("ciso", "views/ciso.py", "GRC and sign-off", frozenset({"ciso"}), "A-10"),
+    Page("admin", "views/admin.py", "Admin", frozenset({"admin"}), "H-11"),
 )
 
 
