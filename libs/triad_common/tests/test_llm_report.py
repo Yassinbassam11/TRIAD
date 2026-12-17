@@ -75,11 +75,41 @@ def test_no_prompt_text_in_the_output(tmp_path, capsys) -> None:
 
 
 def test_empty_log_and_missing_log_argument(tmp_path, capsys, monkeypatch) -> None:
+    (tmp_path / "empty.jsonl").write_text("", encoding="utf-8")
     assert load_records(tmp_path / "none.jsonl") == ([], 0)
-    assert main(["--log", str(tmp_path / "none.jsonl")]) == 0
+    assert main(["--log", str(tmp_path / "empty.jsonl")]) == 0
     assert "No LLM calls in the log." in capsys.readouterr().out
     monkeypatch.delenv("LLM_USAGE_LOG", raising=False)
     assert main([]) == 2
+
+
+def two_logs(tmp_path) -> list[str]:
+    logs = {"blue.jsonl": record(module="blue", role="triage"), "grc.jsonl": record(prompt=2000)}
+    for name, row in logs.items():
+        (tmp_path / name).write_text(json.dumps(row) + "\nnot json\n", encoding="utf-8")
+    return [str(tmp_path / name) for name in logs]
+
+
+def test_several_logs_are_combined_and_duplicates_count_once(tmp_path, capsys) -> None:
+    blue, grc = two_logs(tmp_path)
+    (tmp_path / "copy.jsonl").write_bytes((tmp_path / "grc.jsonl").read_bytes())
+    same_again = str(tmp_path / "." / "blue.jsonl")
+    assert main(["--log", blue, grc, same_again, "--log", str(tmp_path / "copy.jsonl")]) == 0
+    out = capsys.readouterr().out
+    assert "| R1 | blue | triage | local-m | 1 | 1000 |" in out
+    assert "| R1 | grc | grc | local-m | 1 | 2000 |" in out
+    assert "| **all** |  |  | local-m | 2 | 3000 | 200 |" in out
+    assert "2 unreadable line(s) skipped." in out
+
+
+def test_a_missing_file_is_an_error_and_prints_no_report(tmp_path, capsys, monkeypatch) -> None:
+    blue, _ = two_logs(tmp_path)
+    assert main(["--log", blue, str(tmp_path / "none.jsonl")]) == 2
+    captured = capsys.readouterr()
+    assert "log file not found" in captured.err and "none.jsonl" in captured.err and not captured.out
+    monkeypatch.setenv("LLM_USAGE_LOG", blue)
+    assert main([]) == 0
+    assert "| **all** |  |  | local-m | 1 |" in capsys.readouterr().out
 
 
 def test_shipped_price_table_is_complete_or_null() -> None:

@@ -1,16 +1,18 @@
 """Cost and latency summary of the LLM usage log (task G-14, SRS E05-01).
 
-    python -m triad_common.llm_report --log data/llm_usage/usage.jsonl --count RUN-1:document=1
+    python -m triad_common.llm_report --log blue.jsonl grc.jsonl --count RUN-1:document=1
 
 Prints Markdown. Our models are local, so the real cost is 0. The "estimated equivalent API cost" is what the same
 token counts would cost on the hosted model in llm_prices.json; it is an estimate (another tokenizer, and a hosted
 model may add billed thinking tokens). Only counts and ID labels are printed, never prompt or answer text.
+--log takes several files and combines them; a file given twice (same content) is counted once.
 --count gives the number of results of a run (findings, alerts, documents); it is never guessed.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -36,6 +38,13 @@ def load_records(path: Path) -> tuple[list[dict], int]:
             else:
                 bad += 1
     return records, bad
+
+
+def load_logs(paths: list[Path]) -> tuple[list[dict], int]:
+    """Records of all files together. Files with the same content (same file twice, or a copy) count once."""
+    unique = {hashlib.sha256(path.read_bytes()).digest(): path for path in paths}
+    loaded = [load_records(path) for path in unique.values()]
+    return [row for records, _ in loaded for row in records], sum(bad for _, bad in loaded)
 
 
 def cost(records: list[dict], price: dict) -> float | None:
@@ -126,14 +135,19 @@ def parse_count(text: str) -> tuple[str, tuple[str, int]]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m triad_common.llm_report", description=__doc__.splitlines()[0])
-    parser.add_argument("--log", default=os.getenv("LLM_USAGE_LOG", ""), help="default: LLM_USAGE_LOG")
+    parser.add_argument("--log", nargs="+", action="extend", metavar="FILE", help="default: LLM_USAGE_LOG")
     parser.add_argument("--prices", type=Path, default=PRICES)
     parser.add_argument("--count", type=parse_count, action="append", default=[], metavar="RUN_ID:unit=N")
     args = parser.parse_args(argv)
-    if not args.log:
+    default = os.getenv("LLM_USAGE_LOG", "")
+    paths = [Path(name) for name in args.log or ([default] if default else [])]
+    if not paths:
         print("error: pass --log or set LLM_USAGE_LOG", file=sys.stderr)
         return 2
-    records, bad = load_records(Path(args.log))
+    if missing := [str(path) for path in paths if not path.is_file()]:
+        print(f"error: log file not found: {', '.join(missing)}", file=sys.stderr)
+        return 2
+    records, bad = load_logs(paths)
     print(summary(records, json.loads(args.prices.read_text(encoding="utf-8")), dict(args.count)))
     if bad:
         print(f"\n{bad} unreadable line(s) skipped.")
