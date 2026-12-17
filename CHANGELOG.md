@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-16 — fix — Console keeps the first user pick after a server start (H-11)
+
+- `console/pages/` is renamed to `console/views/`. With a `pages/` folder, Streamlit ran the first script after a start in its old multipage mode and the first "Signed in as" pick was ignored. New pages go in `console/views/`.
+
 ### 2026-12-16 — fix — Treatment store answers 503 when the database is down (A-08)
 
 - `grc/risk/pg_treatment_store.py` uses the same connect wrapper as `PostgresStore`, so a database outage gives 503 with `Retry-After` instead of 500.
