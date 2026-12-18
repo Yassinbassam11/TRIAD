@@ -70,9 +70,11 @@ def request_tickets(cfg: LabConfig, user: str, password: str, spns: list[tuple[s
     tgt, cipher, _, session_key = getKerberosTGT(client, password, realm, "", "", kdcHost=kdc)
     count = 0
     for account in sorted({a for a, _ in spns}):
-        # Asking by account name (NT_ENTERPRISE) works for every SPN account, as GetUserSPNs -request does.
+        # NT_MS_PRINCIPAL with a down-level logon name (DOMAIN\account), exactly as impacket's own
+        # GetUserSPNs.py builds it. A plain NT_ENTERPRISE principal makes the KDC return a referral whose
+        # sname never equals ours, and getKerberosTGS() then recurses on that referral forever.
         server = Principal()
-        server.type = constants.PrincipalNameType.NT_ENTERPRISE.value
+        server.type = constants.PrincipalNameType.NT_MS_PRINCIPAL.value
         server.components = [f"{cfg.netbios}\\{account}"]
         getKerberosTGS(server, realm, cfg.dc_ip, tgt, cipher, session_key)
         count += 1
