@@ -9,7 +9,7 @@ the Fluent Bit cost on DC01 (P1) and the "real lines from every device" check (R
 docs/evidence/blue/ with every result, and a second file with sample raw lines per source.
 
 - Automatic steps measure by themselves (ping, TCP, counts in Postgres, SOAR exit status, times).
-- Steps that only a person can see (Kali's ping stops, a logon fails) ask a y/n question. The answer is written down as
+- Steps that only a person can see (the attack-runner's ping stops, a logon fails) ask a y/n question. The answer is written down as
   the operator's answer, never as a measurement.
 - SOAR runs `python -m blue.soar` inside the blue-soar container (#127), the same CLI as the H-07 lab steps; it has the
   SSH key, known_hosts and lab CA at /run/soar (lab/soar/README.md), which blue-api does not. Only the real run
@@ -45,7 +45,7 @@ REHEARSAL_ADAPTERS = ["OPNSENSE_API_KEY", "OPNSENSE_API_SECRET", "FORTIGATE_API_
                       "WINRM_PASSWORD", "LINUX_SSH_USERNAME", "LINUX_SSH_KEY_PATH"]
 GATEWAY = "10.10.99.1"             # OPNsense on lab-mgmt (LAB_LINK.md)
 SERVICES_HOST = "10.10.99.10"      # this laptop on lab-mgmt
-DC01, LNX_APP01, KALI_TARGET = "10.10.20.10", "10.10.20.30", "10.10.30.50"
+DC01, LNX_APP01, ATTACKER_SRC = "10.10.20.10", "10.10.20.30", "10.10.30.50"
 TEST_ACCOUNT = "helpdesk01"       # a normal user on DC01 (LAB_SETUP.md section 5), never an admin
 # Network logon (no WS01 in the lab, and a normal user cannot log on to a DC interactively). Leaves 4768/4771 on DC01.
 NET_LOGON = rf"net use \\DC01\IPC$ /user:HORUSMART\{TEST_ACCOUNT} *"
@@ -417,14 +417,14 @@ def contain(run: Run, r: Result, kind: str, target: str, adapter: str, seen: str
 
 
 def s1(run: Run, r: Result) -> Result:
-    return contain(run, r, "block_ip", KALI_TARGET, "opnsense",
-                   f"Omar: Kali ({KALI_TARGET}) pings {DC01} non-stop. Has the ping stopped?", "Omar: ping replies again?")
+    return contain(run, r, "block_ip", ATTACKER_SRC, "opnsense",
+                   f"Omar: attack-runner ({ATTACKER_SRC}) pings {DC01} non-stop. Has the ping stopped?", "Omar: ping replies again?")
 
 
 def s2(run: Run, r: Result) -> Result:
-    """FortiGate is a virtual wire in front of Kali (LAB_TOPOLOGY.md section 5, #94): its quarantine cuts Kali off."""
-    return contain(run, r, "block_ip", KALI_TARGET, "fortigate",
-                   f"Omar: Kali pings {DC01} non-stop. Has the ping stopped (FortiGate quarantine)?",
+    """FortiGate is a virtual wire in front of the attack-runner (LAB_TOPOLOGY.md section 5, #94, D-034): its quarantine cuts the runner off."""
+    return contain(run, r, "block_ip", ATTACKER_SRC, "fortigate",
+                   f"Omar: attack-runner pings {DC01} non-stop. Has the ping stopped (FortiGate quarantine)?",
                    "Omar: ping replies again?", extra=("--ttl", "2"))
 
 
@@ -436,7 +436,7 @@ def s3(run: Run, r: Result) -> Result:
 
 def s4(run: Run, r: Result) -> Result:
     return contain(run, r, "isolate_host", LNX_APP01, "linux",
-                   f"Omar: from Kali, ssh/ping {LNX_APP01}. Blocked?", "Omar: Kali reaches it again?",
+                   f"Omar: from the attack-runner, ssh/ping {LNX_APP01}. Blocked?", "Omar: attack-runner reaches it again?",
                    during=(f"lab-mgmt reaches {LNX_APP01}:22", lambda: tcp(LNX_APP01, 22)))
 
 
@@ -489,8 +489,8 @@ STEPS = [   # (id, title, expected, function)
     ("L7", "cable out 4 min, line sent meanwhile", "line arrives; one pipeline_silent, then resumed (#110)", l7),
     ("L8", "EVE laptop has no IPv4 on Ethernet", "no address", l8),
     ("L9", "Fluent Bit stopped on DC01 for 4 min", "source_silent DC01 (T1562.006), then resumed (#110)", l9),
-    ("S1", f"OPNsense block_ip {KALI_TARGET}", "ping stops; rollback brings it back", s1),
-    ("S2", f"FortiGate block_ip {KALI_TARGET} (quarantine, ttl 2 min)", "Kali cut off; rollback restores", s2),
+    ("S1", f"OPNsense block_ip {ATTACKER_SRC}", "ping stops; rollback brings it back", s1),
+    ("S2", f"FortiGate block_ip {ATTACKER_SRC} (quarantine, ttl 2 min)", "attack-runner cut off; rollback restores", s2),
     ("S3", f"AD disable_account {TEST_ACCOUNT}", "logon fails; rollback, logon works", s3),
     ("S4", f"Linux isolate_host {LNX_APP01}", "only lab-mgmt reaches it; rollback", s4),
     ("S5", f"block_ip {DC01} (DC01) with --execute", "denied by the guard, nothing sent", s5),

@@ -374,7 +374,7 @@ so the decision log is complete; the wording is copied from the plan and nothing
     - The compose service still gives the "single command" start; it is a convenience mode, not the acceptance source.
     - Needs a host-only adapter and an EVE Cloud on Omar's laptop; not tested yet.
 - **Choice:** B.
-- **Consequences:** O-02 step text, `docs/lab/LAB_TOPOLOGY.md` (Kali node, `kali-edge`, section 5), `docs/lab/ACCEPTANCE_RUN.md` and `docs/lab/LAB_SETUP.md` say "attack-runner" where they said Kali. Acceptance runs (S1, S2, S4) use the laptop runner only. D-031 point 4 is narrowed by this decision. `scripts/lab/acceptance.py` still says "Kali" in its prompts and keeps `KALI_TARGET`; renaming is a later change. Omar (O-02 owner) and Hamza (H-04) must confirm the cabling. No contract change.
+- **Consequences:** O-02 step text, `docs/lab/LAB_TOPOLOGY.md` (Kali node, `kali-edge`, section 5), `docs/lab/ACCEPTANCE_RUN.md` and `docs/lab/LAB_SETUP.md` say "attack-runner" where they said Kali. Acceptance runs (S1, S2, S4) use the laptop runner only. D-031 point 4 is narrowed by this decision. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` are renamed to attack-runner / `ATTACKER_SRC` (same value). Omar (O-02 owner) and Hamza (H-04) must confirm the cabling. No contract change.
 - **Status:** Proposed
 
 ## Template for new decisions

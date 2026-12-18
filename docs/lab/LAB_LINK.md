@@ -115,10 +115,12 @@ Save the outputs in `docs/evidence/lab/H-03/<date>_lab-link_<host>.md`.
 ## 6. Open: Red and attack traffic (waits for #95)
 
 The link above carries logs and SOAR only; from lab-mgmt nothing may start a connection into the victim segments.
-Red in Compose (Yassin's laptop, allowlist `10.10.10.0/24`, `10.10.20.0/24`) and, if Kali must leave EVE, Blue's attack
+Red in Compose (Yassin's laptop, allowlist `10.10.10.0/24`, `10.10.20.0/24`) and, as Kali may not run in EVE, Blue's attack
 scripts also need a way in. Options once Dr. Hataba answers:
 
-- **A.** Kali stays in EVE (if allowed): nothing changes here; FortiGate stays as in LAB_TOPOLOGY §5 (#94).
+- **A.** Decided by D-034 (Dr. Hataba: no Kali in EVE-NG): the attack-runner runs on Omar's laptop through a host-only
+  adapter and an EVE Cloud into FortiGate port2; nothing changes on this link, and the FortiGate stays as in
+  LAB_TOPOLOGY §5 (#94). Option B below is not needed for Blue's attacks.
 - **B.** Attacks come from Compose: the attacking laptop joins the switch with its own address in a new `red-ingress`
   alias, and one logged OPT3 rule allows it into `lab-dmz` and `lab-internal`. The FortiGate then belongs on that
   path (FortiGate port1 and port2 around the ingress), so #94's placement changes.
