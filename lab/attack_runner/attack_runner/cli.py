@@ -37,14 +37,26 @@ def ask_secrets(jobs: list[tuple[str, str]]) -> dict:
 
 
 def set_internal_leg(cfg: LabConfig, enabled: bool) -> None:
-    """Turn the lab-internal adapter on only for network runs, so AD/Linux traffic leaves from 10.10.30.50
-    through OPNsense (and the FortiGate) and never straight onto lab-internal. Needs an elevated shell."""
+    """Give the lab-internal adapter its 10.10.20.50 address only during network runs, so AD/Linux traffic
+    leaves from 10.10.30.50 through OPNsense (and the FortiGate) and never straight onto lab-internal.
+
+    The adapter is left ENABLED the whole time: toggling the NIC driver (Enable/Disable-NetAdapter) while
+    EVE-NG holds the vmnet busy deadlocks Windows NetCfg/PnP (seen 18 Dec). Adding/removing the IP is a light
+    operation that does not. With no 10.10.20.x address there is no connected route for lab-internal, so
+    AD/Linux keep using 10.10.0.0/16 -> 10.10.30.1; adding the address creates that route for the ARP stage.
+    Needs an elevated shell. The adapter must already be enabled (one-time host setup)."""
     if not cfg.internal_adapter:
         return
-    verb = "Enable-NetAdapter" if enabled else "Disable-NetAdapter"
-    subprocess.run(["powershell", "-NoProfile", "-Command",  # noqa: S603, S607  (fixed command, name from config)
-                    f"{verb} -Name '{cfg.internal_adapter}' -Confirm:$false"], check=True)
-    time.sleep(8 if enabled else 2)   # the adapter needs a few seconds to get its address back
+    alias = cfg.internal_adapter
+    remove = (f"Remove-NetIPAddress -InterfaceAlias '{alias}' -IPAddress {cfg.internal_ip} "
+              "-Confirm:$false -ErrorAction SilentlyContinue")
+    if enabled:
+        cmd = f"{remove}; New-NetIPAddress -InterfaceAlias '{alias}' -IPAddress {cfg.internal_ip} -PrefixLength 24"
+    else:
+        cmd = remove
+    subprocess.run(["powershell", "-NoProfile", "-Command", cmd],  # noqa: S603, S607  (fixed command, cfg values)
+                   check=True)
+    time.sleep(6 if enabled else 2)   # let the address reach Preferred state before scapy looks for it
 
 
 def one_run(cfg: LabConfig, scenario: str, kind: str, minutes: float | None, secrets: dict,
