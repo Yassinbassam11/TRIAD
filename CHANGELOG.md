@@ -5,6 +5,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-18 — docs — CNC 418 video shot list (Y-13 prep)
+
+- `docs/red/VIDEO_418.md`: 3 to 5 minute plan for 418-V1 to V4, using only commands that exist on `main`, with a "do not claim" list (no real-Blue export, no WAF or modified-target live run, planner not wired to all engines, Red image not built, no QA-06 tables). Y-13 stays Not Started: nothing has been recorded.
 ### 2026-12-18 — decision — D-034 accepted by Omar with two conditions
 
 - `docs/DECISIONS.md` D-034: Omar (Blue, O-02 owner) accepted it with two conditions, now written in it: the compose attack-runner is dev/convenience only and not valid for graded acceptance (source 10.10.99.10, skips FortiGate); the 10.10.20.50 ARP leg is disabled by default and up only during the ARP stage (traffic then bypasses both firewalls, so connectivity tests such as `ping 10.10.20.30` run with it off). Hamza (H-04) has not confirmed.
