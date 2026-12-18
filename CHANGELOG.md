@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-18 — docs — Note H-14's outstanding clean-clone acceptance item (D-031)
+
+- `docs/lab/LAB_SETUP.md` §9: the compose table's `llm` row already shows the H-14 service as built, but did not say H-14 itself is still 🟦 In Progress. Added a line noting the one open acceptance item (a clean clone of the repo starting the whole stack on another member's laptop, not yet done). No status, owner or table content changed; the Omar-owned `blue-detector`/`blue-triage` placeholder on the row above is unrelated to H-14 and stays as written, since O-03/O-04 are accurately still Not Started.
+
 ### 2026-12-17 — fix — Trace endpoint is console only (BONUS-3D, A-10, review on #104)
 
 - `GET /api/v1/trace/{exercise_run_id}` now needs the GRC console key (`GRC_API_KEY`): Red and Blue keys get 403, a missing or wrong key 401. This matches the contract change in #104. D-029 corrected: it said Red and Blue may read the trace.
