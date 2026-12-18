@@ -208,8 +208,9 @@ All commands and run IDs are in `docs/evidence/red/`. Flow files with credential
 | Export to GRC, live | `accepted`, then `duplicate` | `2026-12-11_y13-export-chain-to-grc.md` |
 | Tests on `main` | `pytest -m "unit or contract"` for the whole repo: 1807 passed, 10 skipped; Red alone: 478 passed | run on 2026-12-18 |
 
-`TODO(result)`: the handout and the SRS ask for QA-06 tables (per-attack true/false positives and negative
-controls over repeated runs). They do not exist yet. Do not invent them; run each engine N times and fill in.
+`TODO(result)`: the repeated-run table (true and false positives, negative controls) does not exist yet. The script
+`services/red/scripts/repeat_attacks.py --runs 5` produces it from real runs (16 cases, 4 of them negative controls);
+run it with the lab up, save the output in `docs/evidence/red/`, and paste it here. Do not write numbers by hand.
 `TODO(screenshot)`: CLI output, proxy traffic, an oracle verdict, and one full SARIF chain in a viewer.
 
 **Safety evidence (allowlist).** `scope.py` holds a constant allowlist (127.0.0.1, 10.10.10.0/24, 10.10.20.0/24,

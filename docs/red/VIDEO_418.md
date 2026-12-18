@@ -70,7 +70,7 @@ limits (see below).
 - A live run against a **target a teammate modified**, and against a **WAF**.
 - The planner running **all** engines. Its default registry has CORS, clickjacking and the chain.
 - Red running as a **Docker service**. `red-api` is a one-shot job and the image has not been built yet.
-- **QA-06 tables** (repeated runs, true and false positives). They do not exist yet.
+- **Repeated-run tables** (true and false positives). Run `services/red/scripts/repeat_attacks.py` first; until its output is saved in `docs/evidence/red/`, they do not exist.
 
 ## Checklist before you press record
 

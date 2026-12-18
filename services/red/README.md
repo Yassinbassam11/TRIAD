@@ -131,6 +131,11 @@ Everything above only ever reaches `localhost`, `127.0.0.1`, `10.10.10.0/24`, `1
 and `172.30.0.0/24` — `red.scope.ScopeGuard` blocks and logs anything else before a socket
 opens, even if the planner, an engine, or an LLM asked for it.
 
+Repeating every attack N times for the report's results table (Y-13; needs the lab up, writes `docs/evidence/red/<date>_repeat-runs.md`):
+```bash
+PYTHONPATH=libs:services/red python services/red/scripts/repeat_attacks.py --runs 5
+```
+
 Exporting the Y-11 chain to a real GRC (Y-13) — the one script that currently builds a
 `sender.Reporter` from the environment:
 ```bash
