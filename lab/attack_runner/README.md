@@ -18,9 +18,14 @@ On the host (Omar's laptop, Python 3.12) through two VMware host-only adapters i
 
 - leg 1, 10.10.30.50 → EVE Cloud → lab-attack (later FortiGate port2). Windows route:
   `route -p add 10.10.0.0 mask 255.255.0.0 10.10.30.1` (no default gateway on this adapter).
-- leg 2, 10.10.20.50 → EVE Cloud → lab-internal. Used only by the `network` scenario: the runner enables the
-  adapter for a network run and disables it afterwards (`internal_adapter` in the config), so AD and Linux traffic
-  always crosses OPNsense from 10.10.30.50. Run the runner from an **elevated** shell (adapter toggle, Npcap).
+- leg 2, 10.10.20.50 → EVE Cloud → lab-internal. Used only by the `network` scenario: the runner **adds** the
+  10.10.20.50 address for a network run and **removes** it afterwards (`internal_adapter` names the adapter), so
+  AD and Linux traffic always crosses OPNsense from 10.10.30.50. The adapter stays enabled throughout — do NOT
+  toggle the NIC driver (Enable/Disable-NetAdapter) while EVE-NG is running, it deadlocks Windows NetCfg/PnP.
+  Run the runner from an **elevated** shell (IP change + Npcap).
+
+  **One-time host setup (after a reboot):** VMnet2 enabled, no 10.10.20.x address —
+  `Remove-NetIPAddress -InterfaceAlias "VMware Network Adapter VMnet2" -IPAddress 10.10.20.50 -Confirm:$false -EA SilentlyContinue`.
 
 Decision on this placement still needed (proposal sent to Yassin on 18 Dec). The same code can become the compose
 `attack-runner` service later (H-14, Hamza).
