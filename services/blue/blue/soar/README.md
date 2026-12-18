@@ -37,7 +37,7 @@ The policy gate (O-05) decides whether to act; this package carries the action o
 
 ## Lab acceptance test (H-07)
 
-From Kali 10.10.30.50, run `ping 10.10.20.30` and leave it running, then on the services host:
+From the attack-runner 10.10.30.50 (Omar's laptop, D-034), run `ping 10.10.20.30` and leave it running, then on the services host:
 
 ```bash
 python -m blue.soar block_ip 10.10.30.50 --adapter opnsense --by hamza --reason "H-07 lab test"            # dry-run

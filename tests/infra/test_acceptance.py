@@ -162,7 +162,7 @@ def test_rollback_runs_even_when_the_run_is_stopped_after_the_block(monkeypatch)
         return 0, out, acceptance.parse_soar(out), 1.0
 
     def stop(_question):
-        raise KeyboardInterrupt   # Ctrl+C while Omar looks at Kali
+        raise KeyboardInterrupt   # Ctrl+C while Omar looks at the attack-runner
     monkeypatch.setattr(acceptance, "soar", soar)
     run = acceptance.Run(rehearse=False, env={}, ask=stop)
     with pytest.raises(KeyboardInterrupt):
