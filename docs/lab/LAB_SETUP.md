@@ -207,6 +207,10 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 
 A placeholder means the code is not on `main` yet; the owner adds the compose service in the same PR as the code.
 
+The `llm` row above is a service on `main`, but H-14 itself is still 🟦 In Progress (`pm/TASKS.md`): the one acceptance
+item left is a clean clone of the repo starting the whole stack (`docker compose --profile all up`) on another
+member's laptop, which has not been done yet.
+
 ## 10. Step-by-step rebuild (H-09)
 
 From an empty laptop to a running, checked stack. Each step ends with what you should see; if you see something else,
