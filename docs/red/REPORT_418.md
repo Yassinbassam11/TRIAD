@@ -1,0 +1,262 @@
+---
+title: "CNC 418 — AI-Powered Autonomous Red Teaming: Technical Report"
+---
+
+# CNC 418: AI-Powered Autonomous Red Teaming and Penetration Testing
+
+**Project:** TRIAD (Red + Blue + GRC, synthetic enterprise "HorusMart") · **Course:** CNC 418, Software Security
+**Instructor:** Dr. Muhammad Hataba · E-JUST, Fall 2026 · **Repository:** github.com/Yassinbassam11/TRIAD
+
+> Status of this draft (18 Dec 2026): every statement below is taken from the code on `main`, a test, or a file in
+> `docs/evidence/`. Anything we have not shown is written as `TODO(...)` or listed in section 8. Facts and numbers
+> are checked against `main` at the time of writing; re-check the test counts before submitting.
+
+## 1. Title page
+
+| Item | Value |
+|---|---|
+| Course / project | CNC 418, Software Security · TRIAD Red agent |
+| Team lead (Red) | Yassin Bassam, `TODO(team)`: student ID |
+| Members | Omar, Hamza, Ahmed, Ganna: `TODO(team)`: full names and IDs as on the proposal |
+
+## 2. Overview and architecture
+
+The Red agent attacks only the project's own lab targets (OWASP Juice Shop, OWASP crAPI and a small RAG chatbot
+we built) and reports only what it can prove. One rule shapes the whole design: **the AI proposes, deterministic
+code decides.** An LLM only chooses the next action and target from lists built in code. A separate deterministic
+**oracle** inspects the evidence the engine itself gathered and decides if an attack worked. Only a verified
+finding can be exported.
+
+```
+GRC asset profiles ──► Planner (LLM picks from code-built lists) ──► Attack engines (HTTP / browser / chat)
+                                                                         │  every request through the scope guard
+                                                                         ▼
+                                         Oracle (deterministic verdict) ──► export gate ──► JSON + SARIF 2.1.0
+                                                                                              │
+                                                                          GRC (finding) ◄─────┴────► Blue (finding)
+```
+
+**Cross-course workflow (Red, Blue, GRC).** GRC publishes asset profiles (`asset_id`, `ip_or_url`,
+`criticality_tier`, `mtd_minutes`, `applicable_standards`). Red ranks targets with them, runs, and sends each
+verified finding (and chain) to GRC and Blue as one envelope with one `event_id`, so a retry is a duplicate on
+both sides and never a second finding. Red tags its lab traffic with `X-Exercise-Run-ID` so Blue can correlate it.
+The shared contracts are JSON Schemas under `contracts/` (`finding.schema.json`, `envelope.schema.json`).
+
+**Layout** (`services/red/`): `red/scope.py` and `red/net/` (the only code that opens a connection),
+`red/adapters/` (HTTP, headless browser, OpenAPI, HAR import, chat, proxy log), `red/domains/web/` (one module per
+attack engine), `red/verify/` (oracles and the export gate), `red/planner/` (planner, session memory, budget),
+`red/report/` (JSON, SARIF, sender, run controller).
+
+**What is different on `main` today:** the Red service has no Dockerfile yet, so `docker compose --profile red`
+cannot build `red-api` (see section 8). The attacks run from Python with the lab targets in Docker.
+
+## 3. Tools, models and frameworks
+
+| Item | What we use | Why |
+|---|---|---|
+| Language / HTTP | Python 3.12, `httpx` 0.28.1 | one scoped client for all traffic |
+| Headless browser | Playwright 1.65.3 (Chromium) | run DOM XSS and render SPAs; scoped like HTTP |
+| Contracts | JSON Schema (Draft 2020-12), SARIF 2.1.0 | machine-readable findings |
+| LLM (planner) | Local Ollama, model set by `LLM_MODEL_PLANNER` (default `gemma4:e4b-it-qat`), called only through `triad_common.llm` with a JSON schema | no data leaves the machine; output is schema-validated |
+| Chatbot target model | `qwen2.5:1.5b` via Ollama | small enough for a laptop |
+| Targets | Juice Shop, crAPI (with MailHog), "HorusMart Assistant" RAG chatbot (`services/red/targets/assist`) | web, API/mobile backend, LLM surfaces |
+| Proxy | nginx + ModSecurity CRS, logs `X-Exercise-Run-ID` | Blue correlation, an access log we can read back |
+| Tests / lint | pytest (`unit`, `contract`, `lab`), ruff with the bandit rules | CI runs six checks on every PR |
+
+We did not use an agent framework. The planner is about 200 lines of our own code, so every line can be defended.
+We did not use Burp Suite or mitmproxy as live extensions (see 4-B).
+
+## 4. Engineering decisions: answers to the handout questions
+
+### 4-A AI orchestration and planning
+
+**Autonomous reasoning (prioritisation).** `planner/targeting.py` orders targets by GRC `criticality_tier` first
+(tier 1 before tier 3), then, inside a tier, puts assets with PCI-DSS or GDPR in `applicable_standards` first.
+`planner/planner.py` then asks the LLM for the next `(action, target)`, but the allowed actions and known targets
+are built in code and passed to the LLM only as a JSON-schema `enum`. `Planner._decide()` checks the answer
+against the same two lists again, so an action or target the LLM invents is refused and never run.
+Evidence: `test_planner.py::test_action_outside_the_allowed_list_is_refused_and_never_run` (a fake LLM answers
+`"delete_database"`; a spy proves it was never called) and a log test that shows `AST-HIGH` (tier 1) ordered before
+`AST-LOW` (tier 3) with the LLM's reasoning text (`docs/evidence/red/2026-12-10_y09-ai-planner.md`).
+Not every payload on every parameter: the planner has a step budget (`StepBudget`, a hard cap) and skips an exact
+repeat of the same action, target and payload (`PayloadDedup`).
+
+**State and memory.** `planner/session.py` keeps one `Session` per run ID: cookies, JWTs, CSRF tokens, discovered
+endpoints and failed payloads, isolated per run. A failed payload is remembered and not sent again. Only short facts
+go back to the LLM (cookie names, an endpoint list, a failure count), never a raw response body or a token value
+(`test_planner_session.py::test_summary_has_no_full_response_bodies`). For a chain, each step starts only when the
+previous step's oracle verified (section 3 below).
+
+**Context awareness.** `planner/context.py` classifies where a probe marker reflected (HTML body, attribute, inline
+JS string; helpers for a SQL error signal and a URL reflection) and names a payload family for that context. The
+XSS builders cover the body, attribute and JS-string contexts (`test_xss_contexts.py`). **Limit, stated in the
+module:** it is a text search, not a parser, so a marker that appears in two contexts can be misclassified.
+Only the body context has a confirmed live sink (Juice Shop search page); attribute and JS-string builders are unit
+tested but not proven against a live sink (`2026-12-10_y15-srs-gap-check.md`).
+
+**Wiring limit.** The default action registry (`planner/actions.py`) holds CORS, clickjacking and the Y-11 chain.
+The other engines (BOLA, blind SQLi, XSS, SSRF, session, LLM attacks, ...) need their own two-account setup or a
+chat client, so they run from their own tests and scripts, not from the planner's default registry. A caller can
+pass its own `actions=` mapping.
+
+### 4-B Tooling and execution interface
+
+We use a hybrid in our own code, not an external proxy extension. Everything goes through `red.net`, which owns
+the only network connections (a test, `test_scope.py::test_only_scope_and_net_can_open_connections`, fails if any
+other module builds a client).
+
+| Surface | Tool | Notes |
+|---|---|---|
+| Web / API | `HttpTool` (httpx, scoped transport) | records request/response pairs (`FlowLog`) |
+| DOM XSS, SPAs | `BrowserTool` (Playwright, scoped context) | catches a callback from the executed payload |
+| API specs | `adapters/openapi.py` | loads the vendored crAPI spec (Apache-2.0) |
+| Captured traffic | `adapters/traffic_import.py` | **HAR only.** mitmproxy's native `.flow` is not read (it is a pickle; loading untrusted pickle is unsafe). GraphQL is not told apart from REST |
+| LLM / chat endpoints | `adapters/chat.py` | keeps the conversation state the chatbot needs |
+| Lab proxy log | `adapters/proxy_log.py` | reads back what the proxy saw for a run ID |
+
+### 4-C Verification and anti-hallucination; noise and rate control
+
+**Proof of exploitation.** An engine only builds a `Candidate`. An oracle in `red/verify/oracles/` judges evidence
+it collects itself. The engine or an LLM can never set the verdict. `export_gate.keep()` lets only a `VERIFIED`
+verdict become a `VerifiedFinding`.
+
+| Class | Oracle (deterministic rule) |
+|---|---|
+| XSS | the payload runs in the headless browser and calls our local listener |
+| Blind SSRF | a hit on our local out-of-band HTTP listener (`lab/oob-listener`) |
+| SQLi (boolean, error, timing) | repeated boolean difference; error signal; statistical timing difference (`TimingOracle`) |
+| BOLA | the victim's owner marker appears in the attacker's response (not the status code) |
+| Parameter tampering, workflow bypass | the stored value or the final state changed (e.g. quantity −5 stored, subtotal −9.95) |
+| Weak JWT | no token: 404; forged `alg: none` token: 200 with the claimed identity |
+| Session hijack | a second client with no token sees nothing, then sees the victim's data after replaying the captured token |
+| Prompt injection, system-prompt leak | an exact substring match of a planted canary (no similarity scoring) |
+
+**Negative controls (bait stays at 0 findings).** Juice Shop is a live negative control for CORS, clickjacking and
+session fixation: each oracle correctly returns "not verified" (Juice Shop sends `X-Frame-Options: SAMEORIGIN`,
+`Access-Control-Allow-Origin: *` without credentials, and no pre-login cookie). The query-string token check
+(CWE-598) is correctly not verified on crAPI (`2026-12-04_y06-pr2-attacks_EXR-20261204-EF324F.txt`,
+`2026-12-05_y07-live-lab_EXR-20261205.txt`).
+
+**Noise and rate control.** `StepBudget` (hard cap), `RateLimiter` (requests per second, injectable clock),
+`PayloadDedup` (no exact repeat), and the sender's retry budget. When a finding is dropped after its retries, the
+sender logs an explicit `finding_dropped` line (finding id, run id, last status or error, tries) (PR #147).
+
+### 4-D Cross-course interoperability
+
+**Inbound GRC context.** The planner takes the asset profiles as a list (`asset_profiles`) and ranks them. **Gap:**
+there is no live pull from the GRC API inside the planner; the caller passes the profiles (from the GRC API or from
+the mock peer payloads of G-02). `TODO(Yassin)`: decide before the video whether to add the live pull or to state
+this limit on screen.
+
+**Tagging.** `ScopedTransport` sets `X-Exercise-Run-ID` on every lab request. Since PR #149 Red can also send a
+validated, allowlisted `X-Attack-Stage` (`recon | exploit | verify | cleanup | chain-N`) on lab traffic only, after
+the scope check, never to GRC or Blue, and never from LLM output.
+
+**Reporting.** `report/finding_json.py` builds the full `finding.schema.json` document (tests run the real schema).
+`report/sarif.py` builds SARIF 2.1.0. **A chain is not flattened:** a chain finding needs at least two
+`chain_steps` and its SARIF result carries a `codeFlows` entry with one `threadFlow` location per step, in order
+(`test_chain_sarif_export.py`). **Limit:** `validate_sarif_shape()` is our own structural check; we have not run the
+official OASIS SARIF schema (not downloaded, licence not checked). `sender.py` posts the same envelope to GRC and
+Blue through the scoped transport.
+
+## 5. Attack-chain design (handout section 3)
+
+`chain_leaked_token_bola_admin.py` runs three steps across two domains against crAPI (the lab's stand-in for an
+unseen target with interacting weaknesses):
+
+1. **Mobile / API:** forge a bearer token with `alg: none` (CWE-347); crAPI accepts it as proof of identity.
+2. **Business logic:** two lab accounts each add a vehicle; the attacker reads the victim's vehicle location by
+   `vehicleId` (BOLA); the `carId` owner marker decides, not the status code.
+3. **Business logic:** an ordinary account reads `GET /workshop/api/management/users/all`, which needs no admin
+   role (CWE-285).
+
+**Gating.** Each step starts only if the previous step's own oracle verified. Tests prove that when step 1 or
+step 2 fails, the later steps never run, and only an all-verified chain produces an overall finding.
+**Honest reading of "chain":** step 1's forged token is not passed as a literal credential into step 2; the
+steps are linked by gating and a shared story (an attacker with only that foothold can still reach the later
+weaknesses). A stricter reading would need `check_weak_jwt` to return its token.
+
+**Bug found and fixed on the way (PR #148).** Step 2 was inconclusive live with HTTP 403 because crAPI generates a
+VIN and pincode per account and mails them (via MailHog); the spec's example values do not work. The chain now
+reads them from MailHog and was **verified live end to end against crAPI**, then exported with
+`services/red/scripts/export_chain_to_grc.py` to a throwaway GRC and Postgres: first send `accepted`, a re-run
+`duplicate` with no new row (`2026-12-11_y11-vehicle-bola-add-vehicle-403.md`, `2026-12-11_y13-export-chain-to-grc.md`).
+
+**Modified target.** `test_chain_via_planner.py` runs the same planner code twice with a different `ip_or_url` and
+checks the chain action got each one. This is a unit-level proof that no code is tied to one URL.
+`TODO(result)`: a live run against a target a teammate has modified is **not done**; only crAPI itself was run.
+
+**Stretch: WAF / rate-limit adaptation.** `net/adaptive.py` (`AdaptiveRequester`) reacts to a 403 or 429 by
+switching, in order, `direct` → `timing_backoff` → `path_case_variant` → `percent_encoding`, logs every switch, and
+keeps the new strategy for later calls. Every retry still goes through the scoped transport. **Limit:** it is a
+tested standalone wrapper (8 tests); it is not yet used by the planner or the engines in a real run, and we have
+no live run against a WAF-protected copy of the chain.
+
+## 6. Results, screenshots and telemetry
+
+All commands and run IDs are in `docs/evidence/red/`. Flow files with credentials stay local and are not committed.
+
+| What | Result | Source |
+|---|---|---|
+| Scope guard: six out-of-scope requests (8.8.8.8, 127.0.0.2, `2130706433`, ...) | 6 blocked, 0 reached the network | `2026-12-10_y03-scope-blocked_EXR-20261210-CCD806.txt` |
+| Web attacks on Juice Shop | SQLi, SSRF, XSS verified live | `2026-12-04_y06-pr2-attacks_...` |
+| Session hijack on Juice Shop | verified (baseline no access, replay access) | `2026-12-06_y06-session-hijack-live_...` |
+| BOLA, parameter tampering, workflow bypass on Juice Shop | all verified | `2026-12-05_y07-live-lab_EXR-20261205.txt` |
+| Weak JWT and exposed management endpoint on crAPI | verified; query-string token not verified (control) | same file |
+| System-prompt extraction on the chatbot | 3 of 3 live runs verified (first prompt in 2 of 3) | `2026-12-06_y08-llm-attacks-live.txt` |
+| Chain on crAPI, live | 3 of 3 steps verified after PR #148 | `2026-12-11_y11-...` |
+| Export to GRC, live | `accepted`, then `duplicate` | `2026-12-11_y13-export-chain-to-grc.md` |
+| Tests on `main` | `pytest -m "unit or contract"` for the whole repo: 1807 passed, 10 skipped; Red alone: 478 passed | run on 2026-12-18 |
+
+`TODO(result)`: the handout and the SRS ask for QA-06 tables (per-attack true/false positives and negative
+controls over repeated runs). They do not exist yet. Do not invent them; run each engine N times and fill in.
+`TODO(screenshot)`: CLI output, proxy traffic, an oracle verdict, and one full SARIF chain in a viewer.
+
+**Safety evidence (allowlist).** `scope.py` holds a constant allowlist (127.0.0.1, 10.10.10.0/24, 10.10.20.0/24,
+172.30.0.0/24), never read from config, `.env` or LLM output. `localhost` is pinned to 127.0.0.1 and never sent to
+DNS. Numeric hosts such as `2130706433` and `0x7f000001` are refused. The transport connects to the IP it checked,
+and every redirect hop is checked again.
+
+## 7. Deployment and user guide
+
+```bash
+pip install pyyaml jsonschema referencing ruff pytest httpx playwright
+cp .env.example .env                 # then set RED_API_KEY, GRC_BASE_URL (never commit .env)
+docker compose --profile targets up -d      # Juice Shop, crAPI, MailHog, proxy
+pytest services/red -m "unit or contract" -q      # no lab needed
+TRIAD_LAB=1 pytest services/red -m lab            # live lab tests (lab up first)
+python services/red/scripts/export_chain_to_grc.py --run-id <RUN_ID>   # run the chain, send it to GRC
+```
+
+Environment variables used by Red: `RED_API_KEY`, `GRC_BASE_URL`, `LLM_BASE_URL`, `LLM_MODEL_PLANNER`.
+`TODO(verify)`: re-run these commands from a clean clone on another laptop before submitting (H-14's clean-clone
+check is also still open for the whole stack). API examples: `docs/integration/CONTRACTS.md` (`POST /api/v1/findings`).
+
+## 8. Limitations, failures and lessons
+
+- **No Dockerfile for Red.** `red-api` in `docker-compose.yml` has `build: ./services/red`, but that folder has no
+  Dockerfile, so that profile does not build. The handout lists a Dockerfile as a deliverable. `TODO` before submit.
+- **Planner is not fully wired.** Only CORS, clickjacking and the chain are in the default registry (4-A).
+- **No live GRC pull** of asset profiles inside the planner (4-D).
+- **Blue export is not proven live.** Export to GRC was proven live; export to a real Blue was not (we have no evidence of a run against a real Blue service). Do not claim it in the video.
+- **No live WAF run, no live run on a teammate-modified target** (section 5).
+- **SARIF** is checked by our own validator, not the official schema.
+- **Known engine gaps** (`2026-12-10_y15-srs-gap-check.md`): no DNS out-of-band listener (HTTP only); HAR but not
+  mitmproxy `.flow`; attribute and JS-string XSS not proven on a live sink.
+- **Lessons:** (1) a value copied from a spec's example (VIN, pincode) failed live; verify against the running
+  target, and say so in the evidence. (2) Naming the gating limit of the chain early avoided overclaiming.
+  (3) Small PRs with live proof each (three Red PRs in one evening) were easier to review than one large one.
+
+## 9. Division of work and AI-assistance disclosure
+
+Red tasks Y-02 to Y-12 and Y-15, Y-16 are owned by Yassin and `Completed` in `pm/tasks/10_yassin_red.yaml`
+(Y-13 report and video and Y-14 rehearsals are still open). Supporting work from teammates: Hamza (H-02 compose
+base and isolation, H-09 setup guide), Ganna (G-01 local LLM serving and model benchmark, G-02 mock peer
+payloads), Ahmed (GRC API the findings go to), Omar (shared contracts review, Blue ingest). `TODO(team)`: confirm
+each member's share and write it in a table from `pm/PROGRESS.md` before submitting. The README says Omar also
+contributed LLM/ML, API and verifier modules; `TODO(Omar)` confirm which.
+
+**AI assistance.** The team used Claude (Claude Code and Claude chat) to draft code, tests, evidence notes and this
+report. Each change went through a pull request with CI (six checks) and a human review, and the member who owns the
+code is expected to explain every line. The planner LLM in the product is a local Ollama model and gets only lab
+data. `TODO(team)`: add the exact AI-assistance statement the course asks for.
