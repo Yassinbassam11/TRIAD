@@ -36,6 +36,20 @@ def ask_secrets(jobs: list[tuple[str, str]]) -> dict:
     return {name: getpass.getpass(PROMPTS[name]) for name in needed}
 
 
+def _wait_preferred(ip: str, alias: str, timeout: float = 15.0) -> None:
+    """Block until `ip` on `alias` reaches AddressState Preferred (usable), or raise after `timeout`."""
+    check = (f"(Get-NetIPAddress -InterfaceAlias '{alias}' -IPAddress {ip} "
+             "-ErrorAction SilentlyContinue).AddressState")
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", check],  # noqa: S603, S607
+                             capture_output=True, text=True).stdout.strip()
+        if out == "Preferred":
+            return
+        time.sleep(1)
+    raise RuntimeError(f"{ip} on {alias} did not become usable (last state: {out or 'absent'})")
+
+
 def set_internal_leg(cfg: LabConfig, enabled: bool) -> None:
     """Give the lab-internal adapter its 10.10.20.50 address only during network runs, so AD/Linux traffic
     leaves from 10.10.30.50 through OPNsense (and the FortiGate) and never straight onto lab-internal.
@@ -51,12 +65,19 @@ def set_internal_leg(cfg: LabConfig, enabled: bool) -> None:
     remove = (f"Remove-NetIPAddress -InterfaceAlias '{alias}' -IPAddress {cfg.internal_ip} "
               "-Confirm:$false -ErrorAction SilentlyContinue")
     if enabled:
-        cmd = f"{remove}; New-NetIPAddress -InterfaceAlias '{alias}' -IPAddress {cfg.internal_ip} -PrefixLength 24"
+        # Disable duplicate-address detection first, or the freshly added IP sits Tentative for a few seconds
+        # and scapy can neither send ARP from it nor resolve the targets (seen 18 Dec). With DadTransmits 0 the
+        # address is Preferred immediately.
+        cmd = (f"Set-NetIPInterface -InterfaceAlias '{alias}' -DadTransmits 0 -ErrorAction SilentlyContinue; "
+               f"{remove}; New-NetIPAddress -InterfaceAlias '{alias}' -IPAddress {cfg.internal_ip} -PrefixLength 24")
     else:
         cmd = remove
     subprocess.run(["powershell", "-NoProfile", "-Command", cmd],  # noqa: S603, S607  (fixed command, cfg values)
                    check=True)
-    time.sleep(6 if enabled else 2)   # let the address reach Preferred state before scapy looks for it
+    if enabled:
+        _wait_preferred(cfg.internal_ip, alias)
+    else:
+        time.sleep(2)
 
 
 def one_run(cfg: LabConfig, scenario: str, kind: str, minutes: float | None, secrets: dict,
