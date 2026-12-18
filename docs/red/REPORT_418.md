@@ -47,8 +47,8 @@ The shared contracts are JSON Schemas under `contracts/` (`finding.schema.json`,
 attack engine), `red/verify/` (oracles and the export gate), `red/planner/` (planner, session memory, budget),
 `red/report/` (JSON, SARIF, sender, run controller).
 
-**What is different on `main` today:** the Red service has no Dockerfile yet, so `docker compose --profile red`
-cannot build `red-api` (see section 8). The attacks run from Python with the lab targets in Docker.
+**What is different on `main` today:** Red has a Dockerfile (Y-13) and `red-api` is a one-shot job, not a server,
+because Red has no HTTP app yet (see section 8). The attacks mostly run from Python with the lab targets in Docker.
 
 ## 3. Tools, models and frameworks
 
@@ -234,8 +234,9 @@ check is also still open for the whole stack). API examples: `docs/integration/C
 
 ## 8. Limitations, failures and lessons
 
-- **No Dockerfile for Red.** `red-api` in `docker-compose.yml` has `build: ./services/red`, but that folder has no
-  Dockerfile, so that profile does not build. The handout lists a Dockerfile as a deliverable. `TODO` before submit.
+- **Red in Docker is a one-shot job.** `services/red/Dockerfile` exists, but it has not been built yet and Red has no HTTP
+  server, so `red-api` runs the chain export once and stops. `TODO(result)`: run `docker compose --profile red build red-api`, then `up
+  red-api` against the lab and save the output as evidence before claiming it works.
 - **Planner is not fully wired.** Only CORS, clickjacking and the chain are in the default registry (4-A).
 - **No live GRC pull** of asset profiles inside the planner (4-D).
 - **Blue export is not proven live.** Export to GRC was proven live; export to a real Blue was not (we have no evidence of a run against a real Blue service). Do not claim it in the video.

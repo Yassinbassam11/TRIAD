@@ -60,10 +60,10 @@ services/red/
 └── requirements.txt
 ```
 
-**Not yet built, flagged honestly rather than assumed:** a `Dockerfile` and a FastAPI `api.py`.
-`docker-compose.yml`'s `red-api` service (`profiles: [red, all]`) declares `build:
-./services/red`, which will fail until both exist — Red has no standing HTTP service in this
-repo today. `report/run_control.py`'s `RunController` is the plain-Python surface a future API
+**Dockerfile (Y-13):** `services/red/Dockerfile` builds the image (same layout as `services/grc/Dockerfile`, plus
+Chromium for the browser tools). Red still has **no FastAPI `api.py`**, so `red-api` in `docker-compose.yml` is a
+one-shot job (`restart: "no"`, no port): it runs `scripts/export_chain_to_grc.py` (the Y-11 chain against crAPI,
+sent to GRC). The image has not been built or run yet (CI only checks `compose config`); build it with `docker compose --profile red build red-api`. `report/run_control.py`'s `RunController` is the plain-Python surface a future API
 route (or the console, directly) would call; adding the FastAPI layer itself was out of scope
 for the tasks completed so far (see `docs/evidence/red/2026-12-10_y10-reporter.md`).
 
