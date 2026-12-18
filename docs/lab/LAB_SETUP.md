@@ -211,6 +211,8 @@ The `llm` row above is a service on `main`, but H-14 itself is still 🟦 In Pro
 item left is a clean clone of the repo starting the whole stack (`docker compose --profile all up`) on another
 member's laptop, which has not been done yet.
 
+**Windows attack-runner (Omar's laptop, D-034):** the ARP stage needs Npcap (https://npcap.com, install with "WinPcap API-compatible mode") because Scapy cannot send raw ARP on Windows without it. Keep the 10.10.20.50 leg disabled except during the ARP stage.
+
 ## 10. Step-by-step rebuild (H-09)
 
 From an empty laptop to a running, checked stack. Each step ends with what you should see; if you see something else,

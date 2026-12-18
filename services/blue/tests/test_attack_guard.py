@@ -33,11 +33,21 @@ def test_services_host_is_never_a_source():
 
 
 def test_second_leg_only_for_arp():
-    check_source("10.10.20.50", "arp_spoof", "acceptance")
-    with pytest.raises(Refused, match="only for the ARP"):
-        check_source("10.10.20.50", "dns_tunnel", "acceptance")
+    check_source("10.10.20.50", "arp_spoof", "acceptance", arp_leg_enabled=True)
+    with pytest.raises(Refused, match="ARP leg is up"):
+        check_source("10.10.20.50", "dns_tunnel", "acceptance", arp_leg_enabled=True)
     with pytest.raises(Refused, match="second leg"):
         check_source("10.10.30.50", "arp_spoof", "acceptance")
+
+
+def test_arp_leg_is_off_by_default():
+    with pytest.raises(Refused, match="off by default"):
+        check_source("10.10.20.50", "arp_spoof", "acceptance")
+
+
+def test_while_the_arp_leg_is_up_only_the_arp_stage_runs():
+    with pytest.raises(Refused, match="ARP leg is up"):
+        check_source("10.10.30.50", "dns_tunnel", "acceptance", arp_leg_enabled=True)
 
 
 def test_convenience_mode_allows_other_sources_but_unknown_mode_fails():

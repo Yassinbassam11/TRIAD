@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-18 — decision — D-034 accepted by Omar with two conditions
+
+- `docs/DECISIONS.md` D-034: Omar (Blue, O-02 owner) accepted it with two conditions, now written in it: the compose attack-runner is dev/convenience only and not valid for graded acceptance (source 10.10.99.10, skips FortiGate); the 10.10.20.50 ARP leg is disabled by default and up only during the ARP stage (traffic then bypasses both firewalls, so connectivity tests such as `ping 10.10.20.30` run with it off). Hamza (H-04) has not confirmed.
+- `services/blue/blue/attack/guard.py`: `arp_leg_enabled` (default off). The ARP source is refused unless it is on, and while it is on no other stage runs. 2 new tests.
+- `docs/lab/LAB_TOPOLOGY.md`, `docs/lab/ACCEPTANCE_RUN.md`: same rules. `docs/lab/LAB_SETUP.md`: Npcap is needed for the ARP stage on Windows.
 ### 2026-12-18 — infra — Red Dockerfile; red-api is a one-shot job (Y-13, D-031)
 
 - New `services/red/Dockerfile` (and `.dockerignore`); `docker-compose.yml`'s `red-api` now has the `libs` and `contracts` build contexts, `restart: "no"`, and no published port 8001 (nothing listens there: Red has no HTTP app). The container runs `scripts/export_chain_to_grc.py`. Not built or run inside Docker yet (no Docker daemon where this was written); the compose `config` check passes. A CI step `docker compose --profile red build red-api` is still to be added by someone who can edit workflows.
@@ -17,7 +22,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-18 — decision — Attack scripts run on Omar's laptop, no Kali in EVE-NG (D-034, O-02)
 
 - Dr. Hataba: no Kali in EVE-NG. New D-034 (Proposed): the O-02 attack-runner runs as Python on Omar's laptop through a VMware host-only adapter -> EVE Cloud -> FortiGate port2 -> lab-attack, keeping source 10.10.30.50; a second leg 10.10.20.50 is used only for the ARP stage. The same code is also the compose `attack-runner` service for the single-command rule, but from the services host the source is 10.10.99.10 (never-block, misses the FortiGate), so it is not used for acceptance runs.
-- Updated: `docs/DECISIONS.md`, `docs/PLAN.md` §10.7 point 4, `pm/tasks/20_omar_blue.yaml` (O-02), `docs/lab/LAB_TOPOLOGY.md`, `docs/lab/ACCEPTANCE_RUN.md`, `docs/lab/LAB_SETUP.md`, `docs/ARCHITECTURE.md`. No contract, code or behaviour change. Not tested: the host-only adapter and EVE Cloud cabling is not built yet. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` renamed to attack-runner / `ATTACKER_SRC` (same value 10.10.30.50, no behaviour change), plus wording in Hamza's demo/report docs, soar README and LAB_LINK §6. Omar (O-02) and Hamza (H-04) still need to confirm.
+- Updated: `docs/DECISIONS.md`, `docs/PLAN.md` §10.7 point 4, `pm/tasks/20_omar_blue.yaml` (O-02), `docs/lab/LAB_TOPOLOGY.md`, `docs/lab/ACCEPTANCE_RUN.md`, `docs/lab/LAB_SETUP.md`, `docs/ARCHITECTURE.md`. No contract or behaviour change. (Corrected on 2026-12-18 after Omar's review: this entry first said "no code change", but `scripts/lab/acceptance.py` was edited: prompts and the constant name only.) Not tested: the host-only adapter and EVE Cloud cabling is not built yet. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` renamed to attack-runner / `ATTACKER_SRC` (same value 10.10.30.50, no behaviour change), plus wording in Hamza's demo/report docs, soar README and LAB_LINK §6. Omar (O-02) and Hamza (H-04) still need to confirm.
 ### 2026-12-18 — contract — CONTRACTS.md's approvals row matches its existing 404 (Ahmed's open question on #121)
 
 - `docs/integration/CONTRACTS.md`: `POST /api/v1/approvals/{decision_id}`'s summary row now lists `404` beside `200 · 403`, with a one-line note. `contracts/openapi.json` already had this 404 ("Unknown decision_id") since 2026-12-06 — this is a doc-only sync fix, no schema, code or behaviour change. Needs contract-change sign-off (D-025: CONTRACTS.md is frozen at 1.0.0) even though nothing changes in practice.

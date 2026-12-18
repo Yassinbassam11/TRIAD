@@ -87,7 +87,7 @@ The Linux scenario's target settings (user and misconfiguration) come from O-02 
 with a firewall in it: no IP address changes anywhere, the attack-runner keeps 10.10.30.50 with gateway 10.10.30.1 (D-034), and every
 attack from 10.10.30.50 goes through the FortiGate first and then through OPNsense. So each run leaves logs from two
 vendors (SRS M05-01), and the SOAR FortiGate driver (H-07, quarantine API) can cut Kali off. The runner's second leg on
-lab-internal (ARP spoofing) does not pass the FortiGate; that is expected. On Omar's laptop the first leg is a VMware
+lab-internal (ARP spoofing) does not pass the FortiGate; that is expected. This leg is **disabled by default** and enabled only during the ARP stage: while it is up the laptop is directly on 10.10.20.x and traffic bypasses both firewalls, so connectivity tests such as `ping 10.10.20.30` run with it off (D-034). On Omar's laptop the first leg is a VMware
 host-only adapter set to 10.10.30.50/24 (gateway 10.10.30.1) and connected to an EVE Cloud; the exact adapter and
 Cloud names are written down when it is built.
 

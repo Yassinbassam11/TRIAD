@@ -39,7 +39,7 @@
 | D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
 | D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Merged by team lead; Blue confirmed all 4 points 2026-12-18 | Yassin | INTEGRATION, GRC, BLUE |
 | D-033 | Dynamic programming instead of OR-Tools for the budget optimizer (G-07) | Proposed | Ganna | GRC |
-| D-034 | Attack scripts (O-02) run as Python on Omar's laptop, not from a Kali VM in EVE-NG | Proposed | Yassin | BLUE, INFRA |
+| D-034 | Attack scripts (O-02) run as Python on Omar's laptop, not from a Kali VM in EVE-NG | Accepted by Omar (Blue) with 2 conditions 2026-12-18; Hamza (H-04) pending | Yassin | BLUE, INFRA |
 
 ---
 
@@ -370,12 +370,12 @@ so the decision log is complete; the wording is copied from the plan and nothing
     - Source is 10.10.99.10: never-block, and it misses the FortiGate. Not usable for the acceptance run.
   - **B) Python on Omar's laptop through a VMware host-only adapter, plus the same code as a compose service.**
     - The runner keeps the source 10.10.30.50, so the path is the same as before: host-only adapter, EVE Cloud, FortiGate port2, lab-attack. O-05 rules, labels and FortiGate placement do not change.
-    - A second leg, 10.10.20.50 on lab-internal, is used only for the ARP stage (same layer-2 segment is needed).
-    - The compose service still gives the "single command" start; it is a convenience mode, not the acceptance source.
+    - A second leg, 10.10.20.50 on lab-internal, is used only for the ARP stage (same layer-2 segment is needed). It is **disabled by default** and enabled only during the ARP stage: while it is up the laptop sits directly on 10.10.20.x and traffic bypasses both firewalls, so no other stage and no connectivity test (such as `ping 10.10.20.30`) may run with it up.
+    - The compose service still gives the "single command" start. It is for development and convenience only and is **not valid for graded acceptance**: it runs from 10.10.99.10 (never-block) and skips the FortiGate.
     - Needs a host-only adapter and an EVE Cloud on Omar's laptop; not tested yet.
 - **Choice:** B.
 - **Consequences:** O-02 step text, `docs/lab/LAB_TOPOLOGY.md` (Kali node, `kali-edge`, section 5), `docs/lab/ACCEPTANCE_RUN.md` and `docs/lab/LAB_SETUP.md` say "attack-runner" where they said Kali. Acceptance runs (S1, S2, S4) use the laptop runner only. D-031 point 4 is narrowed by this decision. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` are renamed to attack-runner / `ATTACKER_SRC` (same value). Omar (O-02 owner) and Hamza (H-04) must confirm the cabling. No contract change.
-- **Status:** Proposed
+- **Status:** Accepted by Omar (Blue, O-02 owner) on 2026-12-18 with the two conditions above (compose attack-runner is dev only; the ARP leg is off by default). Hamza (H-04) has not confirmed yet. Windows needs Npcap for the ARP stage (Scapy cannot send raw ARP without it): see `docs/lab/LAB_SETUP.md`.
 
 ## Template for new decisions
 
