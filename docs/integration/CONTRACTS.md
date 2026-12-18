@@ -21,7 +21,7 @@
 | `POST /api/v1/incidents` | GRC | envelope(`incident.opened` / `incident.updated`) or bare `incident` (read as `incident.opened` only) | 202 · 422 · 401 · 403 · 503 |
 | `GET /api/v1/trace/{exercise_run_id}` | GRC | `trace` (nodes + links + provenance); **console only** | 200 · 401 · 403 · 404 |
 | `GET /api/v1/audit/verify` | GRC | `{ok, broken_at}` | 200 |
-| `POST /api/v1/approvals/{decision_id}` | Blue | `{approver, decision, comment}` | 200 · 403 |
+| `POST /api/v1/approvals/{decision_id}` | Blue | `{approver, decision, comment}` | 200 · 403 · 404 |
 
 Authentication: header `X-TRIAD-Key: <per-service key>` (from `.env`). In "peer mode" a separate key is issued to the visiting team.
 
@@ -30,6 +30,7 @@ Authentication: header `X-TRIAD-Key: <per-service key>` (from `.env`). In "peer 
 - **Retry rule (senders):** retry **only on 503** (or when no reply arrives), always with the **same `event_id`**, after `Retry-After` seconds. Never retry 401, 403 or 422: the same request would fail again. Updates (`finding.updated`, `incident.updated`) are de-duplicated by `event_id` only, so a retry with a new `event_id` would be stored twice.
 - `GET /api/v1/trace/{exercise_run_id}`: only the GRC console's key (`GRC_API_KEY`) may read it. The Red and Blue keys get **403**: the trace holds Red's findings and Blue's detections, so either team reading it during a running exercise would see the other side's ground truth and spoil the exercise numbers (agreed with Blue, Omar, 2026-12-16). Access for Red or Blue after a run is closed would be a later minor change.
 - `GET /api/v1/assets/profile`: the key is optional for now (the console does not send one yet).
+- `POST /api/v1/approvals/{decision_id}`: **404** for an unknown `decision_id` (already in `contracts/openapi.json` since 2026-12-06; this line only brings the summary table in step with it — no behaviour change).
 - **Bare incidents mean `incident.opened` only.** To update a known incident (`mttc_sec`, `mttr_sec`, `residual_status`), send an `incident.updated` envelope; a second bare incident with the same `incident_id` is a duplicate and changes nothing.
 
 ## 3. Envelope

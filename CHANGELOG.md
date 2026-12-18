@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-18 — contract — CONTRACTS.md's approvals row matches its existing 404 (Ahmed's open question on #121)
+
+- `docs/integration/CONTRACTS.md`: `POST /api/v1/approvals/{decision_id}`'s summary row now lists `404` beside `200 · 403`, with a one-line note. `contracts/openapi.json` already had this 404 ("Unknown decision_id") since 2026-12-06 — this is a doc-only sync fix, no schema, code or behaviour change. Needs contract-change sign-off (D-025: CONTRACTS.md is frozen at 1.0.0) even though nothing changes in practice.
+
 ### 2026-12-18 — docs — Note H-14's outstanding clean-clone acceptance item (D-031)
 
 - `docs/lab/LAB_SETUP.md` §9: the compose table's `llm` row already shows the H-14 service as built, but did not say H-14 itself is still 🟦 In Progress. Added a line noting the one open acceptance item (a clean clone of the repo starting the whole stack on another member's laptop, not yet done). No status, owner or table content changed; the Omar-owned `blue-detector`/`blue-triage` placeholder on the row above is unrelated to H-14 and stays as written, since O-03/O-04 are accurately still Not Started.
