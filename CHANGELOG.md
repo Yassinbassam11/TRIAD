@@ -5,6 +5,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-18 — infra — Red Dockerfile; red-api is a one-shot job (Y-13, D-031)
+
+- New `services/red/Dockerfile` (and `.dockerignore`); `docker-compose.yml`'s `red-api` now has the `libs` and `contracts` build contexts, `restart: "no"`, and no published port 8001 (nothing listens there: Red has no HTTP app). The container runs `scripts/export_chain_to_grc.py`. Not built or run inside Docker yet (no Docker daemon where this was written); the compose `config` check passes. A CI step `docker compose --profile red build red-api` is still to be added by someone who can edit workflows.
 ### 2026-12-18 — docs — CNC 418 report draft (Y-13 prep)
 
 - `docs/red/REPORT_418.md`: report on the DELIVERABLES §1 skeleton, answering handout §4-A to §4-D and §3 with facts from the code and `docs/evidence/red/`. Open items are marked `TODO(...)`: team names and IDs, QA-06 result tables, screenshots, a run on a teammate-modified target, a live Blue export, and the missing Red Dockerfile (section 8). Y-13 itself stays Not Started: the report, video and README are not finished.

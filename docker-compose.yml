@@ -57,11 +57,13 @@ services:
   # ---------------------------------------------------------------- CNC 418 Red
   red-api:
     <<: *service-common
-    build: ./services/red
+    build:
+      context: ./services/red
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
     profiles: [red, all]
+    restart: "no"                         # one job (the Y-11 chain, exported to GRC), not a server: no HTTP app yet
     depends_on: { postgres: { condition: service_healthy } }
     networks: [platform, lab_targets]     # needs to reach targets; allowlist enforced in code
-    ports: ["127.0.0.1:8001:8000"]
 
   # ---------------------------------------------------------------- CNC 411 Blue
   blue-api:
