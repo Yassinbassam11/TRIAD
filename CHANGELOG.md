@@ -5,6 +5,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-18 — docs — CNC 418 report draft (Y-13 prep)
+
+- `docs/red/REPORT_418.md`: report on the DELIVERABLES §1 skeleton, answering handout §4-A to §4-D and §3 with facts from the code and `docs/evidence/red/`. Open items are marked `TODO(...)`: team names and IDs, QA-06 result tables, screenshots, a run on a teammate-modified target, a live Blue export, and the missing Red Dockerfile (section 8). Y-13 itself stays Not Started: the report, video and README are not finished.
 ### 2026-12-18 — feature — Attack-runner safety frame (O-02, D-034)
 
 - `services/blue/blue/attack/guard.py` and 8 unit tests: hard-coded target check (only 10.10.20.0/24), source check (acceptance runs only from 10.10.30.50, or 10.10.20.50 for the ARP stage; 10.10.99.10 always refused), and a JSON-lines run log with start/end times. It holds no attack code: the three scenarios of O-02 are still Omar's and O-02 stays Not Started. No compose service yet, no contract change. Not run against the lab.
