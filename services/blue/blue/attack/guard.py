@@ -34,18 +34,24 @@ def check_target(ip: str) -> None:
         raise Refused(f"target {ip} is outside the lab victim segment {TARGET_NET}")
 
 
-def check_source(source: str, stage: str, mode: str) -> None:
-    """mode is "acceptance" or "convenience". `stage` is the scenario stage, e.g. "arp_spoof"."""
+def check_source(source: str, stage: str, mode: str, arp_leg_enabled: bool = False) -> None:
+    """mode is "acceptance" or "convenience". `stage` is the scenario stage, e.g. "arp_spoof".
+
+    `arp_leg_enabled` says the 10.10.20.50 leg is up. It is off by default (D-034, condition from Omar): while it is up
+    the laptop sits on 10.10.20.x and traffic bypasses both firewalls, so only the ARP stage may run then.
+    """
     if source == NEVER_SOURCE:
         raise Refused(f"source {source} is the services host (never-block list, misses the FortiGate)")
     if mode == "convenience":
         return
     if mode != "acceptance":
         raise Refused(f"unknown mode {mode!r}")
+    if arp_leg_enabled and stage != "arp_spoof":
+        raise Refused(f"the ARP leg is up: only the ARP stage may run, not {stage!r} (traffic bypasses both firewalls)")
+    if source == ARP_ONLY_SOURCE and not arp_leg_enabled:
+        raise Refused(f"source {source} is the ARP leg, which is off by default; enable it only for the ARP stage")
     if source not in ACCEPTANCE_SOURCES:
         raise Refused(f"acceptance runs need source 10.10.30.50 (or 10.10.20.50 for ARP), not {source}")
-    if source == ARP_ONLY_SOURCE and stage != "arp_spoof":
-        raise Refused(f"source {source} is only for the ARP stage, not {stage!r}")
     if stage == "arp_spoof" and source != ARP_ONLY_SOURCE:
         raise Refused("the ARP stage needs the second leg 10.10.20.50 (same layer-2 segment)")
 
@@ -71,11 +77,14 @@ class RunLog:
         self.emit(json.dumps({"run_id": self.run_id, "ts": time.time(), "event": kind, **fields}, sort_keys=True))
 
 
-def run_stage(stage: str, target: str, source: str, mode: str, fn: Callable[[str, str], None], log: RunLog) -> bool:
+def run_stage(
+    stage: str, target: str, source: str, mode: str, fn: Callable[[str, str], None], log: RunLog,
+    arp_leg_enabled: bool = False,
+) -> bool:
     """Check, then run `fn(source, target)`. A refusal is logged and returns False; errors are logged and re-raised."""
     try:
         check_target(target)
-        check_source(source, stage, mode)
+        check_source(source, stage, mode, arp_leg_enabled)
     except Refused as why:
         log.event("refused", stage=stage, target=target, source=source, mode=mode, reason=str(why))
         return False

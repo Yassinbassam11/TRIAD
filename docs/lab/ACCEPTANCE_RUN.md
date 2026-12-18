@@ -68,7 +68,7 @@ stops. Check `blue.soar_actions` afterwards: every `contained` row has a `rolled
 - **No Kali in EVE-NG** (Dr. Hataba, 2026-12-18). S1, S2 and S4 use the attack-runner on Omar's laptop (10.10.30.50, through the
   host-only adapter and FortiGate port2) as the attacker (D-034). The adapter and EVE Cloud must be built and tested
   before the meeting.
-  Running it from the services host does not count: the source would be 10.10.99.10 (never-block, misses the FortiGate).
+  Running it from the services host (the compose attack-runner) does not count: the source would be 10.10.99.10 (never-block, misses the FortiGate). The 10.10.20.50 ARP leg stays off for every test except the ARP stage; `ping 10.10.20.30` runs with it off, or it never passes the firewalls and leaves no logs.
 - L7, L9 and the heartbeat need #110 merged.
 
 ## Known limits
