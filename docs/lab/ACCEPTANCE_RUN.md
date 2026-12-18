@@ -34,7 +34,7 @@ docstrings of `services/blue/blue/soar/firewall.py` and `hosts.py`). Without the
 **Secrets never go through chat.** At the meeting Omar types the OPNsense key and secret, the FortiGate token and the
 WinRM password into Hamza's `.env` himself. The SSH private key never leaves Hamza's laptop.
 
-**Also open:** a Kali terminal for S1, S2 and S4.
+**Also open:** a terminal on Omar's laptop (the attack-runner host, source 10.10.30.50) for S1, S2 and S4.
 
 ## During the meeting (about 55 minutes)
 
@@ -65,9 +65,10 @@ stops. Check `blue.soar_actions` afterwards: every `contained` row has a `rolled
 
 ## Open before the meeting
 
-- **Kali is on hold** until Dr. Hataba answers #95. S1, S2 and S4 use Kali (10.10.30.50) as the attacker. If Kali
-  cannot run in EVE, these three need another host in lab-attack as the source, and the script's `KALI_TARGET` and
-  questions change. Decide this before the meeting, not during it.
+- **No Kali in EVE-NG** (Dr. Hataba, 2026-12-18). S1, S2 and S4 use the attack-runner on Omar's laptop (10.10.30.50, through the
+  host-only adapter and FortiGate port2) as the attacker (D-034). The adapter and EVE Cloud must be built and tested
+  before the meeting. The script still says "Kali" in its prompts and `KALI_TARGET`; the meaning is the attack-runner.
+  Running it from the services host does not count: the source would be 10.10.99.10 (never-block, misses the FortiGate).
 - L7, L9 and the heartbeat need #110 merged.
 
 ## Known limits

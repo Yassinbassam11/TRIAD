@@ -22,7 +22,7 @@ flowchart LR
     PX["Instrumented reverse proxy<br/>nginx + ModSecurity CRS<br/>logs X-Exercise-Run-ID"]
     ENT["Enterprise VMs<br/>Windows DC + client (Sysmon)<br/>Ubuntu server (auditd)"]
     FW["Firewalls / IDS<br/>OPNsense + Suricata · FortiGate-VM · Cisco ASAv"]
-    KALI["Attacker VM (Kali)<br/>Blue scenario scripts"]
+    KALI["Attack-runner (Omar's laptop, Python)<br/>Blue scenario scripts"]
     PX --> T1
   end
 

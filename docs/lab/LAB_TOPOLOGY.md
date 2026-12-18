@@ -14,7 +14,7 @@ EVE lab: `TRIAD-Blue` on Omar's laptop. EVE VM budget: 16 GB RAM.
 | `lab-attack` | 10.10.30.0/24 | 10.10.30.1 (OPNsense) |
 | `lab-dmz` | 10.10.10.0/24 | 10.10.10.1 (OPNsense) |
 | `lab-mgmt` | 10.10.99.0/24 | 10.10.99.1 (OPNsense) |
-| `kali-edge` | no IP: Kali e0 ↔ FortiGate port2 (virtual wire, section 5) | — |
+| `kali-edge` | no IP: EVE Cloud (host-only adapter of Omar's laptop) ↔ FortiGate port2 (virtual wire, section 5; D-034) | — |
 | `setup-nat` | EVE NAT cloud | **only during installs**; deleted before any exercise (LAB_SETUP rule 1) |
 
 ## 2. Nodes
@@ -24,14 +24,14 @@ EVE lab: `TRIAD-Blue` on Omar's laptop. EVE VM budget: 16 GB RAM.
 | DC01 | `winserver-2022` | 2 / 4 GB | e0 → lab-internal | 10.10.20.10 (built) |
 | OPNsense | `opnsense-26.7` | 1 / 3 GB | see section 3 | .1 on each segment (built 14 Dec) |
 | LNX-APP01 | `linux-ubuntu-24.04.5` | 1 / 1.5 GB | e0 → lab-internal | 10.10.20.30 (built 14 Dec) |
-| Kali | `linux-kali-2026.3` | 2 / 2 GB | e0 → lab-attack, e1 → lab-internal | 10.10.30.50, 10.10.20.50 |
+| ~~Kali~~ | not used (D-034, Dr. Hataba: no Kali in EVE-NG). The attack-runner runs on Omar's laptop: leg 1 on `kali-edge` / lab-attack, leg 2 on lab-internal | — | 10.10.30.50, 10.10.20.50 |
 | FortiGate | `fortinet-FGT-v7.4.14` | 1 / 2 GB (trial limit) | see section 5 (H-04) | mgmt 10.10.99.2 |
 
 Total about 12.5 GB of the 16 GB. OPNsense needs 3 GB, not 2 GB: with all ET Open rules loaded, Suricata
 took memory to 90 % of 2 GB (14 Dec); with 3 GB it settles at about 60-65 %.
 
-**Why Kali has a NIC on lab-internal:** ARP spoofing (network scenario, O-02) only works inside one layer-2
-segment, so Kali plays a compromised internal machine on e1. 10.10.20.50 is new in the IP plan; GRC's asset
+**Why the attack-runner has a second leg on lab-internal:** ARP spoofing (network scenario, O-02) only works inside one layer-2
+segment, so the runner plays a compromised internal machine on its second leg. 10.10.20.50 is new in the IP plan; GRC's asset
 register (A-01) should list it.
 
 ## 3. OPNsense
@@ -83,20 +83,22 @@ The Linux scenario's target settings (user and misconfiguration) come from O-02 
 
 ## 5. FortiGate (H-04)
 
-**Placement: a virtual wire between Kali and lab-attack.** The FortiGate sits on Kali's attack link like a cable
-with a firewall in it: no IP address changes anywhere, Kali keeps 10.10.30.50 with gateway 10.10.30.1, and every
+**Placement: a virtual wire between the attack-runner and lab-attack.** The FortiGate sits on the runner's attack link like a cable
+with a firewall in it: no IP address changes anywhere, the attack-runner keeps 10.10.30.50 with gateway 10.10.30.1 (D-034), and every
 attack from 10.10.30.50 goes through the FortiGate first and then through OPNsense. So each run leaves logs from two
-vendors (SRS M05-01), and the SOAR FortiGate driver (H-07, quarantine API) can cut Kali off. Kali's e1 on
-lab-internal (ARP spoofing) does not pass the FortiGate; that is expected.
+vendors (SRS M05-01), and the SOAR FortiGate driver (H-07, quarantine API) can cut Kali off. The runner's second leg on
+lab-internal (ARP spoofing) does not pass the FortiGate; that is expected. On Omar's laptop the first leg is a VMware
+host-only adapter set to 10.10.30.50/24 (gateway 10.10.30.1) and connected to an EVE Cloud; the exact adapter and
+Cloud names are written down when it is built.
 
 | Port | EVE link | Address | Use |
 |---|---|---|---|
 | port1 | `setup-nat` once (trial activation), then `lab-mgmt` | DHCP, then 10.10.99.2/24 | GUI/API/SSH, syslog source |
-| port2 | new EVE network `kali-edge` (no IP) | none | Kali side of the wire |
+| port2 | new EVE network `kali-edge` (no IP), joined to the EVE Cloud of the host-only adapter | none | attack-runner side of the wire |
 | port3 | `lab-attack` | none | OPNsense side of the wire |
 
-Kali's e0 moves from `lab-attack` to `kali-edge` when the FortiGate is in place (re-link only, no setting changes
-inside Kali). Until then the lab works without it.
+The attack-runner's first leg is on `kali-edge` when the FortiGate is in place; until then it can be linked to `lab-attack`
+directly (re-link only, no address change). Until the FortiGate exists the lab works without it.
 
 Steps (on Omar's laptop, together on a call):
 
