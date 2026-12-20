@@ -139,8 +139,8 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Estimated effort | 11 h |
 | Depends on | [H-03](../TASKS.md#h-03) |
 | Requirements | 411-R4, 411-Q-D, 411-V1, M06-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #153 |
+| Completion evidence | Runner in lab/attack_runner (PR #153). Completed attack runs: AD EXR-20261218-AD03..AD05 (AD04 before the RC4 fix, excluded), Linux EXR-20261218-LNX02 + EXR-20261220-LNX02, Network EXR-20261218-NET02 + EXR-20261220-NET01. Run markers reach blue.raw_events (6/6, 20 Dec, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md). Not done: 5+ runs per scenario, benign runs. |
 
 **Objective.** Three multi-stage attack scripts (network, Windows/AD, Linux)
 

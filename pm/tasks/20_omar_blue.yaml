@@ -64,8 +64,11 @@
   acceptance:
   - Each scenario runs 5+ times and leaves logs in the pipeline.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#153'
+  evidence: 'Runner in lab/attack_runner (PR #153). Completed attack runs: AD EXR-20261218-AD03..AD05 (AD04 before the
+    RC4 fix, excluded), Linux EXR-20261218-LNX02 + EXR-20261220-LNX02, Network EXR-20261218-NET02 + EXR-20261220-NET01.
+    Run markers reach blue.raw_events (6/6, 20 Dec, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md).
+    Not done: 5+ runs per scenario, benign runs.'
 - id: O-03
   title: Detection rules mapped to ATT&CK, severity weighted by GRC criticality
   owner: Omar
