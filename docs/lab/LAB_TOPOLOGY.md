@@ -14,7 +14,7 @@ EVE lab: `TRIAD-Blue` on Omar's laptop. EVE VM budget: 16 GB RAM.
 | `lab-attack` | 10.10.30.0/24 | 10.10.30.1 (OPNsense) |
 | `lab-dmz` | 10.10.10.0/24 | 10.10.10.1 (OPNsense) |
 | `lab-mgmt` | 10.10.99.0/24 | 10.10.99.1 (OPNsense) |
-| `kali-edge` | no IP: EVE Cloud (host-only adapter of Omar's laptop) ↔ FortiGate port2 (virtual wire, section 5; D-034) | — |
+| `runner-edge` | no IP: **Cloud1** (host-only adapter of Omar's laptop, the attack-runner) ↔ FortiGate port2; exists only once the FortiGate is built (section 5; D-034). Until then `lab-attack` itself is the Cloud1 network | — |
 | `setup-nat` | EVE NAT cloud | **only during installs**; deleted before any exercise (LAB_SETUP rule 1) |
 
 ## 2. Nodes
@@ -24,7 +24,7 @@ EVE lab: `TRIAD-Blue` on Omar's laptop. EVE VM budget: 16 GB RAM.
 | DC01 | `winserver-2022` | 2 / 4 GB | e0 → lab-internal | 10.10.20.10 (built) |
 | OPNsense | `opnsense-26.7` | 1 / 3 GB | see section 3 | .1 on each segment (built 14 Dec) |
 | LNX-APP01 | `linux-ubuntu-24.04.5` | 1 / 1.5 GB | e0 → lab-internal | 10.10.20.30 (built 14 Dec) |
-| ~~Kali~~ | not used (D-034, Dr. Hataba: no Kali in EVE-NG). The attack-runner runs on Omar's laptop: leg 1 on `kali-edge` / lab-attack, leg 2 on lab-internal | — | 10.10.30.50, 10.10.20.50 |
+| ~~Kali~~ | not used (D-034, Dr. Hataba: no Kali in EVE-NG). The attack-runner runs on Omar's laptop: leg 1 on Cloud1 (`lab-attack` today, `runner-edge` with the FortiGate), leg 2 on Cloud2 / lab-internal (ARP stage only) | — | 10.10.30.50, 10.10.20.50 |
 | FortiGate | `fortinet-FGT-v7.4.14` | 1 / 2 GB (trial limit) | see section 5 (H-04) | mgmt 10.10.99.2 |
 
 Total about 12.5 GB of the 16 GB. OPNsense needs 3 GB, not 2 GB: with all ET Open rules loaded, Suricata
@@ -86,19 +86,33 @@ The Linux scenario's target settings (user and misconfiguration) come from O-02 
 **Placement: a virtual wire between the attack-runner and lab-attack.** The FortiGate sits on the runner's attack link like a cable
 with a firewall in it: no IP address changes anywhere, the attack-runner keeps 10.10.30.50 with gateway 10.10.30.1 (D-034), and every
 attack from 10.10.30.50 goes through the FortiGate first and then through OPNsense. So each run leaves logs from two
-vendors (SRS M05-01), and the SOAR FortiGate driver (H-07, quarantine API) can cut Kali off. The runner's second leg on
+vendors (SRS M05-01), and the SOAR FortiGate driver (H-07, quarantine API) can cut the attack-runner off. The runner's second leg on
 lab-internal (ARP spoofing) does not pass the FortiGate; that is expected. This leg is **disabled by default** and enabled only during the ARP stage: while it is up the laptop is directly on 10.10.20.x and traffic bypasses both firewalls, so connectivity tests such as `ping 10.10.20.30` run with it off (D-034). On Omar's laptop the first leg is a VMware
-host-only adapter set to 10.10.30.50/24 (gateway 10.10.30.1) and connected to an EVE Cloud; the exact adapter and
-Cloud names are written down when it is built.
+host-only adapter (VMnet1) set to 10.10.30.50/24 (gateway 10.10.30.1): EVE VM adapter 2 → `eth1` → `pnet1` →
+**Cloud1** (LAB_LINK.md step 2, 20 Dec evidence).
+
+**Today (no FortiGate):** the EVE network `lab-attack` *is* of type Cloud1, so the runner and OPNsense OPT1 (vtnet2)
+share one segment. That is right without a FortiGate, but it is why the FortiGate cannot simply be added next to it:
+with port2 and port3 both on that same Cloud1 segment, the two ends of the wire would be joined (a layer-2 loop) and
+attacks could reach OPNsense without passing the FortiGate.
+
+**With the FortiGate, the runner side and the OPNsense side must be two different EVE networks:**
 
 | Port | EVE link | Address | Use |
 |---|---|---|---|
-| port1 | `setup-nat` once (trial activation), then `lab-mgmt` | DHCP, then 10.10.99.2/24 | GUI/API/SSH, syslog source |
-| port2 | new EVE network `kali-edge` (no IP), joined to the EVE Cloud of the host-only adapter | none | attack-runner side of the wire |
-| port3 | `lab-attack` | none | OPNsense side of the wire |
+| port1 | `setup-nat` once (trial activation), then `lab-mgmt` (Cloud3) | DHCP, then 10.10.99.2/24 | GUI/API/SSH, syslog source |
+| port2 | `runner-edge`: the network of type **Cloud1** (today named `lab-attack`, renamed) | none | attack-runner side of the wire |
+| port3 | `lab-attack`: a **new plain bridge** network (not a Cloud) | none | OPNsense side of the wire |
+| OPNsense OPT1 (vtnet2) | moved from the Cloud1 network to the new bridge `lab-attack` | 10.10.30.1/24 (unchanged) | gateway of the attack segment |
 
-The attack-runner's first leg is on `kali-edge` when the FortiGate is in place; until then it can be linked to `lab-attack`
-directly (re-link only, no address change). Until the FortiGate exists the lab works without it.
+Re-linking, in this order, with OPNsense and the FortiGate stopped:
+1. Rename the Cloud1 network from `lab-attack` to `runner-edge`.
+2. Add a bridge network `lab-attack` and move OPNsense vtnet2 onto it.
+3. Link FortiGate port2 to `runner-edge` and port3 to `lab-attack`.
+4. Check on the EVE shell that `brctl show pnet1` lists `eth1` and the FortiGate's port2 only, with no OPNsense
+   interface, so the only path from 10.10.30.50 to 10.10.30.1 is through the FortiGate.
+
+No address changes anywhere. Until the FortiGate exists, leave the Cloud1 network linked to OPNsense as it is.
 
 Steps (on Omar's laptop, together on a call):
 
@@ -160,7 +174,7 @@ Steps (on Omar's laptop, together on a call):
    (never in the repo). Export the FortiGate's HTTPS certificate for `SOAR_CA_BUNDLE`; the API check fails if the
    certificate does not name 10.10.99.2, so make a certificate for that address if the default one does not.
 6. **OPNsense:** allow 10.10.99.2 → 10.10.20.10 UDP 123 (NTP) on OPT3; the rest of lab-mgmt stays as in section 3.
-7. **Check:** from Kali, `curl http://10.10.10.20` or an `nmap` of DC01: the FortiGate shows the sessions in
+7. **Check:** from the attack-runner (10.10.30.50), `curl http://10.10.10.20` or an `nmap` of DC01: the FortiGate shows the sessions in
    Log & Report → Forward Traffic, and (once H-05 runs) `fortigate.syslog` rows reach `blue.raw_events`. Then save a
    new `clean-baseline`.
 
@@ -176,9 +190,9 @@ a parser for ASA syslog tested on labelled sample logs, stated as such in the re
 | Check | Where |
 |---|---|
 | Every node boots and reaches its gateway; `setup-nat` deleted | EVE topology |
-| P3: `ping 8.8.8.8` fails from Kali and LNX-APP01 | both consoles |
+| P3: `ping 8.8.8.8` fails from the attack-runner and LNX-APP01 | Omar's laptop with Wi-Fi off, LNX-APP01 console |
 | P7: clocks within 2 s of DC01 | `chronyc tracking`, `w32tm /query /status` |
-| Each scenario run once from Kali leaves logs | DC01 Security/Sysmon, LNX-APP01 `audit.log` + `auth.log`, OPNsense Suricata + Unbound logs |
+| Each scenario run once from the attack-runner leaves logs | DC01 Security/Sysmon, LNX-APP01 `audit.log` + `auth.log`, OPNsense Suricata + Unbound logs |
 | `clean-baseline` copy of the EVE VM taken while off | Omar's laptop |
 
 Evidence goes to `docs/evidence/infra/` with the date and host in the file name.
