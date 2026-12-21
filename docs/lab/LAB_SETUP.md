@@ -50,9 +50,11 @@ Postgres 16 + pgvector with schemas `red`, `blue`, `grc`, `common` and one login
 The init scripts in `lab/postgres-init/` run only when the `pgdata` volume is empty. After changing a database
 password in `.env`, recreate it: `docker compose --profile base down -v` (this deletes all platform data).
 
-**Integrated runs:** set `PLATFORM_BIND_IP=10.10.99.10` (this laptop's static address on the lab switch) so teammates
-can reach Postgres (`10.10.99.10:5432`) and the APIs. Never use `0.0.0.0`: it also exposes them on any other network
-the laptop is on, and preflight fails.
+**Integrated runs:** set `PLATFORM_BIND_IP=10.10.99.10` (this laptop's static address on the lab switch) so the lab
+and teammates can reach the APIs and the log collector. Postgres has its own setting, `POSTGRES_BIND_IP`, and stays on
+`127.0.0.1`: since D-031 every service runs in compose on this laptop, so nothing outside needs the database (data
+for the ML dataset comes from `scripts/lab/export_events.py`). Never use `0.0.0.0`: it also exposes ports on any other
+network the laptop is on, and preflight fails.
 
 ## 4. Proposed IP plan
 

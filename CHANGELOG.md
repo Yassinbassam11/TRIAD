@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-21 — infra — Postgres stays on 127.0.0.1 when the APIs move to the lab address (H-14)
+
+- `docker-compose.yml`: Postgres is published on `POSTGRES_BIND_IP` (default `127.0.0.1`) instead of `PLATFORM_BIND_IP`, so integrated runs no longer expose 5432 on 10.10.99.10 (finding 4 of the 20 Dec lab-link test, #162). `.env.example` and LAB_SETUP section 3.1 updated.
+
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
 - `services/red/scripts/repeat_attacks.py` and 5 unit tests: runs 16 live cases (12 positives, 4 negative controls: Juice Shop CORS, clickjacking, session fixation and crAPI's token-in-URL) N times each and prints a table of verified, not verified, errors and false positives or negatives. It counts only what it sees. Not run yet: it needs the lab (and the chatbot with Ollama for the LLM case), so no numbers exist; the report keeps its `TODO(result)` until it is run. Hand-written numbers are not allowed.

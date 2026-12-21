@@ -37,7 +37,9 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./lab/postgres-init:/docker-entrypoint-initdb.d:ro   # runs only on the first start (empty pgdata volume)
-    ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:5432:5432"]
+    # Postgres stays on this laptop even when the APIs are on the lab address (PLATFORM_BIND_IP): since D-031 every
+    # service runs in compose here, and nothing in the lab needs the database (20 Dec lab-link test, finding 4).
+    ports: ["${POSTGRES_BIND_IP:-127.0.0.1}:5432:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-triad} -d ${POSTGRES_DB:-triad}"]
       interval: 5s
