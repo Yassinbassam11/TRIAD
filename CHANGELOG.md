@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-21 — fix — Red image builds again: libatomic1 for Playwright (Y-13)
+
+- `services/red/Dockerfile`: `playwright install --with-deps chromium` stopped with `libatomic.so.1: cannot open shared object file` (exit 127), because Playwright 1.65.3's bundled node needs `libatomic1` and `python:3.12-slim` does not have it. The image now installs it first. Found while testing H-14 (#172).
+
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
 - `services/red/scripts/repeat_attacks.py` and 5 unit tests: runs 16 live cases (12 positives, 4 negative controls: Juice Shop CORS, clickjacking, session fixation and crAPI's token-in-URL) N times each and prints a table of verified, not verified, errors and false positives or negatives. It counts only what it sees. Not run yet: it needs the lab (and the chatbot with Ollama for the LLM case), so no numbers exist; the report keeps its `TODO(result)` until it is run. Hand-written numbers are not allowed.
