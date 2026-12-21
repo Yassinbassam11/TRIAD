@@ -104,3 +104,36 @@ def test_sockaddr_ignores_unix_sockets():
 ])
 def test_unknown_lines_are_not_guessed(source, key, line):
     assert normalize(source, "x", {key: line}) is None
+
+
+# The O-02 runner frame (lab/attack_runner: syslog_packet + marker_line), as sent on 20 Dec (EXR-20261220-NET01).
+MARKER = "<133>1 2026-12-20T21:28:35.400Z attack-runner triad-runner - - - triad_run start EXR-20261220-NET01 {when}"
+
+
+@pytest.mark.parametrize("event, code", [("start", "run_start"), ("end", "run_end")])
+def test_run_marker_becomes_an_other_event_timed_by_the_runner(event, code):
+    line = MARKER.replace("start", event, 1).format(when="2026-12-20T21:28:36.345Z")
+    e = normalize("opnsense", "syslog", {"message": line})          # port 5514 tags everything opnsense.syslog
+    assert list(VALIDATOR.iter_errors(e)) == []
+    assert (e["source"], e["action"], e["event_code"], e["host_id"]) == ("other", "run_marker", code, "ATTACK-RUNNER")
+    assert e["timestamp_utc"] == "2026-12-20T21:28:36.345Z"         # the runner's clock, not the syslog header
+    assert e["labels"] == {"exercise_run_id": "EXR-20261220-NET01"}
+
+
+@pytest.mark.parametrize("text", [
+    "triad_run pause EXR-20261220-NET01 2026-12-20T21:28:36.345Z",   # unknown event
+    "triad_run start EXR-BAD 2026-12-20T21:28:36.345Z",              # not a run ID
+    "triad_run start EXR-20261220-NET01 yesterday",                  # not a time
+    "something else from the runner",
+])
+def test_other_runner_text_is_not_guessed(text):
+    line = f"<133>1 2026-12-20T21:28:35.400Z attack-runner triad-runner - - - {text}"
+    assert normalize("opnsense", "syslog", {"message": line}) is None
+
+
+def test_markers_never_become_ml_windows():
+    """G-03 drops source "other" (services/ml/ml/windows.py), so a marker is metadata only (detect/README.md)."""
+    from ml.windows import make_windows
+
+    e = normalize("opnsense", "syslog", {"message": MARKER.format(when="2026-12-20T21:28:36.345Z")})
+    assert make_windows([e]) == []

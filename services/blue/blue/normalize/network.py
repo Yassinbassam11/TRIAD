@@ -4,6 +4,10 @@ The aggregator stores each syslog line unchanged as record["message"] (lab/colle
 - OPNsense sends RFC 5424 (System > Settings > Logging > Remote, "RFC5424" ticked). One stream holds three programs:
   filterlog (firewall), suricata (IDS alerts) and unbound (DNS queries).
 - FortiGate sends key=value pairs.
+- The O-02 attack-runner sends a run marker on the same port (program `triad-runner`, detect/README.md):
+  `triad_run start EXR-20261219-NET01 2026-12-19T10:00:00.000Z`. It becomes source "other", action "run_marker",
+  event_code run_start / run_end, timed by the time inside the line (the runner's clock, the same as runs.jsonl).
+  G-03 drops source "other", so a marker is never an ML window.
 A line in another format returns None and stays only in blue.raw_events.
 """
 
@@ -18,6 +22,7 @@ SURICATA = re.compile(
     r"\[(?P<gid>\d+):(?P<sid>\d+):\d+\] (?P<signature>.+?) \[Classification: [^\]]*\] \[Priority: \d+\] "
     r"\{\w+\} (?P<src>[0-9a-fA-F.:]+?):(?P<sport>\d+) -> (?P<dst>[0-9a-fA-F.:]+?):(?P<dport>\d+)")
 UNBOUND_QUERY = re.compile(r"info: (?P<client>\S+) (?P<qname>\S+) (?P<qtype>\S+) IN$")
+RUN_MARKER = re.compile(r"^triad_run (?P<event>start|end) (?P<run_id>EXR-[0-9]{8}-[A-Z0-9]{3,8}) (?P<when>\S+Z)$")
 FORTIGATE_PAIR = re.compile(r'(\w+)=("(?:[^"\\]|\\.)*"|\S+)')
 FILTER_ACTION = {"pass": "allow", "block": "deny", "reject": "deny"}
 FORTI_ACTION = {"accept": "allow", "close": "allow", "timeout": "allow", "server-rst": "allow",
@@ -50,6 +55,13 @@ def parse_opnsense(record: dict, host: str) -> dict | None:
         return None
     common = {"host_id": short_host(match["host"]), "timestamp": parse_time(match["ts"]), "raw_log": line}
     app, msg = match["app"], match["msg"]
+
+    if app == "triad-runner":
+        marker = RUN_MARKER.match(msg.strip())
+        if not marker:
+            return None                        # the runner's program name with another text: not guessed
+        return make_event(source="other", action="run_marker", event_code=f"run_{marker['event']}",
+                          host_id=common["host_id"], timestamp=parse_time(marker["when"]), raw_log=line)
 
     if app == "filterlog":
         fields = filterlog_fields(msg)

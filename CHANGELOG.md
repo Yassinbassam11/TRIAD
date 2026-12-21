@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-21 — feature — Run markers from the attack-runner become `run_marker` events (H-06)
+
+- `normalize/network.py`: `triad_run start|end EXR-... <time>` from program `triad-runner` on port 5514 is stored as source `other`, action `run_marker`, event_code `run_start` / `run_end`, timed by the runner's own clock, with `labels.exercise_run_id`. Until now these lines were stored as OPNsense events (Omar's finding 1 in the 20 Dec lab-link test, #162). Other runner text stays unrecognised.
+
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
 - `services/red/scripts/repeat_attacks.py` and 5 unit tests: runs 16 live cases (12 positives, 4 negative controls: Juice Shop CORS, clickjacking, session fixation and crAPI's token-in-URL) N times each and prints a table of verified, not verified, errors and false positives or negatives. It counts only what it sees. Not run yet: it needs the lab (and the chatbot with Ollama for the LLM case), so no numbers exist; the report keeps its `TODO(result)` until it is run. Hand-written numbers are not allowed.
