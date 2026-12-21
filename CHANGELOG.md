@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-21 — feature — Lab certificates so SOAR can check TLS on OPNsense and the FortiGate (H-07)
+
+- `scripts/lab/make_lab_certs.py`: a lab CA and one web certificate per device for the IP in `OPNSENSE_URL` / `FORTIGATE_URL` (lab-mgmt addresses only); the CA key is never written, so the CA signs nothing else. Before, `SOAR_CA_BUNDLE` was to hold the devices' own self-signed certificates, which do not name 10.10.99.1 / 10.10.99.2, so the TLS check would have failed. Tests make a real TLS handshake (right address passes, other address fails). `lab/soar/README.md` and the ACCEPTANCE_RUN set-up table updated.
+
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
 - `services/red/scripts/repeat_attacks.py` and 5 unit tests: runs 16 live cases (12 positives, 4 negative controls: Juice Shop CORS, clickjacking, session fixation and crAPI's token-in-URL) N times each and prints a table of verified, not verified, errors and false positives or negatives. It counts only what it sees. Not run yet: it needs the lab (and the chatbot with Ollama for the LLM case), so no numbers exist; the report keeps its `TODO(result)` until it is run. Hand-written numbers are not allowed.
