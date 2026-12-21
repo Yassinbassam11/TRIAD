@@ -4,6 +4,9 @@ The aggregator stores each syslog line unchanged as record["message"] (lab/colle
 - OPNsense sends RFC 5424 (System > Settings > Logging > Remote, "RFC5424" ticked). One stream holds three programs:
   filterlog (firewall), suricata (IDS alerts) and unbound (DNS queries).
 - FortiGate sends key=value pairs.
+- The kernel's ARP warning `arp: 10.10.20.30 moved from <mac> to <mac> on vtnet1` is the ARP spoofing signal
+  (T1557.002, O-02 network scenario): one host's IP suddenly answers from another MAC. It needs the `kernel`
+  application in OPNsense's remote logging target (LAB_TOPOLOGY.md section 3, step 5).
 - The O-02 attack-runner sends a run marker on the same port (program `triad-runner`, detect/README.md):
   `triad_run start EXR-20261219-NET01 2026-12-19T10:00:00.000Z`. It becomes source "other", action "run_marker",
   event_code run_start / run_end, timed by the time inside the line (the runner's clock, the same as runs.jsonl).
@@ -22,6 +25,8 @@ SURICATA = re.compile(
     r"\[(?P<gid>\d+):(?P<sid>\d+):\d+\] (?P<signature>.+?) \[Classification: [^\]]*\] \[Priority: \d+\] "
     r"\{\w+\} (?P<src>[0-9a-fA-F.:]+?):(?P<sport>\d+) -> (?P<dst>[0-9a-fA-F.:]+?):(?P<dport>\d+)")
 UNBOUND_QUERY = re.compile(r"info: (?P<client>\S+) (?P<qname>\S+) (?P<qtype>\S+) IN$")
+ARP_MOVED = re.compile(r"arp: (?P<ip>[0-9.]+) moved from (?P<old>[0-9a-fA-F:]{17}) to (?P<new>[0-9a-fA-F:]{17}) "
+                       r"on (?P<iface>\S+)")
 RUN_MARKER = re.compile(r"^triad_run (?P<event>start|end) (?P<run_id>EXR-[0-9]{8}-[A-Z0-9]{3,8}) (?P<when>\S+Z)$")
 FORTIGATE_PAIR = re.compile(r'(\w+)=("(?:[^"\\]|\\.)*"|\S+)')
 FILTER_ACTION = {"pass": "allow", "block": "deny", "reject": "deny"}
@@ -77,6 +82,10 @@ def parse_opnsense(record: dict, host: str) -> dict | None:
     if app == "unbound" and (query := UNBOUND_QUERY.search(msg)):
         return make_event(source="opnsense", action="dns_query", event_code=query["qtype"],
                           src_ip=ip_or_none(query["client"]), dns_query=query["qname"].rstrip("."), **common)
+    if app == "kernel" and (arp := ARP_MOVED.search(msg)):
+        # dst_ip = the address whose MAC changed (the impersonated host); both MACs stay in raw_log.
+        return make_event(source="opnsense", action="arp_change", event_code="arp_moved", process="kernel",
+                          dst_ip=ip_or_none(arp["ip"]), mitre_hint="T1557.002", **common)
     return make_event(source="opnsense", process=app, **common)
 
 

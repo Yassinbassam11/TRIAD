@@ -59,8 +59,9 @@ Settings:
 4. **Time:** NTP server DC01 (10.10.20.10), iburst. DC01 must announce itself as a reliable source
    (`lab/windows/01_dc_prepare.ps1`), or ntpd shows it as "Not Considered".
 5. **Remote logging:** System → Settings → Logging → Remote: 10.10.99.10 UDP 5514,
-   applications `filter` (filterlog), `suricata` and `resolver` (unbound). Unbound is added so the
-   DNS query log reaches the pipeline (DNS tunnelling rule, O-03). Used from H-05.
+   applications `filter` (filterlog), `suricata`, `resolver` (unbound) and `kernel`. Unbound is added so the
+   DNS query log reaches the pipeline (DNS tunnelling rule, O-03); `kernel` carries the ARP warning
+   `arp: <ip> moved from <mac> to <mac>`, the ARP spoofing signal (T1557.002, H-06). Used from H-05.
 6. **Install notes (14 Dec):** choose UFS; the installer wants 3 GB RAM. After the install, move
    `cdrom.iso` out of the image folder so the node boots from disk. EVE applies a link change only after the node
    restarts: power OPNsense off, delete the WAN link, start it again.

@@ -137,3 +137,22 @@ def test_markers_never_become_ml_windows():
 
     e = normalize("opnsense", "syslog", {"message": MARKER.format(when="2026-12-20T21:28:36.345Z")})
     assert make_windows([e]) == []
+
+
+# FreeBSD kernel ARP warning, as OPNsense sends it in RFC 5424 with application "kernel" (O-02 network scenario).
+ARP_MOVED = ("<4>1 2026-12-20T21:29:01.512Z opnsense.horusmart.lab kernel - - - "
+             "arp: 10.10.20.30 moved from 50:00:00:03:00:00 to 00:50:56:c0:00:02 on vtnet1")
+
+
+def test_arp_moved_is_the_arp_spoofing_signal():
+    e = normalize("opnsense", "syslog", {"message": ARP_MOVED})
+    assert list(VALIDATOR.iter_errors(e)) == []
+    assert (e["action"], e["event_code"], e["mitre_hint"]) == ("arp_change", "arp_moved", "T1557.002")
+    assert (e["dst_ip"], e["host_id"], e["source"]) == ("10.10.20.30", "OPNSENSE", "opnsense")
+    assert "00:50:56:c0:00:02" in e["raw_log"]                      # the new MAC (the attacker) stays visible
+
+
+def test_other_kernel_lines_are_not_arp_signals():
+    line = "<6>1 2026-12-20T21:29:01.512Z opnsense.horusmart.lab kernel - - - vtnet1: link state changed to UP"
+    e = normalize("opnsense", "syslog", {"message": line})
+    assert e["action"] is None and e["mitre_hint"] is None and e["process"] == "kernel"
