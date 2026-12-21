@@ -120,59 +120,19 @@ Steps (on Omar's laptop, together on a call):
    password (keep it out of the repo). In the GUI, activate the free permanent trial with the FortiCloud account.
    Run `get system status` and note the licence line and its limits; the trial is small, so check that it allows the
    three ports and two policies below. Then shut down, move port1 to `lab-mgmt`, and delete the `setup-nat` link.
-2. **Base settings (CLI):**
-
-   ```
-   config system global
-       set hostname "fortigate"            # A-01 asset register and the normalizer use devname
-       set timezone <UTC from the list>    # logs carry eventtime; the normalizer stores UTC
-   end
-   config system interface
-       edit "port1"
-           set mode static
-           set ip 10.10.99.2 255.255.255.0
-           set allowaccess ping https ssh
-           set alias "mgmt"
-       next
-   end
-   config router static
-       edit 1
-           set gateway 10.10.99.1          # only for NTP to DC01 through OPNsense
-           set device "port1"
-       next
-   end
-   config system ntp
-       set ntpsync enable
-       set type custom
-       config ntpserver
-           edit 1
-               set server "10.10.20.10"
-           next
-       end
-   end
-   ```
-
-3. **Virtual wire and policies:** a pair `vwp-attack` with members port2 and port3, then two policies,
-   port2 → port3 and port3 → port2, source/destination `all`, service `ALL`, action accept, **log all sessions**
-   (`set logtraffic all`). Accepting everything is on purpose: the FortiGate is here to see and log, and to block
-   only when SOAR quarantines an address.
-4. **Syslog to the services host (port 5515, LAB_SETUP §7):**
-
-   ```
-   config log syslogd setting
-       set status enable
-       set server "10.10.99.10"
-       set port 5515
-       set mode udp
-       set format default                  # key=value lines: the parser in services/blue/blue/normalize/network.py
-   end
-   ```
-
-5. **API user for SOAR (H-07):** a REST API admin `soar` with trusted host 10.10.99.10/32 only, and an admin profile
-   that can read and change user quarantine (the driver calls `/api/v2/monitor/user/banned`). Generate the token
-   with `execute api-user generate-key soar` and put it in the services host's `.env` as `FORTIGATE_API_TOKEN`
-   (never in the repo). Export the FortiGate's HTTPS certificate for `SOAR_CA_BUNDLE`; the API check fails if the
-   certificate does not name 10.10.99.2, so make a certificate for that address if the default one does not.
+2. **Base settings:** paste `lab/fortigate/1-base.cli` (name, port1 10.10.99.2, route to DC01 for NTP only, NTP,
+   syslog to 10.10.99.10 UDP 5515 in the default key=value format), then set the time zone to UTC by hand
+   (`lab/fortigate/README.md` says why and how to check each block).
+3. **Virtual wire and policies:** after the re-linking above, paste `lab/fortigate/2-wire.cli`: pair `vwp-attack`
+   (port2, port3) and two accept-all policies that log every session (`logtraffic all`, `logtraffic-start`).
+   Accepting everything is on purpose: the FortiGate is here to see and log, and to block only when SOAR
+   quarantines an address.
+4. **Syslog check:** `diagnose log test` on the FortiGate; `fortigate` must grow in `/ingest/stats` (LAB_LINK §5 L4).
+5. **API user for SOAR (H-07):** paste `lab/fortigate/3-soar-api.cli` (profile `soar-quarantine`, REST API user
+   `soar`, trusted host 10.10.99.10/32 only), then `execute api-user generate-key soar` and put the key in the
+   services host's `.env` as `FORTIGATE_API_TOKEN` (never in the repo). Import the lab certificate for 10.10.99.2
+   (`scripts/lab/make_lab_certs.py`) and set it as `admin-server-cert`, so SOAR's TLS check passes. The read-only
+   API check is in `lab/fortigate/README.md`.
 6. **OPNsense:** allow 10.10.99.2 → 10.10.20.10 UDP 123 (NTP) on OPT3; the rest of lab-mgmt stays as in section 3.
 7. **Check:** from the attack-runner (10.10.30.50), `curl http://10.10.10.20` or an `nmap` of DC01: the FortiGate shows the sessions in
    Log & Report → Forward Traffic, and (once H-05 runs) `fortigate.syslog` rows reach `blue.raw_events`. Then save a
