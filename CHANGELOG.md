@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-21 — infra — LLM usage log gets a writable volume, one file per service (H-14)
+
+- The G-14 usage log (`triad_common.llm_usage`) had no writable place in the containers, so every line fell back to stderr. Each image now has `/var/log/triad` (writable by its service user), and `docker-compose.yml` mounts the shared `llm-usage` volume there for grc-api, red-api and console, each with its own `LLM_USAGE_LOG` file (`grc-api.jsonl`, `red-api.jsonl`, `console.jsonl`), which `llm_report --log` reads together. `.env.example` comment updated.
+
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
 - `services/red/scripts/repeat_attacks.py` and 5 unit tests: runs 16 live cases (12 positives, 4 negative controls: Juice Shop CORS, clickjacking, session fixation and crAPI's token-in-URL) N times each and prints a table of verified, not verified, errors and false positives or negatives. It counts only what it sees. Not run yet: it needs the lab (and the chatbot with Ollama for the LLM case), so no numbers exist; the report keeps its `TODO(result)` until it is run. Hand-written numbers are not allowed.
