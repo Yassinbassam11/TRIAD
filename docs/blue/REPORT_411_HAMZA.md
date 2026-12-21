@@ -7,8 +7,8 @@ Draft text for Omar's report (O-10). Three sections, about 4.5 of the 8–10 pag
 How to read this file:
 
 - Every claim points to code or to a file in `docs/evidence/`. A number we have not measured is `TODO(result)`.
-- Status, checked on 2026-12-15: ✅ merged on `main` · 🟡 built, in an open PR · 🔬 needs the lab (cable link, #98)
-  · ❌ not built.
+- Status, checked on 2026-12-21: ✅ merged on `main` · 🟡 built, in an open PR · 🔬 needs the next lab session
+  (the cable link itself is built and tested, 20 Dec) · ❌ not built.
 - Parts owned by Omar (rules, ML, triage, policy gate, incidents) and Ganna (dataset, evaluation) are only named
   here, so the report links them in one place; they write those sections.
 - Before the PDF: update the status markers, replace every `TODO(result)`, and cut to the page budget.
@@ -22,13 +22,22 @@ How to read this file:
 Following Dr. Hataba's notice of 14 Dec 2026 (issue #95), the work is split in two:
 
 - **EVE-NG (Omar's laptop):** only the network and the victim endpoints. OPNsense with Suricata (perimeter),
-  FortiGate-VM (H-04, 🟡 #94), Windows Server DC01 (AD, Sysmon), LNX-APP01 (Ubuntu, auditd). The attack-runner runs on Omar's laptop outside EVE-NG (D-034).
-- **docker-compose.yml (services host, Hamza's laptop):** every service. Blue (ingest API, Fluent Bit aggregator,
-  normalizer), GRC, the shared console, the Red agent and its web targets, Postgres 16. One command per profile:
-  `docker compose --profile blue up -d`.
+  FortiGate-VM (H-04: placement and steps ✅ #94, cabling fixed for the EVE Cloud 🟡 #165, ❌ not built yet), Windows
+  Server DC01 (AD, Sysmon), LNX-APP01 (Ubuntu, auditd). There is no Kali VM (Dr. Hataba): the O-02 attack-runner runs
+  as Python on Omar's laptop through a VMware host-only adapter and an EVE Cloud, so its traffic still enters the lab
+  at 10.10.30.50 and passes the firewalls (D-034).
+- **docker-compose.yml (services host, Hamza's laptop):** every service (D-031). Blue (ingest API, Fluent Bit
+  aggregator, normalizer, SOAR service `blue-soar`), GRC, the shared console, the Red agent and its web targets, the
+  local LLM (`llm`, Ollama) and Postgres 16. A clean clone starts all of it with `docker compose --profile all up`
+  (README; checked in CI, H-14 ✅ #123); LAB_SETUP §9 lists what runs in EVE-NG and what runs in compose.
 - **The link:** one Ethernet cable between the two laptops extends the lab management network `lab-mgmt`
   (10.10.99.0/24) to the services host (10.10.99.10). Nothing else is bridged, and the services host has no gateway
-  into the lab except static routes to the three lab segments ([LAB_LINK.md](../lab/LAB_LINK.md), 🟡 #98, 🔬).
+  into the lab except static routes to the three lab segments ([LAB_LINK.md](../lab/LAB_LINK.md), ✅ #98).
+  **Built and tested on 20 Dec** with Omar ([evidence](../evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md),
+  🟡 #162): the link (L1), the isolation check with clock offset +0.935 s to DC01 (L3, P7), OPNsense syslog reaching
+  the collector (L4: 17, then 54 and 210 events per 10 min during attack runs), the SOAR paths to OPNsense, DC01 and
+  LNX-APP01 (L6) and no IPv4 on the EVE host's cable side (L8) pass; the agent tests (L5, L7) wait for the Fluent Bit
+  agents. The services host publishes the APIs on 10.10.99.10 but keeps Postgres on 127.0.0.1 (🟡 #164).
 
 | Segment | Network | Hosts |
 |---|---|---|
@@ -37,12 +46,12 @@ Following Dr. Hataba's notice of 14 Dec 2026 (issue #95), the work is split in t
 | Attacker | 10.10.30.0/24 | attack-runner 10.10.30.50 (Omar's laptop, D-034) |
 | lab-mgmt | 10.10.99.0/24 | OPNsense 10.10.99.1, FortiGate mgmt 10.10.99.2, services host 10.10.99.10 |
 
-Isolation is checked by `scripts/preflight.py` before every exercise (✅; P4 and P7 automated in 🟡 #97): `.env`
+Isolation is checked by `scripts/preflight.py` before every exercise (✅; P4 and P7 automated, ✅ #97): `.env`
 is not in git, published ports bind only to the chosen address, internal Docker networks have no route out, SOAR
 device addresses are lab addresses, Red's hard-coded allowlist matches the approved one (P4), and the clock is within
 the limit of the shared NTP source (P7, needed to compare MTTD across machines). A full rebuild from a clean clone is
 documented step by step and was run once on 14 Dec ([LAB_SETUP.md](../lab/LAB_SETUP.md) §10,
-[evidence](../evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt), 🟡 #97).
+[evidence](../evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt), ✅ #97).
 
 ### 1.2 The Blue pipeline
 
@@ -50,8 +59,8 @@ Figure: the Blue part of [ARCHITECTURE.md](../ARCHITECTURE.md) §7, which now sh
 **Postgres** `blue.raw_events`, not Redis as the early plan said (D-009 superseded by D-022).
 
 1. **Collect** (H-05, ✅): Fluent Bit everywhere. Agents on DC01 and LNX-APP01; one aggregator container receives
-   syslog from the firewalls (5514 OPNsense + Suricata, 5515 FortiGate, 5516 Cisco ASA 🟡 #102); a forwarder ships
-   the web proxy's access and ModSecurity logs (🟡 #99). All of them `POST /ingest/raw` with a token; nothing is
+   syslog from the firewalls (5514 OPNsense + Suricata, 5515 FortiGate, 5516 Cisco ASA ✅ #102); a forwarder ships
+   the web proxy's access and ModSecurity logs (✅ #99). All of them `POST /ingest/raw` with a token; nothing is
    parsed on the way.
 2. **Store raw** (✅): blue-api writes each record unchanged to `blue.raw_events`. The tag `<source>.<host>` must
    name a known source, else 422.
@@ -60,7 +69,8 @@ Figure: the Blue part of [ARCHITECTURE.md](../ARCHITECTURE.md) §7, which now sh
 4. **Enrich** (✅): each event gets `asset_id` and `criticality_tier` from GRC's asset profiles (API-01).
 5. **Detect, triage, decide** (Omar O-03…O-06, Ganna G-03/G-04): rules and ML read `blue.events`; the policy gate
    decides auto / approval / deny.
-6. **Contain** (H-07, ✅ code, 🔬 lab test): SOAR adapters carry out the decision and log every step.
+6. **Contain** (H-07, ✅ code, 🔬 lab test): the `blue-soar` service (✅ #127) carries out the gate's decision
+   through the SOAR adapters and logs every step (section 3).
 7. **Report** (O-06): the incident with MTTD/MTTC/MTTR goes to GRC (API-04).
 
 **Reliable delivery** (H-08, ✅, [evidence](../evidence/blue/2026-12-09_h08-reliable-delivery_services-host.txt)):
@@ -72,7 +82,8 @@ Figure: the Blue part of [ARCHITECTURE.md](../ARCHITECTURE.md) §7, which now sh
 | Database restart | Worker waits and retries; no crash, no lost line | yes |
 | GRC down or profiles expired | Last profiles kept, every event marked `stale_context: true` | unit tests only |
 | Late event | `ingested_at` stored next to `timestamp_utc` | 359 of 359 events |
-| Fluent Bit or Blue down | Forwarder keeps unsent chunks on disk and retries | yes, proxy forwarder (🟡 #99) |
+| Fluent Bit or Blue down | Forwarder keeps unsent chunks on disk and retries | yes, proxy forwarder (✅ #99) |
+| Collector reached from the lab | O-02 run markers sent from Omar's laptop over the cable | 6 of 6 markers stored (20 Dec) |
 
 ---
 
@@ -112,16 +123,18 @@ Design rules we can defend:
 | OPNsense filterlog, Unbound DNS | `normalize/network.py` | RFC 5424 syslog: block/pass with addresses; DNS queries | ✅ |
 | Suricata (on OPNsense) | `network.py` | alert SID and signature as `rule_name` | ✅ |
 | FortiGate | `network.py` | key=value traffic, IPS and event logs | ✅ code, 🔬 real device (H-04) |
-| Cisco ASA / FTD | `normalize/cisco.py` | ACL deny/permit, built connections with direction, logins, threat detection | 🟡 #102, **simulated**: no Cisco device |
+| Cisco ASA / FTD | `normalize/cisco.py` | ACL deny/permit, built connections with direction, logins, threat detection | ✅ #102, **simulated**: no Cisco device |
 | Windows Security (DC01) | `normalize/windows.py` | 12 event IDs (table 2.3) | ✅ |
 | Sysmon (DC01) | `windows.py` | 10 event IDs (table 2.3) | ✅ |
 | Linux auth / syslog (LNX-APP01) | `normalize/linux.py` | SSH logins, sudo | ✅ |
 | auditd (LNX-APP01) | `linux.py` | rule keys: exec, sudoers, cron, systemd, privesc, outbound | ✅ |
-| Web proxy + ModSecurity | `normalize/web.py` | every request; CRS alerts only past CRS's own anomaly threshold | 🟡 #99 |
+| Web proxy + ModSecurity | `normalize/web.py` | every request; CRS alerts only past CRS's own anomaly threshold; `deny` only when ModSecurity itself blocked | ✅ #99 |
+| O-02 attack-runner | `network.py` | run markers (start / end, run ID, runner's clock) as source `other`, `run_marker` | 🟡 #163 |
 
 The Windows and Linux parsers were tested on real exports from DC01 (Omar, H-03) and synthetic lines; the
-firewall parsers on lines written in each vendor's documented format. `TODO(result)`: re-run with real lines from
-every lab device after the cable link (🔬).
+firewall parsers on lines written in each vendor's documented format. OPNsense lines from the lab already reach
+`blue.raw_events` over the cable (L4, 20 Dec). `TODO(result)`: parse the real lines from every lab device in the
+next session (🔬).
 
 ### 2.3 High-signal artifacts
 
@@ -132,10 +145,10 @@ We collect the events that the five handout techniques leave behind, not everyth
 | T1558.003 Kerberoasting | 4769 with ticket encryption 0x17 (RC4) | `windows.py` |
 | T1110.003 Password spraying | 4625, 4771 (many users, one source); SSH "Failed password" | `windows.py`, `linux.py` |
 | T1053 / T1548 cron, sudo abuse | auditd keys `cron`, `sudoers`, `privesc`; sudo lines | `linux.py`, auditd rules in LAB_SETUP §6 |
-| T1557.002 ARP poisoning | `TODO(Omar)`: Suricata / OPNsense signal chosen in O-02 | — |
-| T1071.004 DNS tunnelling | Unbound query log (long or high-volume names); Sysmon 22 | `network.py`, `windows.py` |
+| T1557.002 ARP poisoning | OPNsense kernel warning `arp: <ip> moved from <mac> to <mac>` → `arp_change` (needs `kernel` in OPNsense's remote logging) | `network.py` 🟡 #163 |
+| T1071.004 DNS tunnelling | Unbound query log (long or high-volume names); Sysmon 22, both filling `dns_query` (✅ #122) | `network.py`, `windows.py` |
 | Persistence | Sysmon 12/13/14 on `\CurrentVersion\Run`; WMI 19–21 (T1546.003); 4720, 4728 | `windows.py` |
-| Web attacks (Red's targets) | ModSecurity CRS rule ID and message (T1190), scanner tags (T1595.002) | `web.py` 🟡 #99 |
+| Web attacks (Red's targets) | ModSecurity CRS rule ID and message (T1190), scanner tags (T1595.002) | `web.py` ✅ #99 |
 
 ### 2.4 Endpoint performance and stealth coverage
 
@@ -143,7 +156,7 @@ We collect the events that the five handout techniques leave behind, not everyth
   `Get-Process fluent-bit`, 🔬).
 - **Stealth coverage:** the agents read the OS logs. An attacker who stops the agent cannot change past events,
   because they are already stored on the services host. What the attacker does leave is a gap, and the gap itself is
-  detected (H-08, 🟡 #110):
+  detected (H-08, ✅ #110):
   - The DC01 and LNX-APP01 agents send a heartbeat every 60 s. A host with no row for 3 minutes becomes one
     `source_silent` event (`mitre_hint` T1562.006, Indicator Blocking), and `source_resumed` when it is back.
     Firewalls send syslog only, so they get 15 minutes. All limits are settings.
@@ -181,6 +194,11 @@ says *what* (`block_ip`); the adapter knows *how* on one device.
 Two firewall vendors and two operating systems share one interface and one runner, so adding a vendor means one new
 class and no change to the playbooks (411-R3).
 
+**One service.** The runner is the compose service `blue-soar` (✅ #127, API in
+[SOAR_API.md](SOAR_API.md)): the policy gate asks for an action over HTTP, rolls it back, or reads its steps. The CLI
+`python -m blue.soar` runs the same code for lab tests. The service holds the lab files the adapters need (SSH key,
+known_hosts, lab CA) in a read-only folder that git ignores, and publishes no port on the host.
+
 ### 3.2 Safety, in the order it is checked
 
 The runner (`soar/runner.py`) never sends anything before these pass:
@@ -190,21 +208,29 @@ The runner (`soar/runner.py`) never sends anything before these pass:
    accounts `Administrator`, `krbtgt`, `da_admin` can never be disabled; GRC assets marked `protected` are added.
    Disabling one user on DC01 is allowed, because it does not cut DC01 off.
 2. **Device address in the lab** and its TLS certificate checked against our own CA bundle.
-3. **Dry-run by default.** Only `--execute` changes a device. `TODO(Omar)`: the call from the policy gate (O-05)
-   after an automatic decision or an approval.
+3. **Dry-run by default, two locks.** A device changes only when the request says `execute` **and** the service runs
+   with `SOAR_ALLOW_EXECUTE=true`, so a bug in the gate alone cannot block anything. Only the gate, holding the
+   `SOAR_API_KEY`, is served. If GRC's protected-asset list was never loaded, an execute is denied (fail closed); if
+   GRC is down later, the last list is used and the reply says it is stale.
 4. **Verify after every change.** If the device does not show the change, the runner rolls back and the status is
    `failed_containment`; reported to GRC in the incident, it never lowers residual risk (A-06).
 5. **Every step is a row** in `blue.soar_actions` (guard, plan, execute, verify, rollback) with who, why and the
    incident.
-6. **Blocks expire.** `block_ip` lives 30 minutes, then `soar.expire` undoes it under the same action ID; account
-   disable and isolation stay until a human rolls them back
+6. **Blocks expire.** `block_ip` lives 30 minutes, then the expiry loop inside `blue-soar` undoes it under the same
+   action ID; account disable and isolation stay until a human rolls them back
    ([evidence](../evidence/blue/2026-12-09_h07-soar-log-expiry_services-host.txt)).
+
+The service was checked live on the compose stack, called from another container as the gate will call it: plan,
+second lock, DC01 denied, key refused without it, no host port
+([evidence](../evidence/blue/2026-12-17_h07-soar-service_services-host.md)).
 
 ### 3.3 Human in the loop with the explanation
 
-The policy gate (Omar, O-05) decides per action, asset tier, confidence and stale context: automatic for low-impact
-actions on tier 3–4 assets, analyst approval otherwise, denial for the never-block list
-([ARCHITECTURE.md](../ARCHITECTURE.md) §7.2, draft table; ❌ gate code not on `main` yet).
+The policy gate (Omar, O-05, 🟡 #121, draft) decides per action: the SOAR guard runs first and its refusal is final
+(one never-block list, not two); no valid explanation means deny; stale context, Tier 1–2 or an unknown asset, any
+action other than `block_ip`, a source outside the allowed range, or confidence below 0.80 means analyst approval;
+only a self-expiring `block_ip` on a Tier 3–4 asset is automatic. LLM triage is not an input, so the model can never
+make an action automatic.
 
 - **Approval screen** (Omar, O-08, ❌: the SOC page is a placeholder today): the alert's explanation next to the
   Approve / Reject buttons: rule or top features, evidence event IDs, confidence shown apart, never alone.
@@ -214,7 +240,10 @@ actions on tier 3–4 assets, analyst approval otherwise, denial for the never-b
 
 ### 3.4 Results
 
-`TODO(result)`, all 🔬 after the cable link (H-07 acceptance, one command: `scripts/lab/acceptance.py`, #109):
+`TODO(result)`, all 🔬 in the next lab session (H-07 acceptance, one command: `scripts/lab/acceptance.py`, ✅ #109).
+The rehearsal on the local stack already shows the guard: `block_ip 10.10.20.10` with `--execute` was denied with
+nothing sent, and the four adapters produced their dry-run plans (DRY, not counted as results)
+([evidence](../evidence/blue/2026-12-15_lab-acceptance-rehearsal_services-host.md)).
 
 | Test | Expected | Result |
 |---|---|---|
