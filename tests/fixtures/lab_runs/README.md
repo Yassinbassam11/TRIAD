@@ -1,9 +1,8 @@
 # Lab run dataset: batches 1 and 2 (18 to 22 December)
 
-`runs.jsonl` lists the 16 completed O-02 runs and is the source of the labels (G-03). Each line: `run_id`, `kind`
-(attack|benign), `scenario` (ad|linux|network), `variant`, `start_utc`/`end_utc`, `attacker_ips`, `target_hosts`, `status`
-and `stages` (each `{name, technique, start_utc, end_utc}`). Failed and aborted runs are left out. Times are UTC, from the
-laptop's clock.
+`runs.jsonl` lists the 16 completed O-02 runs and is the source of the labels (G-03). The format is the one of
+`services/ml/ml/runs.py`, and `services/ml/tests/test_lab_runs_fixture.py` loads it. Failed and aborted runs are left out.
+Times are UTC, from the laptop's clock.
 
 | Runs | Kind | Scenario | Stages (ATT&CK) | Events in `logs/` |
 |---|---|---|---|---|
@@ -31,4 +30,7 @@ export of DC01's Security and Sysmon logs, from 5 s before the start to 5 s afte
   so their tickets are AES (0x12): keep them as "roast without downgrade" or drop them.
 - The runner writes `completed` for a benign AD run even when every logon fails. BAD02 to BAD04 were checked: they have
   successful logons, and 7, 3 and 4 failed ones inside the run.
+- **Stages share a window.** In these runs the second stage starts right after the first, so with 60 s windows the
+  Kerberoasting and DNS tunnelling stages can get the first stage's label. The malicious label is right. Runs from
+  23 December on have 65 s between stages.
 - EXR-20261222-BAD01 used a wrong password and was stopped. It is not in the list.
