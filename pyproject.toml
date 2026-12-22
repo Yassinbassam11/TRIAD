@@ -25,4 +25,4 @@ markers = [
   "slow: takes more than 30 seconds",
 ]
 testpaths = ["tests", "services", "libs"]
-pythonpath = ["libs", "services/red", "services/blue", "services/grc", "services/console"]   # import triad_common, red, blue, grc, console
+pythonpath = ["libs", "services/red", "services/blue", "services/grc", "services/console", "services/ml"]   # import triad_common, red, blue, grc, console, ml

@@ -64,7 +64,10 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
-| G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | 🟨 In Review |
+| H-03 | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | W1-W2 | review / help | 🟦 In Progress |
+| H-05 | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | W2 | review / help | 🟦 In Progress |
+| G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ✅ Completed |
+| H-07 | SOAR containment adapters with rollback | Hamza | W3-W4 | review / help | 🟦 In Progress |
 | H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | 🟦 In Progress |
 | H-13 | n8n approval and alert flow (stretch, D-030) | Hamza | W4-W5 | review / help | ⬜ Not Started |
 
@@ -79,7 +82,6 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 ### What I am waiting for (dependencies owned by others)
 
 - O-02 needs **H-03** (Hamza, In Progress)
-- O-11 needs **G-15** (Ganna, In Review)
 - O-03 needs **H-06** (Hamza, In Progress)
 - O-06 needs **A-02** (Ahmed, In Review)
 - O-07 needs **H-07** (Hamza, In Progress)
@@ -151,8 +153,9 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 - [ ] Network: ARP spoofing (T1557.002) + DNS tunneling (T1071.004).
 - [ ] Windows/AD: password spraying (T1110.003) -> Kerberoasting (T1558.003).
 - [ ] Linux: cron/sudo privilege escalation (T1053 / T1548).
-- [ ] Each script runs from Kali, only inside the lab, and logs start/end times.
-- [ ] Package the attack scripts as an attack-runner container (compose profile lab) on the services host. It reaches the lab through the host-only network. The Kali VM stays optional (D-031).
+- [ ] Each script runs from the attack-runner, only inside the lab, and logs start/end times.
+- [ ] Acceptance runs: the attack-runner runs as Python on Omar's laptop through a VMware host-only adapter -> EVE Cloud -> FortiGate port2 -> lab-attack, with source 10.10.30.50. A second leg, 10.10.20.50 on lab-internal, is used only for the ARP stage (D-034). No Kali VM in EVE-NG.
+- [ ] Package the same code as an attack-runner container (compose profile lab) for the single-command rule (D-031). From the services host the source is 10.10.99.10 (never-block, misses the FortiGate), so it is not used for acceptance.
 
 **Tools and knowledge.** —
 

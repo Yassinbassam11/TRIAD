@@ -57,11 +57,13 @@ services:
   # ---------------------------------------------------------------- CNC 418 Red
   red-api:
     <<: *service-common
-    build: ./services/red
+    build:
+      context: ./services/red
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
     profiles: [red, all]
+    restart: "no"                         # one job (the Y-11 chain, exported to GRC), not a server: no HTTP app yet
     depends_on: { postgres: { condition: service_healthy } }
     networks: [platform, lab_targets]     # needs to reach targets; allowlist enforced in code
-    ports: ["127.0.0.1:8001:8000"]
 
   # ---------------------------------------------------------------- CNC 411 Blue
   blue-api:
@@ -75,8 +77,6 @@ services:
     ports:
       - "${PLATFORM_BIND_IP:-127.0.0.1}:8002:8000"
       - "${PLATFORM_BIND_IP:-127.0.0.1}:8090:8090"   # 8090 = /ingest/raw for Fluent Bit agents in the lab
-    volumes:
-      - proxy-logs:/var/log/triad-proxy:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=2)"]
       interval: 10s
@@ -112,6 +112,41 @@ services:
     depends_on:
       blue-api: { condition: service_healthy }   # blue-api creates blue.raw_events
     healthcheck: { disable: true }
+
+  blue-soar:                              # H-07, D-031: containment service; the approval gate (O-05) calls it
+    <<: *service-common
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
+    profiles: [blue, all]
+    command: ["uvicorn", "--factory", "blue.soar.api:app_from_env", "--host", "0.0.0.0", "--port", "8091"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    # SSH key, known_hosts and the lab CA file for the adapters, read-only (lab/soar/README.md). Never in git.
+    volumes:
+      - ${SOAR_SECRETS_DIR:-./lab/soar/secrets}:/run/soar:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8091/healthz', timeout=2)"]
+      interval: 10s
+      retries: 5
+    # No host port on purpose: only services on the platform network (the gate) reach it, as http://blue-soar:8091.
+
+  llm:                                    # D-031 / H-14: local models for Red, Blue and GRC (LLM_BASE_URL in .env)
+    image: ollama/ollama:0.40.21          # same pin as the chatbot's model server, but a separate service: the
+    profiles: [llm, all]                  # targets' ollama sits on lab_targets and must never reach the platform
+    volumes:
+      # A host folder (OLLAMA_MODELS_DIR, for example on D:) or, when it is empty, the named volume llm-models.
+      - ${OLLAMA_MODELS_DIR:-llm-models}:/root/.ollama
+    # For scripts on this laptop; 11435 so a native Ollama on 11434 can keep running. Containers use llm:11434.
+    ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:${LLM_HOST_PORT:-11435}:11434"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      start_period: 20s
+      retries: 10
+    networks: [platform]
+    # GPU: add -f docker-compose.gpu.yml. Models: python scripts/lab/llm_models.py
+
   # ---------------------------------------------------------------- Console
   console:                                # H-11: one app, four role workspaces, shared audit log
     <<: *service-common
@@ -158,6 +193,19 @@ services:
     networks:
       lab_targets: { ipv4_address: 172.30.0.10 }
       targets_edge: {}                    # needed to publish ports; an internal network cannot
+
+  proxy-forwarder:                        # H-05: proxy access + ModSecurity logs -> blue-api /ingest/raw (parsed in H-06)
+    image: fluent/fluent-bit:4.0.14
+    profiles: [targets, all]
+    restart: unless-stopped
+    environment:
+      INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
+      BLUE_INGEST_HOST: ${BLUE_INGEST_HOST:-blue-api}   # 10.10.99.10 when Blue runs on the services host
+    volumes:
+      - ./lab/collectors/proxy/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - proxy-logs:/logs:ro
+      - proxy-forwarder-state:/fluent-bit/state      # read positions + unsent chunks survive a restart
+    networks: [platform]                  # never on lab_targets: the targets must not reach the platform
 
   juice-shop:
     image: bkimminich/juice-shop:latest
@@ -451,6 +499,8 @@ networks:
 volumes:
   pgdata:
   proxy-logs:
+  proxy-forwarder-state:
   crapi-pg:
   crapi-mongo:
   ollama-models:
+  llm-models:                             # platform models (llm service), unless OLLAMA_MODELS_DIR is set

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TRIAD cross-course API (API-01..API-04)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Contract between Red (CNC 418), Blue (CNC 411) and GRC (CNC 419). SRS v2.0 module M01. Bodies use the JSON Schemas in contracts/schemas (JSON Schema 2020-12; OpenAPI 3.1 uses the same dialect, so one schema file serves both). Times are UTC ISO 8601 with milliseconds and Z. Draft until the Gate 1 freeze (Y-02, DEP-01)."
   },
   "servers": [
@@ -24,6 +24,10 @@
     },
     {
       "name": "API-04"
+    },
+    {
+      "name": "GRC",
+      "description": "GRC endpoints outside API-01..04: the trace graph of a run (BONUS-3D)"
     },
     {
       "name": "Blue"
@@ -207,6 +211,60 @@
           }
         ],
         "description": "A bare incident is read as incident.opened. To update a known incident (mttc_sec, mttr_sec, residual_status), send an incident.updated envelope: a second bare incident with the same incident_id is a duplicate and changes nothing."
+      }
+    },
+    "/api/v1/trace/{exercise_run_id}": {
+      "get": {
+        "tags": [
+          "GRC"
+        ],
+        "operationId": "getTrace",
+        "summary": "Trace graph of one exercise run (GRC): asset -> finding -> detection -> incident -> containment -> risk update -> decision / AAR, each node with its provenance.",
+        "description": "Console only: send the GRC console's key, GRC_API_KEY, in X-TRIAD-Key. The Red and Blue keys get 403, because the trace holds Red's findings and Blue's detections: reading it during a running exercise would show either team the other side's ground truth.",
+        "parameters": [
+          {
+            "name": "exercise_run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^EXR-[0-9]{8}-[A-Z0-9]{3,8}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "TriadKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trace graph",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/trace.schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "GRC has no finding or incident for this exercise_run_id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/approvals/{decision_id}": {

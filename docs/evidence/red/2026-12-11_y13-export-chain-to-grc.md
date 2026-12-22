@@ -138,3 +138,60 @@ run.
   to a real Blue has not been tried.
 
 Update 2026-12-16: `sender.Reporter` now also retries a 503 (same `event_id`, `Retry-After` capped at 30 s, 3 tries in total); tested with a mock transport, not live.
+
+## Update 2026-12-17: the committed script now exports the live 3-step chain
+
+The vehicle_bola gap above is fixed (see `docs/evidence/red/2026-12-11_y11-vehicle-bola-add-vehicle-403.md`,
+"RESOLVED"), so the 3-step chain verifies end to end against the live crAPI. This is the live run
+of the **committed `export_chain_to_grc.py` itself**, running the real chain path — not the
+one-off non-chain stand-in used on 2026-12-11.
+
+### Setup (throwaway GRC + Postgres, not the running stack)
+
+To avoid writing into the already-running `triad-grc-api-1` / `triad-postgres-1` (and their
+volumes), a throwaway GRC and Postgres were started on a private network and an unused port, then
+removed afterwards:
+
+- `pgvector/pgvector:pg16` as `triad-tw-pg`, the repo's `lab/postgres-init` mounted so the `grc`
+  schema and `grc_svc` role are created (throwaway passwords, no host port published).
+- `triad-grc-api:latest` (the image already built on this machine) as `triad-tw-grc`, with
+  `GRC_DATABASE_URL` pointing at `triad-tw-pg`, published on `127.0.0.1:18003`, and **distinct
+  throwaway keys** `RED_API_KEY` / `BLUE_API_KEY` / `GRC_API_KEY` (the real keys were not used
+  and are not printed here). `GET /healthz` -> `{"status":"ok","assets":8,"store":"PostgresStore"}`.
+
+The chain still ran against the operator's live crAPI at `127.0.0.1:8081` through Red's scope
+guard (read-only offensive traffic); only the finding export went to the throwaway GRC.
+
+### Live round trip
+
+First send (`GRC_BASE_URL=http://127.0.0.1:18003`, fresh `--run-id`):
+```
+run_id=EXR-20261217-TW01
+finding_id=FND-EXR-20261217-TW01-001
+chain_steps=3
+grc_status=202 grc_outcome=accepted
+```
+`grc.events` row count after the first send: **1**.
+
+Second send, same `--run-id`:
+```
+run_id=EXR-20261217-TW01
+finding_id=FND-EXR-20261217-TW01-001
+chain_steps=3
+grc_status=202 grc_outcome=duplicate
+```
+`grc.events` row count after the second send: **still 1** (GRC's unique `object_id` rejected the
+re-insert; the re-run is a duplicate, not a second finding). `chain_steps=3` confirms this is the
+real chain finding, not the single-step stand-in used on 2026-12-11.
+
+### Teardown
+
+`docker rm -fv triad-tw-grc triad-tw-pg` and `docker network rm triad-tw-net`. The operator's own
+`triad-grc-api-1`, `triad-postgres-1`, crAPI and MailHog containers were confirmed still running
+and were not touched.
+
+### Still not run
+
+- Export to a real Blue (`--send-to-blue`) was not run; Blue was not part of this task.
+- The export was not run against the operator's own `triad-grc-api-1` (deliberately: the task was
+  to prove the live chain export without writing into the running stack's database).

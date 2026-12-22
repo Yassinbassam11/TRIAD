@@ -16,7 +16,7 @@
 | D-006 | Models selected by benchmark (AI-01), not assumed | Proposed | Ganna | All AI |
 | D-007 | Fluent Bit as the single telemetry agent; no Wazuh/Zeek by default | Proposed | Hamza | BLUE |
 | D-008 | Multi-vendor plan: OPNsense + FortiGate-VM trial + Cisco ASAv (CML-Free); recorded-log fallback | Proposed | Hamza | BLUE |
-| D-009 | REST + transactional outbox between courses; Redis Streams only inside Blue | Proposed | Yassin | INTEGRATION |
+| D-009 | REST + transactional outbox between courses; Redis Streams only inside Blue | Superseded by D-022 (PLAN.md section 9): REST stays; no outbox, no Redis | Yassin | INTEGRATION |
 | D-010 | Keep handout field names/paths exactly; tolerant reader; accept bare payloads | Proposed | Yassin | INTEGRATION |
 | D-011 | Own planner loop instead of LangGraph | Proposed | Yassin | RED |
 | D-012 | Evidence Court as a module inside Red, not a separate service | Proposed | Yassin | RED |
@@ -29,6 +29,7 @@
 | D-019 | Task data in YAML; TASKS/PROGRESS/member files generated | Proposed | Yassin | PM |
 | D-020 | 8-week relative roadmap with milestones M1–M6 | Proposed | Yassin | PM |
 | D-021 | Lab host placement (filled after INF-03) | Open | Hamza | INFRA |
+| D-022 | Final 5-week plan, strict roles, simpler design (no outbox: plain REST + retry + duplicate check + dead-letter), fixed hardware plan (2026-12-04; docs/PLAN.md sections 9–10) | Proposed — approve at the kick-off | Yassin | All |
 | D-025 | Contracts v1 frozen (schemas + OpenAPI at 1.0.0) | Approved | Yassin | INTEGRATION |
 | D-026 | Live risk rules: fixed likelihood values from verified findings and Blue outcomes, ordered by when they happened | Proposed | Ahmed | GRC, BLUE |
 | D-027 | An LLM quote is kept only if it appears word for word in the source (no similarity matching) | Proposed | Ahmed | GRC, AI |
@@ -36,7 +37,9 @@
 | D-029 | Console-only GRC endpoints live under `/internal/v1/`, outside the frozen contract | Proposed | Ahmed | GRC, UI, INTEGRATION |
 | D-030 | Workflow tools (n8n): allowed, not adopted for now (2026-12-10; docs/PLAN.md section 10.6) | Accepted | Yassin | BLUE |
 | D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
-| D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Merged by team lead, Blue confirmation pending | Yassin | INTEGRATION, GRC, BLUE |
+| D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Merged by team lead; Blue confirmed all 4 points 2026-12-18 | Yassin | INTEGRATION, GRC, BLUE |
+| D-033 | Dynamic programming instead of OR-Tools for the budget optimizer (G-07) | Proposed | Ganna | GRC |
+| D-034 | Attack scripts (O-02) run as Python on Omar's laptop, not from a Kali VM in EVE-NG | Accepted by Omar (Blue) with 2 conditions 2026-12-18; Hamza (H-04) pending | Yassin | BLUE, INFRA |
 
 ---
 
@@ -97,7 +100,10 @@
 - **Context:** Handout defines REST endpoints. Proposal also listed Redis Streams/RabbitMQ.
 - **Choice:** Cross-course: REST on the handout endpoints, with a transactional outbox + retry in the producer and idempotent validation in the consumer (`triad_common`). Inside Blue: Redis Streams.
 - **Why:** No broker to operate across hosts; the mandated interface stays the real interface.
-- **Status:** Proposed.
+- **Status:** Superseded by D-022 (`docs/PLAN.md` section 9, 2026-12-04). REST on the handout endpoints stays. The outbox
+  became plain REST + retry + duplicate check + dead-letter (`triad_common.reliability`, H-08). Inside Blue there is no
+  Redis: Blue stages pass data through Postgres tables (`blue.raw_events` -> `blue.events`), as built in H-05/H-06.
+  Recorded on 2026-12-17 so the summary table matches the plan; nothing new is decided here.
 
 ## D-010 — Interface compatibility with peer pipelines
 
@@ -167,6 +173,22 @@
 ## D-021 — Lab host placement
 
 - **Status:** Open. Filled by Hamza after INF-03.
+
+## D-022 — Final 5-week plan, strict roles, simpler design, fixed hardware plan
+
+This entry records the decision that already lives in `docs/PLAN.md` section 9 (and is used throughout section 10)
+so the decision log is complete; the wording is copied from the plan and nothing new is decided here.
+
+- **Date / author:** 2026-12-04, Yassin (with AI assistance).
+- **Context:** The first plan (8 weeks, 77 tasks) was over-engineered and gave Red tasks to Blue members. The team asked for 4–5 weeks, strict roles, and no hardware upgrades.
+- **Choice:**
+  1. **Roles:** Yassin = Red + leader. Omar and Hamza = Blue. Ganna = AI/ML, Data & QA + GRC support. Ahmed = GRC.
+  2. **Plan:** 5 weeks, 58 tasks + 5 team-wide items (T-01..T-05). Milestones M0..M5. Only 3 stretch items (Y-12, A-12, T-05).
+  3. **Simpler design:** no Redis Streams and no outbox (plain REST + retry + duplicate check + dead-letter; supersedes the outbox part of D-009/D-010, W1–W8 in D-020, and the open D-021). Two risk plug-ins (NIST 800-30 / ISO 27005 style, and OCTAVE Allegro). No separate trace ledger or hash-chained audit log (trace view only). No mandatory Cisco ASAv.
+  4. **Hardware (nobody adds hardware):** Omar's laptop runs EVE-NG in VMware Workstation and Ollama (Blue). Yassin's laptop runs the Red stack in Docker Desktop and Ollama (Red). Hamza's laptop is the services host. Ganna's laptop runs Ollama (GRC/ML). Ahmed's laptop is development only. Docker Desktop must not run on the EVE host (Hyper-V breaks VMware nesting).
+  5. **Licensing:** Cisco ASAv images from CML-Free may only be used inside CML. H-04 offers CML-Free on a separate machine or a log parser tested on labelled sample logs.
+- **Consequences:** Old task IDs are retired (the full old → new map is in `docs/PLAN.md` section 9). `pm/tasks/*.yaml` was replaced. Requirement coverage is unchanged: all 90 requirement IDs are covered by at least one task (418-R3S and PROPOSAL-A5 by stretch tasks only). Some older docs (ARCHITECTURE, TESTING, service READMEs) may still use old task IDs, Redis or the outbox; use the map and treat this plan as the newer source. Red's part of the "plain REST + retry + duplicate check + dead-letter" design is the sender that retries then drops a finding once the retry budget is spent (`services/red/red/report/sender.py`).
+- **Status:** Proposed — approve at the kick-off.
 
 ## D-025 — Contracts v1 frozen
 
@@ -298,7 +320,7 @@
     - `/internal/v1/regulations`.
   - They accept only the console's key, `GRC_API_KEY`; Red and Blue keys are refused. Routes that read or record a CISO decision (risks, treatments, sign-off) also need `X-TRIAD-User` / `X-TRIAD-Role`; BIA and AAR are read-only and need the key alone.
   - The contract guard test (`test_api_openapi.py`) fails if any GRC route under `/api/v1/` is missing from the contract. `/internal/v1/` routes are outside it.
-  - **Anything another subsystem reads goes under `/api/v1/`**, through a `contract-change` PR. For example, the trace graph (#104): Red and Blue may read it, so it is in the contract.
+  - **Anything another subsystem reads goes under `/api/v1/`**, through a `contract-change` PR. The one exception is the trace graph (#104): it was already listed in `CONTRACTS.md` section 2 as `GET /api/v1/trace/{exercise_run_id}`, so it stays there, but only the console may read it. Red and Blue get 403, because it holds the other side's findings and detections during a running exercise (Omar, Blue, and Yassin, Red; 2026-12-17).
 - **Consequences:**
   - The console is the only client of `/internal/v1/`. A route moves to `/api/v1/` (through a `contract-change` PR) as soon as Red or Blue needs it.
   - Known limit: whoever holds `GRC_API_KEY` can claim any console role, because the role is a header. This is acceptable in the isolated lab, and written in the report's limitations.
@@ -319,7 +341,41 @@
   3. (#73) LNX-APP01 is Tier 3 and is now eligible for auto-block. #73 changed the example profile (served by the mock GRC) to match the register, which already said Tier 3; auto-containment also needs the confidence threshold (SRS M07-02).
   4. (#71) GRC refuses to start if `RED_API_KEY` and `BLUE_API_KEY` are both empty or are equal.
 - **Consequences:** Omar and Hamza check the four points. A change Blue asks for goes in a new `contract-change` PR.
+- **Status:** Merged by team lead; Blue confirmed all 4 points 2026-12-18 (Omar, team group chat — no objection or follow-up change raised on any of the four).
 - **Status:** Merged by team lead, Blue confirmation pending.
+
+## D-033 — Dynamic programming instead of OR-Tools for the budget optimizer
+
+- **Date / author:** 2026-12-17, Ganna
+- **Context:** SRS M11-02 and 419-P3 need a deterministic, budget-constrained optimizer (G-07). The SRS row names OR-Tools; the task card says "OR-Tools or simple DP". The problem is small: about 8 risks, a few safeguards each, one budget, and at most one safeguard per risk (#75), so it is a grouped knapsack.
+- **Options considered:**
+  - **A) OR-Tools (CP-SAT or MIP).**
+    - Handles dependencies between safeguards, exclusions and several budgets.
+    - Adds a large dependency and a solver we cannot explain line by line; ties are harder to control.
+  - **B) Exact dynamic programming (own code, about 80 lines).**
+    - Exact for this problem; no new dependency; works with the network off.
+    - Easy to test against brute force on small random cases; the tie-break is written in the code.
+    - Not suited to many safeguards, dependencies between them or several budgets.
+- **Choice:** B. Costs are whole EGP, divided by their greatest common divisor; reductions are points x 100, so all sums are exact. Tie-break: most total reduction, then lower total cost, then the sorted safeguard ids that come first. No LLM chooses anything.
+- **Consequences:** `grc/optimizer/solver.py` and its brute-force tests (G-07). SRS M11-02 notes the difference. If the team later needs dependencies or several budgets, a new decision can bring in OR-Tools; the brute-force tests still check any solver.
+- **Status:** Proposed
+
+## D-034 — Attack scripts run on Omar's laptop, no Kali VM in EVE-NG (O-02)
+
+- **Date / author:** 2026-12-18, Yassin (with AI assistance)
+- **Context:** Dr. Hataba said no Kali in EVE-NG. D-031 had already made Kali optional and put the O-02 scripts in an `attack-runner` container on the services host. But a container on the services host has source 10.10.99.10, which is on the never-block list and does not pass the FortiGate, so the O-05 rules, the labels and the FortiGate placement (H-04) would not see a real attack.
+- **Options considered:**
+  - **A) `attack-runner` only on the services host.**
+    - Meets the "single command" rule.
+    - Source is 10.10.99.10: never-block, and it misses the FortiGate. Not usable for the acceptance run.
+  - **B) Python on Omar's laptop through a VMware host-only adapter, plus the same code as a compose service.**
+    - The runner keeps the source 10.10.30.50, so the path is the same as before: host-only adapter, EVE Cloud, FortiGate port2, lab-attack. O-05 rules, labels and FortiGate placement do not change.
+    - A second leg, 10.10.20.50 on lab-internal, is used only for the ARP stage (same layer-2 segment is needed). It is **disabled by default** and enabled only during the ARP stage: while it is up the laptop sits directly on 10.10.20.x and traffic bypasses both firewalls, so no other stage and no connectivity test (such as `ping 10.10.20.30`) may run with it up.
+    - The compose service still gives the "single command" start. It is for development and convenience only and is **not valid for graded acceptance**: it runs from 10.10.99.10 (never-block) and skips the FortiGate.
+    - Needs a host-only adapter and an EVE Cloud on Omar's laptop; not tested yet.
+- **Choice:** B.
+- **Consequences:** O-02 step text, `docs/lab/LAB_TOPOLOGY.md` (Kali node, `kali-edge`, section 5), `docs/lab/ACCEPTANCE_RUN.md` and `docs/lab/LAB_SETUP.md` say "attack-runner" where they said Kali. Acceptance runs (S1, S2, S4) use the laptop runner only. D-031 point 4 is narrowed by this decision. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` are renamed to attack-runner / `ATTACKER_SRC` (same value). Omar (O-02 owner) and Hamza (H-04) must confirm the cabling. No contract change.
+- **Status:** Accepted by Omar (Blue, O-02 owner) on 2026-12-18 with the two conditions above (compose attack-runner is dev only; the ARP leg is off by default). Hamza (H-04) has not confirmed yet. Windows needs Npcap for the ARP stage (Scapy cannot send raw ARP without it): see `docs/lab/LAB_SETUP.md`.
 
 ## Template for new decisions
 

@@ -22,7 +22,7 @@ How to read this file:
 Following Dr. Hataba's notice of 14 Dec 2026 (issue #95), the work is split in two:
 
 - **EVE-NG (Omar's laptop):** only the network and the victim endpoints. OPNsense with Suricata (perimeter),
-  FortiGate-VM (H-04, 🟡 #94), Windows Server DC01 (AD, Sysmon), LNX-APP01 (Ubuntu, auditd), Kali.
+  FortiGate-VM (H-04, 🟡 #94), Windows Server DC01 (AD, Sysmon), LNX-APP01 (Ubuntu, auditd). The attack-runner runs on Omar's laptop outside EVE-NG (D-034).
 - **docker-compose.yml (services host, Hamza's laptop):** every service. Blue (ingest API, Fluent Bit aggregator,
   normalizer), GRC, the shared console, the Red agent and its web targets, Postgres 16. One command per profile:
   `docker compose --profile blue up -d`.
@@ -34,7 +34,7 @@ Following Dr. Hataba's notice of 14 Dec 2026 (issue #95), the work is split in t
 |---|---|---|
 | DMZ | 10.10.10.0/24 | web proxy 10.10.10.20 |
 | Internal | 10.10.20.0/24 | DC01 10.10.20.10, LNX-APP01 10.10.20.30 |
-| Attacker | 10.10.30.0/24 | Kali 10.10.30.50 |
+| Attacker | 10.10.30.0/24 | attack-runner 10.10.30.50 (Omar's laptop, D-034) |
 | lab-mgmt | 10.10.99.0/24 | OPNsense 10.10.99.1, FortiGate mgmt 10.10.99.2, services host 10.10.99.10 |
 
 Isolation is checked by `scripts/preflight.py` before every exercise (✅; P4 and P7 automated in 🟡 #97): `.env`
@@ -46,8 +46,8 @@ documented step by step and was run once on 14 Dec ([LAB_SETUP.md](../lab/LAB_SE
 
 ### 1.2 The Blue pipeline
 
-`TODO(figure)`: the Blue part of [ARCHITECTURE.md](../ARCHITECTURE.md) §7, redrawn to show what is built. Note for
-the figure: raw logs go to **Postgres** `blue.raw_events`, not Redis as the early plan said.
+Figure: the Blue part of [ARCHITECTURE.md](../ARCHITECTURE.md) §7, which now shows what is built: raw logs go to
+**Postgres** `blue.raw_events`, not Redis as the early plan said (D-009 superseded by D-022).
 
 1. **Collect** (H-05, ✅): Fluent Bit everywhere. Agents on DC01 and LNX-APP01; one aggregator container receives
    syslog from the firewalls (5514 OPNsense + Suricata, 5515 FortiGate, 5516 Cisco ASA 🟡 #102); a forwarder ships
@@ -218,8 +218,8 @@ actions on tier 3–4 assets, analyst approval otherwise, denial for the never-b
 
 | Test | Expected | Result |
 |---|---|---|
-| OPNsense `block_ip` 10.10.30.50 while Kali pings | ping stops; rollback → ping back | |
-| FortiGate `block_ip` 10.10.30.50 (quarantine of Kali, #94) | Kali cut off; rollback → back | |
+| OPNsense `block_ip` 10.10.30.50 while the attack-runner pings | ping stops; rollback → ping back | |
+| FortiGate `block_ip` 10.10.30.50 (quarantine of the attack-runner, #94) | attack-runner cut off; rollback → back | |
 | AD `disable_account helpdesk01` | logon fails; rollback → works | |
 | Linux `isolate_host 10.10.20.30` | only lab-mgmt reaches it; rollback → normal | |
 | `block_ip 10.10.20.10` (DC01) with `--execute` | denied by the guard, nothing sent | |

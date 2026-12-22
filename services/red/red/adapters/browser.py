@@ -31,17 +31,20 @@ class BrowserTool:
 
     def __init__(
         self, run_id: str, *, guard: ScopeGuard | None = None, flows: FlowLog | None = None, timeout: float = 15.0,
+        attack_stage: str | None = None,  # SRS M01-03: default is no X-Attack-Stage header
     ) -> None:
         self.run_id = validate_run_id(run_id)
         self.guard = guard or ScopeGuard()
         self.flows = flows
         self.timeout = timeout
+        self.attack_stage = attack_stage
         self._session = None
         self._context = None
 
     async def __aenter__(self) -> "BrowserTool":
         inner = AsyncRecordingTransport(self.flows) if self.flows is not None else None
-        self._session = scoped_browser_session(self.run_id, guard=self.guard, inner=inner)
+        self._session = scoped_browser_session(
+            self.run_id, guard=self.guard, inner=inner, attack_stage=self.attack_stage)
         self._context = await self._session.__aenter__()
         return self
 

@@ -80,37 +80,60 @@ class Reporter:
     retry_attempts: int = 3  # tries in total per target, for transport errors and 503 together
     sleep: Callable[[float], None] = time.sleep  # replaced in tests
 
-    def _send(self, client: Any, url: str, envelope: dict, headers: dict[str, str]) -> Any:
+    def _send(self, client: Any, url: str, envelope: dict, headers: dict[str, str], tries: list[int]) -> Any:
         """Retry only when no reply arrives or on 503, always with the same envelope (same event_id).
 
         Any other reply (202, 401, 403, 422, 500...) is returned at once: sending it again would not help.
+        `tries` is a one-element list used as a mutable counter of POST attempts, so the caller can report
+        how many tries were spent even when the retry budget runs out and a `TransportError` propagates.
         """
-        used = 0
 
         def post() -> Any:
-            nonlocal used
-            used += 1
+            tries[0] += 1
             return client.post(url, json=envelope, headers=headers)
 
         while True:
-            response = retry(post, retry_on=(TransportError,), attempts=self.retry_attempts - used, sleep=self.sleep)
-            if response.status_code != 503 or used >= self.retry_attempts:
+            response = retry(
+                post, retry_on=(TransportError,), attempts=self.retry_attempts - tries[0], sleep=self.sleep
+            )
+            if response.status_code != 503 or tries[0] >= self.retry_attempts:
                 return response
             delay = _retry_after_s(response)
-            logger.warning("finding_send_busy url=%s status=503 attempt=%d retry_in_s=%d", url, used, delay)
+            logger.warning("finding_send_busy url=%s status=503 attempt=%d retry_in_s=%d", url, tries[0], delay)
             self.sleep(delay)
+
+    def _log_dropped(
+        self, target: str, envelope: dict, *, tries: int, last_status: int | None = None, last_error: str | None = None
+    ) -> None:
+        """One explicit line when a finding is given up on after the retry budget (connection errors or 503).
+
+        Only the envelope's own ids and the transport outcome go in: never a value or key from the reply body.
+        """
+        logger.warning(
+            "finding_dropped target=%s finding_id=%s run_id=%s last_status=%s last_error=%s tries=%d",
+            target,
+            envelope["correlation"]["finding_id"],
+            envelope["exercise_run_id"],
+            last_status,
+            last_error,
+            tries,
+        )
 
     def _post(self, client: Any, target: str, base_url: str, envelope: dict) -> SendResult:
         url = base_url.rstrip("/") + "/api/v1/findings"
         headers = {"X-TRIAD-Key": self.triad_key}
+        tries = [0]
         try:
-            response = self._send(client, url, envelope, headers)
+            response = self._send(client, url, envelope, headers, tries)
         except TransportError as error:
             logger.warning("finding_send_failed target=%s url=%s error=%s", target, url, error)
+            self._log_dropped(target, envelope, tries=tries[0], last_error=str(error))
             return SendResult(target, None, False, str(error))
         ok = response.status_code in (200, 202)
         if not ok:
             logger.warning("finding_send_rejected target=%s url=%s status=%s", target, url, response.status_code)
+            if response.status_code == 503:  # the only rejection reached after spending the retry budget
+                self._log_dropped(target, envelope, tries=tries[0], last_status=503)
         else:
             logger.info(
                 "finding_sent target=%s url=%s status=%s finding_id=%s",

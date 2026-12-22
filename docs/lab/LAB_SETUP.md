@@ -29,7 +29,7 @@ Rule: nobody adds or buys hardware. Docker Desktop must not run on the EVE host 
 
 | Host | Components |
 |---|---|
-| Omar's laptop | EVE-NG: OPNsense + Suricata, FortiGate-VM, Windows Server DC, Ubuntu, Kali. Windows client only if 30+ GB free. Ollama (Blue triage) |
+| Omar's laptop | EVE-NG: OPNsense + Suricata, FortiGate-VM, Windows Server DC, Ubuntu. The attack-runner (Python) runs on this laptop outside EVE-NG (D-034). Windows client only if 30+ GB free. Ollama (Blue triage) |
 | Yassin's laptop | Docker Desktop: Red agent, Juice Shop, crAPI, chatbot target, proxy. Ollama (Red planner) |
 | Hamza's laptop | Compose: Postgres + pgvector, GRC and Blue services, Fluent Bit, Streamlit |
 | Ganna's laptop | Ollama for GRC and ML work |
@@ -60,7 +60,7 @@ the laptop is on, and preflight fails.
 |---|---|---|---|
 | lab-dmz | 10.10.10.0/24 | 10.10.10.1 (OPNsense) | 10.10.10.20 proxy (nginx+ModSecurity) → targets |
 | lab-internal | 10.10.20.0/24 | 10.10.20.1 | 10.10.20.10 DC01 (horusmart.lab), 10.10.20.21 WS01, 10.10.20.30 LNX-APP01 |
-| lab-attack | 10.10.30.0/24 | 10.10.30.1 | 10.10.30.50 Kali |
+| lab-attack | 10.10.30.0/24 | 10.10.30.1 | 10.10.30.50 attack-runner (Omar's laptop, D-034) |
 | lab-mgmt | 10.10.99.0/24 | 10.10.99.1 | 10.10.99.10 collector/platform, 10.10.99.2 FortiGate mgmt, 10.10.99.3 optional Cisco ASA (H-04) |
 | docker lab_targets | 172.30.0.0/24 (internal) | 172.30.0.1 | Red targets, fixed IPs below |
 | docker platform | 172.31.0.0/24 | — | postgres, apis |
@@ -82,7 +82,7 @@ preflight check P4 fails if the code and this list differ.
 | 172.30.0.31–.37 | crapi-identity, -community, -workshop, postgresdb, mongodb, mailhog, crapi-gateway | — | — |
 | 172.30.0.41 | ollama (chatbot model) | — | — |
 
-Red sends traffic to the proxy, not to the target IPs, so that every request is logged with its `X-Exercise-Run-ID`. Targets call the OOB listener directly at `http://172.30.0.50:8080/<token>`; read the result with `GET /hits?token=<token>`. Proxy logs are in the `proxy-logs` volume (`access.json`, `modsec.json`).
+Red sends traffic to the proxy, not to the target IPs, so that every request is logged with its `X-Exercise-Run-ID`. Targets call the OOB listener directly at `http://172.30.0.50:8080/<token>`; read the result with `GET /hits?token=<token>`. Proxy logs are in the `proxy-logs` volume (`access.json`, `modsec.json`). The `proxy-forwarder` service sends both to Blue (`lab/collectors/README.md`, "Web proxy logs"); set `BLUE_INGEST_HOST` and `INGEST_TOKEN` in `.env`.
 
 **First time (needs internet):**
 
@@ -177,15 +177,41 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 
 ## 9. What runs where (D-031)
 
-| In EVE-NG | In docker-compose |
-|---|---|
-| OPNsense + Suricata | red-api |
-| FortiGate-VM | blue stages (each its own service) |
-| Windows AD DC + Sysmon | grc-api, console |
-| Ubuntu + auditd | postgres, fluent-bit |
-| Kali (optional) | targets, mocks, llm, attack-runner |
+**In EVE-NG, and nothing else:** OPNsense + Suricata, FortiGate-VM, Windows AD DC (DC01, with Sysmon), Ubuntu
+(LNX-APP01, with auditd). No Kali (D-034); the attack-runner runs on Omar's laptop outside EVE-NG.
 
-Kali is optional and for manual use only.
+**In docker-compose, everything else.** A clean clone starts all of it with `docker compose --profile all up`
+(README, "Run the whole platform"). CI checks `docker compose --profile all config` on every PR.
+
+| SRS layer (SRS section 3) | Compose service | Profile | State on `main` |
+|---|---|---|---|
+| 1. User experience | `console` (role workspaces H-11, O-08, A-10) | grc, red, blue, all | ✅ service |
+| 2. Business services | `red-api` (planner, chain engine) | red, all | ✅ service |
+| 2. Business services | `grc-api` (mapping, ISRM, BIA, AAR, optimizer) | grc, all | ✅ service |
+| 2. Business services | `blue-api` (ingest, `/ingest/raw`) | blue, all | ✅ service |
+| 2. Business services | `blue-detector` (O-03), `blue-triage` (O-04) | blue, all | placeholder: Omar adds the service and Dockerfile |
+| 2. Business services | `blue-soar` (H-07, API in `docs/blue/SOAR_API.md`) | blue, all | ✅ service (#127); the gate (O-05) calls it |
+| 2. Business services | `blue-incidents` (O-06) | blue, all | placeholder: Omar |
+| 3. Identity, safety & governance | `blue-gate` (O-05, tiers and never-block list) | blue, all | placeholder: Omar |
+| 3. Identity, safety & governance | scope guard (Y-03), sign-off (A-08), AI register (A-09) | - | ✅ inside `red-api` and `grc-api` |
+| 4. Intelligence & assets | `llm` (local Ollama, D-005, H-14) | llm, all | ✅ service (GPU: `docker-compose.gpu.yml`) |
+| 4. Intelligence & assets | verifiers (Y-06..Y-08), RAG KB (G-06) | - | inside `red-api` and `grc-api` |
+| 4. Intelligence & assets | ML + SHAP (G-04) | blue, all | placeholder: Ganna and Omar decide if it is part of the detector or its own service |
+| 5. Integration & persistence | `postgres` (+ pgvector) | base and every profile | ✅ service |
+| 5. Integration & persistence | `fluent-bit` (syslog aggregator) | blue, all | ✅ service |
+| 5. Integration & persistence | `proxy-forwarder` (proxy logs to Blue, H-05) | targets, all | in PR #99 |
+| 5. Integration & persistence | `blue-normalizer` (H-06, H-08) | blue, all | ✅ service |
+| Lab support | targets (`proxy`, Juice Shop, crAPI, chatbot and its own `ollama`, `oob-listener`) | targets, all | ✅ services |
+| Lab support | `attack-runner` (O-02: attack scripts against the EVE lab) | lab (new) | placeholder: Omar |
+| Lab support | `mock-grc` (G-02) | mocks | ✅ service (not in `all`: the real GRC is) |
+
+A placeholder means the code is not on `main` yet; the owner adds the compose service in the same PR as the code.
+
+The `llm` row above is a service on `main`, but H-14 itself is still 🟦 In Progress (`pm/TASKS.md`): the one acceptance
+item left is a clean clone of the repo starting the whole stack (`docker compose --profile all up`) on another
+member's laptop, which has not been done yet.
+
+**Windows attack-runner (Omar's laptop, D-034):** the ARP stage needs Npcap (https://npcap.com, install with "WinPcap API-compatible mode") because Scapy cannot send raw ARP on Windows without it. Keep the 10.10.20.50 leg disabled except during the ARP stage.
 
 ## 10. Step-by-step rebuild (H-09)
 
