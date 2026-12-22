@@ -29,6 +29,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — infra — One-command Fluent Bit agent install on DC01 and LNX-APP01 (H-05)
 
 - `lab/collectors/windows/install_fluent_bit.ps1` and `lab/collectors/linux/install_fluent_bit.sh`: unpack or install the agent offline, check the config with `--dry-run`, register the service (restart after a crash, not after `Stop-Service` for L9), ask for `INGEST_TOKEN` without showing it, and end with a PASS/FAIL check (service, token, inputs, TCP 8090 to the collector; P1 CPU/RAM on DC01; a `logger` marker for L5 on Linux). On DC01 the token is now set in the service's own environment instead of `setx /M`, which a service only sees after a reboot. DC01 agent writes its own log file. `tests/infra/test_collector_configs.py`: tags are schema sources, both agents send the heartbeat and keep retrying. Closes the "agents not installed" gap of the 20 Dec link test (L5, L7) once Omar runs them.
+### 2026-12-21 — docs — Runbook for the next lab session (H-03, H-04, H-05, H-07, H-10)
+
+- `docs/lab/LAB_SESSION_RUNBOOK.md`: everything still open in the lab after the 20 Dec link test, in order, with who acts and the check for each step: preparation each alone (downloads, lab certificates, DC01 check after the hard stop, SOAR accounts), link up, OPNsense changes, Fluent Bit agents (L5), FortiGate (#165), the acceptance run, attack runs with markers, the video's lab parts, and closing (SOAR execute off, test rule removed, keys deleted, clean baseline). About 3.5 h, with the order of importance if time runs short.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
