@@ -53,9 +53,9 @@ Automatic steps measure by themselves. For the others, Omar does what the prompt
 | L4, L5 | L4: `ping -c1 10.10.99.10` from LNX-APP01 hits the logged LAN -> lab-mgmt block rule (#96), so OPNsense writes a filterlog line (a ping from OPNsense itself is not logged). L5: a `logger` marker from LNX-APP01 must land in `blue.raw_events` and `blue.events`; times measured | Omar makes the line, script waits |
 | L7 | cable out **4 minutes**, Omar sends a marker line, cable back: the line must arrive (H-08), and the silence monitor must write **one** `pipeline_silent`, then `pipeline_resumed`, with no per-host event (#110) | both |
 | L9 | `Stop-Service fluent-bit` on DC01 for 4 minutes: `source_silent` DC01 with T1562.006, then `source_resumed`, no pipeline event (#110) | Omar on DC01 |
-| S1, S2 | OPNsense, then FortiGate, block Kali (10.10.30.50) while Kali pings DC01; rollback | script runs SOAR, Omar watches the ping |
+| S1, S2 | OPNsense, then FortiGate, block the attack-runner (10.10.30.50) while it pings DC01; rollback | script runs SOAR, Omar watches the ping |
 | S3 | AD disables `helpdesk01`; on DC01 a network logon `net use \\DC01\IPC$ /user:HORUSMART\helpdesk01 *` fails (Kerberos failure 4768 or 4771 on DC01); rollback, it works again. There is no WS01, and a normal user cannot log on to a DC interactively | script, Omar runs `net use` |
-| S4 | Linux isolates LNX-APP01; Kali cannot reach it. Lab-mgmt stays open (the adapter keeps `10.10.99.0/24` in both directions, `hosts.py`), so SSH from the services host and the rollback still work; rollback | script, Omar tests from Kali |
+| S4 | Linux isolates LNX-APP01; the attack-runner cannot reach it. Lab-mgmt stays open (the adapter keeps `10.10.99.0/24` in both directions, `hosts.py`), so SSH from the services host and the rollback still work; rollback | script, Omar tests from the attack-runner |
 | S5 | `block_ip` DC01 with `--execute` must be denied by the guard | script |
 | P1 | Fluent Bit CPU and RAM on DC01 during an attack run (the script prints the PowerShell line) | Omar runs it, Hamza types the result |
 | R1 | every source seen in this run: raw, normalized, dead letters (must be 0); 2 sample raw lines per source saved | script |
