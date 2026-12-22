@@ -377,6 +377,14 @@ so the decision log is complete; the wording is copied from the plan and nothing
 - **Consequences:** O-02 step text, `docs/lab/LAB_TOPOLOGY.md` (Kali node, `kali-edge`, section 5), `docs/lab/ACCEPTANCE_RUN.md` and `docs/lab/LAB_SETUP.md` say "attack-runner" where they said Kali. Acceptance runs (S1, S2, S4) use the laptop runner only. D-031 point 4 is narrowed by this decision. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` are renamed to attack-runner / `ATTACKER_SRC` (same value). Omar (O-02 owner) and Hamza (H-04) must confirm the cabling. No contract change.
 - **Status:** Accepted by Omar (Blue, O-02 owner) on 2026-12-18 with the two conditions above (compose attack-runner is dev only; the ARP leg is off by default). Accepted by Hamza (H-04) on 2026-12-21, with one condition on the cabling: once the FortiGate is built, the runner's Cloud1 network and OPNsense's attack interface must be two different EVE networks (`runner-edge` = Cloud1 → port2, a new bridge `lab-attack` → port3 and OPNsense vtnet2); otherwise the wire is shorted and attacks bypass the FortiGate (LAB_TOPOLOGY §5). Windows needs Npcap for the ARP stage (Scapy cannot send raw ARP without it): see `docs/lab/LAB_SETUP.md`.
 
+## D-035 — CI unavailable (Actions budget $0): owner merges after local checks, with a branch-protection bypass
+
+- **Date / author:** 2026-12-18, Yassin (team lead, with AI assistance)
+- **Context:** GitHub Actions has been blocked on the account since 2026-12-18 (Actions budget $0), so `.github/workflows/ci.yml` cannot run on any PR. Required-check branch protection on `main` would then block every PR forever, including ones with no real problem.
+- **Choice:** Yassin, repo owner and team lead, turned off "Do not allow bypassing the above settings" on `main` for the duration of the outage, and merges PRs himself with `gh pr merge --merge --admin`, but only after running ci.yml's own checks locally for that PR: `ruff check .`, `python scripts/validate_contracts.py`, `python scripts/pm/generate.py --check`, `pytest -m "unit or contract"`, and a secrets scan. Merge commits only (no squash, no rebase-merge, no force push). A PR with a real local failure, an unresolved must-fix review, or a security finding is not merged; it is skipped and reported.
+- **Consequences:** No PR gets a GitHub-run CI check while the outage lasts. The merge comment on every PR merged this way says plainly that GitHub Actions did not run and names who, if anyone, reviewed it. Branch protection's bypass setting must be turned back on once the backlog is processed or the Actions budget is restored, whichever is first.
+- **Status:** Proposed
+
 ## Template for new decisions
 
 ```markdown

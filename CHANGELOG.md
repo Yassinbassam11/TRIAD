@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
+
+- `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
+
 ### 2026-12-22 — feature — Admin page shows LLM token use and budgets per service (H-11, G-14)
 
 - The "Token budgets and usage" part of the Admin page was a placeholder waiting for G-14. It now reads every service's usage file from the `llm-usage` volume (#172) with `triad_common.llm_report`'s own loaders: one row per service and role (calls, errors, prompt/output tokens, p50/p95 latency, budget stops, estimated equivalent API cost), and per role the budget per run and the largest run. Labels outside the ID pattern are shown as `?`, so no free text from a log reaches the page. 5 new tests (`services/console/tests/test_admin_usage.py`), including the page itself.
