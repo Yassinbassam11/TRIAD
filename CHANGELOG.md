@@ -32,6 +32,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — docs — Runbook for the next lab session (H-03, H-04, H-05, H-07, H-10)
 
 - `docs/lab/LAB_SESSION_RUNBOOK.md`: everything still open in the lab after the 20 Dec link test, in order, with who acts and the check for each step: preparation each alone (downloads, lab certificates, DC01 check after the hard stop, SOAR accounts), link up, OPNsense changes, Fluent Bit agents (L5), FortiGate (#165), the acceptance run, attack runs with markers, the video's lab parts, and closing (SOAR execute off, test rule removed, keys deleted, clean baseline). About 3.5 h, with the order of importance if time runs short.
+### 2026-12-21 — infra — LLM usage log gets a writable volume, one file per service (H-14)
+
+- The G-14 usage log (`triad_common.llm_usage`) had no writable place in the containers, so every line fell back to stderr. Each image now has `/var/log/triad` (writable by its service user), and `docker-compose.yml` mounts the shared `llm-usage` volume there for grc-api, red-api and console, each with its own `LLM_USAGE_LOG` file (`grc-api.jsonl`, `red-api.jsonl`, `console.jsonl`), which `llm_report --log` reads together. `.env.example` comment updated.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
