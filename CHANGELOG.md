@@ -123,6 +123,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/integration/CONTRACTS.md`: `POST /api/v1/approvals/{decision_id}`'s summary row now lists `404` beside `200 · 403`, with a one-line note. `contracts/openapi.json` already had this 404 ("Unknown decision_id") since 2026-12-06 — this is a doc-only sync fix, no schema, code or behaviour change. Needs contract-change sign-off (D-025: CONTRACTS.md is frozen at 1.0.0) even though nothing changes in practice.
 
+### 2026-12-18 — fix — Kerberoasting target must be RC4-only (hardened KDC ignores the downgrade)
+
+- `lab/windows/02_dc_populate.ps1`, `lab/windows/README.md`: the CVE-2026-20833 hardening makes the KDC issue an AES ticket whenever the account has an AES key, even for an RC4-only request, so a `0x1C` (RC4+AES) account cannot be roasted to `0x17`. Verified against DC01 on 18 Dec: an RC4-only request to each `0x1C` svc account returned `0x12`. Fix: `svc_sql` set to `0x04` (RC4-only legacy account) -> roasts to `0x17` (the `WIN-KERB-001` signal); `svc_web`/`svc_backup` stay `0x1C` AES decoys (`0x12`). O-02 target setting. Live DC already changed; script now reproduces it. Flagged to Hamza (populate script) and Ganna (one 0x17 among 0x12 in the AD scenario labels).
+
 ### 2026-12-18 — decision — D-032 confirmed by Blue
 
 - `docs/DECISIONS.md`: Omar (Blue owner) confirmed all 4 of D-032's open points (team group chat, no objection or follow-up change on any). Status changed from "Blue confirmation pending" to "confirmed 2026-12-18".

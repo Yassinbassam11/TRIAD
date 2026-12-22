@@ -74,7 +74,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin Â· G-02 mock peer services Â
 
 ### What I am waiting for (dependencies owned by others)
 
-- G-03 needs **O-02** (Omar, Not Started)
+- G-03 needs **O-02** (Omar, In Progress)
 - G-03 needs **H-06** (Hamza, In Progress)
 - G-07 needs **A-05** (Ahmed, In Progress)
 - G-13 needs **A-02** (Ahmed, In Review)

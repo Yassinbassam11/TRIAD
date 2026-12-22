@@ -1,0 +1,9 @@
+# Ganna's list (17 Dec) + O-02 acceptance (5 attack runs per scenario).
+# About 9 x 22 min benign + 15 x ~4 min attack + gaps = roughly 4.5 h.
+runs:
+  - {scenario: network, kind: benign, count: 3}
+  - {scenario: ad,      kind: benign, count: 3}
+  - {scenario: linux,   kind: benign, count: 3}
+  - {scenario: ad,      kind: attack, count: 5}
+  - {scenario: linux,   kind: attack, count: 5}
+  - {scenario: network, kind: attack, count: 5}
