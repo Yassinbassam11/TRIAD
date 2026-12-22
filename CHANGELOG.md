@@ -8,6 +8,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — feature — Lab certificates so SOAR can check TLS on OPNsense and the FortiGate (H-07)
 
 - `scripts/lab/make_lab_certs.py`: a lab CA and one web certificate per device for the IP in `OPNSENSE_URL` / `FORTIGATE_URL` (lab-mgmt addresses only); the CA key is never written, so the CA signs nothing else. Before, `SOAR_CA_BUNDLE` was to hold the devices' own self-signed certificates, which do not name 10.10.99.1 / 10.10.99.2, so the TLS check would have failed. Tests make a real TLS handshake (right address passes, other address fails). `lab/soar/README.md` and the ACCEPTANCE_RUN set-up table updated.
+### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
+
+- `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
