@@ -8,6 +8,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — infra — One-command Fluent Bit agent install on DC01 and LNX-APP01 (H-05)
 
 - `lab/collectors/windows/install_fluent_bit.ps1` and `lab/collectors/linux/install_fluent_bit.sh`: unpack or install the agent offline, check the config with `--dry-run`, register the service (restart after a crash, not after `Stop-Service` for L9), ask for `INGEST_TOKEN` without showing it, and end with a PASS/FAIL check (service, token, inputs, TCP 8090 to the collector; P1 CPU/RAM on DC01; a `logger` marker for L5 on Linux). On DC01 the token is now set in the service's own environment instead of `setx /M`, which a service only sees after a reboot. DC01 agent writes its own log file. `tests/infra/test_collector_configs.py`: tags are schema sources, both agents send the heartbeat and keep retrying. Closes the "agents not installed" gap of the 20 Dec link test (L5, L7) once Omar runs them.
+### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
+
+- `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
