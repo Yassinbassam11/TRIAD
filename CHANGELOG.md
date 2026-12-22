@@ -20,6 +20,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/blue/REPORT_411_HAMZA.md`: status markers checked on 21 Dec (#97, #98, #99, #102, #109, #110, #122, #123, #127 merged); the 20 Dec lab-link results (L1, L3 with P7 +0.935 s, L4, L6, L8; 6 of 6 run markers); no Kali, attack-runner on Omar's laptop (D-034); `blue-soar` service with its two locks and fail-closed GRC list; the gate's draft rules (#121); the ARP signal and run markers (#163); Postgres kept local (#164). Only lab numbers stay `TODO(result)`.
 - `docs/blue/DEMO_411_HAMZA.md`: pre-recording checklist (Wi-Fi off, clock sync, SOAR files, `SOAR_ALLOW_EXECUTE` only while recording) and fallbacks if the gate, the SOC page or the FortiGate are not ready.
+### 2026-12-21 — docs — Rebuild guide covers the llm service and blue-soar (H-09)
+
+- `docs/lab/LAB_SETUP.md` section 10: disk for the models, ports 5516 and 11435, `SOAR_API_KEY` from `make_env.py`, `blue-soar` in the expected services, a step for the `llm` service and its models (`llm_models.py`, GPU and native options), and the SOAR files with `SOAR_ALLOW_EXECUTE=false` by default.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 

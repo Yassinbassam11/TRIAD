@@ -229,7 +229,7 @@ services host (Hamza's laptop); other hosts use 10.6 and 10.7.
 | Docker Desktop with the WSL2 engine | 4.x. Not on the EVE-NG host (section 2) |
 | Git | any recent |
 | Python | 3.11 or newer (CI uses 3.12). Steps 10.3-10.5 use only the standard library |
-| Free disk | 15 GB for the services host images and volumes; 30 GB more for the Red targets (10.6) |
+| Free disk | 15 GB for the services host images and volumes; 30 GB more for the Red targets (10.6); about 10 GB for the LLM models (10.5, `OLLAMA_MODELS_DIR` can put them on another drive) |
 | Internet | only for the first build (images and packages); never during an exercise |
 
 Limit WSL2 memory first: put the two lines `[wsl2]` and `memory=8GB` in `%UserProfile%\.wslconfig`, then run
@@ -253,9 +253,10 @@ python scripts/lab/make_env.py --console-port 8650
 
 - The first command lists ports Windows keeps for itself. If `8501` is inside one of the ranges (it often is, for
   example `8431-8530`), give the console another free port with `--console-port`; otherwise leave the option out.
-  Also check that 5432, 8003, 8090, 5514 and 5515 are not inside a range.
+  Also check that 5432, 8003, 8090, 5514, 5515, 5516 and 11435 are not inside a range.
 - `make_env.py` copies `.env.example` to `.env` and replaces every `change-me` with a random value (the same value in
-  a password and in its `*_DATABASE_URL`), and fills `RED_API_KEY`, `BLUE_API_KEY` and `GRC_API_KEY`. It prints only the names.
+  a password and in its `*_DATABASE_URL`), and fills `RED_API_KEY`, `BLUE_API_KEY`, `GRC_API_KEY` and `SOAR_API_KEY`
+  (four different values). It prints only the names.
   It refuses to overwrite an existing `.env`.
 - **Integrated runs:** all hosts need the same `RED_API_KEY`, `BLUE_API_KEY` and `INGEST_TOKEN`. One person
   generates them; the others copy those three lines into their own `.env`. Share them privately, never in git.
@@ -284,13 +285,32 @@ python scripts/preflight.py
 
 You should see:
 
-- `grc-api`, `blue-api`, `fluent-bit`, `console` healthy or started (`blue-normalizer` has no health check);
+- `grc-api`, `blue-api`, `blue-soar`, `fluent-bit`, `console` healthy or started (`blue-normalizer` has no health
+  check);
 - GRC: `{"status":"ok","assets":8,...}`; Blue: `{"status":"ok"}`;
 - `send_test_events.py`: events counted per source (OPNsense, Suricata, FortiGate, Windows);
 - the console at `http://127.0.0.1:<CONSOLE_PORT>` (8650 above); pick a user in the sidebar;
 - preflight: `0 failed`, now with one "ports ... not on all interfaces" line per container.
 
 The first `--build` downloads base images and packages and takes several minutes.
+
+**Local LLM (D-005, D-031):** the platform's models run in the compose service `llm`.
+
+```powershell
+docker compose --profile llm up -d --wait
+python scripts/lab/llm_models.py
+python scripts/lab/llm_models.py list
+```
+
+You should see `triad-llm-1 ... Healthy`, then one `--- pull <model>` per model named in `.env` and
+`OK: 3 models` (or 4 with a second embedding model); `list` shows them. The first pull downloads several GB: set
+`OLLAMA_MODELS_DIR=D:/triad-models` in `.env` first if C: is small. With an NVIDIA GPU, add
+`-f docker-compose.yml -f docker-compose.gpu.yml` to the `up` command. On a laptop that cannot run Docker, use a
+native Ollama with `python scripts/lab/llm_models.py --native` and point `LLM_BASE_URL` at it.
+
+**SOAR files (services host only, before a lab session):** `blue-soar` reads the lab files from `lab/soar/secrets/`
+(git ignores it; what goes there and the matching `.env` lines: `lab/soar/README.md`). Keep
+`SOAR_ALLOW_EXECUTE=false` except while a lab test or a recording really changes a device.
 
 ### 10.6 Red targets (Yassin's laptop)
 
