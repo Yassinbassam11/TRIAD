@@ -10,7 +10,7 @@ Times (CONVENTIONS.md section 6):
 """
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from blue.gate.explanation import build as build_explanation
 from blue.incidents.contracts import utc
@@ -18,6 +18,7 @@ from blue.incidents.contracts import utc
 SEVERITIES = ("info", "low", "medium", "high", "critical")
 UNKNOWN_ASSET = "AST-UNKNOWN"
 MAX_EVIDENCE = 50
+CLOCK_SKEW = timedelta(seconds=2)          # two lab hosts may differ by this much (preflight P7)
 
 
 @dataclass
@@ -91,8 +92,11 @@ def gate_and_approval(decision: dict) -> tuple[dict, dict]:
 
 
 def seconds(start: datetime, end: datetime | None) -> float | None:
-    """Never negative: clocks of two lab hosts may differ by up to 2 s (preflight P7)."""
-    return None if end is None else round(max(0.0, (end - start).total_seconds()), 3)
+    """None when it did not happen, or when the end is before the start: a virtual patch made before the alert has no
+    response time, and 0 would be a false result. Up to CLOCK_SKEW early is two lab clocks that differ: that is 0."""
+    if end is None or start - end > CLOCK_SKEW:
+        return None
+    return round(max(0.0, (end - start).total_seconds()), 3)
 
 
 def build(facts: Facts) -> dict:

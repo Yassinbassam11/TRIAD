@@ -121,6 +121,16 @@ def test_virtual_patch_and_brief():
 
 
 @unit
+@pytest.mark.parametrize("patched_at, mttc", [(-3600, None), (5.9, None), (6, 0.0), (7, 0.0), (9, 1.0)])
+def test_a_patch_made_before_the_alert_has_no_response_time(patched_at, mttc):
+    patch = {"poc_blocked": True, "finished_at": at(patched_at), "approved_by": "s.analyst",
+             "validation": {"finding_id": "FND-1", "poc_blocked": True}}
+    doc = incident(findings=[{"finding_id": "FND-1"}], patch=patch)          # the first alert is at 8 s
+    assert (doc["mttc_sec"], doc["status"]) == (mttc, "contained")
+    assert doc["contained_at"] < doc["detected_at"] or mttc is not None
+
+
+@unit
 def test_findings_are_checked_against_the_contract():
     assert check_finding(ENVELOPE)[1] == []
     assert check_finding(ENVELOPE["payload"])[0]["source_system"] == "external"          # bare finding from a peer

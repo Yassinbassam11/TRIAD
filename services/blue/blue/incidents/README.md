@@ -36,6 +36,10 @@ minutes by design. It does not measure how fast people recovered the service.
 
 `dry_run` and `denied` are not containment: MTTC stays empty.
 
+A time that would be negative is sent empty, not as 0. Example: a virtual patch made before the alert. The incident is
+still `contained`, with the real `contained_at`. Up to 2 seconds early counts as 0, because lab clocks may differ by
+that much (preflight P7). So make the patch **after** the alert, for a finding of the same run.
+
 ## Reporting to GRC
 
 - The document is checked against the contract before it is sent.
