@@ -71,7 +71,7 @@ Rules:
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | H-06 | — | Rules, matcher, blue-detector service and replay check built |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | 🟦 In Progress | W3 | M3 | 8 h | O-03, G-01 | — | Triage service, ATT&CK notes, retrieval and evidence-ID chec |
 | [O-05](#o-05) | Explanation object + human approval gate | Omar | — | P0 | 🟦 In Progress | W3 | M3 | 6 h | O-04 | — | — |
-| [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | ⬜ Not Started | W3-W4 | M4 | 6 h | O-05, A-02 | — | — |
+| [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | 🟦 In Progress | W3-W4 | M4 | 6 h | O-05, A-02 | — | blue-incidents service built (22 Dec): findings API, groupin |
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | Y-06, H-07 | — | — |
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | Ahmed | — | P0 | ✅ Completed | W1 | M1 | 5 h | — | — | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-02, A-01 | — | — |
@@ -1548,14 +1548,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [O-05](#o-05), [A-02](#a-02) |
 | Requirements | 411-I2, 411-I3, 411-V4, 419-I3, M01-05, M07-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | blue-incidents service built (22 Dec): findings API, grouping, gate proposals, MTTD/MTTC/MTTR, reports to GRC. Integration tests with the real gate, blue-soar runner and GRC API code, fake firewall. Still to do: end-to-end run in the lab. |
 
 **Objective.** Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC
 

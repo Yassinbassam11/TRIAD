@@ -75,7 +75,6 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
     ports:
-      - "${PLATFORM_BIND_IP:-127.0.0.1}:8002:8000"
       - "${PLATFORM_BIND_IP:-127.0.0.1}:8090:8090"   # 8090 = /ingest/raw for Fluent Bit agents in the lab
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=2)"]
@@ -149,6 +148,21 @@ services:
       interval: 10s
       retries: 5
     # No host port on purpose: only the console and Blue's own services use it, as http://blue-gate:8000.
+
+  blue-incidents:                         # O-06, D-031: Red's findings in, incidents to GRC (blue/incidents/README.md)
+    <<: *service-common
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
+    profiles: [blue, all]
+    command: ["uvicorn", "--factory", "blue.incidents.api:app_from_env", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:8002:8000"]   # Red posts its findings here
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      retries: 5
 
   blue-soar:                              # H-07, D-031: containment service; the approval gate (O-05) calls it
     <<: *service-common

@@ -99,7 +99,8 @@ class Detector:
                     self.runs.observe(event)
                 found = [d for _, event in rows for d in self.engine.process(event)]
                 for detection in found:
-                    conn.execute(INSERT, to_row(detection, self.runs.at(detection.first_event_at)))
+                    run_id = self.runs.of(detection.evidence_event_ids, detection.first_event_at)
+                    conn.execute(INSERT, to_row(detection, run_id))
                 if rows:
                     conn.execute(SAVE_CURSOR, (rows[-1][0],))
             return len(rows), found

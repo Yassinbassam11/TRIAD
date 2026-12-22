@@ -188,7 +188,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -220,7 +220,7 @@
   - GRC receives an incident linked to the Red finding's run_id.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: 'blue-incidents service built (22 Dec): findings API, grouping, gate proposals, MTTD/MTTC/MTTR, reports to GRC. Integration tests with the real gate, blue-soar runner and GRC API code, fake firewall. Still to do: end-to-end run in the lab.'
 - id: O-07
   title: Virtual patch tested by replaying Red's PoC
   owner: Omar

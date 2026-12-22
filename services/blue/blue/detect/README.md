@@ -1,6 +1,6 @@
 # blue/detect — detection record and run stamping (O-03, O-06)
 
-Owner: Omar. Status: the rules, `blue.detections` and run stamping are built (O-03). Incidents are O-06.
+Owner: Omar. Status: the rules, `blue.detections` and run stamping are built (O-03). Incidents: `blue/incidents` (O-06).
 
 ## How it works
 
@@ -16,6 +16,7 @@ Owner: Omar. Status: the rules, `blue.detections` and run stamping are built (O-
 | `NET-ARP-001` | T1557.002 | the gateway sees an IP move to another MAC (needs #163) | 0.70 | - |
 | `NET-DNS-001` | T1071.004 | 15 different names with a part of 30+ characters within 1 min | 0.85 | block the address |
 | `NET-CHAIN-001` | T1071.004 | the two above, same /24 network, within 15 min | 0.90 | - |
+| `WEB-WAF-001` | T1190 | the web firewall scored a request as an attack | 0.75 | - (virtual patch, O-07) |
 | `R-SILENT-01` | T1562.006 | a log source went silent (H-08) | 0.50 | - |
 | `R-HEALTH-01` | none | the whole pipeline is silent: a notice, not a detection | 0.50 | - |
 
