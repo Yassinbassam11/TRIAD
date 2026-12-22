@@ -8,6 +8,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — feature — Run markers and the ARP spoofing signal from the lab (H-06)
 
 - `normalize/network.py`: `triad_run start|end EXR-... <time>` from program `triad-runner` on port 5514 is stored as source `other`, action `run_marker`, event_code `run_start` / `run_end`, timed by the runner's own clock, with `labels.exercise_run_id`. Until now these lines were stored as OPNsense events (Omar's finding 1 in the 20 Dec lab-link test, #162). Other runner text stays unrecognised. The OPNsense kernel warning `arp: <ip> moved from <mac> to <mac>` becomes action `arp_change`, event_code `arp_moved`, `mitre_hint` T1557.002 (the ARP spoofing signal Omar asked for in the attack-runner README); LAB_TOPOLOGY adds `kernel` to OPNsense's remote logging.
+### 2026-12-21 — infra — Postgres stays on 127.0.0.1 when the APIs move to the lab address (H-14)
+
+- `docker-compose.yml`: Postgres is published on `POSTGRES_BIND_IP` (default `127.0.0.1`) instead of `PLATFORM_BIND_IP`, so integrated runs no longer expose 5432 on 10.10.99.10 (finding 4 of the 20 Dec lab-link test, #162). `.env.example` and LAB_SETUP section 3.1 updated.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
