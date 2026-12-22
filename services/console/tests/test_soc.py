@@ -1,7 +1,6 @@
 """O-08: the SOC Analyst workspace. The Blue client, its table rows, and the page itself (Streamlit AppTest).
 
-The policy gate's approval API (O-05 part 2) is not built yet: the fake below follows services/blue/blue/gate/README.md
-(PR #121). So these tests show that the page keeps to that spec, not that the real gate accepts it.
+The fake gate below answers like services/blue/blue/gate/README.md (O-05 part 2, PR #121).
 """
 
 import json
@@ -17,6 +16,7 @@ from console.blue_client import (
     alert_rows,
     concluded_by,
     containment_rows,
+    decision_result,
     event_rows,
     explanation_problem,
     feature_rows,
@@ -114,6 +114,7 @@ class Blue:
 
     def __init__(self):
         self.pending, self.log, self.refuse, self.audit_ok = [dict(ITEM)], [], None, True
+        self.status = "contained"
 
     def call(self, client, method, path, **kwargs):
         if path == "/api/v1/approvals":
@@ -123,7 +124,10 @@ class Blue:
             if self.refuse:
                 raise self.refuse
             self.pending.clear()
-            return {"decision_id": path.rsplit("/", 1)[1], "decision": kwargs["json"]["decision"], "action_id": "ACT-9"}
+            answer = {"decision_id": path.rsplit("/", 1)[1], "decision": kwargs["json"]["decision"]}
+            if answer["decision"] == "rejected":
+                return {**answer, "action_id": None, "containment_status": None, "containment_detail": ""}
+            return {**answer, "action_id": "ACT-9", "containment_status": self.status, "containment_detail": "why"}
         return {"/internal/v1/alerts": {"alerts": [ALERT], "note": ""},
                 "/internal/v1/events": {"events": [EVENT], "note": ""},
                 "/internal/v1/containment": {"steps": STEPS, "note": ""}}[path]
@@ -177,7 +181,26 @@ def test_a_decision_is_audited_first_then_sent_once(fake, label, word, decision)
     assert not app.exception
     assert fake.log == [("audit", f"containment.{word}", "Attacker confirmed in the run log"),
                         ("sent", "/api/v1/approvals/DEC-3f2a9c1b7e44", decision)]
-    assert "ACT-9" in texts(app) and any("(0)" in s.value for s in app.subheader)
+    assert ("ACT-9" in texts(app)) is (word == "approve") and any("(0)" in s.value for s in app.subheader)
+    assert len(app.success) == 1
+
+
+@pytest.mark.parametrize("status, box, says", [
+    ("contained", "success", "confirmed on the device"), ("dry_run", "warning", "nothing was changed"),
+    ("denied", "error", "refused"), ("failed_containment", "error", "NOT contained"),
+    ("unknown", "error", "may have been applied"), ("something_new", "error", "may have been applied")])
+def test_approved_is_green_only_when_the_device_confirmed_it(fake, status, box, says):
+    fake.status = status
+    app = press(open_page(), "Approve")
+    assert not app.exception
+    assert {"success": len(app.success), "warning": len(app.warning), "error": len(app.error)} == \
+        {"success": 0, "warning": 0, "error": 0, box: 1}
+    assert says in getattr(app, box)[0].value and "why" in getattr(app, box)[0].value
+
+
+def test_an_answer_without_a_containment_status_is_not_shown_as_done():
+    assert decision_result({"decision": "approved"})[0] == "error"
+    assert decision_result({"decision": "rejected"})[0] == "success"
 
 
 def test_nothing_is_sent_without_a_reason_or_without_the_audit_entry(fake):

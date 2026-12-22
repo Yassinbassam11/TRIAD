@@ -17,6 +17,14 @@ from console.grc_client import WHO, GrcClient, segment
 EXPLANATION = Draft202012Validator(
     json.loads(find_schema("incident.schema.json").read_text(encoding="utf-8"))["properties"]["explanation"])
 DECIDE_TIMEOUT = 60  # seconds: an approval runs the action on a device and checks it before Blue answers
+# What an approval led to, by the gate's containment_status (docs/blue/SOAR_API.md): "approved" is not "blocked".
+CONTAINMENT = {
+    "contained": ("success", "approved and confirmed on the device."),
+    "dry_run": ("warning", "approved, but nothing was changed: blue-soar is in dry-run mode (SOAR_ALLOW_EXECUTE)."),
+    "denied": ("error", "approved, but blue-soar refused it. Nothing was changed."),
+    "failed_containment": ("error", "approved, but the device did not confirm it. The target is NOT contained."),
+}
+UNCONFIRMED = ("error", "approved, but the result is not known, it may have been applied: check the containment log.")
 EVENT_COLUMNS = ("timestamp_utc", "host_id", "action", "raw_log", "src_ip", "dst_ip", "user", "event_code", "source")
 
 
@@ -50,6 +58,17 @@ def explanation_problem(explanation: object) -> str:
         return "no explanation"
     return "; ".join(sorted("it names no rule, model features or indicators" if error.validator == "anyOf"
                             else error.message for error in EXPLANATION.iter_errors(explanation)))
+
+
+def decision_result(answer: dict) -> tuple[str, str]:
+    """(success, warning or error; text) for the gate's answer. Green only when nothing is left to do: rejected, or
+    seen on the device. A status this page does not know counts as unknown, never as contained."""
+    if answer.get("decision") == "rejected":
+        return "success", "rejected. Nothing was sent to a device."
+    level, text = CONTAINMENT.get(answer.get("containment_status"), UNCONFIRMED)
+    detail = f" {answer['containment_detail']}." if answer.get("containment_detail") else ""
+    action = f" Containment action {answer['action_id']}." if answer.get("action_id") else ""
+    return level, text + detail + action
 
 
 def concluded_by(explanation: dict) -> str:

@@ -87,7 +87,7 @@ run and unit numbers in the report: `python -m triad_common.llm_report --log <fi
 
 | Tab | Reads | Setting |
 |---|---|---|
-| Approval queue | policy gate (O-05): `GET /api/v1/approvals`, `POST /api/v1/approvals/{decision_id}` | `BLUE_BASE_URL` |
+| Approval queue | policy gate (O-05): `GET /api/v1/approvals`, `POST /api/v1/approvals/{decision_id}` | `BLUE_BASE_URL` (default `http://blue-gate:8000`) |
 | Alerts, and the evidence events | `blue-console-api`: `/internal/v1/alerts`, `/internal/v1/events` | `BLUE_CONSOLE_URL` (default `http://blue-console-api:8092`) |
 | Containment log | `blue-console-api`: `/internal/v1/containment` | same |
 
@@ -96,6 +96,8 @@ run and unit numbers in the report: `python -m triad_common.llm_report --log <fi
   that fails, nothing is sent to the gate.
 - If the gate refuses, a second entry `..._failed` is written. If no answer arrives within 60 s, the entry is
   `..._unconfirmed` and the page says the action may still have been applied.
+- Approved is not the same as blocked. The page is green only when the gate answers `contained`. `dry_run` is a warning;
+  `denied`, `failed_containment` and an unknown result are errors with the gate's detail.
 - A proposal whose explanation does not meet the contract (for example only a model score) can be rejected, not approved.
 - Alerts need the table `blue.detections` (O-03), the queue needs the gate's API (O-05 part 2). Until then each tab says
   what it is waiting for.

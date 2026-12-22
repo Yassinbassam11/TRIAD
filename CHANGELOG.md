@@ -7,7 +7,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ### 2026-12-22 — feature — SOC Analyst page: alerts, explanations, approval queue, containment log (O-08)
 
-- `services/console/console/views/soc_analyst.py`: the analyst sees why an action was proposed and the log lines behind it, then approves or rejects with a reason. The audit entry is written before the gate is asked; a refusal and a lost answer are told apart; a proposal without a valid explanation cannot be approved. The approval calls follow the gate's API design (#121); the real gate API (O-05 part 2) is not built yet, so this was tested with a stand-in.
+- `services/console/console/views/soc_analyst.py`: the analyst sees why an action was proposed and the log lines behind it, then approves or rejects with a reason. The audit entry is written before the gate is asked; a refusal and a lost answer are told apart; a proposal without a valid explanation cannot be approved. After an approval the page says what happened on the device: green only when it is contained, not for a dry run, a refusal or an unknown result. The live test used a stand-in for the gate; the page was then run against the gate code of #121 (O-05 part 2) with the device answers faked.
 - New read-only service `blue-console-api` (`services/blue/blue/console_api.py`) for alerts, evidence events and the containment log, with its own key `BLUE_CONSOLE_KEY` (`make_env.py` generates it; add it to an existing `.env`).
 
 ### 2026-12-22 — feature — Admin page shows LLM token use and budgets per service (H-11, G-14)

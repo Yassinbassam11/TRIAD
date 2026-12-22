@@ -15,6 +15,7 @@ from console.blue_client import (
     alert_rows,
     concluded_by,
     containment_rows,
+    decision_result,
     event_rows,
     explanation_problem,
     feature_rows,
@@ -26,7 +27,7 @@ user, role = require("soc_analyst")
 st.title("SOC alerts and approvals")
 key = os.environ.get("BLUE_CONSOLE_KEY", "")
 reads = BlueClient(os.environ.get("BLUE_CONSOLE_URL") or "http://blue-console-api:8092", key, user, role)
-gate = BlueClient(os.environ.get("BLUE_BASE_URL") or "http://blue-api:8000", key, user, role)
+gate = BlueClient(os.environ.get("BLUE_BASE_URL") or "http://blue-gate:8000", key, user, role)
 st.caption(f"Signed in as {user} ({role})")
 st.button("Refresh")          # any click reruns the page, which reads Blue again
 
@@ -87,13 +88,13 @@ def decide(item: dict, approve: bool) -> None:
                source="console/soc")
         st.session_state["soc_result"] = ("error", f"{item['decision_id']}: {meaning} {error}")
     else:
-        action = f" Containment action {answer['action_id']}." if answer.get("action_id") else ""
-        st.session_state["soc_result"] = ("success", f"{item['decision_id']}: {answer.get('decision', word)}.{action}")
+        level, meaning = decision_result(answer)
+        st.session_state["soc_result"] = (level, f"{item['decision_id']}: {meaning}")
 
 
 if "soc_result" in st.session_state:
     level, text = st.session_state.pop("soc_result")
-    (st.success if level == "success" else st.error)(plain(text))
+    {"success": st.success, "warning": st.warning}.get(level, st.error)(plain(text))
 
 queue_tab, alerts_tab, log_tab = st.tabs(["Approval queue", "Alerts", "Containment log"])
 
