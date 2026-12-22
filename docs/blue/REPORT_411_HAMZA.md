@@ -22,7 +22,7 @@ How to read this file:
 Following Dr. Hataba's notice of 14 Dec 2026 (issue #95), the work is split in two:
 
 - **EVE-NG (Omar's laptop):** only the network and the victim endpoints. OPNsense with Suricata (perimeter),
-  FortiGate-VM (H-04: placement and steps ✅ #94, cabling fixed for the EVE Cloud 🟡 #165, ❌ not built yet), Windows
+  FortiGate-VM (H-04: placement and steps ✅ #94, cabling fixed for the EVE Cloud ✅ #165, ❌ not built yet), Windows
   Server DC01 (AD, Sysmon), LNX-APP01 (Ubuntu, auditd). There is no Kali VM (Dr. Hataba): the O-02 attack-runner runs
   as Python on Omar's laptop through a VMware host-only adapter and an EVE Cloud, so its traffic still enters the lab
   at 10.10.30.50 and passes the firewalls (D-034).
@@ -129,7 +129,7 @@ Design rules we can defend:
 | Linux auth / syslog (LNX-APP01) | `normalize/linux.py` | SSH logins, sudo | ✅ |
 | auditd (LNX-APP01) | `linux.py` | rule keys: exec, sudoers, cron, systemd, privesc, outbound | ✅ |
 | Web proxy + ModSecurity | `normalize/web.py` | every request; CRS alerts only past CRS's own anomaly threshold; `deny` only when ModSecurity itself blocked | ✅ #99 |
-| O-02 attack-runner | `network.py` | run markers (start / end, run ID, runner's clock) as source `other`, `run_marker` | 🟡 #163 |
+| O-02 attack-runner | `network.py` | run markers (start / end, run ID, runner's clock) as source `other`, `run_marker` | ✅ #163 |
 
 The Windows and Linux parsers were tested on real exports from DC01 (Omar, H-03) and synthetic lines; the
 firewall parsers on lines written in each vendor's documented format. OPNsense lines from the lab already reach
@@ -145,7 +145,7 @@ We collect the events that the five handout techniques leave behind, not everyth
 | T1558.003 Kerberoasting | 4769 with ticket encryption 0x17 (RC4) | `windows.py` |
 | T1110.003 Password spraying | 4625, 4771 (many users, one source); SSH "Failed password" | `windows.py`, `linux.py` |
 | T1053 / T1548 cron, sudo abuse | auditd keys `cron`, `sudoers`, `privesc`; sudo lines | `linux.py`, auditd rules in LAB_SETUP §6 |
-| T1557.002 ARP poisoning | OPNsense kernel warning `arp: <ip> moved from <mac> to <mac>` → `arp_change` (needs `kernel` in OPNsense's remote logging) | `network.py` 🟡 #163 |
+| T1557.002 ARP poisoning | OPNsense kernel warning `arp: <ip> moved from <mac> to <mac>` → `arp_change` (needs `kernel` in OPNsense's remote logging) | `network.py` ✅ #163 |
 | T1071.004 DNS tunnelling | Unbound query log (long or high-volume names); Sysmon 22, both filling `dns_query` (✅ #122) | `network.py`, `windows.py` |
 | Persistence | Sysmon 12/13/14 on `\CurrentVersion\Run`; WMI 19–21 (T1546.003); 4720, 4728 | `windows.py` |
 | Web attacks (Red's targets) | ModSecurity CRS rule ID and message (T1190), scanner tags (T1595.002) | `web.py` ✅ #99 |

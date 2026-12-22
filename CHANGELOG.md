@@ -5,40 +5,49 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-22 — feature — Admin page shows LLM token use and budgets per service (H-11, G-14)
+
+- The "Token budgets and usage" part of the Admin page was a placeholder waiting for G-14. It now reads every service's usage file from the `llm-usage` volume (#172) with `triad_common.llm_report`'s own loaders: one row per service and role (calls, errors, prompt/output tokens, p50/p95 latency, budget stops, estimated equivalent API cost), and per role the budget per run and the largest run. Labels outside the ID pattern are shown as `?`, so no free text from a log reaches the page. 5 new tests (`services/console/tests/test_admin_usage.py`), including the page itself.
+
 ### 2026-12-21 — feature — Run markers and the ARP spoofing signal from the lab (H-06)
 
 - `normalize/network.py`: `triad_run start|end EXR-... <time>` from program `triad-runner` on port 5514 is stored as source `other`, action `run_marker`, event_code `run_start` / `run_end`, timed by the runner's own clock, with `labels.exercise_run_id`. Until now these lines were stored as OPNsense events (Omar's finding 1 in the 20 Dec lab-link test, #162). Other runner text stays unrecognised. The OPNsense kernel warning `arp: <ip> moved from <mac> to <mac>` becomes action `arp_change`, event_code `arp_moved`, `mitre_hint` T1557.002 (the ARP spoofing signal Omar asked for in the attack-runner README); LAB_TOPOLOGY adds `kernel` to OPNsense's remote logging.
+
 ### 2026-12-21 — infra — Postgres stays on 127.0.0.1 when the APIs move to the lab address (H-14)
 
 - `docker-compose.yml`: Postgres is published on `POSTGRES_BIND_IP` (default `127.0.0.1`) instead of `PLATFORM_BIND_IP`, so integrated runs no longer expose 5432 on 10.10.99.10 (finding 4 of the 20 Dec lab-link test, #162). `.env.example` and LAB_SETUP section 3.1 updated.
+
 ### 2026-12-21 — docs — FortiGate cabling that matches the EVE Cloud1 network; Hamza confirms D-034 (H-04)
 
 - `docs/lab/LAB_TOPOLOGY.md` section 5: on Omar's laptop `lab-attack` is itself the Cloud1 network (runner leg 1 and OPNsense OPT1 on one segment). With the FortiGate, the Cloud1 network becomes `runner-edge` (port2) and a new bridge `lab-attack` holds port3 and OPNsense vtnet2, re-linked in a fixed order with a `brctl` check; otherwise the virtual wire is shorted. Leftover "Kali" wording in section 5 and the H-03 checks replaced by the attack-runner.
 - `docs/DECISIONS.md`: D-034 accepted by Hamza (H-04) with that cabling condition.
 - `lab/fortigate/`: the FortiGate settings as three CLI files to paste (base and syslog 5515, virtual wire with two logged accept-all policies, SOAR API user with trusted host 10.10.99.10 only) and a README with the reason and the check for each block. LAB_TOPOLOGY §5 steps 2-5 now point to them. The API profile group and the trial limits are marked as not checked on the device yet.
+
 ### 2026-12-21 — docs — H-10 report and video script brought up to date
 
 - `docs/blue/REPORT_411_HAMZA.md`: status markers checked on 21 Dec (#97, #98, #99, #102, #109, #110, #122, #123, #127 merged); the 20 Dec lab-link results (L1, L3 with P7 +0.935 s, L4, L6, L8; 6 of 6 run markers); no Kali, attack-runner on Omar's laptop (D-034); `blue-soar` service with its two locks and fail-closed GRC list; the gate's draft rules (#121); the ARP signal and run markers (#163); Postgres kept local (#164). Only lab numbers stay `TODO(result)`.
 - `docs/blue/DEMO_411_HAMZA.md`: pre-recording checklist (Wi-Fi off, clock sync, SOAR files, `SOAR_ALLOW_EXECUTE` only while recording) and fallbacks if the gate, the SOC page or the FortiGate are not ready.
+
 ### 2026-12-21 — docs — Rebuild guide covers the llm service and blue-soar (H-09)
 
 - `docs/lab/LAB_SETUP.md` section 10: disk for the models, ports 5516 and 11435, `SOAR_API_KEY` from `make_env.py`, `blue-soar` in the expected services, a step for the `llm` service and its models (`llm_models.py`, GPU and native options), and the SOAR files with `SOAR_ALLOW_EXECUTE=false` by default.
+
 ### 2026-12-21 — feature — Lab certificates so SOAR can check TLS on OPNsense and the FortiGate (H-07)
 
 - `scripts/lab/make_lab_certs.py`: a lab CA and one web certificate per device for the IP in `OPNSENSE_URL` / `FORTIGATE_URL` (lab-mgmt addresses only); the CA key is never written, so the CA signs nothing else. Before, `SOAR_CA_BUNDLE` was to hold the devices' own self-signed certificates, which do not name 10.10.99.1 / 10.10.99.2, so the TLS check would have failed. Tests make a real TLS handshake (right address passes, other address fails). `lab/soar/README.md` and the ACCEPTANCE_RUN set-up table updated.
+
 ### 2026-12-21 — infra — One-command Fluent Bit agent install on DC01 and LNX-APP01 (H-05)
 
 - `lab/collectors/windows/install_fluent_bit.ps1` and `lab/collectors/linux/install_fluent_bit.sh`: unpack or install the agent offline, check the config with `--dry-run`, register the service (restart after a crash, not after `Stop-Service` for L9), ask for `INGEST_TOKEN` without showing it, and end with a PASS/FAIL check (service, token, inputs, TCP 8090 to the collector; P1 CPU/RAM on DC01; a `logger` marker for L5 on Linux). On DC01 the token is now set in the service's own environment instead of `setx /M`, which a service only sees after a reboot. DC01 agent writes its own log file. `tests/infra/test_collector_configs.py`: tags are schema sources, both agents send the heartbeat and keep retrying. Closes the "agents not installed" gap of the 20 Dec link test (L5, L7) once Omar runs them.
+
 ### 2026-12-21 — docs — Runbook for the next lab session (H-03, H-04, H-05, H-07, H-10)
 
 - `docs/lab/LAB_SESSION_RUNBOOK.md`: everything still open in the lab after the 20 Dec link test, in order, with who acts and the check for each step: preparation each alone (downloads, lab certificates, DC01 check after the hard stop, SOAR accounts), link up, OPNsense changes, Fluent Bit agents (L5), FortiGate (#165), the acceptance run, attack runs with markers, the video's lab parts, and closing (SOAR execute off, test rule removed, keys deleted, clean baseline). About 3.5 h, with the order of importance if time runs short.
-### 2026-12-22 — feature — Admin page shows LLM token use and budgets per service (H-11, G-14)
-
-- The "Token budgets and usage" part of the Admin page was a placeholder waiting for G-14. It now reads every service's usage file from the `llm-usage` volume (#172) with `triad_common.llm_report`'s own loaders: one row per service and role (calls, errors, prompt/output tokens, p50/p95 latency, budget stops, estimated equivalent API cost), and per role the budget per run and the largest run. Labels outside the ID pattern are shown as `?`, so no free text from a log reaches the page. 5 new tests (`services/console/tests/test_admin_usage.py`), including the page itself.
 
 ### 2026-12-21 — infra — LLM usage log gets a writable volume, one file per service (H-14)
 
 - The G-14 usage log (`triad_common.llm_usage`) had no writable place in the containers, so every line fell back to stderr. Each image now has `/var/log/triad` (writable by its service user), and `docker-compose.yml` mounts the shared `llm-usage` volume there for grc-api, red-api and console, each with its own `LLM_USAGE_LOG` file (`grc-api.jsonl`, `red-api.jsonl`, `console.jsonl`), which `llm_report --log` reads together. `.env.example` comment updated.
+
 ### 2026-12-21 — fix — Red image builds again: libatomic1 for Playwright (Y-13)
 
 - `services/red/Dockerfile`: `playwright install --with-deps chromium` stopped with `libatomic.so.1: cannot open shared object file` (exit 127), because Playwright 1.65.3's bundled node needs `libatomic1` and `python:3.12-slim` does not have it. The image now installs it first. Found while testing H-14 (#172).
