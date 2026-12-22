@@ -245,12 +245,12 @@ services:
     image: owasp/modsecurity-crs:nginx
     profiles: [targets, all]
     environment:
-      MODSEC_RULE_ENGINE: DetectionOnly   # set to On for WAF / virtual patch tests
+      MODSEC_RULE_ENGINE: DetectionOnly   # a virtual patch (O-07) blocks only what it matches
       MODSEC_AUDIT_LOG: /var/log/modsecurity/audit/modsec.json
     volumes:
       - ./lab/proxy/nginx/triad.conf:/etc/nginx/templates/conf.d/default.conf.template:ro
       - proxy-logs:/var/log/modsecurity/audit   # this directory is writable by the image's nginx user
-      - ./lab/proxy/virtual-patches:/etc/modsecurity.d/triad:ro   # BLU-09 (not loaded until BLU-09 adds an Include)
+      - ./lab/proxy/virtual-patches:/etc/modsecurity.d/triad:ro   # O-07: loaded by triad.conf
     ports:
       - "127.0.0.1:8080:8080"             # Juice Shop
       - "127.0.0.1:8081:8081"             # crAPI
