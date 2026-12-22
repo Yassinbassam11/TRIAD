@@ -7,7 +7,7 @@ Draft text for Omar's report (O-10). Three sections, about 4.5 of the 8–10 pag
 How to read this file:
 
 - Every claim points to code or to a file in `docs/evidence/`. A number we have not measured is `TODO(result)`.
-- Status, checked on 2026-12-21: ✅ merged on `main` · 🟡 built, in an open PR · 🔬 needs the next lab session
+- Status, checked on 2026-12-23: ✅ merged on `main` (or in the combined PR #175) · 🟡 built, in an open PR · 🔬 needs the next lab session
   (the cable link itself is built and tested, 20 Dec) · ❌ not built.
 - Parts owned by Omar (rules, ML, triage, policy gate, incidents) and Ganna (dataset, evaluation) are only named
   here, so the report links them in one place; they write those sections.
@@ -67,11 +67,11 @@ Figure: the Blue part of [ARCHITECTURE.md](../ARCHITECTURE.md) §7, which now sh
 3. **Normalize** (H-06, ✅): a worker reads new raw rows in order, picks the parser by source, and writes one
    `normalized_event` per line to `blue.events`.
 4. **Enrich** (✅): each event gets `asset_id` and `criticality_tier` from GRC's asset profiles (API-01).
-5. **Detect, triage, decide** (Omar O-03…O-06, Ganna G-03/G-04): rules and ML read `blue.events`; the policy gate
-   decides auto / approval / deny.
+5. **Detect, triage, decide** (Omar O-03…O-05, 🟡 #179, #180, #121; Ganna G-03/G-04): rules and ML read
+   `blue.events`; a local LLM writes a short brief for the analyst; the policy gate decides auto / approval / deny.
 6. **Contain** (H-07, ✅ code, 🔬 lab test): the `blue-soar` service (✅ #127) carries out the gate's decision
    through the SOAR adapters and logs every step (section 3).
-7. **Report** (O-06): the incident with MTTD/MTTC/MTTR goes to GRC (API-04).
+7. **Report** (O-06, 🟡 #181): the incident with MTTD/MTTC/MTTR goes to GRC (API-04).
 
 **Reliable delivery** (H-08, ✅, [evidence](../evidence/blue/2026-12-09_h08-reliable-delivery_services-host.txt)):
 
@@ -232,18 +232,45 @@ action other than `block_ip`, a source outside the allowed range, or confidence 
 only a self-expiring `block_ip` on a Tier 3–4 asset is automatic. LLM triage is not an input, so the model can never
 make an action automatic.
 
-- **Approval screen** (Omar, O-08, ❌: the SOC page is a placeholder today): the alert's explanation next to the
-  Approve / Reject buttons: rule or top features, evidence event IDs, confidence shown apart, never alone.
+- **Approval screen** (O-08, 🟡 #176): the explanation next to the Approve / Reject buttons: rule or top features, the
+  cited log events, confidence shown apart, never alone. A proposal with only a score cannot be approved. A reason is
+  required. "Approved" is not shown as "blocked": the page is green only when the device confirmed the change; a dry run
+  is yellow; a refusal, a failure or no answer is red. Checked live with the real gate and `blue-soar`; the device was a
+  pretend one ([evidence](../evidence/ui/2026-12-22_o08-soc-page_services-host.md)).
+- **AI brief next to the alert** (O-04 text, shown by O-08): advice only. Each sentence names the events it cites or
+  says that it cites none, and the page says it can be wrong, because the model reads log text an attacker can write.
 - **Audit before action** (H-11, ✅): the console writes the approval to the append-only, hash-chained audit log
   **before** anything runs; if the row cannot be written, nothing is done (`services/console/console/context.py`).
   An Admin button re-checks the hash chain.
 
-### 3.4 Results
+### 3.4 Virtual patch from Red's finding (411-I2)
+
+A web flaw is not contained by blocking an address. For a SQL injection that Red has proven, `virtual_patch.py` (O-07,
+🟡 #177) writes one ModSecurity rule for exactly that method, page and parameter, and proves it by replaying Red's own
+PoC ([evidence](../evidence/blue/2026-12-22_o07-virtual-patch_services-host.md)):
+
+| Request | Before | After |
+|---|---|---|
+| Red's PoC (login bypass) | 200, logged in | 403 |
+| Same attack with an upper-case path or a trailing slash | 200, logged in | 403 |
+| Normal logins and the home page | unchanged | unchanged |
+
+If the PoC still works, normal use changes, or a variant gets through, the tool removes the patch again. The code is not
+fixed, so the incident is "contained", not "remediated". Only SQL injection is supported: a WAF cannot know which order
+belongs to which customer, so a BOLA finding is refused. The approver is typed on the command line; the gate does not
+handle this action yet.
+
+**One attack through the whole chain** ([evidence](../evidence/blue/2026-12-22_web-run_services-host.md), one laptop, no
+lab network): Red's attack → WAF alert → incident linked to Red's finding → patch → `contained` → accepted by GRC. With
+the log forwarder running: alert after 1.4 s, contained 7.8 s later. The second number is a script's time, not a person's.
+The first run took 39.8 s to detect, because the forwarder had only just started.
+
+### 3.5 Results
 
 `TODO(result)`, all 🔬 in the next lab session (H-07 acceptance, one command: `scripts/lab/acceptance.py`, ✅ #109).
 The rehearsal on the local stack already shows the guard: `block_ip 10.10.20.10` with `--execute` was denied with
 nothing sent, and the four adapters produced their dry-run plans (DRY, not counted as results)
-([evidence](../evidence/blue/2026-12-15_lab-acceptance-rehearsal_services-host.md)).
+([evidence](../evidence/blue/2026-12-22_lab-acceptance-rehearsal_services-host.md)).
 
 | Test | Expected | Result |
 |---|---|---|
@@ -251,7 +278,10 @@ nothing sent, and the four adapters produced their dry-run plans (DRY, not count
 | FortiGate `block_ip` 10.10.30.50 (quarantine of the attack-runner, #94) | attack-runner cut off; rollback → back | |
 | AD `disable_account helpdesk01` | logon fails; rollback → works | |
 | Linux `isolate_host 10.10.20.30` | only lab-mgmt reaches it; rollback → normal | |
-| `block_ip 10.10.20.10` (DC01) with `--execute` | denied by the guard, nothing sent | |
+| `block_ip 10.10.20.10` (DC01) with `--execute` | denied by the guard, nothing sent | denied, on the local stack (22 Dec); lab run 🔬 |
 | Time from approval to verified block | `TODO(result)` seconds | |
 
-Known limit: open connections are not killed after an OPNsense block yet; decided after the first lab test.
+Known limits:
+
+- Open connections are not killed after an OPNsense block yet; decided after the first lab test.
+- The ModSecurity line of a request for the shop's home page is not read by the parser yet (dead letter, found 22 Dec).

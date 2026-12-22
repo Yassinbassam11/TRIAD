@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — docs — CNC 411 report, defense answers and task evidence brought up to date (H-10, DOC-05)
+
+- `docs/blue/REPORT_411_HAMZA.md`: approval screen and AI brief as built (O-08), new section on the virtual patch (O-07) and one web attack through the whole chain; lab results stay `TODO(result)`. `DEMO_411_HAMZA.md` follows.
+- `docs/DEFENSE_QA.md`: Hamza's 3 assigned answers and 12 questions on infrastructure, logs, containment and the console.
+- Evidence of the web run of 22 Dec (`docs/evidence/blue/2026-12-22_web-run_services-host.md`); H-06 and H-11 to In Review, H-14 evidence added.
+
 ### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
 
 - `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.

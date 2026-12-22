@@ -52,11 +52,11 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | 🟦 In Progress | W2 | 6 h | H-03 | — |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | 🟦 In Progress | W2 | 6 h | H-03 | — |
-| [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | 🟦 In Progress | W2-W3 | 10 h | H-05, Y-02 | — |
+| [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | 🟨 In Review | W2-W3 | 10 h | H-05, Y-02 | — |
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | P0 | 🟦 In Progress | W2-W3 | 2 h | H-02 | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | P0 | 🟦 In Progress | W3-W4 | 10 h | H-06 | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | ✅ Completed | W3 | 5 h | Y-02 | — |
-| [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | 🟦 In Progress | W3-W4 | 7 h | H-02, G-02 | — |
+| [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | 🟨 In Review | W3-W4 | 7 h | H-02, G-02 | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟦 In Progress | W4 | 4 h | H-07 | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | 🟦 In Progress | W4-W5 | 6 h | H-07 | — |
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | P2 | ⬜ Not Started | W4-W5 | 4 h | O-05, H-07 | — |
@@ -67,6 +67,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 |---|---|---|---|---|---|
 | O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | 🟦 In Progress |
 | O-07 | Virtual patch tested by replaying Red's PoC | Omar | W4 | review / help | 🟨 In Review |
+| O-08 | Blue console page: alerts, explanations, approval queue | Omar | W4 | review / help | 🟦 In Progress |
 
 ### ⚠️ Teammates waiting for my work
 
@@ -322,14 +323,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-05](../TASKS.md#h-05), [Y-02](../TASKS.md#y-02) |
 | Requirements | 411-R1, 411-Q-A, 411-I1, M05-04, DEP-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #45 |
-| Completion evidence | — |
+| Completion evidence | Parser tests pass for every source (96 passed, 23 Dec: test_normalize_network_linux, _windows, _web, _cisco, _worker). asset_id and tier from GRC: docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt (357 of 359 events; the 2 without one had an address not in the example register). Web proxy: docs/evidence/blue/2026-12-14_h05-h06-web-proxy-logs_services-host.md. Before Completed: real lines of every lab device (acceptance step R1), and the ModSecurity line of the shop home page that goes to dead_letter (docs/evidence/blue/2026-12-22_web-run_services-host.md). |
 
 **Objective.** Normalizer: one common schema + GRC asset enrichment
 
@@ -368,7 +369,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-02](../TASKS.md#h-02) |
 | Requirements | BONUS-6, 411-G3, GATE-2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Still open: the clean-clone steps tested by one other member. |
 
 **Objective.** Compose completeness and EVE-NG scope (D-031)
 
@@ -483,14 +484,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | Omar, Ahmed, Ganna |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | UI |
 | Estimated effort | 7 h |
 | Depends on | [H-02](../TASKS.md#h-02), [G-02](../TASKS.md#g-02) |
 | Requirements | M01-06, E04-01, E05-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #46 |
-| Completion evidence | — |
+| Completion evidence | Roles see only their pages, append-only hash-chained log: docs/evidence/ui/2026-12-10_h11-console-audit-log_services-host.txt. Approve and reject write the audit row before the gate is asked, audit_verify() 0 broken links: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (O-08, PR #176). Risk sign-off writes risk.signoff first (views/ciso.py, tests/test_ciso.py). Token budgets on the Admin page: PR #174. Before Completed: these PRs merged. |
 
 **Objective.** Shared console: role workspaces, audited action log, Red Operator and Admin pages
 

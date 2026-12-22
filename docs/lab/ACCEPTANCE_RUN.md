@@ -1,7 +1,7 @@
 # ACCEPTANCE_RUN.md: one command for the cable meeting (H-03, H-05, H-07, H-08)
 
 `scripts/lab/acceptance.py` runs every lab test we need for the report in one go and writes the evidence file. It
-fills the `TODO(result)` items of `docs/blue/REPORT_411_HAMZA.md` (sections 2.2, 2.4 and 3.4).
+fills the `TODO(result)` items of `docs/blue/REPORT_411_HAMZA.md` (sections 2.2, 2.4 and 3.5).
 
 ## Before the meeting
 

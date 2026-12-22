@@ -191,7 +191,7 @@
   owner: Hamza
   support: []
   priority: P0
-  status: In Progress
+  status: In Review
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -222,7 +222,7 @@
   - Parser tests pass for every source; each event has asset_id.
   issue: ''
   pr: '#45'
-  evidence: ''
+  evidence: 'Parser tests pass for every source (96 passed, 23 Dec: test_normalize_network_linux, _windows, _web, _cisco, _worker). asset_id and tier from GRC: docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt (357 of 359 events; the 2 without one had an address not in the example register). Web proxy: docs/evidence/blue/2026-12-14_h05-h06-web-proxy-logs_services-host.md. Before Completed: real lines of every lab device (acceptance step R1), and the ModSecurity line of the shop home page that goes to dead_letter (docs/evidence/blue/2026-12-22_web-run_services-host.md).'
 - id: H-07
   title: SOAR containment adapters with rollback
   owner: Hamza
@@ -379,7 +379,7 @@
   - Ahmed
   - Ganna
   priority: P1
-  status: In Progress
+  status: In Review
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -412,7 +412,7 @@
   - Switching role changes the visible pages; every approval and sign-off appears in the audit log.
   issue: ''
   pr: '#46'
-  evidence: ''
+  evidence: 'Roles see only their pages, append-only hash-chained log: docs/evidence/ui/2026-12-10_h11-console-audit-log_services-host.txt. Approve and reject write the audit row before the gate is asked, audit_verify() 0 broken links: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (O-08, PR #176). Risk sign-off writes risk.signoff first (views/ciso.py, tests/test_ciso.py). Token budgets on the Admin page: PR #174. Before Completed: these PRs merged.'
 - id: H-12
   title: Review and confirm my rows in the team SRS (Gate 1)
   owner: Hamza
@@ -519,4 +519,4 @@
   - docs/lab/LAB_SETUP.md lists exactly what runs in EVE-NG and what runs in compose.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: 'PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Still open: the clean-clone steps tested by one other member.'
