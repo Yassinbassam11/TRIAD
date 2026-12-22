@@ -13,6 +13,8 @@ from console.blue_client import (
     BlueClient,
     action_steps,
     alert_rows,
+    brief_label,
+    brief_lines,
     concluded_by,
     containment_rows,
     decision_result,
@@ -63,6 +65,35 @@ def show_explanation(explanation: dict, place: str) -> None:
         missing = set(cited[:100]) - {event.get("event_id") for event in found}
         if missing:
             st.warning(f"{len(missing)} cited events are not in blue.events: " + plain(", ".join(sorted(missing))))
+
+
+def read_briefs() -> dict[str, dict]:
+    """Triage briefs by alert. They are extra help: without them the alerts are still shown."""
+    try:
+        data = reads.briefs()
+    except GrcError as error:
+        show_error(error, "the triage briefs (O-04)")
+        return {}
+    if data["note"]:
+        st.info(data["note"])
+    return {brief["detection_id"]: brief for brief in data["briefs"]}
+
+
+def show_brief(brief: dict | None) -> None:
+    """O-04's brief. The model reads log text that an attacker can write, so it is shown as advice, never as a fact."""
+    if not brief:
+        st.caption("No triage brief for this alert yet.")
+        return
+    with st.container(border=True):
+        st.markdown(f"**Triage brief:** {plain(brief_label(brief))}")
+        for text, basis in brief_lines(brief):
+            st.markdown(f"- {plain(text)}  \n  :small[{plain(basis)}]")
+        if brief.get("provenance") == "ai_generated":
+            st.caption("Written by a local AI model from the log events. It can be wrong, and text in a log can "
+                       "influence it: check the evidence. It cannot approve or block anything.")
+            st.caption(f"Model {plain(brief.get('model') or 'not stated')}")
+        elif brief.get("fallback_reason"):
+            st.caption(f"Written by code, because the AI answer was not used: {plain(brief['fallback_reason'])}")
 
 
 def decide(item: dict, approve: bool) -> None:
@@ -134,7 +165,8 @@ with alerts_tab:
         runs = sorted({a["exercise_run_id"] for a in data["alerts"] if a.get("exercise_run_id")}, reverse=True)
         run = st.selectbox("Exercise run", ["all", *runs])
         shown = [a for a in data["alerts"] if run in ("all", a.get("exercise_run_id"))]
-        st.dataframe(alert_rows(shown), hide_index=True, width="stretch")
+        briefs = read_briefs()
+        st.dataframe(alert_rows(shown, briefs), hide_index=True, width="stretch")
         by_id = {a["detection_id"]: a for a in shown}
         picked = st.selectbox("Explain an alert", list(by_id), index=None, placeholder="Pick an alert")
         if picked:
@@ -143,6 +175,7 @@ with alerts_tab:
                 st.warning(f"This alert's explanation is not valid: {plain(problem)}")
             else:
                 show_explanation(why, picked)
+            show_brief(briefs.get(picked))
     except GrcError as error:
         show_error(error, "blue-console-api (O-08)")
 

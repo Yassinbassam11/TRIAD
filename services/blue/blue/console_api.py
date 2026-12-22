@@ -1,6 +1,7 @@
 """blue-console-api: what the SOC Analyst page reads from Blue (O-08). Read-only.
 
     GET /internal/v1/alerts                     newest rows of blue.detections (O-03, table design in detect/README.md)
+    GET /internal/v1/triage                     the triage briefs (O-04) of those same alerts
     GET /internal/v1/events?id=EVT-..&id=..     the normalized events an explanation cites as evidence
     GET /internal/v1/containment                newest steps of blue.soar_actions (H-07)
     GET /healthz
@@ -26,6 +27,8 @@ log = logging.getLogger("blue.console_api")
 # to_jsonb(row): a column added later (for example a rule severity) reaches the page without a change here.
 ALERTS = "SELECT to_jsonb(d) FROM blue.detections d ORDER BY d.detected_at DESC LIMIT %s"
 EVENTS = "SELECT event FROM blue.events WHERE event_id = ANY(%s) ORDER BY timestamp_utc"
+BRIEFS = """SELECT to_jsonb(t) FROM blue.triage t JOIN
+    (SELECT detection_id FROM blue.detections ORDER BY detected_at DESC LIMIT %s) d USING (detection_id)"""
 STEPS = "SELECT to_jsonb(s) FROM blue.soar_actions s ORDER BY s.id DESC LIMIT %s"
 
 
@@ -68,6 +71,11 @@ def create_app(reader, api_key: str) -> FastAPI:
     def alerts(limit: int = Query(default=200, ge=1, le=1000)) -> dict:
         return answer("alerts", reader.rows(ALERTS, (limit,)),
                       "blue.detections does not exist yet: the detection rules (O-03) create it")
+
+    @app.get("/internal/v1/triage", dependencies=[Depends(caller)])
+    def triage(limit: int = Query(default=200, ge=1, le=1000)) -> dict:
+        return answer("briefs", reader.rows(BRIEFS, (limit,)),
+                      "blue.triage does not exist yet: the triage worker (O-04) creates it")
 
     @app.get("/internal/v1/events", dependencies=[Depends(caller)])
     def events(ids: Annotated[list[str], Query(alias="id", min_length=1, max_length=100)]) -> dict:

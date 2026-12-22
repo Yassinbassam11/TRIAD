@@ -14,6 +14,8 @@ from console.blue_client import (
     BlueClient,
     action_steps,
     alert_rows,
+    brief_label,
+    brief_lines,
     concluded_by,
     containment_rows,
     decision_result,
@@ -36,6 +38,9 @@ ALERT = {"detection_id": "DET-1", "detected_at": "2026-12-20T10:03:10+00:00", "m
          "rule_id": "WIN-SPRAY-001", "mitre_technique_id": "T1110.003", "entity": "10.10.30.50",
          "asset_id": "AST-DC01", "confidence": 0.85, "explanation": WHY, "incident_id": None,
          "exercise_run_id": "EXR-20261220-NET01"}
+BRIEF = {"detection_id": "DET-1", "verdict": "needs_review", "provenance": "ai_generated", "model": "qwen3.5:4b",
+         "lines": [{"text": "Five accounts failed to log on. ![x](http://evil)", "event_ids": ["EVT-0001"]},
+                   {"text": "Check the source next.", "event_ids": []}], "fallback_reason": ""}
 EVENT = {"event_id": "EVT-0001", "timestamp_utc": "2026-12-20T10:01:00.000Z", "source": "windows", "host_id": "DC01",
          "action": "logon_failed", "raw_log": "<b>4625</b> ![x](http://evil)"}
 
@@ -92,11 +97,20 @@ def test_a_bare_score_is_not_an_explanation():
 
 
 def test_rows():
-    assert alert_rows([ALERT])[0] | {"severity": "-", "incident": "-", "about": "10.10.30.50"} == alert_rows([ALERT])[0]
+    row = alert_rows([ALERT], {})[0]
+    assert row | {"severity": "-", "incident": "-", "about": "10.10.30.50", "triage brief": "-"} == row
+    assert alert_rows([ALERT], {"DET-1": BRIEF})[0]["triage brief"] == "needs review (AI)"
     assert event_rows([EVENT])[0]["raw_log"] == EVENT["raw_log"] and event_rows([EVENT])[0]["user"] is None
     features = [{"name": "a", "value": 3, "contribution": 0.1}, {"name": "b", "value": "x", "contribution": -0.4}]
     assert [f["feature"] for f in feature_rows({"features": features})] == ["b", "a"]
     assert "AI conclusion" in concluded_by({"provenance": "ai_generated"}) and concluded_by({}) == "not stated"
+
+
+def test_a_brief_says_who_wrote_it_and_what_each_line_rests_on():
+    assert brief_label({"verdict": "needs_review", "provenance": "deterministic"}) == "needs review (rule text)"
+    assert brief_label({"verdict": "likely_attack"}) == "likely attack (source not stated)"
+    assert [basis for _, basis in brief_lines(BRIEF)] == ["EVT-0001", "no event cited"]
+    assert brief_lines({"lines": [{"text": "x", "event_ids": list("abcde")}]}) == [("x", "a, b, c and 2 more")]
 
 
 def test_containment_rows_show_the_last_status_and_who_asked_first():
@@ -115,6 +129,7 @@ class Blue:
     def __init__(self):
         self.pending, self.log, self.refuse, self.audit_ok = [dict(ITEM)], [], None, True
         self.status = "contained"
+        self.briefs = {"briefs": [BRIEF], "note": ""}
 
     def call(self, client, method, path, **kwargs):
         if path == "/api/v1/approvals":
@@ -128,7 +143,9 @@ class Blue:
             if answer["decision"] == "rejected":
                 return {**answer, "action_id": None, "containment_status": None, "containment_detail": ""}
             return {**answer, "action_id": "ACT-9", "containment_status": self.status, "containment_detail": "why"}
-        return {"/internal/v1/alerts": {"alerts": [ALERT], "note": ""},
+        if path == "/internal/v1/triage" and isinstance(self.briefs, Exception):
+            raise self.briefs
+        return {"/internal/v1/alerts": {"alerts": [ALERT], "note": ""}, "/internal/v1/triage": self.briefs,
                 "/internal/v1/events": {"events": [EVENT], "note": ""},
                 "/internal/v1/containment": {"steps": STEPS, "note": ""}}[path]
 
@@ -172,6 +189,43 @@ def test_the_analyst_sees_why_and_the_evidence(fake):
     app.toggle[0].set_value(True).run()
     assert any("raw_log" in frame.value.columns for frame in app.dataframe)
     assert "1 cited events are not in blue.events" in texts(app) and "EVT-0002" in texts(app)
+
+
+def pick_alert(app: AppTest) -> AppTest:
+    return next(s for s in app.selectbox if s.label == "Explain an alert").set_value("DET-1").run()
+
+
+def alert_table(app: AppTest):
+    return next(f.value for f in app.dataframe if "triage brief" in f.value.columns)
+
+
+def test_the_brief_is_next_to_its_alert_and_marked_as_ai(fake):
+    app = pick_alert(open_page())
+    assert not app.exception
+    assert list(alert_table(app)["triage brief"]) == ["needs review (AI)"]
+    shown = texts(app)
+    assert "`Five accounts failed to log on. ![x](http://evil)`" in shown            # as typed, never as Markdown
+    assert "EVT-0001" in shown and "no event cited" in shown
+    assert any("It can be wrong" in c.value for c in app.caption)
+
+
+@pytest.mark.parametrize("briefs, says", [
+    ({"briefs": [], "note": "blue.triage does not exist yet"}, "blue.triage does not exist yet"),
+    (GrcError("Blue answered 404: Not Found", 404, missing_route=True), "O-04"),
+    (GrcError("Blue answered 503: down", 503), "503")])
+def test_alerts_are_shown_without_briefs(fake, briefs, says):
+    fake.briefs = briefs
+    app = pick_alert(open_page())
+    assert not app.exception
+    assert list(alert_table(app)["triage brief"]) == ["-"] and says in texts(app)
+    assert any("No triage brief" in c.value for c in app.caption)
+
+
+def test_a_brief_written_by_code_says_why_the_ai_was_not_used(fake):
+    fake.briefs = {"briefs": [{**BRIEF, "provenance": "deterministic", "fallback_reason": "timeout"}], "note": ""}
+    app = pick_alert(open_page())
+    assert any("Written by code" in c.value and "timeout" in c.value for c in app.caption)
+    assert not any("local AI model" in c.value for c in app.caption)
 
 
 @pytest.mark.parametrize("label, word, decision", [("Approve", "approve", "approved"),

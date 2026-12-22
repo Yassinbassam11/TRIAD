@@ -36,6 +36,9 @@ class BlueClient(GrcClient):
     def alerts(self) -> dict:
         return self.call("GET", "/internal/v1/alerts")
 
+    def briefs(self) -> dict:
+        return self.call("GET", "/internal/v1/triage")
+
     def events(self, event_ids: list[str]) -> dict:
         return self.call("GET", "/internal/v1/events", params=httpx.QueryParams([("id", i) for i in event_ids[:100]]))
 
@@ -78,8 +81,27 @@ def concluded_by(explanation: dict) -> str:
 
 # ---- table rows (plain dicts for st.dataframe)
 
-def alert_rows(alerts: list[dict]) -> list[dict]:
+def brief_label(brief: dict | None) -> str:
+    """The brief's verdict and who wrote it, for one table cell. '-' = no brief (yet)."""
+    if not brief:
+        return "-"
+    writer = {"ai_generated": "AI", "deterministic": "rule text"}.get(brief.get("provenance"), "source not stated")
+    return f"{str(brief.get('verdict') or 'no verdict').replace('_', ' ')} ({writer})"
+
+
+def brief_lines(brief: dict) -> list[tuple[str, str]]:
+    """(sentence, what it rests on). A sentence that cites no event is marked: it is background or a guess."""
+    lines = []
+    for line in brief.get("lines") or []:
+        ids = line.get("event_ids") or []
+        more = f" and {len(ids) - 3} more" if len(ids) > 3 else ""
+        lines.append((line.get("text") or "", ", ".join(ids[:3]) + more if ids else "no event cited"))
+    return lines
+
+
+def alert_rows(alerts: list[dict], briefs: dict[str, dict]) -> list[dict]:
     return [{"detected": a.get("detected_at"), "severity": a.get("severity") or "-", "rule": a.get("rule_id"),
+             "triage brief": brief_label(briefs.get(a.get("detection_id"))),
              "ATT&CK": a.get("mitre_technique_id"), "about": a.get("entity"), "asset": a.get("asset_id") or "-",
              "method": a.get("method"), "confidence": a.get("confidence"), "incident": a.get("incident_id") or "-",
              "run": a.get("exercise_run_id") or "-", "alert": a.get("detection_id")} for a in alerts]

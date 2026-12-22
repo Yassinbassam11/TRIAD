@@ -89,6 +89,7 @@ run and unit numbers in the report: `python -m triad_common.llm_report --log <fi
 |---|---|---|
 | Approval queue | policy gate (O-05): `GET /api/v1/approvals`, `POST /api/v1/approvals/{decision_id}` | `BLUE_BASE_URL` (default `http://blue-gate:8000`) |
 | Alerts, and the evidence events | `blue-console-api`: `/internal/v1/alerts`, `/internal/v1/events` | `BLUE_CONSOLE_URL` (default `http://blue-console-api:8092`) |
+| Triage brief of an alert (O-04) | `blue-console-api`: `/internal/v1/triage` | same |
 | Containment log | `blue-console-api`: `/internal/v1/containment` | same |
 
 - Both services get `BLUE_CONSOLE_KEY` in `X-TRIAD-Key`, plus `X-TRIAD-User` / `X-TRIAD-Role`.
@@ -99,6 +100,9 @@ run and unit numbers in the report: `python -m triad_common.llm_report --log <fi
 - Approved is not the same as blocked. The page is green only when the gate answers `contained`. `dry_run` is a warning;
   `denied`, `failed_containment` and an unknown result are errors with the gate's detail.
 - A proposal whose explanation does not meet the contract (for example only a model score) can be rejected, not approved.
+- The triage brief is advice. The table shows its verdict and who wrote it (`AI` or `rule text`); under a picked alert
+  each sentence names the events it cites, or says that it cites none. The AI reads log text, which an attacker can
+  write, so the page says it can be wrong. Without briefs the alerts are still shown.
 - Alerts need the table `blue.detections` (O-03), the queue needs the gate's API (O-05 part 2). Until then each tab says
   what it is waiting for.
 
