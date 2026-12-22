@@ -48,7 +48,7 @@ Same as 20 Dec (`docs/lab/LAB_LINK.md`). Wi-Fi and VPN off on both laptops.
 
 | # | What | Check |
 |---|---|---|
-| 2.1 | Remote logging: add the `kernel` application (ARP signal, LAB_TOPOLOGY §3 step 5, #163) | `arp_change` events appear after the ARP stage (step 6) |
+| 2.1 | Remote logging: tick **RFC5424** and add the `kernel` application (ARP signal, LAB_TOPOLOGY §3 step 5, #163) | new OPNsense lines are in `blue.events`, not in `blue.dead_letter`; `arp_change` events appear after the ARP stage (step 6) |
 | 2.2 | Import `opnsense-mgmt.crt` + `.key` (System → Trust → Certificates), choose it as the web GUI certificate (System → Settings → Administration) | the browser on the services host shows issuer "TRIAD lab CA" at `https://10.10.99.1` |
 | 2.3 | OPT3 rule: 10.10.99.2 → 10.10.20.10 UDP 123 (FortiGate NTP), if not there yet (LAB_LINK §3 step 5) | rule listed |
 

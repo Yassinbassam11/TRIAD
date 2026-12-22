@@ -22,7 +22,7 @@ script so nothing is typed live.
       Analyst role.
 - [ ] `lab/soar/secrets/` holds the SSH key, `known_hosts` and `lab-ca.pem`; for the recording only,
       `SOAR_ALLOW_EXECUTE=true` in `.env` (set it back to `false` afterwards).
-- [ ] The LLM is loaded (one test question): the first answer after a start took 111 s, later ones 5 to 12 s.
+- [ ] The LLM is loaded (one test question): the first answer after a start can take minutes, later ones 5 to 12 s.
 - [ ] Attack-runner 10.10.30.50 (Omar's laptop) running `ping 10.10.20.30`, visible in a small window.
 - [ ] `blue.soar_actions` empty for today (fresh run), so the table on screen shows only this run.
 

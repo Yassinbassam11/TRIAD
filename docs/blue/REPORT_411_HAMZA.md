@@ -120,7 +120,7 @@ Design rules we can defend:
 
 | Source | Parser | What is read | Status |
 |---|---|---|---|
-| OPNsense filterlog, Unbound DNS | `normalize/network.py` | RFC 5424 syslog: block/pass with addresses; DNS queries | ✅ |
+| OPNsense filterlog, Unbound DNS | `normalize/network.py` | RFC 5424 or BSD syslog: block/pass with addresses; DNS queries | ✅, 🟡 BSD ([evidence](../evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md)) |
 | Suricata (on OPNsense) | `network.py` | alert SID and signature as `rule_name` | ✅ |
 | FortiGate | `network.py` | key=value traffic, IPS and event logs | ✅ code, 🔬 real device (H-04) |
 | Cisco ASA / FTD | `normalize/cisco.py` | ACL deny/permit, built connections with direction, logins, threat detection | ✅ #102, **simulated**: no Cisco device |
@@ -284,4 +284,5 @@ nothing sent, and the four adapters produced their dry-run plans (DRY, not count
 Known limits:
 
 - Open connections are not killed after an OPNsense block yet; decided after the first lab test.
-- The ModSecurity line of a request for the shop's home page is not read by the parser yet (dead letter, found 22 Dec).
+- An OPNsense line in the old BSD format has no zone or fraction, so its time is only right to the second and only if
+  the firewall's clock is in UTC. The lab setting is RFC 5424.

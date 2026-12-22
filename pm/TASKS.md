@@ -1270,7 +1270,7 @@ Rules:
 | Depends on | [H-05](#h-05), [Y-02](#y-02) |
 | Requirements | 411-R1, 411-Q-A, 411-I1, M05-04, DEP-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #45 |
-| Completion evidence | Parser tests pass for every source (96 passed, 23 Dec: test_normalize_network_linux, _windows, _web, _cisco, _worker). asset_id and tier from GRC: docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt (357 of 359 events; the 2 without one had an address not in the example register). Web proxy: docs/evidence/blue/2026-12-14_h05-h06-web-proxy-logs_services-host.md. Before Completed: real lines of every lab device (acceptance step R1), and the ModSecurity line of the shop home page that goes to dead_letter (docs/evidence/blue/2026-12-22_web-run_services-host.md). |
+| Completion evidence | Parser tests pass for every source (96 passed, 23 Dec: test_normalize_network_linux, _windows, _web, _cisco, _worker). asset_id and tier from GRC: docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt (357 of 359 events; the 2 without one had an address not in the example register). Web proxy: docs/evidence/blue/2026-12-14_h05-h06-web-proxy-logs_services-host.md. Before Completed: real lines of every lab device (acceptance step R1). Real OPNsense lines of 20 Dec and the WAF line of the shop home page: docs/evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md. |
 
 **Objective.** Normalizer: one common schema + GRC asset enrichment
 

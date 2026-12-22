@@ -63,7 +63,9 @@ def load(record: dict) -> tuple[str, dict] | None:
     if not isinstance(line, str):
         return None
     try:
-        data = json.loads(line)
+        # strict=False: ModSecurity does not escape every control character, so one binary byte in a value would lose
+        # the whole line (a gzip response body did, 22 Dec).
+        data = json.loads(line, strict=False)
     except json.JSONDecodeError:
         return None
     return (line, data) if isinstance(data, dict) else None

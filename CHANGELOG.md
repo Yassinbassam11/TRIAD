@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — fix — Real OPNsense lines and WAF lines with binary bytes are read (H-06)
+
+- `normalize/network.py`: the BSD syslog format is read next to RFC 5424. On 20 Dec our OPNsense sent 314 lines in that format and none was normalized; all 314 are read now. Suricata's own notices are no longer dead letters.
+- `normalize/web.py`: a control character that ModSecurity leaves unescaped no longer loses the line; `docker-compose.yml`: the WAF log leaves out response bodies.
+- `docker-compose.gpu.yml`: the compiled GPU code is kept in the models volume, so a new `llm` container answers without compiling it again.
+- Lab docs: tick RFC5424 in OPNsense's remote logging. Evidence: `docs/evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md`.
+
 ### 2026-12-23 — docs — CNC 411 report, defense answers and task evidence brought up to date (H-10, DOC-05)
 
 - `docs/blue/REPORT_411_HAMZA.md`: approval screen and AI brief as built (O-08), new section on the virtual patch (O-07) and one web attack through the whole chain; lab results stay `TODO(result)`. `DEMO_411_HAMZA.md` follows.

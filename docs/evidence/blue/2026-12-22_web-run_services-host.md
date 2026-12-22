@@ -34,5 +34,6 @@ Both incidents: `2026-12-22_web-run-incidents_services-host.json`.
 ## Open problem found here
 
 The ModSecurity line of every request for the shop's home page went to `blue.dead_letter` ("format not recognised", 4 of
-4 requests, sent by the patch tool as its normal-use check). The attack lines were all read. The cause is not known yet;
-it matters, because an attack on such a page could be missed. To be fixed in H-06.
+4 requests, sent by the patch tool as its normal-use check). The attack lines were all read. It
+matters, because an attack on such a page could be missed. Cause and fix:
+`2026-12-23_h06-real-opnsense-waf-lines_services-host.md`.

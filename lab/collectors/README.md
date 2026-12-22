@@ -50,7 +50,8 @@ check (`PASS`/`FAIL`). The services host's `INGEST_TOKEN` is typed in by whoever
   (it then uses packages.fluentbit.io). Check again: `sudo bash install_fluent_bit.sh verify` (it also sends a
   `logger` marker for L5).
 - **OPNsense / FortiGate:** remote syslog to `10.10.99.10` port 5514 / 5515 (`docs/lab/LAB_TOPOLOGY.md` section 3).
-  On OPNsense tick **RFC5424** in the remote logging target: the normalizer reads only that format.
+  On OPNsense tick **RFC5424** in the remote logging target. Without it OPNsense sends the old BSD format, which is
+  read too, but has no year, zone or fraction of a second.
 
 - **Cisco ASA (only if an ASAv ever runs, D-008):** `logging host lab-mgmt 10.10.99.10 udp/5516`,
   `logging device-id hostname`, `logging timestamp`, `logging trap informational`. Until then the parser
