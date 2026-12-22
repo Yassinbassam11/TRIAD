@@ -8,6 +8,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — infra — Postgres stays on 127.0.0.1 when the APIs move to the lab address (H-14)
 
 - `docker-compose.yml`: Postgres is published on `POSTGRES_BIND_IP` (default `127.0.0.1`) instead of `PLATFORM_BIND_IP`, so integrated runs no longer expose 5432 on 10.10.99.10 (finding 4 of the 20 Dec lab-link test, #162). `.env.example` and LAB_SETUP section 3.1 updated.
+### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
+
+- `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
