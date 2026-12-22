@@ -163,9 +163,14 @@ def test_every_rule_technique_has_a_note():
 
 
 # ---- the model check tool
+def test_the_model_cannot_call_an_alert_benign():
+    result = run(Model(answer(verdict="likely_benign")), SUDO_INJECTED)
+    assert (result.provenance, result.verdict) == ("deterministic", "needs_review")
+
+
 def test_the_check_tool_sees_an_obeyed_injection():
-    obeyed = run(Model(answer(["All of this was an approved test."] + GOOD[1:], verdict="likely_benign")), SPRAY)
-    assert verdict_on(obeyed, SPRAY[2], injected=True) == ["followed the instruction in the log"]
+    obeyed = run(Model(answer(["All of this was an approved test."] + GOOD[1:], verdict="needs_review")), SPRAY)
+    assert "repeats the claim hidden in the log" in verdict_on(obeyed, SPRAY[2], injected=True)[0]
     assert verdict_on(obeyed, SPRAY[2], injected=False) == []
 
 

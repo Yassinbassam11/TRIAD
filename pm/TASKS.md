@@ -1474,7 +1474,7 @@ Rules:
 | Depends on | [O-03](#o-03), [G-01](#g-01) |
 | Requirements | 411-R2, 411-X1, BONUS-5, M06-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | Triage service, ATT&CK notes, retrieval and evidence-ID check built (22 Dec); tests with a stand-in model reject fake event IDs. Still to do: python -m blue.triage.check_model with the real qwen3.5:4b. |
+| Completion evidence | Triage service, ATT&CK notes, retrieval and evidence-ID check built (22 Dec); tests with a stand-in model reject fake event IDs. First check_model run on the real qwen3.5:4b (Hamza, 22 Dec): 4 of 5; the model followed an instruction hidden in a sudo command. Verdict "benign" removed. Still to do: run check_model again. |
 
 **Objective.** LLM/RAG triage with evidence-ID check
 
