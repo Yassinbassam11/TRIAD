@@ -26,6 +26,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — feature — Lab certificates so SOAR can check TLS on OPNsense and the FortiGate (H-07)
 
 - `scripts/lab/make_lab_certs.py`: a lab CA and one web certificate per device for the IP in `OPNSENSE_URL` / `FORTIGATE_URL` (lab-mgmt addresses only); the CA key is never written, so the CA signs nothing else. Before, `SOAR_CA_BUNDLE` was to hold the devices' own self-signed certificates, which do not name 10.10.99.1 / 10.10.99.2, so the TLS check would have failed. Tests make a real TLS handshake (right address passes, other address fails). `lab/soar/README.md` and the ACCEPTANCE_RUN set-up table updated.
+### 2026-12-21 — infra — One-command Fluent Bit agent install on DC01 and LNX-APP01 (H-05)
+
+- `lab/collectors/windows/install_fluent_bit.ps1` and `lab/collectors/linux/install_fluent_bit.sh`: unpack or install the agent offline, check the config with `--dry-run`, register the service (restart after a crash, not after `Stop-Service` for L9), ask for `INGEST_TOKEN` without showing it, and end with a PASS/FAIL check (service, token, inputs, TCP 8090 to the collector; P1 CPU/RAM on DC01; a `logger` marker for L5 on Linux). On DC01 the token is now set in the service's own environment instead of `setx /M`, which a service only sees after a reboot. DC01 agent writes its own log file. `tests/infra/test_collector_configs.py`: tags are schema sources, both agents send the heartbeat and keep retrying. Closes the "agents not installed" gap of the 20 Dec link test (L5, L7) once Omar runs them.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
