@@ -9,6 +9,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/blue/REPORT_411_HAMZA.md`: status markers checked on 21 Dec (#97, #98, #99, #102, #109, #110, #122, #123, #127 merged); the 20 Dec lab-link results (L1, L3 with P7 +0.935 s, L4, L6, L8; 6 of 6 run markers); no Kali, attack-runner on Omar's laptop (D-034); `blue-soar` service with its two locks and fail-closed GRC list; the gate's draft rules (#121); the ARP signal and run markers (#163); Postgres kept local (#164). Only lab numbers stay `TODO(result)`.
 - `docs/blue/DEMO_411_HAMZA.md`: pre-recording checklist (Wi-Fi off, clock sync, SOAR files, `SOAR_ALLOW_EXECUTE` only while recording) and fallbacks if the gate, the SOC page or the FortiGate are not ready.
+### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
+
+- `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
