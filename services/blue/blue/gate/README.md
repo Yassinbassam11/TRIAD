@@ -18,9 +18,47 @@ Owner: Omar. Requirements: SRS M06-03 (explanation), M07-02 (tiered autonomy), M
 - A `deny` cannot be approved by a human. Disabling one account on DC01 is not a deny (the guard allows it), it waits
   for approval.
 
-## Approval API for the console (O-08)
+## The service `blue-gate` (part 2)
 
-Part 2 adds these endpoints to the Blue gate service. Until then, build the console page against the examples below.
+`blue/gate/api.py`, compose service `blue-gate`, `http://blue-gate:8000`, no host port. Decisions are stored in
+`blue.decisions` (`store.py`); actions go to `blue-soar` (`soar_client.py`, [SOAR_API.md](../../../../docs/blue/SOAR_API.md)).
+
+| Endpoint | Caller | Key in `X-TRIAD-Key` |
+|---|---|---|
+| `POST /internal/v1/proposals` | Blue's own services (O-03, O-06) | `BLUE_API_KEY` |
+| `GET /api/v1/approvals?status=pending` | console (O-08) | `BLUE_CONSOLE_KEY` |
+| `POST /api/v1/approvals/{decision_id}` | console (O-08) | `BLUE_CONSOLE_KEY` |
+
+Two keys on purpose: the code that raises an alert can never approve its own action. The service does not start if the
+keys are equal.
+
+**Order for every action:** store the decision, write `common.audit_log` (`gate.auto`, `gate.approved`,
+`gate.rejected`), then call blue-soar. Without the audit entry nothing is sent. If the action was then not sent, a
+`gate.not_sent` entry follows.
+
+**When blue-soar fails:**
+
+| Case | What the gate does |
+|---|---|
+| Not reachable, or it refused the request (401, 422, 503) | No device was touched. The decision is pending (again), also if it was automatic; an analyst who clicked gets `503` |
+| Sent, but no usable answer | `containment_status: "unknown"`. Never sent again by itself: check `blue.soar_actions` |
+
+No fresh asset list from GRC means nothing is automatic. One action on one incident is one card in the queue.
+
+### `POST /internal/v1/proposals`
+
+```json
+{"kind": "block_ip", "target": "10.10.30.50", "asset_id": "AST-DC01", "asset_tier": 1, "stale_context": false,
+ "rule_confidence": 0.85, "ml_score": null, "incident_id": "INC-EXR-20261220-NET01-01",
+ "explanation": {"summary": "...", "evidence_event_ids": ["EVT-0001"], "rule_id": "WIN-SPRAY-001",
+                 "provenance": "deterministic"}}
+```
+
+The answer has `decision_id`, `decision` (`auto`, `approval`, `deny`), `reason`, `confidence`, the incident's `gate`
+and `approval` objects, and `action_id`, `containment_status`, `containment_detail`. If `stale_context` is left out it
+counts as true, so nothing is automatic.
+
+## Approval API for the console (O-08)
 
 ### `GET /api/v1/approvals?status=pending`
 
@@ -49,6 +87,9 @@ Blue internal (console -> Blue), not a cross-subsystem contract.
 ]
 ```
 
+Each item also has `decided_by`, `decided_at`, `action_id`, `containment_status` and `containment_detail`. `status` can
+be `pending`, `approved`, `rejected`, `auto` or `denied`. Oldest first.
+
 ### `POST /api/v1/approvals/{decision_id}` (CONTRACTS.md, API row "approvals")
 
 Request:
@@ -57,14 +98,17 @@ Request:
 {"approver": "soc.analyst1", "decision": "approved", "comment": "Attacker confirmed in the run log"}
 ```
 
+Headers besides the key: `X-TRIAD-Role: soc_analyst` and `X-TRIAD-User`, the same name as `approver`.
 `decision` is `approved` or `rejected`. Answers:
 
 - `200`: `{"decision_id": "...", "decision": "approved", "approved_by": "soc.analyst1",
-  "approved_at": "2026-12-20T10:05:40.000Z", "action_id": "ACT-..."}`. `action_id` is `null` when rejected.
-- `403`: the approver may not approve, or the decision is not pending (already answered, or it was a `deny`).
+  "approved_at": "2026-12-20T10:05:40.000Z", "action_id": "ACT-...", "containment_status": "contained",
+  "containment_detail": "..."}`. **`approved` does not mean blocked:** read `containment_status` (`contained`,
+  `dry_run`, `denied`, `failed_containment`, `unknown`; `null` when rejected).
+- `401`: wrong key. `403`: wrong role, another user's name, or the decision is not pending. `404`: unknown ID.
+- `503`: nothing was done and the decision is still pending.
 
-Open questions for part 2:
+## Open question
 
-1. A wrong `decision_id` gives `404`, which CONTRACTS.md does not list (only `200 · 403`). Keep `404` as plain HTTP
-   or add it with a `contract-change` PR?
-2. Which key the console sends (`X-TRIAD-Key`) and how the approver name reaches Blue (H-11 roles).
+CONTRACTS.md names the field `approver`, `contracts/openapi.json` names it `approved_by`. The gate accepts both. Fixing
+the difference needs a `contract-change` PR.
