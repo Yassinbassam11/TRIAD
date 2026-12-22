@@ -10,8 +10,13 @@ fills the `TODO(result)` items of `docs/blue/REPORT_411_HAMZA.md` (sections 2.2,
 1. Stack up: `docker compose --profile blue --profile grc up -d --build --wait` (this starts `blue-soar` too; the
    SOAR steps run the CLI inside it, because only blue-soar has the lab files at `/run/soar`).
 2. Rehearse: `python scripts/lab/acceptance.py --rehearse` must end with `0 FAIL`.
+   With `PLATFORM_BIND_IP=10.10.99.10` in `.env`, Docker cannot start the stack while the cable is out ("The requested
+   address is not valid in its context"). At home, run `$env:PLATFORM_BIND_IP = '127.0.0.1'` in the same terminal
+   before steps 1 and 2. At the meeting, plug the cable in first, then start the stack from a new terminal.
+   With `PREFLIGHT_NTP_SERVER=10.10.20.10` in `.env`, L3 fails at home on the clock check (P7) only: DC01 is the time
+   server. Every other step must pass.
 3. SOAR files in `lab/soar/secrets/` (git ignores it; `lab/soar/README.md`): the `triad-soar` SSH key pair (give
-   Omar only the **public** key), `known_hosts` for LNX-APP01 (`ssh-keyscan`, at the meeting), and `lab-ca.pem`. In
+   Omar only the **public** key), `known_hosts` for LNX-APP01 (an empty file until the meeting, then `ssh-keyscan`, runbook step 5), and `lab-ca.pem`. In
    `.env`: `LINUX_SSH_KEY_PATH=/run/soar/triad-soar_ed25519`, `LINUX_SSH_KNOWN_HOSTS=/run/soar/known_hosts`,
    `SOAR_CA_BUNDLE=/run/soar/lab-ca.pem`. A step whose adapter is missing in `.env` is reported as SKIP, not FAIL.
 4. Cable and addresses as in `docs/lab/LAB_LINK.md` sections 3 and 4.
@@ -53,9 +58,9 @@ Automatic steps measure by themselves. For the others, Omar does what the prompt
 | L4, L5 | L4: `ping -c1 10.10.99.10` from LNX-APP01 hits the logged LAN -> lab-mgmt block rule (#96), so OPNsense writes a filterlog line (a ping from OPNsense itself is not logged). L5: a `logger` marker from LNX-APP01 must land in `blue.raw_events` and `blue.events`; times measured | Omar makes the line, script waits |
 | L7 | cable out **4 minutes**, Omar sends a marker line, cable back: the line must arrive (H-08), and the silence monitor must write **one** `pipeline_silent`, then `pipeline_resumed`, with no per-host event (#110) | both |
 | L9 | `Stop-Service fluent-bit` on DC01 for 4 minutes: `source_silent` DC01 with T1562.006, then `source_resumed`, no pipeline event (#110) | Omar on DC01 |
-| S1, S2 | OPNsense, then FortiGate, block Kali (10.10.30.50) while Kali pings DC01; rollback | script runs SOAR, Omar watches the ping |
+| S1, S2 | OPNsense, then FortiGate, block the attack-runner (10.10.30.50) while it pings DC01; rollback | script runs SOAR, Omar watches the ping |
 | S3 | AD disables `helpdesk01`; on DC01 a network logon `net use \\DC01\IPC$ /user:HORUSMART\helpdesk01 *` fails (Kerberos failure 4768 or 4771 on DC01); rollback, it works again. There is no WS01, and a normal user cannot log on to a DC interactively | script, Omar runs `net use` |
-| S4 | Linux isolates LNX-APP01; Kali cannot reach it. Lab-mgmt stays open (the adapter keeps `10.10.99.0/24` in both directions, `hosts.py`), so SSH from the services host and the rollback still work; rollback | script, Omar tests from Kali |
+| S4 | Linux isolates LNX-APP01; the attack-runner cannot reach it. Lab-mgmt stays open (the adapter keeps `10.10.99.0/24` in both directions, `hosts.py`), so SSH from the services host and the rollback still work; rollback | script, Omar tests from the attack-runner |
 | S5 | `block_ip` DC01 with `--execute` must be denied by the guard | script |
 | P1 | Fluent Bit CPU and RAM on DC01 during an attack run (the script prints the PowerShell line) | Omar runs it, Hamza types the result |
 | R1 | every source seen in this run: raw, normalized, dead letters (must be 0); 2 sample raw lines per source saved | script |
