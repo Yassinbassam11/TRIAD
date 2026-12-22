@@ -47,4 +47,19 @@ the real `blue.soar` API and runner had a pretend device. GRC was not running. N
 Before this run the page showed every approval in green, also a dry run or a refused block. Fixed, and covered by
 `test_approved_is_green_only_when_the_device_confirmed_it`. The `unknown` result was only tested in code, not live.
 
-Still open for acceptance: real alerts from O-03 and a real device in the lab.
+## Third run, with real alerts from the detection rules (22 Dec, evening)
+
+This branch merged with #179 and #180 at `700ba12` (O-03, O-04), separate Compose project, empty database.
+
+**Real:** `blue-api` (`/ingest/raw`), the normalizer, `blue-detector` with its 10 rules, `blue-console-api`, the console in
+the browser, Postgres. **Not real:** 52 raw log lines written by a script for the three attack scenarios, with a run marker
+`EXR-20261222-O08R`. No lab run. GRC was not running, so the alerts have no asset or tier and severity is not weighted.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Alerts raised | 7: spraying, Kerberoasting, their chain, sudo root shell, ARP spoofing, DNS tunnelling, their chain |
+| 2 | Alerts tab | all 7 with severity, ATT&CK technique and run ID; no change to the page was needed |
+| 3 | Explain the spraying and Kerberoasting chain | summary, rule, both steps, and its 6 log events in the browser |
+| 4 | Evidence of all 7 alerts through the API | every cited event found (46 of 46) |
+
+Still open for acceptance: a real device and real attack logs in the lab.
