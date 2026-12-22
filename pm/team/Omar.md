@@ -299,7 +299,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Depends on | [H-06](../TASKS.md#h-06) |
 | Requirements | 411-R2, 411-I1, 411-Q-B, M06-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | Rules, matcher, blue-detector service and replay check built (22 Dec), tested on synthetic logs that follow the O-02 runner and on the real benign DC01 export (0 alerts). Still to do: the check on real O-02 runs. |
+| Completion evidence | Rules, matcher, blue-detector service and replay check built (22 Dec), tested on synthetic logs that follow the O-02 runner and on the real benign DC01 export (0 alerts). Windows rules checked on real O-02 runs (22 Dec, docs/evidence/blue/2026-12-22_o03-rules-on-dc01-logs_omar-laptop.md): spraying 3 of 3, Kerberoasting in the one run with an RC4 ticket, 0 alerts in 3 benign AD runs. Still to do: the Linux and network rules on real runs. |
 
 **Objective.** Detection rules mapped to ATT&CK, severity weighted by GRC criticality
 
