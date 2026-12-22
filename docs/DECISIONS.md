@@ -39,6 +39,7 @@
 | D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
 | D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Merged by team lead; Blue confirmed all 4 points 2026-12-18 | Yassin | INTEGRATION, GRC, BLUE |
 | D-033 | Dynamic programming instead of OR-Tools for the budget optimizer (G-07) | Proposed | Ganna | GRC |
+| D-034 | Attack scripts (O-02) run as Python on Omar's laptop, not from a Kali VM in EVE-NG | Accepted by Omar (Blue) with 2 conditions 2026-12-18; Hamza (H-04) pending | Yassin | BLUE, INFRA |
 
 ---
 
@@ -357,6 +358,31 @@ so the decision log is complete; the wording is copied from the plan and nothing
     - Not suited to many safeguards, dependencies between them or several budgets.
 - **Choice:** B. Costs are whole EGP, divided by their greatest common divisor; reductions are points x 100, so all sums are exact. Tie-break: most total reduction, then lower total cost, then the sorted safeguard ids that come first. No LLM chooses anything.
 - **Consequences:** `grc/optimizer/solver.py` and its brute-force tests (G-07). SRS M11-02 notes the difference. If the team later needs dependencies or several budgets, a new decision can bring in OR-Tools; the brute-force tests still check any solver.
+- **Status:** Proposed
+
+## D-034 — Attack scripts run on Omar's laptop, no Kali VM in EVE-NG (O-02)
+
+- **Date / author:** 2026-12-18, Yassin (with AI assistance)
+- **Context:** Dr. Hataba said no Kali in EVE-NG. D-031 had already made Kali optional and put the O-02 scripts in an `attack-runner` container on the services host. But a container on the services host has source 10.10.99.10, which is on the never-block list and does not pass the FortiGate, so the O-05 rules, the labels and the FortiGate placement (H-04) would not see a real attack.
+- **Options considered:**
+  - **A) `attack-runner` only on the services host.**
+    - Meets the "single command" rule.
+    - Source is 10.10.99.10: never-block, and it misses the FortiGate. Not usable for the acceptance run.
+  - **B) Python on Omar's laptop through a VMware host-only adapter, plus the same code as a compose service.**
+    - The runner keeps the source 10.10.30.50, so the path is the same as before: host-only adapter, EVE Cloud, FortiGate port2, lab-attack. O-05 rules, labels and FortiGate placement do not change.
+    - A second leg, 10.10.20.50 on lab-internal, is used only for the ARP stage (same layer-2 segment is needed). It is **disabled by default** and enabled only during the ARP stage: while it is up the laptop sits directly on 10.10.20.x and traffic bypasses both firewalls, so no other stage and no connectivity test (such as `ping 10.10.20.30`) may run with it up.
+    - The compose service still gives the "single command" start. It is for development and convenience only and is **not valid for graded acceptance**: it runs from 10.10.99.10 (never-block) and skips the FortiGate.
+    - Needs a host-only adapter and an EVE Cloud on Omar's laptop; not tested yet.
+- **Choice:** B.
+- **Consequences:** O-02 step text, `docs/lab/LAB_TOPOLOGY.md` (Kali node, `kali-edge`, section 5), `docs/lab/ACCEPTANCE_RUN.md` and `docs/lab/LAB_SETUP.md` say "attack-runner" where they said Kali. Acceptance runs (S1, S2, S4) use the laptop runner only. D-031 point 4 is narrowed by this decision. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` are renamed to attack-runner / `ATTACKER_SRC` (same value). Omar (O-02 owner) and Hamza (H-04) must confirm the cabling. No contract change.
+- **Status:** Accepted by Omar (Blue, O-02 owner) on 2026-12-18 with the two conditions above (compose attack-runner is dev only; the ARP leg is off by default). Hamza (H-04) has not confirmed yet. Windows needs Npcap for the ARP stage (Scapy cannot send raw ARP without it): see `docs/lab/LAB_SETUP.md`.
+
+## D-035 — CI unavailable (Actions budget $0): owner merges after local checks, with a branch-protection bypass
+
+- **Date / author:** 2026-12-18, Yassin (team lead, with AI assistance)
+- **Context:** GitHub Actions has been blocked on the account since 2026-12-18 (Actions budget $0), so `.github/workflows/ci.yml` cannot run on any PR. Required-check branch protection on `main` would then block every PR forever, including ones with no real problem.
+- **Choice:** Yassin, repo owner and team lead, turned off "Do not allow bypassing the above settings" on `main` for the duration of the outage, and merges PRs himself with `gh pr merge --merge --admin`, but only after running ci.yml's own checks locally for that PR: `ruff check .`, `python scripts/validate_contracts.py`, `python scripts/pm/generate.py --check`, `pytest -m "unit or contract"`, and a secrets scan. Merge commits only (no squash, no rebase-merge, no force push). A PR with a real local failure, an unresolved must-fix review, or a security finding is not merged; it is skipped and reported.
+- **Consequences:** No PR gets a GitHub-run CI check while the outage lasts. The merge comment on every PR merged this way says plainly that GitHub Actions did not run and names who, if anyone, reviewed it. Branch protection's bypass setting must be turned back on once the backlog is processed or the Actions budget is restored, whichever is first.
 - **Status:** Proposed
 
 ## Template for new decisions

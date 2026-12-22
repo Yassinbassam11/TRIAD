@@ -10,6 +10,34 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `runs.jsonl` lines now load in `services/ml/ml/runs.py` (Hamza's review of #161): `variant` is true/false, benign runs have no attacker or target, no `note`, and a failed run is `aborted`.
 - The runner waits 65 s between two attack stages, so each stage gets its own 60 s label window. An attack run is about one minute longer.
 
+### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
+
+- `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
+
+### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
+
+- `services/red/scripts/repeat_attacks.py` and 5 unit tests: runs 16 live cases (12 positives, 4 negative controls: Juice Shop CORS, clickjacking, session fixation and crAPI's token-in-URL) N times each and prints a table of verified, not verified, errors and false positives or negatives. It counts only what it sees. Not run yet: it needs the lab (and the chatbot with Ollama for the LLM case), so no numbers exist; the report keeps its `TODO(result)` until it is run. Hand-written numbers are not allowed.
+### 2026-12-18 — docs — CNC 418 video shot list (Y-13 prep)
+
+- `docs/red/VIDEO_418.md`: 3 to 5 minute plan for 418-V1 to V4, using only commands that exist on `main`, with a "do not claim" list (no real-Blue export, no WAF or modified-target live run, planner not wired to all engines, Red image not built, no QA-06 tables). Y-13 stays Not Started: nothing has been recorded.
+### 2026-12-18 — decision — D-034 accepted by Omar with two conditions
+
+- `docs/DECISIONS.md` D-034: Omar (Blue, O-02 owner) accepted it with two conditions, now written in it: the compose attack-runner is dev/convenience only and not valid for graded acceptance (source 10.10.99.10, skips FortiGate); the 10.10.20.50 ARP leg is disabled by default and up only during the ARP stage (traffic then bypasses both firewalls, so connectivity tests such as `ping 10.10.20.30` run with it off). Hamza (H-04) has not confirmed.
+- `services/blue/blue/attack/guard.py`: `arp_leg_enabled` (default off). The ARP source is refused unless it is on, and while it is on no other stage runs. 2 new tests.
+- `docs/lab/LAB_TOPOLOGY.md`, `docs/lab/ACCEPTANCE_RUN.md`: same rules. `docs/lab/LAB_SETUP.md`: Npcap is needed for the ARP stage on Windows.
+### 2026-12-18 — infra — Red Dockerfile; red-api is a one-shot job (Y-13, D-031)
+
+- New `services/red/Dockerfile` (and `.dockerignore`); `docker-compose.yml`'s `red-api` now has the `libs` and `contracts` build contexts, `restart: "no"`, and no published port 8001 (nothing listens there: Red has no HTTP app). The container runs `scripts/export_chain_to_grc.py`. Not built or run inside Docker yet (no Docker daemon where this was written); the compose `config` check passes. A CI step `docker compose --profile red build red-api` is still to be added by someone who can edit workflows.
+### 2026-12-18 — docs — CNC 418 report draft (Y-13 prep)
+
+- `docs/red/REPORT_418.md`: report on the DELIVERABLES §1 skeleton, answering handout §4-A to §4-D and §3 with facts from the code and `docs/evidence/red/`. Open items are marked `TODO(...)`: team names and IDs, QA-06 result tables, screenshots, a run on a teammate-modified target, a live Blue export, and the missing Red Dockerfile (section 8). Y-13 itself stays Not Started: the report, video and README are not finished.
+### 2026-12-18 — feature — Attack-runner safety frame (O-02, D-034)
+
+- `services/blue/blue/attack/guard.py` and 8 unit tests: hard-coded target check (only 10.10.20.0/24), source check (acceptance runs only from 10.10.30.50, or 10.10.20.50 for the ARP stage; 10.10.99.10 always refused), and a JSON-lines run log with start/end times. It holds no attack code: the three scenarios of O-02 are still Omar's and O-02 stays Not Started. No compose service yet, no contract change. Not run against the lab.
+### 2026-12-18 — decision — Attack scripts run on Omar's laptop, no Kali in EVE-NG (D-034, O-02)
+
+- Dr. Hataba: no Kali in EVE-NG. New D-034 (Proposed): the O-02 attack-runner runs as Python on Omar's laptop through a VMware host-only adapter -> EVE Cloud -> FortiGate port2 -> lab-attack, keeping source 10.10.30.50; a second leg 10.10.20.50 is used only for the ARP stage. The same code is also the compose `attack-runner` service for the single-command rule, but from the services host the source is 10.10.99.10 (never-block, misses the FortiGate), so it is not used for acceptance runs.
+- Updated: `docs/DECISIONS.md`, `docs/PLAN.md` §10.7 point 4, `pm/tasks/20_omar_blue.yaml` (O-02), `docs/lab/LAB_TOPOLOGY.md`, `docs/lab/ACCEPTANCE_RUN.md`, `docs/lab/LAB_SETUP.md`, `docs/ARCHITECTURE.md`. No contract or behaviour change. (Corrected on 2026-12-18 after Omar's review: this entry first said "no code change", but `scripts/lab/acceptance.py` was edited: prompts and the constant name only.) Not tested: the host-only adapter and EVE Cloud cabling is not built yet. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` renamed to attack-runner / `ATTACKER_SRC` (same value 10.10.30.50, no behaviour change), plus wording in Hamza's demo/report docs, soar README and LAB_LINK §6. Omar (O-02) and Hamza (H-04) still need to confirm.
 ### 2026-12-18 — contract — CONTRACTS.md's approvals row matches its existing 404 (Ahmed's open question on #121)
 
 - `docs/integration/CONTRACTS.md`: `POST /api/v1/approvals/{decision_id}`'s summary row now lists `404` beside `200 · 403`, with a one-line note. `contracts/openapi.json` already had this 404 ("Unknown decision_id") since 2026-12-06 — this is a doc-only sync fix, no schema, code or behaviour change. Needs contract-change sign-off (D-025: CONTRACTS.md is frozen at 1.0.0) even though nothing changes in practice.

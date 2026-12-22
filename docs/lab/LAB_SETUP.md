@@ -29,7 +29,7 @@ Rule: nobody adds or buys hardware. Docker Desktop must not run on the EVE host 
 
 | Host | Components |
 |---|---|
-| Omar's laptop | EVE-NG: OPNsense + Suricata, FortiGate-VM, Windows Server DC, Ubuntu, Kali. Windows client only if 30+ GB free. Ollama (Blue triage) |
+| Omar's laptop | EVE-NG: OPNsense + Suricata, FortiGate-VM, Windows Server DC, Ubuntu. The attack-runner (Python) runs on this laptop outside EVE-NG (D-034). Windows client only if 30+ GB free. Ollama (Blue triage) |
 | Yassin's laptop | Docker Desktop: Red agent, Juice Shop, crAPI, chatbot target, proxy. Ollama (Red planner) |
 | Hamza's laptop | Compose: Postgres + pgvector, GRC and Blue services, Fluent Bit, Streamlit |
 | Ganna's laptop | Ollama for GRC and ML work |
@@ -60,7 +60,7 @@ the laptop is on, and preflight fails.
 |---|---|---|---|
 | lab-dmz | 10.10.10.0/24 | 10.10.10.1 (OPNsense) | 10.10.10.20 proxy (nginx+ModSecurity) → targets |
 | lab-internal | 10.10.20.0/24 | 10.10.20.1 | 10.10.20.10 DC01 (horusmart.lab), 10.10.20.21 WS01, 10.10.20.30 LNX-APP01 |
-| lab-attack | 10.10.30.0/24 | 10.10.30.1 | 10.10.30.50 Kali |
+| lab-attack | 10.10.30.0/24 | 10.10.30.1 | 10.10.30.50 attack-runner (Omar's laptop, D-034) |
 | lab-mgmt | 10.10.99.0/24 | 10.10.99.1 | 10.10.99.10 collector/platform, 10.10.99.2 FortiGate mgmt, 10.10.99.3 optional Cisco ASA (H-04) |
 | docker lab_targets | 172.30.0.0/24 (internal) | 172.30.0.1 | Red targets, fixed IPs below |
 | docker platform | 172.31.0.0/24 | — | postgres, apis |
@@ -178,7 +178,7 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 ## 9. What runs where (D-031)
 
 **In EVE-NG, and nothing else:** OPNsense + Suricata, FortiGate-VM, Windows AD DC (DC01, with Sysmon), Ubuntu
-(LNX-APP01, with auditd), and Kali (optional, manual use only).
+(LNX-APP01, with auditd). No Kali (D-034); the attack-runner runs on Omar's laptop outside EVE-NG.
 
 **In docker-compose, everything else.** A clean clone starts all of it with `docker compose --profile all up`
 (README, "Run the whole platform"). CI checks `docker compose --profile all config` on every PR.
@@ -210,6 +210,8 @@ A placeholder means the code is not on `main` yet; the owner adds the compose se
 The `llm` row above is a service on `main`, but H-14 itself is still 🟦 In Progress (`pm/TASKS.md`): the one acceptance
 item left is a clean clone of the repo starting the whole stack (`docker compose --profile all up`) on another
 member's laptop, which has not been done yet.
+
+**Windows attack-runner (Omar's laptop, D-034):** the ARP stage needs Npcap (https://npcap.com, install with "WinPcap API-compatible mode") because Scapy cannot send raw ARP on Windows without it. Keep the 10.10.20.50 leg disabled except during the ARP stage.
 
 ## 10. Step-by-step rebuild (H-09)
 

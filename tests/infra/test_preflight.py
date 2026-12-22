@@ -126,7 +126,7 @@ def test_real_red_scope_file_passes():
 
 
 @pytest.mark.parametrize("change, problem", [
-    ('ip_network("10.10.20.0/24"),', 'ip_network("10.10.20.0/24"), ip_network("10.10.30.0/24"),'),  # Kali segment
+    ('ip_network("10.10.20.0/24"),', 'ip_network("10.10.20.0/24"), ip_network("10.10.30.0/24"),'),  # lab-attack
     ('ip_network("172.30.0.0/24"),', 'ip_network("0.0.0.0/0"),'),
     ('ip_network("127.0.0.1/32"),', 'ip_network("127.0.0.0/8"),'),   # the wider form needs a decision first
 ])
