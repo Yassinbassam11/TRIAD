@@ -12,6 +12,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — infra — LLM usage log gets a writable volume, one file per service (H-14)
 
 - The G-14 usage log (`triad_common.llm_usage`) had no writable place in the containers, so every line fell back to stderr. Each image now has `/var/log/triad` (writable by its service user), and `docker-compose.yml` mounts the shared `llm-usage` volume there for grc-api, red-api and console, each with its own `LLM_USAGE_LOG` file (`grc-api.jsonl`, `red-api.jsonl`, `console.jsonl`), which `llm_report --log` reads together. `.env.example` comment updated.
+### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
+
+- `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
