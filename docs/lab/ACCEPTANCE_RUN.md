@@ -10,6 +10,9 @@ fills the `TODO(result)` items of `docs/blue/REPORT_411_HAMZA.md` (sections 2.2,
 1. Stack up: `docker compose --profile blue --profile grc up -d --build --wait` (this starts `blue-soar` too; the
    SOAR steps run the CLI inside it, because only blue-soar has the lab files at `/run/soar`).
 2. Rehearse: `python scripts/lab/acceptance.py --rehearse` must end with `0 FAIL`.
+   With `PLATFORM_BIND_IP=10.10.99.10` in `.env`, Docker cannot start the stack while the cable is out ("The requested
+   address is not valid in its context"). At home, run `$env:PLATFORM_BIND_IP = '127.0.0.1'` in the same terminal
+   before steps 1 and 2. At the meeting, plug the cable in first, then start the stack from a new terminal.
 3. SOAR files in `lab/soar/secrets/` (git ignores it; `lab/soar/README.md`): the `triad-soar` SSH key pair (give
    Omar only the **public** key), `known_hosts` for LNX-APP01 (`ssh-keyscan`, at the meeting), and `lab-ca.pem`. In
    `.env`: `LINUX_SSH_KEY_PATH=/run/soar/triad-soar_ed25519`, `LINUX_SSH_KNOWN_HOSTS=/run/soar/known_hosts`,
