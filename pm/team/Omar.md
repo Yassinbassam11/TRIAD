@@ -55,7 +55,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | ⬜ Not Started | W3 | 8 h | O-03, G-01 | — |
 | [O-05](#o-05) | Explanation object + human approval gate | P0 | ⬜ Not Started | W3 | 6 h | O-04 | — |
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | P0 | ⬜ Not Started | W3-W4 | 6 h | O-05, A-02 | — |
-| [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | P1 | ⬜ Not Started | W4 | 4 h | Y-06, H-07 | — |
+| [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | P1 | 🟨 In Review | W4 | 4 h | Y-06, H-07 | — |
 | [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | ⬜ Not Started | W4 | 5 h | O-05 | — |
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | P1 | ⬜ Not Started | W4 | 3 h | O-04 | — |
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | P0 | ⬜ Not Started | W4-W5 | 10 h | O-06 | — |
@@ -451,16 +451,16 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Field | Value |
 |---|---|
 | Owner | **Omar** |
-| Support | — |
+| Support | Hamza |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [Y-06](../TASKS.md#y-06), [H-07](../TASKS.md#h-07) |
 | Requirements | 411-I2, M07-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/blue/2026-12-22_o07-virtual-patch_services-host.md |
 
 **Objective.** Virtual patch tested by replaying Red's PoC
 

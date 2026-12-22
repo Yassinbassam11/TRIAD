@@ -14,6 +14,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `--rehearse` sends its test lines to the address in `PLATFORM_BIND_IP`, not always to 127.0.0.1.
 - `docs/lab/ACCEPTANCE_RUN.md`: how to rehearse without the cable; attack-runner instead of Kali (D-034).
 - Lab runbook, found by rehearsing on the real services host: ports that Windows reserves after a restart, an empty `known_hosts` before the session (without it `blue-soar` does not start), and `ssh-keyscan` output written as ASCII instead of PowerShell's UTF-16.
+### 2026-12-22 — feature — Virtual patch from a Red finding, proven by replaying its PoC (O-07)
+
+- `services/blue/blue/soar/virtual_patch.py` and `scripts/lab/virtual_patch.py`: a verified SQL injection finding becomes one ModSecurity rule for exactly that method, path and field. The tool replays Red's PoC before and after, checks normal use and four variants of the attack, proves from the WAF log that this rule blocked it, and removes the patch if any check fails. Output includes the contract object `virtual_patch_validation`.
+- The lab proxy loads `lab/proxy/virtual-patches/*.conf`; the engine stays in DetectionOnly for all other traffic.
+- Red's blind SQL injection finding now carries the exact request bodies (`verified_poc.requests[].json`), because Blue could not replay the free-text note. No schema change.
 
 ### 2026-12-22 — feature — Admin page shows LLM token use and budgets per service (H-11, G-14)
 
