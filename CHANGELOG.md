@@ -8,6 +8,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — fix — Red image builds again: libatomic1 for Playwright (Y-13)
 
 - `services/red/Dockerfile`: `playwright install --with-deps chromium` stopped with `libatomic.so.1: cannot open shared object file` (exit 127), because Playwright 1.65.3's bundled node needs `libatomic1` and `python:3.12-slim` does not have it. The image now installs it first. Found while testing H-14 (#172).
+### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
+
+- `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
