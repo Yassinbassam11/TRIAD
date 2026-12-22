@@ -1406,8 +1406,9 @@ Rules:
 - [ ] Network: ARP spoofing (T1557.002) + DNS tunneling (T1071.004).
 - [ ] Windows/AD: password spraying (T1110.003) -> Kerberoasting (T1558.003).
 - [ ] Linux: cron/sudo privilege escalation (T1053 / T1548).
-- [ ] Each script runs from Kali, only inside the lab, and logs start/end times.
-- [ ] Package the attack scripts as an attack-runner container (compose profile lab) on the services host. It reaches the lab through the host-only network. The Kali VM stays optional (D-031).
+- [ ] Each script runs from the attack-runner, only inside the lab, and logs start/end times.
+- [ ] Acceptance runs: the attack-runner runs as Python on Omar's laptop through a VMware host-only adapter -> EVE Cloud -> FortiGate port2 -> lab-attack, with source 10.10.30.50. A second leg, 10.10.20.50 on lab-internal, is used only for the ARP stage (D-034). No Kali VM in EVE-NG.
+- [ ] Package the same code as an attack-runner container (compose profile lab) for the single-command rule (D-031). From the services host the source is 10.10.99.10 (never-block, misses the FortiGate), so it is not used for acceptance.
 
 **Tools and knowledge.** —
 
