@@ -9,30 +9,84 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
 
+### 2026-12-22 — feature — Admin page shows LLM token use and budgets per service (H-11, G-14)
+
+- The "Token budgets and usage" part of the Admin page was a placeholder waiting for G-14. It now reads every service's usage file from the `llm-usage` volume (#172) with `triad_common.llm_report`'s own loaders: one row per service and role (calls, errors, prompt/output tokens, p50/p95 latency, budget stops, estimated equivalent API cost), and per role the budget per run and the largest run. Labels outside the ID pattern are shown as `?`, so no free text from a log reaches the page. 5 new tests (`services/console/tests/test_admin_usage.py`), including the page itself.
+
+### 2026-12-21 — feature — Run markers and the ARP spoofing signal from the lab (H-06)
+
+- `normalize/network.py`: `triad_run start|end EXR-... <time>` from program `triad-runner` on port 5514 is stored as source `other`, action `run_marker`, event_code `run_start` / `run_end`, timed by the runner's own clock, with `labels.exercise_run_id`. Until now these lines were stored as OPNsense events (Omar's finding 1 in the 20 Dec lab-link test, #162). Other runner text stays unrecognised. The OPNsense kernel warning `arp: <ip> moved from <mac> to <mac>` becomes action `arp_change`, event_code `arp_moved`, `mitre_hint` T1557.002 (the ARP spoofing signal Omar asked for in the attack-runner README); LAB_TOPOLOGY adds `kernel` to OPNsense's remote logging.
+
+### 2026-12-21 — infra — Postgres stays on 127.0.0.1 when the APIs move to the lab address (H-14)
+
+- `docker-compose.yml`: Postgres is published on `POSTGRES_BIND_IP` (default `127.0.0.1`) instead of `PLATFORM_BIND_IP`, so integrated runs no longer expose 5432 on 10.10.99.10 (finding 4 of the 20 Dec lab-link test, #162). `.env.example` and LAB_SETUP section 3.1 updated.
+
+### 2026-12-21 — docs — FortiGate cabling that matches the EVE Cloud1 network; Hamza confirms D-034 (H-04)
+
+- `docs/lab/LAB_TOPOLOGY.md` section 5: on Omar's laptop `lab-attack` is itself the Cloud1 network (runner leg 1 and OPNsense OPT1 on one segment). With the FortiGate, the Cloud1 network becomes `runner-edge` (port2) and a new bridge `lab-attack` holds port3 and OPNsense vtnet2, re-linked in a fixed order with a `brctl` check; otherwise the virtual wire is shorted. Leftover "Kali" wording in section 5 and the H-03 checks replaced by the attack-runner.
+- `docs/DECISIONS.md`: D-034 accepted by Hamza (H-04) with that cabling condition.
+- `lab/fortigate/`: the FortiGate settings as three CLI files to paste (base and syslog 5515, virtual wire with two logged accept-all policies, SOAR API user with trusted host 10.10.99.10 only) and a README with the reason and the check for each block. LAB_TOPOLOGY §5 steps 2-5 now point to them. The API profile group and the trial limits are marked as not checked on the device yet.
+
+### 2026-12-21 — docs — H-10 report and video script brought up to date
+
+- `docs/blue/REPORT_411_HAMZA.md`: status markers checked on 21 Dec (#97, #98, #99, #102, #109, #110, #122, #123, #127 merged); the 20 Dec lab-link results (L1, L3 with P7 +0.935 s, L4, L6, L8; 6 of 6 run markers); no Kali, attack-runner on Omar's laptop (D-034); `blue-soar` service with its two locks and fail-closed GRC list; the gate's draft rules (#121); the ARP signal and run markers (#163); Postgres kept local (#164). Only lab numbers stay `TODO(result)`.
+- `docs/blue/DEMO_411_HAMZA.md`: pre-recording checklist (Wi-Fi off, clock sync, SOAR files, `SOAR_ALLOW_EXECUTE` only while recording) and fallbacks if the gate, the SOC page or the FortiGate are not ready.
+
+### 2026-12-21 — docs — Rebuild guide covers the llm service and blue-soar (H-09)
+
+- `docs/lab/LAB_SETUP.md` section 10: disk for the models, ports 5516 and 11435, `SOAR_API_KEY` from `make_env.py`, `blue-soar` in the expected services, a step for the `llm` service and its models (`llm_models.py`, GPU and native options), and the SOAR files with `SOAR_ALLOW_EXECUTE=false` by default.
+
+### 2026-12-21 — feature — Lab certificates so SOAR can check TLS on OPNsense and the FortiGate (H-07)
+
+- `scripts/lab/make_lab_certs.py`: a lab CA and one web certificate per device for the IP in `OPNSENSE_URL` / `FORTIGATE_URL` (lab-mgmt addresses only); the CA key is never written, so the CA signs nothing else. Before, `SOAR_CA_BUNDLE` was to hold the devices' own self-signed certificates, which do not name 10.10.99.1 / 10.10.99.2, so the TLS check would have failed. Tests make a real TLS handshake (right address passes, other address fails). `lab/soar/README.md` and the ACCEPTANCE_RUN set-up table updated.
+
+### 2026-12-21 — infra — One-command Fluent Bit agent install on DC01 and LNX-APP01 (H-05)
+
+- `lab/collectors/windows/install_fluent_bit.ps1` and `lab/collectors/linux/install_fluent_bit.sh`: unpack or install the agent offline, check the config with `--dry-run`, register the service (restart after a crash, not after `Stop-Service` for L9), ask for `INGEST_TOKEN` without showing it, and end with a PASS/FAIL check (service, token, inputs, TCP 8090 to the collector; P1 CPU/RAM on DC01; a `logger` marker for L5 on Linux). On DC01 the token is now set in the service's own environment instead of `setx /M`, which a service only sees after a reboot. DC01 agent writes its own log file. `tests/infra/test_collector_configs.py`: tags are schema sources, both agents send the heartbeat and keep retrying. Closes the "agents not installed" gap of the 20 Dec link test (L5, L7) once Omar runs them.
+
+### 2026-12-21 — docs — Runbook for the next lab session (H-03, H-04, H-05, H-07, H-10)
+
+- `docs/lab/LAB_SESSION_RUNBOOK.md`: everything still open in the lab after the 20 Dec link test, in order, with who acts and the check for each step: preparation each alone (downloads, lab certificates, DC01 check after the hard stop, SOAR accounts), link up, OPNsense changes, Fluent Bit agents (L5), FortiGate (#165), the acceptance run, attack runs with markers, the video's lab parts, and closing (SOAR execute off, test rule removed, keys deleted, clean baseline). About 3.5 h, with the order of importance if time runs short.
+
+### 2026-12-21 — infra — LLM usage log gets a writable volume, one file per service (H-14)
+
+- The G-14 usage log (`triad_common.llm_usage`) had no writable place in the containers, so every line fell back to stderr. Each image now has `/var/log/triad` (writable by its service user), and `docker-compose.yml` mounts the shared `llm-usage` volume there for grc-api, red-api and console, each with its own `LLM_USAGE_LOG` file (`grc-api.jsonl`, `red-api.jsonl`, `console.jsonl`), which `llm_report --log` reads together. `.env.example` comment updated.
+
+### 2026-12-21 — fix — Red image builds again: libatomic1 for Playwright (Y-13)
+
+- `services/red/Dockerfile`: `playwright install --with-deps chromium` stopped with `libatomic.so.1: cannot open shared object file` (exit 127), because Playwright 1.65.3's bundled node needs `libatomic1` and `python:3.12-slim` does not have it. The image now installs it first. Found while testing H-14 (#172).
+
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
 - `services/red/scripts/repeat_attacks.py` and 5 unit tests: runs 16 live cases (12 positives, 4 negative controls: Juice Shop CORS, clickjacking, session fixation and crAPI's token-in-URL) N times each and prints a table of verified, not verified, errors and false positives or negatives. It counts only what it sees. Not run yet: it needs the lab (and the chatbot with Ollama for the LLM case), so no numbers exist; the report keeps its `TODO(result)` until it is run. Hand-written numbers are not allowed.
+
 ### 2026-12-18 — docs — CNC 418 video shot list (Y-13 prep)
 
 - `docs/red/VIDEO_418.md`: 3 to 5 minute plan for 418-V1 to V4, using only commands that exist on `main`, with a "do not claim" list (no real-Blue export, no WAF or modified-target live run, planner not wired to all engines, Red image not built, no QA-06 tables). Y-13 stays Not Started: nothing has been recorded.
+
 ### 2026-12-18 — decision — D-034 accepted by Omar with two conditions
 
 - `docs/DECISIONS.md` D-034: Omar (Blue, O-02 owner) accepted it with two conditions, now written in it: the compose attack-runner is dev/convenience only and not valid for graded acceptance (source 10.10.99.10, skips FortiGate); the 10.10.20.50 ARP leg is disabled by default and up only during the ARP stage (traffic then bypasses both firewalls, so connectivity tests such as `ping 10.10.20.30` run with it off). Hamza (H-04) has not confirmed.
 - `services/blue/blue/attack/guard.py`: `arp_leg_enabled` (default off). The ARP source is refused unless it is on, and while it is on no other stage runs. 2 new tests.
 - `docs/lab/LAB_TOPOLOGY.md`, `docs/lab/ACCEPTANCE_RUN.md`: same rules. `docs/lab/LAB_SETUP.md`: Npcap is needed for the ARP stage on Windows.
+
 ### 2026-12-18 — infra — Red Dockerfile; red-api is a one-shot job (Y-13, D-031)
 
 - New `services/red/Dockerfile` (and `.dockerignore`); `docker-compose.yml`'s `red-api` now has the `libs` and `contracts` build contexts, `restart: "no"`, and no published port 8001 (nothing listens there: Red has no HTTP app). The container runs `scripts/export_chain_to_grc.py`. Not built or run inside Docker yet (no Docker daemon where this was written); the compose `config` check passes. A CI step `docker compose --profile red build red-api` is still to be added by someone who can edit workflows.
+
 ### 2026-12-18 — docs — CNC 418 report draft (Y-13 prep)
 
 - `docs/red/REPORT_418.md`: report on the DELIVERABLES §1 skeleton, answering handout §4-A to §4-D and §3 with facts from the code and `docs/evidence/red/`. Open items are marked `TODO(...)`: team names and IDs, QA-06 result tables, screenshots, a run on a teammate-modified target, a live Blue export, and the missing Red Dockerfile (section 8). Y-13 itself stays Not Started: the report, video and README are not finished.
+
 ### 2026-12-18 — feature — Attack-runner safety frame (O-02, D-034)
 
 - `services/blue/blue/attack/guard.py` and 8 unit tests: hard-coded target check (only 10.10.20.0/24), source check (acceptance runs only from 10.10.30.50, or 10.10.20.50 for the ARP stage; 10.10.99.10 always refused), and a JSON-lines run log with start/end times. It holds no attack code: the three scenarios of O-02 are still Omar's and O-02 stays Not Started. No compose service yet, no contract change. Not run against the lab.
+
 ### 2026-12-18 — decision — Attack scripts run on Omar's laptop, no Kali in EVE-NG (D-034, O-02)
 
 - Dr. Hataba: no Kali in EVE-NG. New D-034 (Proposed): the O-02 attack-runner runs as Python on Omar's laptop through a VMware host-only adapter -> EVE Cloud -> FortiGate port2 -> lab-attack, keeping source 10.10.30.50; a second leg 10.10.20.50 is used only for the ARP stage. The same code is also the compose `attack-runner` service for the single-command rule, but from the services host the source is 10.10.99.10 (never-block, misses the FortiGate), so it is not used for acceptance runs.
 - Updated: `docs/DECISIONS.md`, `docs/PLAN.md` §10.7 point 4, `pm/tasks/20_omar_blue.yaml` (O-02), `docs/lab/LAB_TOPOLOGY.md`, `docs/lab/ACCEPTANCE_RUN.md`, `docs/lab/LAB_SETUP.md`, `docs/ARCHITECTURE.md`. No contract or behaviour change. (Corrected on 2026-12-18 after Omar's review: this entry first said "no code change", but `scripts/lab/acceptance.py` was edited: prompts and the constant name only.) Not tested: the host-only adapter and EVE Cloud cabling is not built yet. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` renamed to attack-runner / `ATTACKER_SRC` (same value 10.10.30.50, no behaviour change), plus wording in Hamza's demo/report docs, soar README and LAB_LINK §6. Omar (O-02) and Hamza (H-04) still need to confirm.
+
 ### 2026-12-18 — contract — CONTRACTS.md's approvals row matches its existing 404 (Ahmed's open question on #121)
 
 - `docs/integration/CONTRACTS.md`: `POST /api/v1/approvals/{decision_id}`'s summary row now lists `404` beside `200 · 403`, with a one-line note. `contracts/openapi.json` already had this 404 ("Unknown decision_id") since 2026-12-06 — this is a doc-only sync fix, no schema, code or behaviour change. Needs contract-change sign-off (D-025: CONTRACTS.md is frozen at 1.0.0) even though nothing changes in practice.
@@ -40,6 +94,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-18 — decision — D-032 confirmed by Blue
 
 - `docs/DECISIONS.md`: Omar (Blue owner) confirmed all 4 of D-032's open points (team group chat, no objection or follow-up change on any). Status changed from "Blue confirmation pending" to "confirmed 2026-12-18".
+
 ### 2026-12-18 — docs — Note H-14's outstanding clean-clone acceptance item (D-031)
 
 - `docs/lab/LAB_SETUP.md` §9: the compose table's `llm` row already shows the H-14 service as built, but did not say H-14 itself is still 🟦 In Progress. Added a line noting the one open acceptance item (a clean clone of the repo starting the whole stack on another member's laptop, not yet done). No status, owner or table content changed; the Omar-owned `blue-detector`/`blue-triage` placeholder on the row above is unrelated to H-14 and stays as written, since O-03/O-04 are accurately still Not Started.
@@ -49,6 +104,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `GET /api/v1/trace/{exercise_run_id}` now needs the GRC console key (`GRC_API_KEY`): Red and Blue keys get 403, a missing or wrong key 401. This matches the contract change in #104. D-029 corrected: it said Red and Blue may read the trace.
 
 ### 2026-12-15 — feature — GRC trace graph of an exercise run (BONUS-3D, A-10)
+
 ### 2026-12-17 — docs — Note the trace's unused `aar`/`reviews` values (review on #104)
 
 - `contracts/schemas/trace.schema.json`: `aar` (node kind) and `reviews` (link relation) stay in the schema per Omar's second option on his review of #104 (keep them, document as unused), rather than dropping them. No producer builds either in 1.1.0. Schema behaviour is unchanged; description text only. Pushed on Yassin's (Red) call, still pending Omar's and Ahmed's confirmation that this is the resolution they want.
