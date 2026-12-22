@@ -49,7 +49,7 @@ Rules:
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | 🟦 In Progress | W2-W3 | M3 | 2 h | H-02 | — | — |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
-| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | 🟦 In Progress | W3 | M3 | 5 h | Y-02 | — | — |
+| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | ✅ Completed | W3 | M3 | 5 h | Y-02 | — | Acceptance tests pass (40 passed, 21 Dec): services/blue/tes |
 | [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ✅ Completed | W1 | M1 | 2 h | — | — | PR #14 merged 2026-12-06 (approved by Yassin). Incident sche |
 | [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | — | — | PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC |
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210- |
@@ -97,7 +97,7 @@ Rules:
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
 | [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | G-12 | — | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | 🟦 In Progress | W3-W4 | M4 | 7 h | H-02, G-02 | — | — |
-| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | O-05 | — | — |
+| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | Hamza | P0 | 🟦 In Progress | W4 | M4 | 5 h | O-05 | — | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | A-08 | — | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ⬜ Not Started | W5 | M5 | 5 h | G-05, G-07 | — | — |
@@ -659,14 +659,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | INTEGRATION |
 | Estimated effort | 5 h |
 | Depends on | [Y-02](#y-02) |
 | Requirements | BONUS-3C, BONUS-8, 411-I3, E08-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #45 |
-| Completion evidence | — |
+| Completion evidence | Acceptance tests pass (40 passed, 21 Dec): services/blue/tests/test_reliable_delivery.py (test_duplicate_line_is_stored_once, test_malformed_raw_lines_go_to_dead_letter, test_event_failing_the_schema_goes_to_dead_letter_with_the_event, test_late_events_keep_their_own_time, test_grc_down_uses_cached_profile_and_marks_stale), test_normalize_worker.py (GRC down, refused key, no profiles) and test_silence.py. Live: docs/evidence/blue/2026-12-09_h08-reliable-delivery_services-host.txt (712 raw rows, 353 duplicates, dead letters, Postgres restart), docs/evidence/blue/2026-12-15_h08-source-silence_services-host.md, docs/evidence/int/G-09_fault_injection_report.md (duplicate, malformed and late cases in a full run). PRs #34, #45, #110. |
 
 **Objective.** Reliable delivery: retries, duplicates, bad events, GRC down
 
@@ -2560,9 +2560,9 @@ Rules:
 | Field | Value |
 |---|---|
 | Owner | **Omar** |
-| Support | — |
+| Support | Hamza |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 5 h |

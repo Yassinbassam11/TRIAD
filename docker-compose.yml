@@ -37,7 +37,9 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./lab/postgres-init:/docker-entrypoint-initdb.d:ro   # runs only on the first start (empty pgdata volume)
-    ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:5432:5432"]
+    # Postgres stays on this laptop even when the APIs are on the lab address (PLATFORM_BIND_IP): since D-031 every
+    # service runs in compose here, and nothing in the lab needs the database (20 Dec lab-link test, finding 4).
+    ports: ["${POSTGRES_BIND_IP:-127.0.0.1}:5432:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-triad} -d ${POSTGRES_DB:-triad}"]
       interval: 5s
@@ -52,6 +54,8 @@ services:
       additional_contexts: { libs: ./libs, contracts: ./contracts, data: ./data }
     profiles: [grc, all]
     depends_on: { postgres: { condition: service_healthy } }
+    environment: { LLM_USAGE_LOG: /var/log/triad/grc-api.jsonl }   # one usage file per service (G-14)
+    volumes: [llm-usage:/var/log/triad]
     ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:8003:8000"]
 
   # ---------------------------------------------------------------- CNC 418 Red
@@ -63,6 +67,8 @@ services:
     profiles: [red, all]
     restart: "no"                         # one job (the Y-11 chain, exported to GRC), not a server: no HTTP app yet
     depends_on: { postgres: { condition: service_healthy } }
+    environment: { LLM_USAGE_LOG: /var/log/triad/red-api.jsonl }   # one usage file per service (G-14)
+    volumes: [llm-usage:/var/log/triad]
     networks: [platform, lab_targets]     # needs to reach targets; allowlist enforced in code
 
   # ---------------------------------------------------------------- CNC 411 Blue
@@ -182,6 +188,21 @@ services:
       retries: 5
     # No host port on purpose: only services on the platform network (the gate) reach it, as http://blue-soar:8091.
 
+  blue-console-api:                       # O-08, D-031: read-only alerts, evidence and containment log for the console
+    <<: *service-common
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
+    profiles: [blue, all]
+    command: ["uvicorn", "--factory", "blue.console_api:app_from_env", "--host", "0.0.0.0", "--port", "8092"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8092/healthz', timeout=2)"]
+      interval: 10s
+      retries: 5
+    # No host port on purpose: only the console reads it, as http://blue-console-api:8092.
+
   llm:                                    # D-031 / H-14: local models for Red, Blue and GRC (LLM_BASE_URL in .env)
     image: ollama/ollama:0.40.21          # same pin as the chatbot's model server, but a separate service: the
     profiles: [llm, all]                  # targets' ollama sits on lab_targets and must never reach the platform
@@ -210,8 +231,10 @@ services:
     environment:
       BLUE_BASE_URL: http://blue-gate:8000   # approval queue of the SOC page (O-08)
       RED_REPORTS_DIR: /reports/red       # Y-10 JSON + SARIF, read-only (services/console/README.md)
+      LLM_USAGE_LOG: /var/log/triad/console.jsonl   # one usage file per service (G-14)
     volumes:
       - ./data/red-reports:/reports/red:ro
+      - llm-usage:/var/log/triad
     ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:${CONSOLE_PORT:-8501}:8501"]   # Windows may reserve 8501: set CONSOLE_PORT
 
   # ---------------------------------------------------------------- Red targets (Y-04, lab only)
@@ -555,4 +578,5 @@ volumes:
   crapi-pg:
   crapi-mongo:
   ollama-models:
+  llm-usage:                              # LLM usage records, one JSON-lines file per service (G-14)
   llm-models:                             # platform models (llm service), unless OLLAMA_MODELS_DIR is set

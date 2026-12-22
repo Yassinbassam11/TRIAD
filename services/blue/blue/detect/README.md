@@ -96,8 +96,8 @@ triad_run end EXR-20261219-NET01 2026-12-19T10:07:00.000Z
 - The runner takes one timestamp and writes it into both the marker and `runs.jsonl`, so both use the same clock.
   Blue uses the time inside the line, not the arrival time.
 - The normalizer stores it as `source: "other"`, `action: "run_marker"`, `event_code: "run_start"` / `"run_end"`.
-  G-03 already drops `source: "other"`, so markers never become ML windows. Needs a small parser rule for these lines
-  on port 5514 (H-06).
+  G-03 already drops `source: "other"`, so markers never become ML windows. Parsed by `normalize/network.py`
+  (program `triad-runner` on port 5514, H-06).
 - A detection whose `first_event_at` falls inside a started and not yet ended run gets that `exercise_run_id`.
 - **Detection code never reads `exercise_run_id`** (same rule as DEP-02). It says which run is active, never which
   host is the attacker. Labels for the dataset come from `runs.jsonl` only, never from markers.
