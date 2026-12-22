@@ -8,6 +8,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — docs — Runbook for the next lab session (H-03, H-04, H-05, H-07, H-10)
 
 - `docs/lab/LAB_SESSION_RUNBOOK.md`: everything still open in the lab after the 20 Dec link test, in order, with who acts and the check for each step: preparation each alone (downloads, lab certificates, DC01 check after the hard stop, SOAR accounts), link up, OPNsense changes, Fluent Bit agents (L5), FortiGate (#165), the acceptance run, attack runs with markers, the video's lab parts, and closing (SOAR execute off, test rule removed, keys deleted, clean baseline). About 3.5 h, with the order of importance if time runs short.
+### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
+
+- `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
