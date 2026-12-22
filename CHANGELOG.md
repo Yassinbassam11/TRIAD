@@ -11,6 +11,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `POST /api/v1/findings` on Blue now exists (host port 8002, moved from `blue-api`, where nothing listened). Inside compose the address is `http://blue-incidents:8000`: **change `BLUE_BASE_URL` in an existing `.env`**.
 - New rule `WEB-WAF-001`, so a web attack by Red becomes an incident linked to its finding. A detection takes the run ID from its evidence when Red's header is there.
 - Alerts outside a run stay in Blue until `EXR-<date>-LIVE` is agreed.
+- A virtual patch made before the alert now gives an empty `mttc_sec`, not 0 (found by Hamza with the O-07 evidence file). GRC would have counted the 0 as a met target.
 
 ### 2026-12-22 — feature — LLM triage with an evidence-ID check (O-04)
 
