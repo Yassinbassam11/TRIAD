@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — fix — O-02 runner writes the run list in G-03's format
+
+- `runs.jsonl` lines now load in `services/ml/ml/runs.py` (Hamza's review of #161): `variant` is true/false, benign runs have no attacker or target, no `note`, and a failed run is `aborted`.
+- The runner waits 65 s between two attack stages, so each stage gets its own 60 s label window. An attack run is about one minute longer.
+
 ### 2026-12-18 — contract — CONTRACTS.md's approvals row matches its existing 404 (Ahmed's open question on #121)
 
 - `docs/integration/CONTRACTS.md`: `POST /api/v1/approvals/{decision_id}`'s summary row now lists `404` beside `200 · 403`, with a one-line note. `contracts/openapi.json` already had this 404 ("Unknown decision_id") since 2026-12-06 — this is a doc-only sync fix, no schema, code or behaviour change. Needs contract-change sign-off (D-025: CONTRACTS.md is frozen at 1.0.0) even though nothing changes in practice.

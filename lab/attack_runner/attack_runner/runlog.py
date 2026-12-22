@@ -9,11 +9,12 @@ import re
 import socket
 import time
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
 RUN_ID_RE = re.compile(r"^EXR-[0-9]{8}-[A-Z0-9]{3,8}$")   # CONVENTIONS.md section 1
+STAGE_GAP_S = 65                 # G-03 labels 60 s windows: with a shorter gap two stages share a window
 SCENARIO_CODE = {"network": "NET", "ad": "AD", "linux": "LNX"}
 
 
@@ -51,18 +52,22 @@ class Run:
     run_id: str
     kind: str                       # attack | benign
     scenario: str                   # network | ad | linux
-    variant: str
+    variant: str                    # "v1" = the normal attack; anything else = a modified one, for tests only
     attacker_ips: list[str]
     target_hosts: list[str]
     start_utc: str = ""
     end_utc: str = ""
     status: str = "started"         # completed | failed | aborted
     stages: list[dict] = field(default_factory=list)
-    note: str = ""
+    note: str = ""                  # why it stopped; shown on the console, not in runs.jsonl
+    stage_gap: int = 0              # quiet seconds before every stage after the first
 
     @contextmanager
     def stage(self, name: str, technique: str):
         """Time one attack stage. A stage that raises is still recorded, with its end time, then re-raised."""
+        if self.stages and self.stage_gap:
+            print(f"    waiting {self.stage_gap} s before {name}")
+            time.sleep(self.stage_gap)
         record = {"name": name, "technique": technique, "start_utc": utc_now(), "end_utc": ""}
         self.stages.append(record)
         try:
@@ -71,7 +76,12 @@ class Run:
             record["end_utc"] = utc_now()
 
     def record(self) -> dict:
-        return asdict(self)
+        """The line for runs.jsonl, in the format of services/ml/ml/runs.py (G-03)."""
+        attack = self.kind == "attack"
+        return {"run_id": self.run_id, "kind": self.kind, "scenario": self.scenario, "variant": self.variant != "v1",
+                "attacker_ips": self.attacker_ips if attack else [], "target_hosts": self.target_hosts if attack else [],
+                "start_utc": self.start_utc, "end_utc": self.end_utc,
+                "status": "completed" if self.status == "completed" else "aborted", "stages": self.stages}
 
 
 def append_run(runs_file: Path, run: Run) -> None:

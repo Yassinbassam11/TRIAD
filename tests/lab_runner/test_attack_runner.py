@@ -47,6 +47,32 @@ def test_record_has_ganna_fields_and_stage_times(tmp_path):
     assert rec["start_utc"].endswith("Z") and len(rec["start_utc"]) == 24
 
 
+def test_the_dataset_loader_accepts_every_kind_of_record(tmp_path, monkeypatch):
+    """The labels come from this file, so it is checked with G-03's own loader."""
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "services" / "ml"))
+    from ml.runs import load_runs
+
+    runs = tmp_path / "runs.jsonl"
+    for number, (kind, status) in enumerate([("attack", "completed"), ("benign", "completed"), ("attack", "failed")]):
+        run = runlog.Run(runlog.make_run_id("ad", kind, number + 1, "20261223"), kind, "ad", "v1", ["10.10.30.50"],
+                         ["DC01"], f"2026-12-23T1{number}:00:00.000Z", f"2026-12-23T1{number}:05:00.000Z", status,
+                         note="a reason")
+        runlog.append_run(runs, run)
+    loaded = load_runs(runs)
+    assert [(r.run_id, r.variant, len(r.attacker_ips)) for r in loaded] == [
+        ("EXR-20261223-AD01", False, 1), ("EXR-20261223-BAD02", False, 0)]
+
+
+def test_a_second_stage_waits_longer_than_one_label_window(monkeypatch):
+    waits = []
+    monkeypatch.setattr(runlog.time, "sleep", waits.append)
+    run = runlog.Run("EXR-20261223-AD01", "attack", "ad", "v1", [], ["DC01"], stage_gap=runlog.STAGE_GAP_S)
+    for name in ("password_spraying", "kerberoasting"):
+        with run.stage(name, "T1110.003"):
+            pass
+    assert waits == [runlog.STAGE_GAP_S] and runlog.STAGE_GAP_S > 60
+
+
 def test_marker_text_is_exactly_the_documented_line():
     line = runlog.marker_line("start", "EXR-20261219-NET01", "2026-12-19T10:00:00.000Z")
     assert line == "triad_run start EXR-20261219-NET01 2026-12-19T10:00:00.000Z"

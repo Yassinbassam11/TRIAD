@@ -7,7 +7,7 @@
     add --dry-run to print what would run, with no traffic, markers or records
 
 Every run: start marker -> stages -> end marker -> runs.jsonl line -> reset -> 30 s gap.
-A failed run is still recorded (status "failed") so G-03 can drop it; Ctrl+C records "aborted" and stops.
+A failed run is still recorded (status "aborted") so G-03 can drop it; Ctrl+C does the same and stops.
 """
 
 import argparse
@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from .config import LabConfig, load_config
-from .runlog import MarkerSender, Run, append_run, make_run_id, next_number, sleep_until_quiet, utc_now
+from .runlog import STAGE_GAP_S, MarkerSender, Run, append_run, make_run_id, next_number, sleep_until_quiet, utc_now
 from .scenarios import ATTACKER_LEG, NEEDS, SCENARIOS, TARGET_HOSTS
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -85,7 +85,8 @@ def one_run(cfg: LabConfig, scenario: str, kind: str, minutes: float | None, sec
     module = SCENARIOS[scenario]
     number = next_number(runs_file, scenario, kind)
     run = Run(run_id=make_run_id(scenario, kind, number), kind=kind, scenario=scenario, variant=cfg.variant,
-              attacker_ips=[getattr(cfg, ATTACKER_LEG[scenario])], target_hosts=TARGET_HOSTS[scenario])
+              attacker_ips=[getattr(cfg, ATTACKER_LEG[scenario])], target_hosts=TARGET_HOSTS[scenario],
+              stage_gap=STAGE_GAP_S)
     if kind == "benign" and minutes is None:
         minutes = random.uniform(15, 30)  # noqa: S311  (Ganna: benign runs last 15-30 min)
     print(f"\n== {run.run_id} {kind} {scenario}" + (f" {minutes:.0f} min" if kind == "benign" else ""))
