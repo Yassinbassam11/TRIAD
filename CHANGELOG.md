@@ -16,6 +16,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `docs/lab/LAB_TOPOLOGY.md` section 5: on Omar's laptop `lab-attack` is itself the Cloud1 network (runner leg 1 and OPNsense OPT1 on one segment). With the FortiGate, the Cloud1 network becomes `runner-edge` (port2) and a new bridge `lab-attack` holds port3 and OPNsense vtnet2, re-linked in a fixed order with a `brctl` check; otherwise the virtual wire is shorted. Leftover "Kali" wording in section 5 and the H-03 checks replaced by the attack-runner.
 - `docs/DECISIONS.md`: D-034 accepted by Hamza (H-04) with that cabling condition.
 - `lab/fortigate/`: the FortiGate settings as three CLI files to paste (base and syslog 5515, virtual wire with two logged accept-all policies, SOAR API user with trusted host 10.10.99.10 only) and a README with the reason and the check for each block. LAB_TOPOLOGY §5 steps 2-5 now point to them. The API profile group and the trial limits are marked as not checked on the device yet.
+### 2026-12-21 — docs — H-10 report and video script brought up to date
+
+- `docs/blue/REPORT_411_HAMZA.md`: status markers checked on 21 Dec (#97, #98, #99, #102, #109, #110, #122, #123, #127 merged); the 20 Dec lab-link results (L1, L3 with P7 +0.935 s, L4, L6, L8; 6 of 6 run markers); no Kali, attack-runner on Omar's laptop (D-034); `blue-soar` service with its two locks and fail-closed GRC list; the gate's draft rules (#121); the ARP signal and run markers (#163); Postgres kept local (#164). Only lab numbers stay `TODO(result)`.
+- `docs/blue/DEMO_411_HAMZA.md`: pre-recording checklist (Wi-Fi off, clock sync, SOAR files, `SOAR_ALLOW_EXECUTE` only while recording) and fallbacks if the gate, the SOC page or the FortiGate are not ready.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
