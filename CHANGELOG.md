@@ -35,6 +35,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-21 — infra — LLM usage log gets a writable volume, one file per service (H-14)
 
 - The G-14 usage log (`triad_common.llm_usage`) had no writable place in the containers, so every line fell back to stderr. Each image now has `/var/log/triad` (writable by its service user), and `docker-compose.yml` mounts the shared `llm-usage` volume there for grc-api, red-api and console, each with its own `LLM_USAGE_LOG` file (`grc-api.jsonl`, `red-api.jsonl`, `console.jsonl`), which `llm_report --log` reads together. `.env.example` comment updated.
+### 2026-12-21 — fix — Red image builds again: libatomic1 for Playwright (Y-13)
+
+- `services/red/Dockerfile`: `playwright install --with-deps chromium` stopped with `libatomic.so.1: cannot open shared object file` (exit 127), because Playwright 1.65.3's bundled node needs `libatomic1` and `python:3.12-slim` does not have it. The image now installs it first. Found while testing H-14 (#172).
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
