@@ -50,6 +50,30 @@ Same for `disable_account helpdesk01 --adapter ad` (then `kinit`/logon fails) an
 For `--rollback` pass `--action-id ACT-...` from the `--execute` output. Run from `services/blue` with `PYTHONPATH=.;../../libs` (Windows) or inside the `blue-api` container. Repeat with
 `--adapter fortigate` for a DMZ target. Save the output and `SELECT * FROM blue.soar_actions` as evidence.
 
+## Virtual patch from a Red finding (O-07)
+
+`virtual_patch.py` turns a verified SQL injection finding (CWE-89, `boolean_diff` oracle) into one ModSecurity rule on
+the lab proxy. `scripts/lab/virtual_patch.py` installs it and proves it with Red's own PoC:
+
+```bash
+python scripts/lab/targets.py up
+python scripts/lab/virtual_patch.py apply  data/red-reports/<finding>.json --approved-by s.analyst
+python scripts/lab/virtual_patch.py remove data/red-reports/<finding>.json --approved-by s.analyst
+```
+
+1. Replay before the patch: the PoC must work, otherwise there is nothing to prove.
+2. Install the rule and reload the proxy (`nginx -t` first, so a bad rule never reaches the running proxy).
+3. Replay after: both PoC requests must be blocked, and the WAF log must show that this rule did it. Normal use must get
+   the same answers as before. The same attack with another path spelling or content type must fail too.
+4. If any check fails, the patch is removed again (exit code 1). The evidence file holds every answer, the rule, the
+   `deny` events and the contract object `virtual_patch_validation` for the incident (O-06).
+
+- The rule covers only the method, path and field of the PoC. Other traffic stays in DetectionOnly. An injection in
+  another field of the same page is a different finding and is not covered.
+- The approver is recorded, not checked: the policy gate (O-05) does not handle `virtual_patch` yet.
+- BOLA and other logic flaws are refused: the WAF does not know who owns which object.
+- A virtual patch is containment. Remove it when the code is fixed; only then can the finding be "remediated".
+
 ## Expiry
 
 `python -m blue.soar.expire --every 60` undoes every action whose `expires_at` (`ttl_minutes`: 30 for `block_ip`;

@@ -66,6 +66,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
 | O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | 🟦 In Progress |
+| O-07 | Virtual patch tested by replaying Red's PoC | Omar | W4 | review / help | 🟦 In Progress |
 
 ### ⚠️ Teammates waiting for my work
 

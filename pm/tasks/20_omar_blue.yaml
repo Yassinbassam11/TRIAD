@@ -224,9 +224,10 @@
 - id: O-07
   title: Virtual patch tested by replaying Red's PoC
   owner: Omar
-  support: []
+  support:
+  - Hamza
   priority: P1
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
