@@ -1,9 +1,13 @@
-# O-07 virtual patch: check on the services host (2026-12-22)
+# O-07 virtual patch: before and after on Juice Shop (services host, 2026-12-22)
 
-**Real:** the lab proxy image (nginx + ModSecurity + CRS, DetectionOnly) with `lab/proxy/nginx/triad.conf`, Red's blind
-SQL injection engine and its finding `FND-EXR-20261222-O07A-001`, the patch tool, and Blue's `parse_modsec`.
-**Not real:** the target. The Juice Shop image was not on this laptop, so a small login page with a real SQLite injection
-stood in for it. The acceptance run against Juice Shop is still open.
+**Real:** OWASP Juice Shop 20.5.0 (`bkimminich/juice-shop@sha256:c8288fd89be5...`), the lab proxy image (nginx +
+ModSecurity + CRS, DetectionOnly) with `lab/proxy/nginx/triad.conf`, Red's blind SQL injection engine and its finding
+`FND-EXR-20261222-O07B-001`, the patch tool, and Blue's `parse_modsec`.
+**Not covered:** the approval. The approver name was typed on the command line; the policy gate does not handle
+`virtual_patch` yet.
+
+Full record: `VP-FND-EXR-20261222-O07B-001.json` in this folder (every answer, the rule, the WAF events and the contract
+object `virtual_patch_validation`, `poc_blocked: true`).
 
 ## Before and after
 
@@ -14,18 +18,25 @@ stood in for it. The acceptance run against Juice Shop is still open.
 | Normal: unknown user / name with a dash / home page | 401 / 401 / 200 | 401 / 401 / 200 |
 | Variant: upper-case path | 200 {authentication} | 403 |
 | Variant: trailing slash | 200 {authentication} | 403 |
-| Variant: encoded path | 200 (home page, the attack does not work this way) | 403 |
-| Variant: content type `text/plain; application/json` | 200 {authentication} | 403 |
+| Variant: encoded path | 500 (does not work on Juice Shop) | 403 |
+| Variant: content type `text/plain; application/json` | 401 (does not work on Juice Shop) | 403 |
 
-Both PoC blocks are `deny` events in Blue's normalizer with rule 9716607, "TRIAD virtual patch FND-EXR-20261222-O07A-001".
+Both PoC blocks are `deny` events in Blue's normalizer with rule 9562399, "TRIAD virtual patch
+FND-EXR-20261222-O07B-001".
 
-## What the patch does not block (checked by hand while it was active)
+## Extra checks, with the patch and after removing it
 
-- SQL injection text on another page: 200, not blocked.
-- SQL injection in the password field: not blocked. It is another field than the PoC's.
-- `o'brien@example.com`: not blocked by the WAF (it reached the stand-in, whose own SQL error gave 500).
+| Check | Patched | Removed |
+|---|---|---|
+| Red's engine, run again | no finding | attack verified |
+| Registered customer logs in / wrong password | 200 / 401 | 200 / 401 |
+| Email with an apostrophe, `o'brien@example.com` | 500 from Juice Shop itself, not blocked | 500 |
+| SQL text in the password field | 401, not blocked | 401 |
+| SQL injection text on the product search | 200, not blocked: another page, another finding | 200 |
 
 ## Bad patches are removed by the tool
+
+Run on the same proxy image, with a small stand-in login page (a real SQLite injection) as the target.
 
 | Rule changed on purpose | Result |
 |---|---|

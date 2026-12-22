@@ -227,7 +227,7 @@
   support:
   - Hamza
   priority: P1
-  status: In Progress
+  status: In Review
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -252,7 +252,7 @@
   - Before/after evidence saved.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: docs/evidence/blue/2026-12-22_o07-virtual-patch_services-host.md
 - id: O-08
   title: 'Blue console page: alerts, explanations, approval queue'
   owner: Omar
