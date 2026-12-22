@@ -9,7 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `services/blue/blue/triage/` and compose service `blue-triage`: the local model writes a 5-8 line brief per detection from the alert, its evidence events, the asset's tier and owner, and retrieved ATT&CK notes (own words, `notes.yml`). Stored in `blue.triage`.
 - Code rejects a brief that cites an event that does not exist, or that names an IP address or technique that is not in the input. After a second failed try, or without a model, code writes the brief from the same facts (`deterministic`). The gate never reads the verdict.
-- `python -m blue.triage.check_model` tries the real model on five made-up alerts, two with a hidden instruction (O-09). Not run yet: no real model result is claimed.
+- `python -m blue.triage.check_model` tries the real model on five made-up alerts, two with a hidden instruction (O-09). First real run by Hamza (`qwen3.5:4b`): 4 of 5, the same in 3 runs; an instruction in a sudo command made it answer "likely_benign". The model can no longer give that verdict. The new version still needs a real run.
 
 ### 2026-12-22 — feature — Detection rules mapped to ATT&CK (O-03)
 
