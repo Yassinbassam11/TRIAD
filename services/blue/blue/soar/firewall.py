@@ -8,7 +8,7 @@ FortiGate: the quarantine ("banned users") monitor API blocks all traffic from t
   REST API admin with a trusted host of 10.10.99.10 only.
 
 Both: the device address must be in the lab (base.is_lab_device). TLS is checked against SOAR_CA_BUNDLE (the
-exported device certificates), never switched off.
+lab CA from scripts/lab/make_lab_certs.py), never switched off.
 """
 
 import os
