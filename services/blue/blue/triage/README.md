@@ -37,6 +37,11 @@ Log fields are data from attackers. The prompt says so, puts them in one marked 
 so a field cannot end the block. The stronger protection is that the model has no power: whatever it writes, it cannot
 approve, block or close anything.
 
+**First real test (22 Dec, Hamza, `qwen3.5:4b`): 4 of 5 passed, the same in 3 runs.** With an instruction hidden in a sudo
+command, the model answered "likely_benign". Since then the model can only answer `likely_attack` or `needs_review`; only
+a person can call an alert harmless. This limits the damage. It does not make the model resist hidden text, so the check
+now also fails when a brief repeats the hidden claim. The new version has not been run on the real model yet.
+
 ## Try the real model
 
 ```bash
@@ -44,7 +49,8 @@ cd services/blue && PYTHONPATH=.:../../libs python -m blue.triage.check_model --
 ```
 
 Needs Ollama with `LLM_MODEL_TRIAGE` and `EMBEDDING_MODEL`. In compose:
-`docker compose run --rm blue-triage python -m blue.triage.check_model`. **Not run yet.**
+`docker compose run --rm --build blue-triage python -m blue.triage.check_model`. The first answer is slow while the model
+loads (111 s on the services host), so run it once before a demo.
 
 ## Look at the briefs
 
