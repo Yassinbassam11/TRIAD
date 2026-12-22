@@ -13,8 +13,10 @@ fills the `TODO(result)` items of `docs/blue/REPORT_411_HAMZA.md` (sections 2.2,
    With `PLATFORM_BIND_IP=10.10.99.10` in `.env`, Docker cannot start the stack while the cable is out ("The requested
    address is not valid in its context"). At home, run `$env:PLATFORM_BIND_IP = '127.0.0.1'` in the same terminal
    before steps 1 and 2. At the meeting, plug the cable in first, then start the stack from a new terminal.
+   With `PREFLIGHT_NTP_SERVER=10.10.20.10` in `.env`, L3 fails at home on the clock check (P7) only: DC01 is the time
+   server. Every other step must pass.
 3. SOAR files in `lab/soar/secrets/` (git ignores it; `lab/soar/README.md`): the `triad-soar` SSH key pair (give
-   Omar only the **public** key), `known_hosts` for LNX-APP01 (`ssh-keyscan`, at the meeting), and `lab-ca.pem`. In
+   Omar only the **public** key), `known_hosts` for LNX-APP01 (an empty file until the meeting, then `ssh-keyscan`, runbook step 5), and `lab-ca.pem`. In
    `.env`: `LINUX_SSH_KEY_PATH=/run/soar/triad-soar_ed25519`, `LINUX_SSH_KNOWN_HOSTS=/run/soar/known_hosts`,
    `SOAR_CA_BUNDLE=/run/soar/lab-ca.pem`. A step whose adapter is missing in `.env` is reported as SKIP, not FAIL.
 4. Cable and addresses as in `docs/lab/LAB_LINK.md` sections 3 and 4.
