@@ -37,7 +37,7 @@ Following Dr. Hataba's notice of 14 Dec 2026 (issue #95), the work is split in t
   🟡 #162): the link (L1), the isolation check with clock offset +0.935 s to DC01 (L3, P7), OPNsense syslog reaching
   the collector (L4: 17, then 54 and 210 events per 10 min during attack runs), the SOAR paths to OPNsense, DC01 and
   LNX-APP01 (L6) and no IPv4 on the EVE host's cable side (L8) pass; the agent tests (L5, L7) wait for the Fluent Bit
-  agents. The services host publishes the APIs on 10.10.99.10 but keeps Postgres on 127.0.0.1 (🟡 #164).
+  agents. The services host publishes the APIs on 10.10.99.10 but keeps Postgres on 127.0.0.1 (✅ #164).
 
 | Segment | Network | Hosts |
 |---|---|---|
