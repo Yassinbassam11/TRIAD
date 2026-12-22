@@ -44,7 +44,7 @@ H-14,Compose completeness and EVE-NG scope (D-031),Hamza,Ganna,P0,In Progress,M3
 O-01,Blue side of the contracts + incident format,Omar,,P0,Completed,M1,W1,INTEGRATION,2,,priority:P0;module:integration;week:W1
 O-02,"Three multi-stage attack scripts (network, Windows/AD, Linux)",Omar,,P0,Not Started,M3,W1-W3,BLUE,11,H-03,priority:P0;module:blue;week:W1-W3
 O-03,"Detection rules mapped to ATT&CK, severity weighted by GRC criticality",Omar,,P0,In Progress,M3,W2-W3,BLUE,10,H-06,priority:P0;module:blue;week:W2-W3
-O-04,LLM/RAG triage with evidence-ID check,Omar,,P0,Not Started,M3,W3,BLUE,8,O-03;G-01,priority:P0;module:blue;week:W3
+O-04,LLM/RAG triage with evidence-ID check,Omar,,P0,In Progress,M3,W3,BLUE,8,O-03;G-01,priority:P0;module:blue;week:W3
 O-05,Explanation object + human approval gate,Omar,,P0,In Progress,M3,W3,BLUE,6,O-04,priority:P0;module:blue;week:W3
 O-06,"Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC",Omar,,P0,Not Started,M4,W3-W4,BLUE,6,O-05;A-02,priority:P0;module:blue;week:W3-W4
 O-07,Virtual patch tested by replaying Red's PoC,Omar,,P1,Not Started,M4,W4,BLUE,4,Y-06;H-07,priority:P1;module:blue;week:W4

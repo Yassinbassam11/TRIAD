@@ -110,7 +110,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -140,7 +140,7 @@
   - Triage for each scenario cites only real event IDs (test with a fake ID).
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: 'Triage service, ATT&CK notes, retrieval and evidence-ID check built (22 Dec); tests with a stand-in model reject fake event IDs. Still to do: python -m blue.triage.check_model with the real qwen3.5:4b.'
 - id: O-05
   title: Explanation object + human approval gate
   owner: Omar

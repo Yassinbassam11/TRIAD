@@ -124,6 +124,17 @@ services:
       blue-api: { condition: service_healthy }
     healthcheck: { disable: true }
 
+  blue-triage:                            # O-04, D-031: LLM brief per detection (LLM_BASE_URL in .env); nothing waits for it
+    <<: *service-common
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
+    profiles: [blue, all]
+    command: ["python", "-m", "blue.triage.worker"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck: { disable: true }
+
   blue-gate:                              # O-05, D-031: policy gate and approval API (services/blue/blue/gate/README.md)
     <<: *service-common
     build:

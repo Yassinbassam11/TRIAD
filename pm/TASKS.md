@@ -69,7 +69,7 @@ Rules:
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | ⬜ Not Started | W4-W5 | M5 | 4 h | O-05, H-07 | — | — |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ⬜ Not Started | W1-W3 | M3 | 11 h | H-03 | — | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | H-06 | — | Rules, matcher, blue-detector service and replay check built |
-| [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | ⬜ Not Started | W3 | M3 | 8 h | O-03, G-01 | — | — |
+| [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | 🟦 In Progress | W3 | M3 | 8 h | O-03, G-01 | — | Triage service, ATT&CK notes, retrieval and evidence-ID chec |
 | [O-05](#o-05) | Explanation object + human approval gate | Omar | — | P0 | 🟦 In Progress | W3 | M3 | 6 h | O-04 | — | — |
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | ⬜ Not Started | W3-W4 | M4 | 6 h | O-05, A-02 | — | — |
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | Y-06, H-07 | — | — |
@@ -1467,14 +1467,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | BLUE |
 | Estimated effort | 8 h |
 | Depends on | [O-03](#o-03), [G-01](#g-01) |
 | Requirements | 411-R2, 411-X1, BONUS-5, M06-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | Triage service, ATT&CK notes, retrieval and evidence-ID check built (22 Dec); tests with a stand-in model reject fake event IDs. Still to do: python -m blue.triage.check_model with the real qwen3.5:4b. |
 
 **Objective.** LLM/RAG triage with evidence-ID check
 
