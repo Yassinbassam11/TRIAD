@@ -74,7 +74,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -104,7 +104,7 @@
   - All three scenarios raise the right alerts; same rules on benign runs give few alerts.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: 'Rules, matcher, blue-detector service and replay check built (22 Dec), tested on synthetic logs that follow the O-02 runner and on the real benign DC01 export (0 alerts). Still to do: the check on real O-02 runs.'
 - id: O-04
   title: LLM/RAG triage with evidence-ID check
   owner: Omar

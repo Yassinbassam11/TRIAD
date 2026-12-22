@@ -51,7 +51,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | 🟦 In Progress | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | 🟦 In Progress | W1-W2 | 3 h | — | — |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
-| [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | ⬜ Not Started | W2-W3 | 10 h | H-06 | — |
+| [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | 🟦 In Progress | W2-W3 | 10 h | H-06 | — |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | ⬜ Not Started | W3 | 8 h | O-03, G-01 | — |
 | [O-05](#o-05) | Explanation object + human approval gate | P0 | 🟦 In Progress | W3 | 6 h | O-04 | — |
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | P0 | ⬜ Not Started | W3-W4 | 6 h | O-05, A-02 | — |
@@ -292,14 +292,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-06](../TASKS.md#h-06) |
 | Requirements | 411-R2, 411-I1, 411-Q-B, M06-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | Rules, matcher, blue-detector service and replay check built (22 Dec), tested on synthetic logs that follow the O-02 runner and on the real benign DC01 export (0 alerts). Still to do: the check on real O-02 runs. |
 
 **Objective.** Detection rules mapped to ATT&CK, severity weighted by GRC criticality
 

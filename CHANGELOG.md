@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-22 — feature — Detection rules mapped to ATT&CK (O-03)
+
+- `services/blue/blue/detect/`: 10 Sigma-style rules in YAML (`rules/`), a small matcher (`engine.py`) and the compose service `blue-detector`, which writes `blue.detections`. Covers password spraying, Kerberoasting, sudo and cron abuse, ARP spoofing and DNS tunnelling, two chains (spraying then Kerberoasting; ARP spoofing then DNS tunnelling) and the H-08 silence events. Severity is weighted by the asset's tier.
+- Rules cannot read `labels` or `raw_log`, so they never know that an exercise is running (DEP-02). The run ID is stamped afterwards from the run markers.
+- `python -m blue.detect.replay` checks exported events against `runs.jsonl`. Tested on synthetic logs and on the benign DC01 export; not yet on real attack runs.
+
 ### 2026-12-22 — feature — Policy gate service with the approval API (O-05, part 2)
 
 - New compose service `blue-gate` (`services/blue/blue/gate/api.py`, port 8000, no host port): Blue's services propose an action, the gate decides, stores it in `blue.decisions`, and sends automatic and approved actions to `blue-soar`. The approval queue and `POST /api/v1/approvals/{decision_id}` follow the examples the SOC page (O-08) was built on.

@@ -189,7 +189,8 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 | 2. Business services | `red-api` (planner, chain engine) | red, all | ✅ service |
 | 2. Business services | `grc-api` (mapping, ISRM, BIA, AAR, optimizer) | grc, all | ✅ service |
 | 2. Business services | `blue-api` (ingest, `/ingest/raw`) | blue, all | ✅ service |
-| 2. Business services | `blue-detector` (O-03), `blue-triage` (O-04) | blue, all | placeholder: Omar adds the service and Dockerfile |
+| 2. Business services | `blue-detector` (O-03, rules in `services/blue/blue/detect/rules/`) | blue, all | ✅ service |
+| 2. Business services | `blue-triage` (O-04) | blue, all | placeholder: Omar |
 | 2. Business services | `blue-soar` (H-07, API in `docs/blue/SOAR_API.md`) | blue, all | ✅ service (#127); the gate (O-05) calls it |
 | 2. Business services | `blue-incidents` (O-06) | blue, all | placeholder: Omar |
 | 3. Identity, safety & governance | `blue-gate` (O-05, tiers, never-block list, approvals; API in `services/blue/blue/gate/README.md`) | blue, all | ✅ service (#121) |
