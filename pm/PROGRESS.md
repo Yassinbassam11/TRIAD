@@ -58,21 +58,21 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): ██████░░░░░░░░░░░░░░ 28%**  
-Completed effort: 113 h of 402 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): ██████░░░░░░░░░░░░░░ 29%**  
+Completed effort: 118 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 26 | 33 | 2 | 0 | 15 |
+| 76 | 27 | 34 | 3 | 0 | 12 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 6 | 0 | 0 | 0 h |
+| [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 8 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 8 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 78 h | 10 h | █░░░░░░░░░ 13% | 14 | 3 | 10 | 0 | 0 | 4 h |
+| [Hamza Ahmed](team/Hamza.md) | 78 h | 15 h | ██░░░░░░░░ 19% | 14 | 4 | 9 | 0 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 9 | 1 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
@@ -83,7 +83,7 @@ Completed effort: 113 h of 402 h.
 |---|---|---|---|---|
 | PM | 5 | 6 h | 0 h | ░░░░░░░░░░ 0% |
 | INFRA | 6 | 33 h | 9 h | ███░░░░░░░ 27% |
-| INTEGRATION | 5 | 20 h | 10 h | █████░░░░░ 50% |
+| INTEGRATION | 5 | 20 h | 15 h | ████████░░ 75% |
 | RED | 10 | 69 h | 69 h | ██████████ 100% |
 | BLUE | 9 | 71 h | 0 h | ░░░░░░░░░░ 0% |
 | GRC | 11 | 73 h | 10 h | █░░░░░░░░░ 14% |
@@ -99,7 +99,7 @@ Completed effort: 113 h of 402 h.
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
 | M1 — Foundations ready (end W1) | 10 | 39 h | 39 h | ██████████ 100% |
 | M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 23 h | ███░░░░░░░ 30% |
-| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 45 h | ███░░░░░░░ 32% |
+| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 50 h | ████░░░░░░ 36% |
 | M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 6 h | █░░░░░░░░░ 6% |
 | M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 0 h | ░░░░░░░░░░ 0% |
 
@@ -109,7 +109,7 @@ Completed effort: 113 h of 402 h.
 |---|---|---|---|---|
 | W1 Foundations | 23 | 97 h | 52 h | █████░░░░░ 54% |
 | W2 Core engines 1 | 13 | 101 h | 35 h | ███░░░░░░░ 35% |
-| W3 Core engines 2 | 16 | 102 h | 26 h | ███░░░░░░░ 25% |
+| W3 Core engines 2 | 16 | 102 h | 31 h | ███░░░░░░░ 30% |
 | W4 Integration + evaluation | 17 | 93 h | 0 h | ░░░░░░░░░░ 0% |
 | W5 Finish + defend | 3 | 9 h | 0 h | ░░░░░░░░░░ 0% |
 
@@ -121,7 +121,7 @@ Completed effort: 113 h of 402 h.
 
 | Task | Owner | Status | Week | Blocks (other owners) |
 |---|---|---|---|---|
-| O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | ⬜ Not Started | W1-W3 | G-03 (Ganna) |
+| O-02 Three multi-stage attack scripts (network, Windows/AD,  | Omar | 🟦 In Progress | W1-W3 | G-03 (Ganna) |
 | H-03 Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC  | Hamza | 🟦 In Progress | W1-W2 | O-02 (Omar) |
 | A-02 GRC API: asset profile, findings, incidents | Ahmed | 🟨 In Review | W1-W2 | O-06 (Omar) |
 | H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | 🟦 In Progress | W2-W3 | O-03 (Omar), G-03 (Ganna) |
@@ -146,10 +146,13 @@ Completed effort: 113 h of 402 h.
 
 ## In progress / in review
 
+- 🟦 **O-02** Three multi-stage attack scripts (network, Windows/AD, Linux) — Omar — In Progress
 - 🟦 **O-03** Detection rules mapped to ATT&CK, severity weighted by GRC criticality — Omar — In Progress
 - 🟦 **O-04** LLM/RAG triage with evidence-ID check — Omar — In Progress
 - 🟦 **O-05** Explanation object + human approval gate — Omar — In Progress
 - 🟦 **O-06** Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC — Omar — In Progress
+- 🟨 **O-07** Virtual patch tested by replaying Red's PoC — Omar — In Review
+- 🟦 **O-08** Blue console page: alerts, explanations, approval queue — Omar — In Progress
 - 🟦 **O-11** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions — Omar — In Progress
 - 🟦 **O-12** Business Model Canvas (one page) with AI FinOps costs for Gate 1 — Omar — In Progress
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
@@ -157,7 +160,6 @@ Completed effort: 113 h of 402 h.
 - 🟦 **H-05** Log collection with Fluent Bit (Windows, Linux, firewalls) — Hamza — In Progress
 - 🟦 **H-06** Normalizer: one common schema + GRC asset enrichment — Hamza — In Progress
 - 🟦 **H-07** SOAR containment adapters with rollback — Hamza — In Progress
-- 🟦 **H-08** Reliable delivery: retries, duplicates, bad events, GRC down — Hamza — In Progress
 - 🟦 **H-09** Reproducible setup guide + isolation check — Hamza — In Progress
 - 🟦 **H-10** CNC 411 report and video sections (lab, logs, SOAR) — Hamza — In Progress
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
