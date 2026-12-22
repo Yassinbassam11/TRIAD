@@ -10,6 +10,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - New compose service `blue-gate` (`services/blue/blue/gate/api.py`, port 8000, no host port): Blue's services propose an action, the gate decides, stores it in `blue.decisions`, and sends automatic and approved actions to `blue-soar`. The approval queue and `POST /api/v1/approvals/{decision_id}` follow the examples the SOC page (O-08) was built on.
 - Proposing needs `BLUE_API_KEY`, approving needs `BLUE_CONSOLE_KEY` (new, same as in O-08) and the role `soc_analyst`. The audit entry is written before anything is sent. If blue-soar did not take the request, the decision stays in the queue; an unknown outcome is never sent again by itself.
 - `detect/README.md`: `blue.detections` gets a `severity` column (asked by Hamza for the SOC page).
+### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
+
+- `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
 
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
