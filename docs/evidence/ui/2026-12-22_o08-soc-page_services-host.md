@@ -22,4 +22,29 @@ and events were test rows; the device was a pretend adapter. No lab device was c
 Check 8 first found a bug: the page reloaded the queue before handling the click, so the click was lost without a message.
 Fixed (the buttons use callbacks) and covered by `test_a_click_on_a_proposal_someone_else_answered_is_not_lost`.
 
-Still open for acceptance: the same steps against the real gate, with real alerts from O-03.
+## Second run, with the real policy gate (22 Dec, evening)
+
+This branch merged with #121 at `b77f40a` (O-05 part 2), again a separate Compose project with an empty database.
+
+**Real:** `blue-gate` at `http://blue-gate:8000` (address from `docker-compose.yml`), `blue-soar` (checks 2 to 4),
+`blue-console-api`, the console in the browser, Postgres, the audit log.
+**Not real:** the proposals were posted by a script with `BLUE_API_KEY`, because O-03 does not exist yet. For checks 6 to 8
+the real `blue.soar` API and runner had a pretend device. GRC was not running. No lab device was contacted.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Queue with no key, with `BLUE_API_KEY`; answer with the wrong role, with another user's name | 401, 401; 403, 403 |
+| 2 | Approve while `SOAR_ALLOW_EXECUTE=false` | yellow: "approved, but nothing was changed", `dry_run` |
+| 3 | Reject | green: "rejected. Nothing was sent to a device." |
+| 4 | Approve while `blue-soar` is stopped | red: "not applied", 503; the proposal is still in the queue |
+| 5 | Approve a proposal a second analyst had just rejected | red: "not applied", 403 |
+| 6 | Approve the proposal of check 4 again | green: "approved and confirmed on the device", `contained` |
+| 7 | Device does not show the block | red: "The target is NOT contained", `failed_containment`, rolled back |
+| 8 | Address that is a GRC protected asset | red: "blue-soar refused it", `denied` |
+| 9 | Containment log tab | the 4 actions with these statuses |
+| 10 | `common.audit_log` | the console's and the gate's entry for every answer, `gate.not_sent` for check 4; `audit_verify()`: 0 broken links |
+
+Before this run the page showed every approval in green, also a dry run or a refused block. Fixed, and covered by
+`test_approved_is_green_only_when_the_device_confirmed_it`. The `unknown` result was only tested in code, not live.
+
+Still open for acceptance: real alerts from O-03 and a real device in the lab.
