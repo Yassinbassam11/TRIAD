@@ -193,6 +193,7 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 | 2. Business services | `blue-api` (ingest, `/ingest/raw`) | blue, all | ✅ service |
 | 2. Business services | `blue-detector` (O-03), `blue-triage` (O-04) | blue, all | placeholder: Omar adds the service and Dockerfile |
 | 2. Business services | `blue-soar` (H-07, API in `docs/blue/SOAR_API.md`) | blue, all | ✅ service (#127); the gate (O-05) calls it |
+| 2. Business services | `blue-console-api` (O-08, `services/blue/blue/console_api.py`) | blue, all | ✅ service, read-only; the SOC page reads it |
 | 2. Business services | `blue-incidents` (O-06) | blue, all | placeholder: Omar |
 | 3. Identity, safety & governance | `blue-gate` (O-05, tiers and never-block list) | blue, all | placeholder: Omar |
 | 3. Identity, safety & governance | scope guard (Y-03), sign-off (A-08), AI register (A-09) | - | ✅ inside `red-api` and `grc-api` |
@@ -285,7 +286,7 @@ python scripts/preflight.py
 
 You should see:
 
-- `grc-api`, `blue-api`, `blue-soar`, `fluent-bit`, `console` healthy or started (`blue-normalizer` has no health
+- `grc-api`, `blue-api`, `blue-soar`, `blue-console-api`, `fluent-bit`, `console` healthy or started (`blue-normalizer` has no health
   check);
 - GRC: `{"status":"ok","assets":8,...}`; Blue: `{"status":"ok"}`;
 - `send_test_events.py`: events counted per source (OPNsense, Suricata, FortiGate, Windows);

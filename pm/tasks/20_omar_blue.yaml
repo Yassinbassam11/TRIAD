@@ -255,9 +255,10 @@
 - id: O-08
   title: 'Blue console page: alerts, explanations, approval queue'
   owner: Omar
-  support: []
+  support:
+  - Hamza
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4

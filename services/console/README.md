@@ -57,8 +57,9 @@ if record("containment.approve", target=incident_id, reason=note, details={"ip":
 ```
 
 Services use `triad_common.audit_log.AuditLog(url).record(...)` with their own database role.
-Action names in use: `console.sign_in`, `red.report.download`, `audit.verify`; planned: `red.run.start` (Y-10),
-`containment.approve` / `containment.reject` (O-08), `risk.treatment_propose` and `risk.signoff` (A-10),
+Action names in use: `console.sign_in`, `red.report.download`, `audit.verify`, `containment.approve` /
+`containment.reject` (O-08, also with `_failed` or `_unconfirmed`); planned: `red.run.start` (Y-10),
+`risk.treatment_propose` and `risk.signoff` (A-10),
 `containment.<action>` (Blue SOAR).
 
 An existing database (created before H-11) needs the script once:
@@ -79,6 +80,25 @@ run and unit numbers in the report: `python -m triad_common.llm_report --log <fi
 1. Put the file in `console/views/` (not `pages/`, which Streamlit treats specially), starting with `require("<key>")`.
 2. Add one `Page(...)` line to `PAGES` in `console/roles.py` with the roles that may open it.
 3. Write every decision through `record(...)` before acting.
+
+## SOC Analyst workspace (O-08)
+
+`console/views/soc_analyst.py`, three tabs. Client and table rows: `console/blue_client.py`.
+
+| Tab | Reads | Setting |
+|---|---|---|
+| Approval queue | policy gate (O-05): `GET /api/v1/approvals`, `POST /api/v1/approvals/{decision_id}` | `BLUE_BASE_URL` |
+| Alerts, and the evidence events | `blue-console-api`: `/internal/v1/alerts`, `/internal/v1/events` | `BLUE_CONSOLE_URL` (default `http://blue-console-api:8092`) |
+| Containment log | `blue-console-api`: `/internal/v1/containment` | same |
+
+- Both services get `BLUE_CONSOLE_KEY` in `X-TRIAD-Key`, plus `X-TRIAD-User` / `X-TRIAD-Role`.
+- The analyst must write a reason. The audit entry (`containment.approve` / `containment.reject`) is written first; if
+  that fails, nothing is sent to the gate.
+- If the gate refuses, a second entry `..._failed` is written. If no answer arrives within 60 s, the entry is
+  `..._unconfirmed` and the page says the action may still have been applied.
+- A proposal whose explanation does not meet the contract (for example only a model score) can be rejected, not approved.
+- Alerts need the table `blue.detections` (O-03), the queue needs the gate's API (O-05 part 2). Until then each tab says
+  what it is waiting for.
 
 ## CISO / Risk Owner workspace (A-10)
 
