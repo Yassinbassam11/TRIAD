@@ -14,6 +14,8 @@ from console.grc_client import (
     GrcError,
     bia_rows,
     decisions_needed,
+    doubt_rows,
+    drift_rows,
     history_rows,
     link_rows,
     obligation_rows,
@@ -130,7 +132,7 @@ PROPOSED = {"risk_id": "RSK-SHOP-WEB-001", "state": "treatment_proposed", "treat
 
 
 # answers of endpoints from other PRs that a test may switch on
-FAKE = {"risks": None, "history": None, "trace": None, "proof": None}
+FAKE = {"risks": None, "history": None, "trace": None, "proof": None, "drift": None}
 
 
 @pytest.fixture
@@ -152,6 +154,10 @@ def fake_grc(monkeypatch):
             if FAKE["trace"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
             return FAKE["trace"]
+        if path == "/internal/v1/drift":  # missing unless the test sets FAKE["drift"]
+            if FAKE["drift"] is None:
+                raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
+            return FAKE["drift"]
         if path == "/internal/v1/proof":  # missing unless the test sets FAKE["proof"]
             if FAKE["proof"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
@@ -543,3 +549,93 @@ def _forward(api: TestClient, client: GrcClient, method: str, path: str, **kwarg
     if response.status_code >= 400:
         raise GrcError(f"GRC answered {response.status_code}: {response.json().get('detail')}", response.status_code)
     return response.json()
+
+
+# ---- compliance drift (A-06, M09-03)
+FLAG = {"control_id": "CTL-ACC-03", "control_name": "Object-level authorisation", "asset_id": "AST-MOBILE-API",
+        "status": "partial", "finding_ids": ["FND-1", "FND-2"],
+        "refs": {"ISO27001": ["A.8.3"], "NIST_CSF": ["PR.AA-05"]},
+        "reason": "CTL-ACC-03 is partial for AST-MOBILE-API, but Red verified FND-1, FND-2 there: re-check it"}
+DRIFT = {"flags": [FLAG], "clauses_in_doubt": {"ISO27001": ["A.8.3"], "NIST_CSF": ["PR.AA-05"]},
+         "verified_findings": 2}
+
+
+def test_client_reads_the_drift_endpoint():
+    seen = {}
+
+    def grc(request):
+        seen["call"] = (request.method, request.url.path)
+        return httpx.Response(200, json=DRIFT)
+
+    assert client(grc).drift() == DRIFT and seen["call"] == ("GET", "/internal/v1/drift")
+
+
+def test_drift_rows_name_the_control_the_findings_and_the_frameworks():
+    [row] = drift_rows(DRIFT["flags"])
+    assert row == {"asset": "AST-MOBILE-API", "control": "CTL-ACC-03: Object-level authorisation",
+                   "claimed status": "partial", "Red findings": "FND-1, FND-2",
+                   "frameworks in doubt": "ISO27001, NIST_CSF"}
+    assert drift_rows([]) == []
+
+
+def test_doubt_rows_count_the_clauses_per_framework():
+    rows = doubt_rows({"ISO27001": ["A.5.1", "A.8.3"], "NIST_CSF": ["PR.AA-05"]})
+    assert rows == [{"framework": "ISO27001", "clauses": "A.5.1, A.8.3", "how many": 2},
+                    {"framework": "NIST_CSF", "clauses": "PR.AA-05", "how many": 1}]
+
+
+def test_page_says_when_drift_is_not_deployed(fake_grc):
+    assert any("waiting for the compliance drift endpoint" in i.value for i in open_ciso_page().info)
+
+
+def test_page_lists_the_controls_in_doubt_and_the_clauses_to_recheck(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "drift", DRIFT)
+    app = open_ciso_page()
+    assert not app.exception
+    assert [t.label for t in app.tabs][6] == "Compliance drift"
+    assert any("1 control claims are in doubt" in w.value and "2 verified finding(s)" in w.value for w in app.warning)
+    table = next(d.value for d in app.dataframe if "claimed status" in d.value.columns)
+    assert list(table["control"]) == ["CTL-ACC-03: Object-level authorisation"]
+    clauses = next(d.value for d in app.dataframe if "how many" in d.value.columns)
+    assert list(clauses["framework"]) == ["ISO27001", "NIST_CSF"]
+    assert any("Clauses to re-check" in s.value for s in app.subheader)
+    assert any("Closing a flag after a re-check is not built" in c.value for c in app.caption)
+
+
+def test_page_says_all_is_well_only_when_it_is(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "drift", {"flags": [], "clauses_in_doubt": {}, "verified_findings": 0})
+    assert any("no verified Red finding has been received yet" in s.value for s in open_ciso_page().success)
+    monkeypatch.setitem(FAKE, "drift", {"flags": [], "clauses_in_doubt": {}, "verified_findings": 3})
+    shown = [s.value for s in open_ciso_page().success]
+    assert "No control is in doubt." in shown and not any("received yet" in v for v in shown)
+
+
+def test_text_from_the_drift_answer_is_shown_as_text(fake_grc, monkeypatch):
+    hostile = FLAG | {"reason": "see http://evil.example or boss@evil.example"}
+    monkeypatch.setitem(FAKE, "drift", DRIFT | {"flags": [hostile]})
+    shown = [m.value for m in open_ciso_page().markdown if "evil.example" in m.value]
+    assert shown == ["- `see http://evil.example or boss@evil.example`"]
+
+
+def test_the_console_client_and_the_real_grc_agree_on_the_drift_route(monkeypatch):
+    """No fake answers: the client against real GRC, after Red sends a verified finding."""
+    import json
+    import uuid
+
+    from grc.contracts import find_contracts_dir
+
+    monkeypatch.setenv("GRC_API_KEY", "console-key")
+    monkeypatch.setenv("RED_API_KEY", "red-key")
+    monkeypatch.setenv("BLUE_API_KEY", "blue-key")
+    api = TestClient(create_app())
+    c = GrcClient("http://grc", "console-key", "c.owner", "ciso")
+    monkeypatch.setattr(GrcClient, "call", lambda self, method, path, **kw: _forward(api, self, method, path, **kw))
+    assert c.drift() == {"flags": [], "clauses_in_doubt": {}, "verified_findings": 0}
+    envelope = json.loads((find_contracts_dir() / "examples" / "valid" / "envelope_finding.json").read_text("utf-8"))
+    envelope["event_id"] = str(uuid.uuid4())
+    assert api.post("/api/v1/findings", json=envelope, headers={"X-TRIAD-Key": "red-key"}).status_code == 202
+    data = c.drift()
+    rows = drift_rows(data["flags"])
+    assert len(rows) == 17 and {r["asset"] for r in rows} == {"AST-MOBILE-API"}
+    assert all(r["Red findings"] == "FND-EXR-20261215-001-001" for r in rows)
+    assert doubt_rows(data["clauses_in_doubt"])

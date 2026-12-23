@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — feature — Compliance drift on the CISO page (A-06, SRS M09-03)
+
+- `GET /internal/v1/drift` (`grc/api/drift.py`, console key plus user and role; Red and Blue keys get 403): the existing drift rule (`grc/mapping/drift.py`, rule A) was only tested, never shown. The endpoint reads the stored Red findings (the newest stored version of each) and returns the flagged controls with their names, the findings behind each flag, the clauses in doubt per framework, and the number of verified findings. Read-only; worked out on every read. D-029 route list updated. No contract change.
+- Console: a **Compliance drift** tab on the CISO page, with a table of flagged controls, the clauses to re-check, the reason for each flag, and a caption with the limits: a flag names every claiming control on the asset (the catalog does not say which one an attack beat), planned controls are not flagged, no model is used, and **closing a flag after a re-check is not built**. GRC accepts only verified findings (SRS M01-04), so a flag is never cleared by Red.
+- Tests: 15 for the endpoint (every flag against the catalog, planned controls, clauses per framework, two findings on one asset, newest version and late older version, unverified refused, access by key and role) and 8 on the console side (client path, rows, page states, text from others shown as text, and the client against real GRC). 19 deliberate breaks, all caught after adding two missing assertions. Stacked on #185 (which stacks on #184): it needs the controls list that #184 loads in `app.py`.
+
 ### 2026-12-23 — feat — Control test requests are kept in Postgres (A-12 step 3)
 
 - `grc/pg_proof_store.py`: with `GRC_DATABASE_URL` set, GRC keeps control test requests and the CISO's decisions in `grc.proof_requests` (created at start, like the treatment table), so they survive a restart. Without a database it still uses memory. Same methods as the memory store, so the API does not change.

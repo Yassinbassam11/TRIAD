@@ -99,6 +99,9 @@ class GrcClient:
     def proof(self) -> dict:
         return self.call("GET", "/internal/v1/proof")
 
+    def drift(self) -> dict:
+        return self.call("GET", "/internal/v1/drift")
+
     def propose_test(self, control_id: str, asset_id: str) -> dict:
         return self.call("POST", "/internal/v1/proof/requests", json={"control_id": control_id, "asset_id": asset_id})
 
@@ -183,6 +186,18 @@ def trace_rows(graph: dict) -> list[dict]:
 
 def link_rows(graph: dict) -> list[dict]:
     return [{"from": lk["from"], "relation": lk["relation"], "to": lk["to"]} for lk in graph["links"]]
+
+
+# ---- compliance drift (A-06, M09-03)
+def drift_rows(flags: list[dict]) -> list[dict]:
+    return [{"asset": f["asset_id"], "control": f"{f['control_id']}: {f['control_name']}",
+             "claimed status": f["status"], "Red findings": ", ".join(f["finding_ids"]),
+             "frameworks in doubt": ", ".join(sorted(f["refs"]))} for f in flags]
+
+
+def doubt_rows(clauses: dict[str, list[str]]) -> list[dict]:
+    return [{"framework": framework, "clauses": ", ".join(ids), "how many": len(ids)}
+            for framework, ids in clauses.items()]
 
 
 # ---- control proof (A-12 step 3)
