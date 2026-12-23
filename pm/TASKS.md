@@ -1990,7 +1990,7 @@ Rules:
 | Estimated effort | 3 h |
 | Depends on | [A-06](#a-06) |
 | Requirements | PROPOSAL-A5 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 107, 184 |
+| GitHub issue / PR | — / 107, 184, 185 |
 | Completion evidence | — |
 
 **Objective.** Policy-to-Proof loop (stretch)

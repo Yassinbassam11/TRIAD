@@ -443,7 +443,7 @@
   acceptance:
   - One control shows test + evidence.
   issue: ''
-  pr: '107, 184'
+  pr: '107, 184, 185'
   evidence: ''
 - id: A-13
   title: Review and confirm my rows in the team SRS (Gate 1)
