@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — feature — Fresh demo events and a corrected demo script (A-11)
+
+- `scripts/demo_events.py`: copies `envelope_finding.json` and `envelope_incident.json` with every time moved so the incident was detected 5 minutes before the run (the examples are dated 2026-12-15, which made every breach clock read overdue), new event IDs, today's date in the run, finding and incident IDs, and `residual_status` `contained` (or `--status`). Both events are checked against the contract schemas. `--out DIR` writes the files; `--send URL` posts them with `RED_API_KEY` and `BLUE_API_KEY`, only to `localhost`, `127.0.0.1`, `::1` or `grc-api`.
+- `docs/grc/DEMO_419.md`: uses the script instead of hand-editing a copy, and lists what a first walk-through found (a typed URL resets the user, four tabs behind the scroll arrow, the incident ID is typed on each tab). The walk-through was plain Python with an in-memory audit log and no model; it was not on Docker and not timed.
+- Tests: 29 in `tests/test_demo_events.py`; 14 deliberate breaks, all caught.
+
 ### 2026-12-20 — infra — Lab link built and tested (H-03, H-05, O-02)
 
 - Cable link EVE host ↔ services host built; L1, L3, L4, L6, L8 pass, L2 skipped, L5 and L7 open. Evidence in `docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md`. On Omar's laptop the cable uses the EVE VM's 4th NIC (`eth3`/`pnet3`/Cloud3), because Cloud1/Cloud2 already carry the attack-runner legs; `docs/lab/LAB_LINK.md` updated, with notes on the IPv4 binding coming back, markers counted as `opnsense`, and `sender` = Docker's gateway. O-02 run markers verified in `blue.raw_events` (6 of 6).
