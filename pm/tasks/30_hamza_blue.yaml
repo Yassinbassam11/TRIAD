@@ -454,7 +454,7 @@
   support:
   - Omar
   priority: P2
-  status: In Progress
+  status: In Review
   phase: W4 Integration + evaluation
   milestone: M5
   week: W4-W5
@@ -483,7 +483,7 @@
   - No decision logic lives in n8n (tier checks, never-block list, drivers stay in our code).
   - Hamza and Omar can explain the flow at the oral defense.
   issue: ''
-  pr: ''
+  pr: '#198'
   evidence: 'Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. Before Completed: PR merged after the gate (PR #121), and Omar can explain the flow.'
 - id: H-14
   title: Compose completeness and EVE-NG scope (D-031)

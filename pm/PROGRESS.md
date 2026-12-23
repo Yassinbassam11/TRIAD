@@ -63,7 +63,7 @@ Completed effort: 118 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 27 | 30 | 2 | 0 | 17 |
+| 76 | 27 | 29 | 3 | 0 | 17 |
 
 ## Progress per team member
 
@@ -72,7 +72,7 @@ Completed effort: 118 h of 402 h.
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 74 h | 3 h | ░░░░░░░░░░ 4% | 13 | 2 | 3 | 0 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 8 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 78 h | 15 h | ██░░░░░░░░ 19% | 14 | 4 | 10 | 0 | 0 | 4 h |
+| [Hamza Ahmed](team/Hamza.md) | 78 h | 15 h | ██░░░░░░░░ 19% | 14 | 4 | 9 | 1 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 9 | 1 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
@@ -157,7 +157,7 @@ Completed effort: 118 h of 402 h.
 - 🟦 **H-09** Reproducible setup guide + isolation check — Hamza — In Progress
 - 🟦 **H-10** CNC 411 report and video sections (lab, logs, SOAR) — Hamza — In Progress
 - 🟦 **H-11** Shared console: role workspaces, audited action log, Red Operator and Admin pages — Hamza — In Progress
-- 🟦 **H-13** n8n approval and alert flow (stretch, D-030) — Hamza — In Progress
+- 🟨 **H-13** n8n approval and alert flow (stretch, D-030) — Hamza — In Review
 - 🟦 **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza — In Progress
 - 🟦 **G-12** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC — Ganna — In Progress
 - 🟦 **G-03** Labelled dataset from the lab (split by run) — Ganna — In Progress
