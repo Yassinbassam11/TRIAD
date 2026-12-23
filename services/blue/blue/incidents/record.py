@@ -5,8 +5,9 @@ Times (CONVENTIONS.md section 6):
 - detected:     when Blue raised the first detection.
 - contained:    when blue-soar saw the effect on a device ("contained" in blue.soar_actions), or when the replay of
                 Red's PoC was blocked by a virtual patch (O-07).
-- recovered:    when every containment was rolled back, by an analyst or because it expired. For an automatic block
-                that is its 30-minute timer, so MTTR then says how long the block lasted, not how fast a person was.
+- recovered:    when every containment was rolled back, by an analyst or because it expired, and no virtual patch is
+                in place any more. For an automatic block that is its 30-minute timer, so MTTR then says how long
+                the block lasted, not how fast a person was.
 """
 
 from dataclasses import dataclass, field
@@ -55,17 +56,30 @@ def containment_of(steps: list[dict], patch: dict | None) -> Containment:
         actions.setdefault(step["action_id"], []).append(step)
     held = [(next(s for s in rows if s["status"] == "contained"), rows) for rows in actions.values()
             if any(s["status"] == "contained" for s in rows)]
+    patched = bool(patch and patch["poc_blocked"])            # it was validated and kept
+    removed_at = patch.get("removed_at") if patched else None
     if held:
         first = min((s for s, _ in held), key=lambda s: s["logged_at"])
         undone = [next((s["logged_at"] for s in rows if s["status"] == "rolled_back"), None) for _, rows in held]
         result = Containment(first["kind"], first["action_id"], "contained", first["logged_at"])
+        if patched:                                           # the block may expire while the patch still holds
+            undone.append(removed_at)
         if all(undone):
             result.residual, result.recovered_at = "monitoring", max(undone)
         return result
-    if patch and patch["poc_blocked"]:
-        return Containment("virtual_patch", None, "contained", patch["finished_at"])
+    if patched:
+        return Containment("virtual_patch", None, "monitoring" if removed_at else "contained", patch["finished_at"],
+                           removed_at)
     failed = next((s for s in steps if s["status"] == "failed_containment"), None)
     return Containment(failed["kind"], failed["action_id"], "failed_containment") if failed else Containment()
+
+
+def validation_of(patch: dict) -> dict | None:
+    """What GRC may use as proof. None when the replay was blocked but the patch is not in place (rolled back at once,
+    or removed later): "blocked" would prove a control that is gone, and "not blocked" is not what the replay saw."""
+    if patch["validation"]["poc_blocked"] and (not patch["poc_blocked"] or patch.get("removed_at")):
+        return None
+    return patch["validation"]
 
 
 def main_decision(decisions: list[dict], action_id: str | None) -> dict | None:
@@ -139,6 +153,6 @@ def build(facts: Facts) -> dict:
     if facts.triage:
         incident["narrative"] = {"text": "\n".join(line["text"] for line in facts.triage["lines"]),
                                  "provenance": facts.triage["provenance"]}
-    if facts.patch:
-        incident["virtual_patch_validation"] = facts.patch["validation"]
+    if facts.patch and (validation := validation_of(facts.patch)):
+        incident["virtual_patch_validation"] = validation
     return incident

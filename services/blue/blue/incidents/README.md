@@ -29,7 +29,7 @@ blue.detections -> group -> blue.incidents -> build (record.py) -> POST GRC /api
 |---|---|---|
 | MTTD | the run's start marker; without one, the first event of the evidence | first detection raised |
 | MTTC | first detection raised | blue-soar saw the block on the device, or the virtual patch blocked the PoC |
-| MTTR | first detection raised | all containments rolled back |
+| MTTR | first detection raised | all containments rolled back or expired, and no virtual patch in place |
 
 **Say this in the report:** an automatic block ends after its 30-minute timer, so MTTR of such an incident is about 30
 minutes by design. It does not measure how fast people recovered the service.
@@ -57,6 +57,27 @@ docker compose exec -T blue-incidents python -c "import os,sys,httpx; print(http
 ```
 
 The approval is the name given on the command line. The gate does not handle `virtual_patch`.
+
+After `virtual_patch.py remove`, tell Blue, because the script does not:
+
+```bash
+docker compose exec -T blue-incidents python -c "import os,sys,httpx; print(httpx.delete('http://127.0.0.1:8000/internal/v1/virtual-patches/' + sys.argv[1], headers={'X-TRIAD-Key': os.environ['BLUE_API_KEY']}).text)" <finding_id>
+```
+
+## What GRC may conclude
+
+| Situation | `residual_status` | `virtual_patch_validation` |
+|---|---|---|
+| Patch in place, PoC blocked | `contained` | `poc_blocked: true` |
+| PoC not blocked, patch rolled back at once | as without the patch | `poc_blocked: false` |
+| PoC blocked but normal requests broke, patch rolled back at once | as without the patch | left out |
+| Patch removed later | `monitoring` | left out |
+| IP block expired, patch still in place | `contained` | `poc_blocked: true` |
+
+- `monitoring` means: something contained this incident before, and nothing does now. A new containment makes it
+  `contained` again.
+- Versions of one incident reach GRC in order: the next one is sent only after GRC answered the one before.
+- `mttr_sec` with `gate.decision: auto` is the block's timer. Do not use it as a recovery time of people.
 
 ## Look at incidents
 

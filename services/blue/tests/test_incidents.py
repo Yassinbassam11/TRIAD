@@ -130,6 +130,37 @@ def test_a_patch_made_before_the_alert_has_no_response_time(patched_at, mttc):
     assert doc["contained_at"] < doc["detected_at"] or mttc is not None
 
 
+def patch_row(blocked=True, kept=True, removed=None):
+    """A row of blue.virtual_patches: poc_blocked there means "blocked and kept"."""
+    return {"poc_blocked": blocked and kept, "finished_at": at(300), "approved_by": "s.analyst",
+            "removed_at": removed and at(removed), "validation": {"finding_id": "FND-1", "poc_blocked": blocked}}
+
+
+@unit
+@pytest.mark.parametrize("patch, residual, status, proof", [
+    (patch_row(), "contained", "contained", True),
+    (patch_row(blocked=False, kept=False), "open", "open", False),       # the replay really was not blocked
+    (patch_row(kept=False), "open", "open", None),                       # blocked, but it also broke normal requests
+    (patch_row(removed=900), "monitoring", "recovered", None),
+])
+def test_a_patch_that_is_gone_proves_nothing(patch, residual, status, proof):
+    doc = incident(findings=[{"finding_id": "FND-1"}], patch=patch)
+    assert (doc["residual_status"], doc["status"]) == (residual, status)
+    assert doc.get("virtual_patch_validation", {}).get("poc_blocked") is proof
+    assert doc["mttr_sec"] == (892.0 if status == "recovered" else None)
+
+
+@unit
+def test_monitoring_only_when_neither_the_block_nor_the_patch_holds():
+    block = [step("ACT-1", "contained", 20), step("ACT-1", "rolled_back", 1820)]
+    held = incident(steps=block, patch=patch_row())
+    assert (held["residual_status"], held["mttr_sec"], held["mttc_sec"]) == ("contained", None, 12.0)
+    gone = incident(steps=block, patch=patch_row(removed=2000))
+    assert (gone["residual_status"], gone["recovered_at"]) == ("monitoring", "2026-12-20T10:33:20.000Z")
+    never_kept = incident(steps=block, patch=patch_row(kept=False))
+    assert never_kept["residual_status"] == "monitoring"
+
+
 @unit
 def test_findings_are_checked_against_the_contract():
     assert check_finding(ENVELOPE)[1] == []
@@ -380,6 +411,17 @@ class TestChain:
         assert lab.api.post("/internal/v1/virtual-patches", json=evidence, headers=KEYS["BLUE"]).status_code == 200
         lab.run()
         assert lab.net.to_grc()[-1]["payload"]["containment_action"] == "virtual_patch"
+        url = f"/internal/v1/virtual-patches/{finding}"
+        assert lab.api.delete(url, headers=KEYS["RED"]).status_code == 403
+        assert lab.api.delete(url + "-other", headers=KEYS["BLUE"]).status_code == 404
+        first, again = (lab.api.delete(url, headers=KEYS["BLUE"]).json() for _ in range(2))
+        assert first == again
+        lab.run()
+        doc = lab.net.to_grc()[-1]["payload"]
+        assert doc["residual_status"] == "monitoring" and "virtual_patch_validation" not in doc
+        lab.api.post("/internal/v1/virtual-patches", json=evidence, headers=KEYS["BLUE"])         # applied again
+        lab.run()
+        assert lab.net.to_grc()[-1]["payload"]["virtual_patch_validation"]["poc_blocked"] is True
 
     def test_an_incident_without_its_alerts_is_left_alone(self, lab):
         lab.logs(linux_run())

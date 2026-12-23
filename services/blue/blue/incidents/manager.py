@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS blue.virtual_patches (
     finished_at timestamptz NOT NULL,
     validation  jsonb NOT NULL
 );
+ALTER TABLE blue.virtual_patches ADD COLUMN IF NOT EXISTS removed_at timestamptz;  -- taken away after it was validated
 CREATE TABLE IF NOT EXISTS blue.dead_letter (
     id         bigserial PRIMARY KEY,
     created_at timestamptz NOT NULL DEFAULT now(),
@@ -197,8 +198,9 @@ class Manager:
         start = rows(conn, "blue.events", RUN_START, (run_id,)) if run_id else []
         triage = rows(conn, "blue.triage", "SELECT lines, provenance FROM blue.triage WHERE detection_id = %s",
                       (main_detection(detections)["detection_id"],))
-        patch = conn.execute("SELECT * FROM blue.virtual_patches WHERE finding_id = ANY(%s) ORDER BY finished_at "
-                             "LIMIT 1", ([f["finding_id"] for f in findings],)).fetchone()
+        patch = conn.execute("SELECT * FROM blue.virtual_patches WHERE finding_id = ANY(%s) ORDER BY "
+                             "(poc_blocked AND removed_at IS NULL) DESC, finished_at LIMIT 1",
+                             ([f["finding_id"] for f in findings],)).fetchone()
         return Facts(
             incident_id, run_id or "", detections, start[0]["at"] if start else None,
             rows(conn, "blue.decisions", "SELECT * FROM blue.decisions WHERE incident_id = %s", (incident_id,)),
