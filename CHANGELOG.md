@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — feat — Control proof: CISO approval of control tests and a console tab (A-12 step 3)
+
+- `GET /internal/v1/proof`, `POST /internal/v1/proof/requests` and `POST /internal/v1/proof/requests/{id}/decision` (console only, `grc/api/proof.py`, `grc/proof_approval.py`). A control test request (step 1) is proposed by a console user and approved or rejected by the CISO: not their own proposal, a rationale of 10 to 2000 characters, audited first. The proof status (step 2) is shown only for an approved request.
+- New **Control proof** tab on the CISO page: decide on requests (the console writes its own audit line first), propose a test, and read each approved request's proof steps with their evidence.
+- Limits: storage is in memory (lost on restart; Postgres follows in a separate PR), and Red cannot read an approval (the contracts are frozen, D-025), so a Red operator runs the test by hand. Whether "remediated" should wait for a proven control (D-026 option C) is not part of this change.
+
 ### 2026-12-20 — infra — Lab link built and tested (H-03, H-05, O-02)
 
 - Cable link EVE host ↔ services host built; L1, L3, L4, L6, L8 pass, L2 skipped, L5 and L7 open. Evidence in `docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md`. On Omar's laptop the cable uses the EVE VM's 4th NIC (`eth3`/`pnet3`/Cloud3), because Cloud1/Cloud2 already carry the attack-runner legs; `docs/lab/LAB_LINK.md` updated, with notes on the IPv4 binding coming back, markers counted as `opnsense`, and `sender` = Docker's gateway. O-02 run markers verified in `blue.raw_events` (6 of 6).

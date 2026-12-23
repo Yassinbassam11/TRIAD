@@ -71,7 +71,7 @@ Beyond the handout labels (bonus and team aims):
 | Item | Our answer (one line) | Code / data | Status |
 |---|---|---|---|
 | **BONUS-3D** traced run | `GET /api/v1/trace/{exercise_run_id}`: asset → finding → detection → incident → containment → risk update → CISO decision; each node keeps who concluded it (verified / rule / AI / human) | `grc/trace.py`, `contracts/schemas/trace.schema.json`, console Trace tab | 🟡 #104 (contract-change), #105, #92 |
-| **PROPOSAL-A5** Policy-to-Proof (A-12) | CTL-ACC-03 on AST-MOBILE-API: proposed test → Red's BOLA verified (failed) → Blue's replay of the PoC blocked (proven), each step with evidence | `grc/proof.py`, `data/horusmart/control_tests.yaml` | 🟡 #107 steps 1–2; ❌ approval + console (step 3, needs #86, #100) |
+| **PROPOSAL-A5** Policy-to-Proof (A-12) | CTL-ACC-03 on AST-MOBILE-API: proposed test → Red's BOLA verified (failed) → Blue's replay of the PoC blocked (proven), each step with evidence | `grc/proof.py`, `data/horusmart/control_tests.yaml` | 🟡 #107 steps 1–2; step 3 (CISO approval, console Control proof tab) in review, storage in memory; ❌ Red cannot read the approval (frozen contract), a Red operator runs the test by hand |
 | Compliance drift (M09-03) | A verified finding flags the implemented / partial controls on the attacked asset and the clauses in doubt | `grc/mapping/drift.py` | 🟡 #101 |
 
 Also needed here: 3–4 ADRs for GATE-3. Written in [DECISIONS.md](../DECISIONS.md), all **Proposed** in #108 (the team
