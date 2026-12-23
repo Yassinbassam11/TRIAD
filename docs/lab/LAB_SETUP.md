@@ -195,6 +195,7 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 | 2. Business services | `blue-soar` (H-07, API in `docs/blue/SOAR_API.md`) | blue, all | ✅ service (#127); the gate (O-05) calls it |
 | 2. Business services | `blue-incidents` (O-06) | blue, all | placeholder: Omar |
 | 3. Identity, safety & governance | `blue-gate` (O-05, tiers, never-block list, approvals; API in `services/blue/blue/gate/README.md`) | blue, all | ✅ service (#121) |
+| 3. Identity, safety & governance | `blue-approval-relay`, `n8n` (H-13, optional approval form; `lab/n8n/README.md`) | n8n (not in `all`) | ✅ service |
 | 3. Identity, safety & governance | scope guard (Y-03), sign-off (A-08), AI register (A-09) | - | ✅ inside `red-api` and `grc-api` |
 | 4. Intelligence & assets | `llm` (local Ollama, D-005, H-14) | llm, all | ✅ service (GPU: `docker-compose.gpu.yml`) |
 | 4. Intelligence & assets | verifiers (Y-06..Y-08), RAG KB (G-06) | - | inside `red-api` and `grc-api` |
