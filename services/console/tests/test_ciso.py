@@ -652,18 +652,27 @@ def test_the_console_client_and_the_real_grc_agree_on_the_drift_route(monkeypatc
 CLOCK = {"regulation": "GDPR", "article": "Art. 33", "recipient": "supervisory authority", "state": "running",
          "starts_at": "2026-12-15T10:02:50.320Z", "deadline": "2026-12-18T10:02:50.320Z", "remaining_sec": 172740,
          "reason": "72 h from detection."}
-PDPL = {"regulation": "EG-PDPL", "article": None, "recipient": "Personal Data Protection Centre",
-        "state": "deadline_unknown", "starts_at": "2026-12-15T10:02:50.320Z", "deadline": None, "remaining_sec": None,
-        "reason": "Deadline not known; waits for the official PDPL text (A-08.2)."}
+CLOCK = CLOCK | {"follow_up": None}
+FOLLOW_UP = "Tell the data subject within three working days of the date of the report to the Center (Art. 7)."
+PDPL = {"regulation": "EG-PDPL", "article": "Art. 7", "recipient": "Personal Data Protection Center",
+        "state": "running", "starts_at": "2026-12-15T10:02:50.320Z", "deadline": "2026-12-18T10:02:50.320Z",
+        "remaining_sec": 172740, "reason": "72 h from detection.", "follow_up": FOLLOW_UP}
+UNKNOWN = {"regulation": "EG-XYZ", "article": None, "recipient": "a regulator", "state": "deadline_unknown",
+           "starts_at": "2026-12-15T10:02:50.320Z", "deadline": None, "remaining_sec": None,
+           "reason": "Deadline not known; waits for the text.", "follow_up": None}
 STEP = {"role_id": "DUTY_OFFICER", "role": "IR duty officer", "duty": "Confirms it is a real incident",
         "within_min": 10, "reason": "high incident"}
 BREACH = {"incident_id": "INC-1", "asset_id": "AST-MOBILE-API", "now": "2026-12-16T10:02:50.320Z",
           "clocks": [CLOCK, PDPL],
-          "notice": {"regulation": "GDPR", "recipient": "supervisory authority", "status": "draft", "sections": [
-              {"clause": "Art. 33(3)(a)", "title": "Nature of the breach", "text": "Incident INC-1 on the API",
-               "needs_human": True},
-              {"clause": "Art. 33(3)(d)", "title": "Measures taken or proposed", "text": "Containment: virtual_patch",
-               "needs_human": False}]},
+          "notices": [
+              {"regulation": "GDPR", "recipient": "supervisory authority", "status": "draft", "sections": [
+                  {"clause": "Art. 33(3)(a)", "title": "Nature of the breach", "text": "Incident INC-1 on the API",
+                   "needs_human": True},
+                  {"clause": "Art. 33(3)(d)", "title": "Measures taken or proposed",
+                   "text": "Containment: virtual_patch", "needs_human": False}]},
+              {"regulation": "EG-PDPL", "recipient": "Personal Data Protection Center", "status": "draft",
+               "sections": [{"clause": "Art. 7(2)", "title": "Data protection officer details",
+                             "text": "Data protection officer: [to fill in]", "needs_human": True}]}],
           "escalation": {"severity_used": "high", "steps": [STEP], "notes": ["Tier 1 asset: raised from low to high."]},
           "needs_human": "The DPO decides if this is a personal-data breach; nobody has sent a notice."}
 
@@ -676,7 +685,7 @@ def test_time_left_reads_like_a_countdown(seconds, text):
 
 
 def test_clock_rows_say_when_the_deadline_is_not_known():
-    gdpr, pdpl = clock_rows([CLOCK, PDPL])
+    gdpr, pdpl = clock_rows([CLOCK, UNKNOWN])
     assert gdpr == {"regulation": "GDPR", "article": "Art. 33", "state": "running",
                     "deadline (UTC)": "2026-12-18T10:02:50.320Z", "time": "47 h 59 min left",
                     "send to": "supervisory authority"}
@@ -715,11 +724,15 @@ def test_page_shows_the_countdown_the_draft_notice_and_who_to_tell(fake_grc, mon
     app = breach_page(monkeypatch)
     assert not app.exception and [t.label for t in app.tabs][-1] == "Breach notice"
     assert any("47 h 59 min left" in i.value and "GDPR" in i.value for i in app.info)
-    assert any("no deadline known" in i.value and "EG-PDPL" in i.value for i in app.info)
+    assert any("EG-PDPL Art. 7: 47 h 59 min left" in i.value for i in app.info)
+    assert any("After the report (EG-PDPL): " in c.value and "three working days" in c.value for c in app.caption)
+    assert not any("After the report (GDPR)" in c.value for c in app.caption)
     table = next(d.value for d in app.dataframe if "deadline (UTC)" in d.value.columns)
     assert list(table["regulation"]) == ["GDPR", "EG-PDPL"]
-    expander = next(e for e in app.expander if "draft, not sent" in e.label)
-    assert "Draft notice to the `supervisory authority`" in expander.label
+    labels = [e.label for e in app.expander if "draft, not sent" in e.label]
+    assert labels == ["Draft notice to the `supervisory authority` (draft, not sent)",
+                      "Draft notice to the `Personal Data Protection Center` (draft, not sent)"]
+    expander = next(e for e in app.expander if "supervisory authority" in e.label)
     texts = [m.value for m in expander.markdown]
     assert any("Art. 33(3)(a)" in t and "a person must fill this in" in t for t in texts)
     assert not any("Art. 33(3)(d)" in t and "must fill" in t for t in texts)
@@ -737,15 +750,21 @@ def test_late_clocks_are_loud(fake_grc, monkeypatch, state, shown):
     assert any(text in e.value for e in getattr(app, shown))
 
 
+def test_a_clock_without_a_deadline_still_says_so(fake_grc, monkeypatch):
+    app = breach_page(monkeypatch, BREACH | {"clocks": [UNKNOWN]})
+    assert any("EG-XYZ" in i.value and "no deadline known" in i.value for i in app.info)
+    assert not app.caption or not any("After the report" in c.value for c in app.caption)
+
+
 def test_page_says_so_when_there_is_no_clock(fake_grc, monkeypatch):
-    app = breach_page(monkeypatch, BREACH | {"clocks": [], "notice": None})
+    app = breach_page(monkeypatch, BREACH | {"clocks": [], "notices": []})
     assert any("No breach clock" in s.value for s in app.success)
     assert not [e for e in app.expander if "draft, not sent" in e.label]
 
 
 def test_text_from_the_breach_answer_is_shown_as_text(fake_grc, monkeypatch):
-    hostile = BREACH["notice"]["sections"][0] | {"text": "see http://evil.example or boss@evil.example"}
-    app = breach_page(monkeypatch, BREACH | {"notice": BREACH["notice"] | {"sections": [hostile]}})
+    hostile = BREACH["notices"][0]["sections"][0] | {"text": "see http://evil.example or boss@evil.example"}
+    app = breach_page(monkeypatch, BREACH | {"notices": [BREACH["notices"][0] | {"sections": [hostile]}]})
     shown = [m.value for m in app.markdown if "evil.example" in m.value]
     assert shown == ["`see http://evil.example or boss@evil.example`"]
 
@@ -767,5 +786,7 @@ def test_the_console_client_and_the_real_grc_agree_on_the_breach_route(monkeypat
     data = c.breach(envelope["payload"]["incident_id"])
     gdpr, pdpl = clock_rows(data["clocks"])
     assert (gdpr["regulation"], gdpr["deadline (UTC)"]) == ("GDPR", "2026-12-18T10:02:50.320Z")
-    assert pdpl["time"] == "no deadline known"
+    assert (pdpl["regulation"], pdpl["article"]) == ("EG-PDPL", "Art. 7")
+    assert pdpl["deadline (UTC)"] == gdpr["deadline (UTC)"]
+    assert [n["regulation"] for n in data["notices"]] == ["GDPR", "EG-PDPL"]
     assert [s["who"] for s in step_rows(data["escalation"]["steps"])][0] == "IR duty officer"

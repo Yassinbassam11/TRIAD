@@ -1,14 +1,18 @@
-"""Breach-notification clock and draft notice (A-08, SRS M12-03). Deterministic: fixed rules, no LLM.
+"""Breach-notification clock and draft notices (A-08, SRS M12-03). Deterministic: fixed rules, no LLM.
 
 Input: one incident payload, its asset (the register entry) and data/horusmart/breach_rules.yaml.
 Output:
-  - one clock per regulation that applies to the asset (GDPR 72 h; the Egyptian PDPL has no number yet);
-  - a draft notice for the regulator. It is only a draft: a human (the DPO) fills the gaps and sends it.
+  - one clock per regulation that applies to the asset (GDPR Art. 33 and the Egyptian PDPL Art. 7: 72 h each);
+  - one draft notice per such regulation, for its regulator. A notice is only a draft: a human (the DPO) fills the
+    gaps and sends it.
 
-Three honest limits:
+Four honest limits:
   - A clock does not say a breach happened. Whether the incident is a personal-data breach is the DPO's decision.
   - The clock starts at the incident's detected_at (see breach_rules.yaml); the law may count from a later moment.
-  - The PDPL deadline is not known. That clock says so and never shows a time.
+  - The PDPL rules come from an unofficial translation and its Executive Regulations were not read (see
+    breach_rules.yaml). The PDPL's three-working-day notice to the data subject is shown as text (`follow_up`), not
+    counted down: it starts at the report to the Center, which GRC does not record.
+  - If a regulation has no `hours` in the rules file, its clock says so and never shows a time.
 The time is passed in (`now`), so tests do not depend on the real clock.
 """
 from __future__ import annotations
@@ -22,6 +26,7 @@ import yaml
 from grc.contracts import find_contracts_dir
 
 STATES = ("running", "due_soon", "overdue", "deadline_unknown", "not_applicable")
+NOTICE_KINDS = ("nature", "contact", "effects", "measures", "documentation", "requested")
 FALSE_POSITIVE = "false_positive"
 
 
@@ -36,6 +41,11 @@ def load_rules(path: Path | None = None) -> dict:
         if key not in rules:
             raise ValueError(f"breach_rules.yaml: missing '{key}'")
     for regulation in rules["regulations"]:
+        for section in regulation.get("notice", []):
+            if section.get("kind") not in NOTICE_KINDS or not section.get("clause") or not section.get("title"):
+                raise ValueError(f"breach_rules.yaml: {regulation.get('id')}: bad notice section {section}")
+        if regulation.get("notice") and not regulation.get("notice_contents"):
+            raise ValueError(f"breach_rules.yaml: {regulation.get('id')}: a notice needs notice_contents")
         hours = regulation.get("hours")
         if hours is not None and (not isinstance(hours, int) or isinstance(hours, bool) or hours <= 0):
             raise ValueError(
@@ -53,6 +63,7 @@ class Clock:
     deadline: str | None
     remaining_sec: int | None     # negative when overdue
     reason: str
+    follow_up: str | None = None  # a duty that comes after the report, shown as text (not counted down)
 
 
 @dataclass
@@ -89,6 +100,7 @@ def build_clocks(incident: dict, asset: dict, rules: dict, now: str) -> list[Clo
     for regulation in rules["regulations"]:
         if regulation["id"] not in applies:
             continue
+        follow_up = " ".join(regulation["follow_up"].split()) if regulation.get("follow_up") else None
         if not holds_personal_data(asset, rules):
             clocks.append(Clock(regulation["id"], regulation.get("article"), regulation["recipient"], "not_applicable",
                                 None, None, None, "The asset holds no personal data, so this notice does not apply."))
@@ -98,7 +110,7 @@ def build_clocks(incident: dict, asset: dict, rules: dict, now: str) -> list[Clo
         if regulation.get("hours") is None:
             clocks.append(Clock(regulation["id"], regulation.get("article"), regulation["recipient"],
                                 "deadline_unknown", started, None, None,
-                                regulation.get("note", "The deadline is not known.")))
+                                regulation.get("note", "The deadline is not known."), follow_up))
             continue
         deadline = _parse(started) + timedelta(hours=regulation["hours"])
         remaining = int((deadline - _parse(now)).total_seconds())
@@ -109,37 +121,49 @@ def build_clocks(incident: dict, asset: dict, rules: dict, now: str) -> list[Clo
         else:
             state, why = "running", f"{regulation['hours']} h from detection."
         clocks.append(Clock(regulation["id"], regulation.get("article"), regulation["recipient"], state,
-                            _iso(_parse(started)), _iso(deadline), remaining, why))
+                            _iso(_parse(started)), _iso(deadline), remaining, why, follow_up))
     return clocks
 
 
 GAP = "[to fill in]"
 
 
-def build_notice(incident: dict, asset: dict, rules: dict) -> Notice | None:
-    """Draft for the regulation with a known article (GDPR). Facts come from the incident and the register;
-    everything else is left as a visible gap for the DPO. Clause numbers only: no regulation text is copied."""
-    regulation = next((r for r in rules["regulations"] if r["id"] == "GDPR"), None)
-    if regulation is None or "GDPR" not in asset.get("applicable_standards", []):
-        return None
+def section_text(kind: str, incident: dict, asset: dict) -> tuple[str, bool]:
+    """(text, needs_human). Facts GRC knows are filled in; every other fact is a visible gap."""
+    action, contained = incident.get("containment_action"), incident.get("contained_at")
+    if kind == "nature":
+        return (f"Incident {incident['incident_id']} on {asset['name']} ({asset['asset_id']}), detected "
+                f"{incident.get('detected_at', GAP)}, technique {incident.get('mitre_technique_id', GAP)}. "
+                f"Data categories on the asset: {', '.join(asset.get('data_categories', []))}. "
+                f"Causes, and the number of people and records affected: {GAP}"), True
+    if kind == "contact":
+        return f"Data protection officer: {GAP}", True
+    if kind == "effects":
+        return GAP, True
+    if kind == "measures":
+        if not action:
+            return GAP, True
+        return f"Containment: {action}" + (f" (verified {contained})." if contained else " (not verified yet)."), False
+    if kind == "documentation":
+        return (f"Incident record {incident['incident_id']}: detected {incident.get('detected_at', GAP)}, contained "
+                f"{contained or 'not yet'}. The after-action review is a draft on the CISO page. "
+                f"Corrective measures and their records: {GAP}"), True
+    return f"Only if the regulator asks: {GAP}", True  # kind "requested"
+
+
+def build_notices(incident: dict, asset: dict, rules: dict) -> list[Notice]:
+    """One draft per regulation that applies to the asset and has a notice layout in the rules file. Clause numbers
+    and short titles only: no regulation text is copied."""
     if is_false_positive(incident) or not holds_personal_data(asset, rules):
-        return None
-    contained = incident.get("contained_at")
-    action = incident.get("containment_action")
-    measures = f"Containment: {action}" + (f" (verified {contained})." if contained else " (not verified yet).") \
-        if action else GAP
-    sections = [
-        {"clause": f"{regulation['notice_contents']}(a)", "title": "Nature of the breach",
-         "text": f"Incident {incident['incident_id']} on {asset['name']} ({asset['asset_id']}), detected "
-                 f"{incident.get('detected_at', GAP)}, technique {incident.get('mitre_technique_id', GAP)}. "
-                 f"Data categories on the asset: {', '.join(asset.get('data_categories', []))}. "
-                 f"Number of people and records affected: {GAP}",
-         "needs_human": True},
-        {"clause": f"{regulation['notice_contents']}(b)", "title": "Contact point",
-         "text": f"Data protection officer: {GAP}", "needs_human": True},
-        {"clause": f"{regulation['notice_contents']}(c)", "title": "Likely consequences",
-         "text": GAP, "needs_human": True},
-        {"clause": f"{regulation['notice_contents']}(d)", "title": "Measures taken or proposed",
-         "text": measures, "needs_human": measures == GAP},
-    ]
-    return Notice("GDPR", regulation["recipient"], "draft", sections)
+        return []
+    notices = []
+    for regulation in rules["regulations"]:
+        if regulation["id"] not in asset.get("applicable_standards", []) or not regulation.get("notice"):
+            continue
+        sections = []
+        for item in regulation["notice"]:
+            text, needs_human = section_text(item["kind"], incident, asset)
+            sections.append({"clause": f"{regulation['notice_contents']}{item['clause']}", "title": item["title"],
+                             "text": text, "needs_human": needs_human})
+        notices.append(Notice(regulation["id"], regulation["recipient"], "draft", sections))
+    return notices

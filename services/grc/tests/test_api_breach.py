@@ -47,8 +47,10 @@ def test_clock_notice_and_steps_for_a_posted_incident(stored):
     body = build(stored).get(URL, headers=CISO).json()
     gdpr, pdpl = body["clocks"]
     assert (gdpr["regulation"], gdpr["state"], gdpr["remaining_sec"]) == ("GDPR", "running", 48 * 3600)
-    assert (pdpl["regulation"], pdpl["state"], pdpl["deadline"]) == ("EG-PDPL", "deadline_unknown", None)
-    assert body["notice"]["status"] == "draft" and len(body["notice"]["sections"]) == 4
+    assert (pdpl["regulation"], pdpl["state"], pdpl["remaining_sec"]) == ("EG-PDPL", "running", 48 * 3600)
+    assert "three working days" in pdpl["follow_up"] and gdpr["follow_up"] is None
+    assert [(n["regulation"], n["status"], len(n["sections"])) for n in body["notices"]] == [
+        ("GDPR", "draft", 4), ("EG-PDPL", "draft", 6)]
     assert [s["role_id"] for s in body["escalation"]["steps"]][:2] == ["DUTY_OFFICER", "CSIRT_LEAD"]
     assert body["incident_id"] == INCIDENT_ID and body["now"] == NOW[0] and "DPO decides" in body["needs_human"]
 
@@ -67,7 +69,7 @@ def test_a_later_version_of_the_incident_is_the_one_used(stored):
     update["payload"]["status"] = "false_positive"
     assert TestClient(create_app(store=stored)).post("/api/v1/incidents", json=update, headers=BLUE).status_code == 202
     body = build(stored).get(URL, headers=CISO).json()
-    assert body["clocks"] == [] and body["notice"] is None and len(body["escalation"]["steps"]) == 1
+    assert body["clocks"] == [] and body["notices"] == [] and len(body["escalation"]["steps"]) == 1
 
 
 def test_overdue_after_72_hours(stored):

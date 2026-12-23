@@ -1,13 +1,14 @@
 """Breach-notification clock, draft notice and CSIRT matrix (A-08, SRS M12-03). Times are passed in, never read."""
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 
 import pytest
 import yaml
 from grc.assets import load_register
-from grc.breach import build_clocks, build_notice, default_rules_path, load_rules
+from grc.breach import build_clocks, build_notices, default_rules_path, load_rules
 from grc.contracts import find_contracts_dir
 from grc.csirt import ORDER, default_matrix_path, escalate, load_matrix
 
@@ -51,10 +52,25 @@ def test_overdue_after_the_deadline_with_negative_time():
     assert (late.state, late.remaining_sec) == ("overdue", -120) and "2 min ago" in late.reason
 
 
-def test_pdpl_has_no_deadline_and_the_clock_says_so():
-    pdpl = clocks("2026-12-15T11:00:00.000Z")["EG-PDPL"]
+def test_pdpl_deadline_is_72_hours_after_detection_and_carries_its_follow_up_text():
+    pdpl = clocks("2026-12-16T10:02:50.320Z")["EG-PDPL"]
+    assert (pdpl.article, pdpl.state, pdpl.deadline, pdpl.remaining_sec) == ("Art. 7", "running", DEADLINE, 48 * 3600)
+    assert pdpl.recipient == "Personal Data Protection Center" and pdpl.starts_at == DETECTED
+    assert "three working days" in pdpl.follow_up and "national security" in pdpl.follow_up
+    assert clocks("2026-12-16T10:02:50.320Z")["GDPR"].follow_up is None
+
+
+def test_pdpl_clock_goes_overdue_like_gdpr():
+    assert clocks("2026-12-18T10:04:50.320Z")["EG-PDPL"].state == "overdue"
+
+
+def test_a_regulation_without_hours_says_the_deadline_is_not_known():
+    rules = copy.deepcopy(RULES)
+    rules["regulations"][1] |= {"hours": None, "note": "Deadline not known; waits for the text."}
+    pdpl = {c.regulation: c for c in build_clocks(EXAMPLE, ASSETS["AST-MOBILE-API"], rules, DETECTED)}["EG-PDPL"]
     assert (pdpl.state, pdpl.deadline, pdpl.remaining_sec) == ("deadline_unknown", None, None)
-    assert "waits for the official PDPL text" in pdpl.reason and pdpl.starts_at == DETECTED
+    assert pdpl.reason == "Deadline not known; waits for the text." and pdpl.starts_at == DETECTED
+    assert "three working days" in pdpl.follow_up                       # the follow-up text is still shown
 
 
 def test_no_clock_for_a_regulation_the_asset_does_not_list():
@@ -71,7 +87,7 @@ def test_asset_without_personal_data_gets_not_applicable():
 def test_false_positive_has_no_clock_and_no_notice(field):
     false_alarm = incident(**{field: "false_positive"})
     assert build_clocks(false_alarm, ASSETS["AST-MOBILE-API"], RULES, DETECTED) == []
-    assert build_notice(false_alarm, ASSETS["AST-MOBILE-API"], RULES) is None
+    assert build_notices(false_alarm, ASSETS["AST-MOBILE-API"], RULES) == []
 
 
 def test_incident_without_a_start_time_is_an_error_not_a_guess():
@@ -88,9 +104,9 @@ def test_time_zone_offsets_are_converted_not_ignored():
 
 # --- the rules file ----------------------------------------------------------------------------------------------
 
-def test_rules_file_has_gdpr_72_and_pdpl_empty():
+def test_rules_file_has_72_hours_for_both_laws():
     hours = {r["id"]: r["hours"] for r in RULES["regulations"]}
-    assert hours == {"GDPR": 72, "EG-PDPL": None}
+    assert hours == {"GDPR": 72, "EG-PDPL": 72}
 
 
 @pytest.mark.parametrize("bad", [0, -1, 72.5, True, "72"])
@@ -110,11 +126,15 @@ def test_missing_key_stops_the_load(tmp_path: Path):
         load_rules(path)
 
 
-# --- the draft notice --------------------------------------------------------------------------------------------
+# --- the draft notices --------------------------------------------------------------------------------------------
 
-def test_notice_is_a_draft_with_the_known_facts_and_visible_gaps():
-    notice = build_notice(EXAMPLE, ASSETS["AST-MOBILE-API"], RULES)
-    assert (notice.regulation, notice.status, notice.recipient) == ("GDPR", "draft", "supervisory authority")
+def notices(incident: dict = EXAMPLE, asset_id: str = "AST-MOBILE-API") -> dict:
+    return {n.regulation: n for n in build_notices(incident, ASSETS[asset_id], RULES)}
+
+
+def test_gdpr_notice_is_a_draft_with_the_known_facts_and_visible_gaps():
+    notice = notices()["GDPR"]
+    assert (notice.status, notice.recipient) == ("draft", "supervisory authority")
     assert [s["clause"] for s in notice.sections] == [f"Art. 33(3)({x})" for x in "abcd"]
     nature, contact, consequences, measures = notice.sections
     assert "INC-EXR-20261215-001-01" in nature["text"] and "customer_pii, location" in nature["text"]
@@ -124,25 +144,80 @@ def test_notice_is_a_draft_with_the_known_facts_and_visible_gaps():
     assert [s["needs_human"] for s in notice.sections] == [True, True, True, False]
 
 
+def test_pdpl_notice_has_the_six_contents_of_article_7_in_order():
+    notice = notices()["EG-PDPL"]
+    assert (notice.status, notice.recipient) == ("draft", "Personal Data Protection Center")
+    assert [s["clause"] for s in notice.sections] == [f"Art. 7({n})" for n in range(1, 7)]
+    assert [s["title"] for s in notice.sections] == [
+        "Nature, form and causes; volume of data and number of records", "Data protection officer details",
+        "Likely effects", "Measures taken and proposed", "Documentation of the breach and the corrective measures",
+        "Documents or data the Center asks for"]
+    nature, officer, effects, measures, documentation, requested = notice.sections
+    assert "INC-EXR-20261215-001-01" in nature["text"] and "number of people and records" in nature["text"]
+    assert "[to fill in]" in officer["text"] and effects["text"] == "[to fill in]"
+    assert "virtual_patch" in measures["text"]
+    assert "INC-EXR-20261215-001-01" in documentation["text"] and "2026-12-15T10:04:25.320Z" in documentation["text"]
+    assert requested["text"] == "Only if the regulator asks: [to fill in]"
+    assert [s["needs_human"] for s in notice.sections] == [True, True, True, False, True, True]
+
+
+def test_documentation_says_not_yet_when_nothing_was_contained():
+    open_incident = {k: v for k, v in EXAMPLE.items() if k not in ("containment_action", "contained_at")}
+    text = notices(open_incident)["EG-PDPL"].sections[4]["text"]
+    assert "contained not yet" in text
+
+
+def test_an_asset_gets_only_the_notices_of_its_own_laws():
+    assert set(notices()) == {"GDPR", "EG-PDPL"}                         # AST-MOBILE-API lists both
+    assert set(notices(EXAMPLE, "AST-ASSIST-LLM")) == {"GDPR", "EG-PDPL"}
+    gdpr_only = ASSETS["AST-MOBILE-API"] | {"applicable_standards": ["GDPR"]}
+    assert [n.regulation for n in build_notices(EXAMPLE, gdpr_only, RULES)] == ["GDPR"]
+
+
 def test_notice_without_containment_leaves_the_measures_for_a_human():
     open_incident = {k: v for k, v in EXAMPLE.items() if k not in ("containment_action", "contained_at")}
-    measures = build_notice(open_incident, ASSETS["AST-MOBILE-API"], RULES).sections[3]
-    assert measures["text"] == "[to fill in]" and measures["needs_human"] is True
+    for notice in notices(open_incident).values():
+        measures = next(s for s in notice.sections if s["title"].startswith("Measures"))
+        assert measures["text"] == "[to fill in]" and measures["needs_human"] is True
 
 
 def test_notice_says_not_verified_when_containment_has_no_time():
     unverified = {k: v for k, v in EXAMPLE.items() if k != "contained_at"}
-    assert "not verified yet" in build_notice(unverified, ASSETS["AST-MOBILE-API"], RULES).sections[3]["text"]
+    for notice in notices(unverified).values():
+        measures = next(s for s in notice.sections if s["title"].startswith("Measures"))
+        assert "not verified yet" in measures["text"]
 
 
-def test_no_notice_without_personal_data_or_gdpr():
-    assert build_notice(EXAMPLE, ASSETS["AST-MOBILE-API"] | {"data_categories": ["internal"]}, RULES) is None
-    assert build_notice(EXAMPLE, ASSETS["AST-WAF-PROXY"], RULES) is None
+def test_no_notice_without_personal_data_or_a_law_that_applies():
+    assert build_notices(EXAMPLE, ASSETS["AST-MOBILE-API"] | {"data_categories": ["internal"]}, RULES) == []
+    assert build_notices(EXAMPLE, ASSETS["AST-WAF-PROXY"], RULES) == []     # PCI and ISO only
 
 
-def test_notice_copies_no_regulation_text():
-    text = json.dumps([s["text"] for s in build_notice(EXAMPLE, ASSETS["AST-MOBILE-API"], RULES).sections])
-    assert "without undue delay" not in text and "supervisory authority" not in text    # D-015: clause numbers only
+def test_notices_copy_no_regulation_text():
+    for notice in notices().values():
+        text = json.dumps([s["text"] for s in notice.sections])
+        assert "without undue delay" not in text and "within seventy-two hours" not in text   # clause numbers only
+
+
+@pytest.mark.parametrize("section", [
+    {"clause": "(a)", "title": "T", "kind": "invented"}, {"clause": "", "title": "T", "kind": "nature"},
+    {"clause": "(a)", "title": "", "kind": "nature"}, {"clause": "(a)", "kind": "nature"}])
+def test_a_bad_notice_section_stops_the_load(tmp_path: Path, section):
+    rules = yaml.safe_load(default_rules_path().read_text(encoding="utf-8"))
+    rules["regulations"][0]["notice"] = [section]
+    path = tmp_path / "rules.yaml"
+    path.write_text(yaml.safe_dump(rules), encoding="utf-8")
+    with pytest.raises(ValueError, match="bad notice section"):
+        load_rules(path)
+
+
+def test_a_notice_without_notice_contents_stops_the_load(tmp_path: Path):
+    rules = yaml.safe_load(default_rules_path().read_text(encoding="utf-8"))
+    del rules["regulations"][1]["notice_contents"]
+    path = tmp_path / "rules.yaml"
+    path.write_text(yaml.safe_dump(rules), encoding="utf-8")
+    with pytest.raises(ValueError, match="needs notice_contents"):
+        load_rules(path)
 
 
 # --- the CSIRT matrix --------------------------------------------------------------------------------------------
