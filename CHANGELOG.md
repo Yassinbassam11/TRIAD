@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — feature — Safeguards file for the optimizer, and its first results (G-07, 419-V5)
+
+- `data/horusmart/safeguards.yaml`: 14 safeguards for the 8 risks (one to three alternatives per risk), each with a cost in EGP and the likelihood after it. SYNTHETIC: every number is a team assumption and the file says so. Before this the optimizer stopped with "the safeguards file is missing".
+- `scripts/optimizer_evidence.py` writes `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` (four budgets, the reasons for 200,000 EGP, and a 28-budget sweep: the chosen set changes at 19 of them). A test fails when the committed file is out of date.
+- Tests: 25 in `services/grc/tests/test_safeguards_real.py`, including a brute-force check of the optimizer on the real file at 13 budgets; 9 deliberate breaks, all caught.
+
 ### 2026-12-20 — infra — Lab link built and tested (H-03, H-05, O-02)
 
 - Cable link EVE host ↔ services host built; L1, L3, L4, L6, L8 pass, L2 skipped, L5 and L7 open. Evidence in `docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md`. On Omar's laptop the cable uses the EVE VM's 4th NIC (`eth3`/`pnet3`/Cloud3), because Cloud1/Cloud2 already carry the attack-runner legs; `docs/lab/LAB_LINK.md` updated, with notes on the IPv4 binding coming back, markers counted as `opnsense`, and `sender` = Docker's gateway. O-02 run markers verified in `blue.raw_events` (6 of 6).
