@@ -28,8 +28,35 @@ from the two hosts, and the run list of the O-02 attack runner. The rules are th
 - **EXR-20261220-LNX02 is not counted.** Both stages raised alerts, but LNX-APP01's clock was about 16 minutes behind, so
   they do not match the run's time.
 
+## 12 new attack runs, the same evening
+
+Four runs per scenario, 20:45 to 21:17 UTC, logs copied from all three hosts afterwards and replayed together (9,611 events).
+
+| Runs | Detected in every run | Missed |
+|---|---|---|
+| EXR-20261223-AD01 to AD04 | T1110.003, T1558.003, and WIN-CHAIN-001 | - |
+| EXR-20261223-LNX01 to LNX04 | T1548.003, T1053.003 | - |
+| EXR-20261223-NET01 to NET04 | T1557.002, T1071.004, and NET-CHAIN-001 | - |
+
+No alert outside a run. The clean-up of the Linux runs also raised LNX-SUDO-001, now inside the run.
+
+**All runs with usable logs, 18 to 23 December (with the AD result of 22 December):**
+
+| Technique | Attack runs detected |
+|---|---|
+| T1110.003 password spraying | 7 of 7 |
+| T1558.003 Kerberoasting | 5 of 7 (the two misses had AES tickets) |
+| T1548.003 sudo abuse | 5 of 5 |
+| T1053.003 cron | 5 of 5 |
+| T1557.002 ARP spoofing | 6 of 6 |
+| T1071.004 DNS tunnelling | 6 of 6 |
+
+Nine benign runs: 0 alerts.
+
 ## Limits
 
-- Three attack runs. This is not the precision or recall of the system (that is G-05).
+- The attacks are repeats of the same scripts, and the rules were written for these attacks. This is not the precision or
+  recall of the system (that is G-05), and it says nothing about a changed attack.
+- The laptop's clock was 6.5 s behind the lab hosts on 23 December, so no MTTD is taken from these runs.
 - The rules were run on files, not through the live pipeline.
 - BNET03 has logs for 18 of its 27 minutes, because the lab froze.

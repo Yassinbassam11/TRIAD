@@ -15,8 +15,8 @@ FOLDER = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "lab_runs"
 def test_every_run_loads_and_each_scenario_can_be_split():
     runs = load_runs(FOLDER / "runs.jsonl")
     counts = Counter((run.kind, run.scenario) for run in runs)
-    assert len(runs) == 16
-    assert all(counts["attack", s] >= 2 and counts["benign", s] >= 3 for s in ("ad", "linux", "network"))
+    assert len(runs) == 28
+    assert all(counts["attack", s] >= 5 and counts["benign", s] >= 3 for s in ("ad", "linux", "network"))
 
 
 def read(log):

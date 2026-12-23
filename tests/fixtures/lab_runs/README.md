@@ -1,6 +1,6 @@
-# Lab run dataset: batches 1 and 2 (18 to 22 December)
+# Lab run dataset: batches 1 to 3 (18 to 23 December)
 
-`runs.jsonl` lists the 16 completed O-02 runs and is the source of the labels (G-03). The format is the one of
+`runs.jsonl` lists the 28 completed O-02 runs and is the source of the labels (G-03). The format is the one of
 `services/ml/ml/runs.py`, and `services/ml/tests/test_lab_runs_fixture.py` loads it. Failed and aborted runs are left out.
 Times are UTC, from the laptop's clock.
 
@@ -10,6 +10,9 @@ Times are UTC, from the laptop's clock.
 | EXR-20261218-LNX02 | attack | linux | sudo abuse T1548.003, cron T1053.003 | yes (`.gz`) |
 | EXR-20261220-LNX02 | attack | linux | the same | no: wrong clock, see below |
 | EXR-20261218-NET02, EXR-20261220-NET01 | attack | network | ARP spoof T1557.002, DNS tunnel T1071.004 | yes (`.gz`) |
+| EXR-20261223-AD01 to AD04 | attack | ad | spray, Kerberoast (RC4 ticket in every run) | yes (`.gz`) |
+| EXR-20261223-LNX01 to LNX04 | attack | linux | sudo abuse, cron | yes (`.gz`) |
+| EXR-20261223-NET01 to NET04 | attack | network | ARP spoof, DNS tunnel | yes (`.gz`) |
 | EXR-20261219-BNET01, BNET02, BNET03 | benign | network | - | yes (`.gz`) |
 | EXR-20261222-BAD02, BAD03, BAD04 | benign | ad | - | yes |
 | EXR-20261222-BLNX01, BLNX02, BLNX03 | benign | linux | - | yes (`.gz`) |
@@ -29,7 +32,7 @@ export of DC01's Security and Sysmon logs, from 5 s before the start to 5 s afte
 
 ## Notes for labelling
 
-- **AD05 is the only run with an RC4 ticket** (`svc_sql`, 0x17). AD03 and AD04 ran before `svc_sql` was set to RC4 only,
+- **RC4 tickets** (`svc_sql`, 0x17) are in AD05 and in the four AD runs of 23 December. AD03 and AD04 ran before `svc_sql` was set to RC4 only,
   so their tickets are AES (0x12): keep them as "roast without downgrade" or drop them.
 - The runner writes `completed` for a benign AD run even when every logon fails. BAD02 to BAD04 were checked: they have
   successful logons, and 7, 3 and 4 failed ones inside the run.
@@ -45,5 +48,17 @@ export of DC01's Security and Sysmon logs, from 5 s before the start to 5 s afte
   `runs.jsonl`. The times were not corrected by hand; the attack is run again instead.
 - **EXR-20261219-BNET03 has events only until 15:55:40 UTC.** The laptop's disk was full and the lab froze; the runner kept
   going until 16:04. There are no wrong events in it, only fewer.
-- **Few attack windows.** With these files `ml.build_dataset` gives 15 malicious windows: 10 in train and 5 in test (AD 2,
-  network 3, Linux 0). That is too few for a confusion matrix; more attack runs follow.
+- **Times of the runs of 23 December are corrected by +6.5 s.** The three hosts agreed with each other, but the laptop that
+  runs the attacks was 6.5 s behind them (measured in all 12 runs, on all three hosts, always within about 1 s). In
+  `runs.jsonl` start, end and stage times are therefore the laptop's times plus 6.5 s. The logs are not changed.
+- **In those 12 runs the clean-up is inside the run** (runner fix in #153). The file ends 1 s after the run.
+- **Build one dataset per scenario.** The runs of 23 December are only 30 s apart and change the scenario each time.
+  `ml.labels` drops a window that is within 30 s of another attack run, so one build over all runs loses the last stage
+  of nearly every run. Every log file here has only its own scenario's host, so building each scenario alone is safe:
+
+| Attack windows | train | test |
+|---|---|---|
+| all runs in one build | 23 | 9 |
+| one build per scenario | 35 (AD 10, Linux 12, network 13) | 24 (AD 8, Linux 10, network 6) |
+
+  Built per scenario, all six stages are in train and in test.
