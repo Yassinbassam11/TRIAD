@@ -1,0 +1,31 @@
+# Breach-notification rules for the countdown and the draft notice (A-08, SRS M12-03).
+# Owner: Ahmed (GRC). Read by services/grc/grc/breach.py.
+#
+# Only deadlines that are known are written as numbers. The Egyptian PDPL deadline is NOT guessed: it stays
+# empty until the law text is read (A-08.2). The clock then says "deadline not known" and never shows a number.
+#
+# GRC assumptions (a person decides each one):
+#   - the clock starts at the incident's detected_at (Blue's detection time). The law counts from the moment the
+#     controller becomes aware of a breach, which can be later; starting at detection is the safe side.
+#   - an asset holds personal data when its data_categories share a value with personal_data_categories below.
+#   - "due soon" is the last due_soon_hours before the deadline.
+
+start_field: detected_at
+due_soon_hours: 12
+
+personal_data_categories: [customer_pii, location, identities, support_tickets]
+
+regulations:
+  - id: GDPR
+    name: EU General Data Protection Regulation
+    article: "Art. 33"          # clause number only: the text is not copied into the repo (D-015)
+    notice_contents: "Art. 33(3)"
+    recipient: supervisory authority
+    hours: 72
+  - id: EG-PDPL
+    name: Egyptian Personal Data Protection Law
+    article: null
+    notice_contents: null
+    recipient: Personal Data Protection Centre
+    hours: null                 # waits for the law text; do not fill in from memory
+    note: "Deadline not known; waits for the official PDPL text (A-08.2)."

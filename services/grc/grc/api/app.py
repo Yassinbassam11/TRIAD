@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse
 from grc.aar import load_slas, load_targets
 from grc.api.aar import aar_router, require_console_key
 from grc.api.bia import bia_router
+from grc.api.breach import breach_router
 from grc.api.drift import drift_router
 from grc.api.optimizer import optimizer_router
 from grc.api.proof import proof_router
@@ -26,6 +27,8 @@ from grc.api.regulations import default_llm, regulations_router
 from grc.api.risks import risks_router
 from grc.api.treatments import treatments_router
 from grc.assets import load_register, profile_response
+from grc.breach import load_rules
+from grc.csirt import load_matrix
 from grc.ingest.registry import MemoryRegulationStore
 from grc.intake import check_finding, check_incident, utc_now
 from grc.mapping.controls import load_controls
@@ -164,6 +167,7 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     # A-08 after-action review. Targets and SLAs are read once at start: a bad targets file stops the service.
     slas = load_slas()
     app.include_router(aar_router(store, register, load_targets(), slas))
+    app.include_router(breach_router(store, register, load_rules(), load_matrix()))  # A-08 M12-03: clock, notice, CSIRT
     app.include_router(bia_router(register, slas))  # A-10 CISO console: BIA, sites, SLA audit
     app.state.auditor = auditor or MemoryAuditor()
     scenarios = load_scenarios(register=register)
