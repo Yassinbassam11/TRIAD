@@ -231,7 +231,7 @@
   acceptance:
   - Dashboard shows a risk change after a Red finding and after Blue containment.
   issue: ''
-  pr: '100, 101, 108'
+  pr: '100, 101, 108, 187'
   evidence: ''
 - id: A-07
   title: BIA validator, recovery strategy, SLA audit
