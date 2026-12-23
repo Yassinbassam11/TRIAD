@@ -26,6 +26,7 @@ docker compose --profile grc up -d
 | 3:40–4:30 | Send Blue's incident (contained); refresh | Residual back to 16, inherent stays 20: blocked, not fixed. `open` or `failed_containment` would change nothing | 🟡 #100 |
 | 4:30–5:30 | **Sign-off queue**: `r.owner` proposes *mitigate*, then `c.owner` approves with a rationale | No treatment without a CISO signature; nobody signs their own proposal; two audit lines per decision | 🟡 #86, #92; `r.owner` needs Hamza |
 | 5:30–6:10 | **After-action review** for the Blue incident | MTTD/MTTC vs our tier targets, MTTR vs RTO and SLA; suggestions are rules, not a model; status draft | 🟡 #87, #92 |
+| 5:30–6:10 (cont.) | …then the **Breach notice** tab for the same incident | GDPR clock 72 h from detection, the draft notice with its gaps for the DPO, who must be told and by when; the PDPL line says "deadline not known" on purpose | 🟡 in review |
 | 6:10–6:45 | **Trace** tab, run `EXR-20261215-001` | The whole run on one screen; each step says who concluded it: Red's proof is *verified*, a model's guess would say *AI conclusion (not checked)*, the containment and sign-off are *human decisions* | 🟡 #104, #105, #92 |
 | 6:45–7:00 | Summary | The AI proposes, deterministic code and the CISO decide | — |
 
@@ -33,7 +34,7 @@ In the lab users pick their own identity, so this only demonstrates separation o
 Say this at the sign-off step.
 
 Not in the live demo yet, add when built: regulation upload + mapping report with a flagged conflict (419-V1, V2),
-optimizer (419-V5), breach-notification countdown, Policy-to-Proof for CTL-ACC-03 on the **Control proof** tab (A-12 step 3: propose, second CISO approves, then the proof status from Red's and Blue's events; add once the lab run exists), and the **Compliance drift** tab (the controls a verified finding puts in doubt, and the clauses to re-check).
+optimizer (419-V5), Policy-to-Proof for CTL-ACC-03 on the **Control proof** tab (A-12 step 3: propose, second CISO approves, then the proof status from Red's and Blue's events; add once the lab run exists), and the **Compliance drift** tab (the controls a verified finding puts in doubt, and the clauses to re-check).
 
 ## Sending the events (PowerShell, lab keys from `.env`)
 

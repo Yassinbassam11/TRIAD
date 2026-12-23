@@ -5,6 +5,15 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — feature — Breach-notification clock, draft notice and CSIRT escalation (A-08, SRS M12-03)
+
+- `GET /internal/v1/incidents/{id}/breach` (`grc/api/breach.py`, console key plus user and role; Red and Blue keys get 403). It reads the newest stored version of the incident and works out, on every read: one clock per breach law in the asset's `applicable_standards` (`grc/breach.py`), a draft notice, and the CSIRT steps (`grc/csirt.py`).
+- Clock: GDPR 72 h from the incident's `detected_at`, then `running`, `due_soon` (last 12 h), `overdue`. An asset with no personal data gets `not_applicable`; a false positive gets no clock. The Egyptian PDPL deadline is **not guessed**: `hours` is empty in `data/horusmart/breach_rules.yaml` and the clock says "deadline not known" until someone reads the law text (A-08.2).
+- Draft notice (GDPR only): the four contents in Art. 33(3)(a)-(d) as clause numbers and titles, no regulation text (D-015). Facts come from the incident and the register; every other field is `[to fill in]` and marked for a person. Status is always `draft`.
+- CSIRT matrix (`data/horusmart/csirt.yaml`): roles from lecture CNC 419 L7 (IR duty officer, CSIRT lead, CISO, DPO, asset owner) and minutes per severity. The minutes are **GRC estimates**, not from a standard; the CISO edits one file to change them. Rules on top: a Tier 1 asset is escalated at least as `high`; an asset with personal data adds the DPO within 60 min.
+- Console: a **Breach notice** tab (last tab) that asks GRC again every 30 s, so the countdown moves. It shows red for overdue and amber for due soon.
+- Limits, written in the code and the tab: the clock starts at detection, the law may count from a later moment; whether the incident is a personal-data breach is the DPO's decision; nothing is sent. Not tested: the 30 s refresh in a real browser (Streamlit's test tool cannot run a timer), and any lab run.
+
 ### 2026-12-23 — feature — Compliance drift on the CISO page (A-06, SRS M09-03)
 
 - `GET /internal/v1/drift` (`grc/api/drift.py`, console key plus user and role; Red and Blue keys get 403): the existing drift rule (`grc/mapping/drift.py`, rule A) was only tested, never shown. The endpoint reads the stored Red findings (the newest stored version of each) and returns the flagged controls with their names, the findings behind each flag, the clauses in doubt per framework, and the number of verified findings. Read-only; worked out on every read. D-029 route list updated. No contract change.

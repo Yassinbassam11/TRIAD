@@ -55,8 +55,8 @@ Missing for this section: ISO 42001 and Egypt PDPL refs (no texts yet); the KB /
 | **419-P4** BIA | Rule 1 RTO + WRT ≤ MTD and rule 2 backup interval ≤ RPO, checked separately | `grc/bia/validator.py` | ✅ |
 | 419-P4 resumption sites | Cheapest site that meets the RTO; over budget → CISO decides | `grc/bia/sites.py` | ✅ |
 | 419-P4 SLA audit | Flags vague SLA clauses (no number, no remedy) | `grc/bia/sla_audit.py` | ✅ |
-| 419-P4 CSIRT escalation | No code found. `TODO(Ahmed)`: decide if a written procedure (SOP-INC) is enough | `docs/grc/POLICY_HIERARCHY.md` | ❌ |
-| 419-P4 breach notification | Countdown not built: needs the PDPL deadline (A-08.2) | — | ❌ blocked |
+| 419-P4 CSIRT escalation | Roles (L7) and minutes per severity, Tier 1 and personal-data rules; minutes are GRC estimates | `grc/csirt.py`, `data/horusmart/csirt.yaml` | 🟡 in review |
+| 419-P4 breach notification | GDPR 72 h countdown from detection, live on the **Breach notice** tab. **PDPL deadline still unknown** (A-08.2): the clock says so | `grc/breach.py`, `data/horusmart/breach_rules.yaml` | 🟡 GDPR part only |
 | **419-A1** | BIA ✅; optimizer ❌ (see P3) | | |
 | **419-A2** HITL | No treatment without a CISO signature; nobody signs their own proposal; console and GRC both write the audit log | `treatment.py`, `console/views/ciso.py` | 🟡 #86, #92 |
 | **419-A3** AAR | Timeline, MTTD/MTTC vs tier targets, MTTR vs RTO and SLA, rule-based suggestions, status draft; false positive → no timing checks, only "tune the rule"; still open → no AAR yet (409) | `grc/aar.py` | 🟡 #87 |
@@ -105,7 +105,7 @@ must approve them before the report calls them decisions):
 | Optimizer | CISO page → Optimizer tab | ❌ G-07 |
 | Cross-course JSON | Red finding / Blue incident envelopes (`contracts/examples/valid/`) | ✅ |
 | AAR | CISO page → After-action review tab | 🟡 #87, #92 |
-| Breach-notification draft | — | ❌ blocked on PDPL |
+| Breach-notification draft + countdown | CISO page → Breach notice tab (GDPR only; PDPL waits for the law text) | 🟡 in review |
 | **≥ 1 flagged framework conflict (419-V2)** | — | ❌ blocked on PDPL: **the report fails 419-V2 without it** |
 | Traced run (bonus) | CISO page → Trace tab | 🟡 #92, #105 |
 
