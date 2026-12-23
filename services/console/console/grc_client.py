@@ -155,9 +155,25 @@ def queue(treatments: list[dict]) -> dict[str, list[dict]]:
             "decided": [t for t in treatments if t["state"] == "treatment_approved"]}
 
 
+VERDICT_WORDS = {"met": "met", "missed": "missed", "not_yet": "not yet"}
+RUN_OF_INCIDENT = re.compile(r"^INC-(EXR-\d{8}-[A-Z0-9]+)-\d+$")
+
+
+def minutes_text(value: float | None) -> str:
+    """A time in minutes for a table. Text, so a missing time reads 'not measured' and the column stays one type."""
+    return "not measured" if value is None else f"{value:g}"
+
+
+def run_of(incident_id: str) -> str | None:
+    """The exercise run an incident belongs to: INC-EXR-20261223-001-01 -> EXR-20261223-001. None if it does not fit."""
+    match = RUN_OF_INCIDENT.match(incident_id.strip())
+    return match.group(1) if match else None
+
+
 def aar_rows(aar: dict) -> list[dict]:
-    return [{"metric": c["metric"], "against": c["against"], "value (min)": c["value_minutes"],
-             "target (min)": c["target_minutes"], "verdict": c["verdict"]} for c in aar["checks"]]
+    return [{"metric": c["metric"], "against": c["against"], "value (min)": minutes_text(c["value_minutes"]),
+             "target (min)": minutes_text(c["target_minutes"]),
+             "verdict": VERDICT_WORDS.get(c["verdict"], c["verdict"])} for c in aar["checks"]]
 
 
 def time_left(seconds: int | None) -> str:
