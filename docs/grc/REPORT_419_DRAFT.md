@@ -143,10 +143,11 @@ that cannot be audited is not carried out.
 
 **Optimizer.** Given a budget in EGP and a list of safeguards (cost and risk reduction), choose at most one safeguard
 per risk to reduce risk most: exact dynamic programming, with a fixed tie-break (most reduction, then lower cost, then
-lower IDs) and a brute-force test on small random cases (D-033, `grc/optimizer/`) [main]. The data file with the
-safeguards and their costs, `data/horusmart/safeguards.yaml`, **is not in the repository**, so the optimizer refuses to
-run today ("the safeguards file is missing"). `TODO(team)`: the costs and reductions (synthetic, our own assumptions, to be
-labelled as such). `TODO(result)`: budget sweep table.
+lower IDs) and a brute-force test on small random cases (D-033, `grc/optimizer/`) [main]. The data file `data/horusmart/safeguards.yaml` holds 14
+safeguards for the 8 risks (one to three alternatives per risk). It is **synthetic**: every cost and every after-likelihood
+is a team assumption, stated in the file [PR #195]. Example for 200,000 EGP: the optimizer picks SG-01, SG-09, SG-11 and
+SG-14 (four safeguards, 29 risk points, nothing left), and as the budget grows the chosen set changes at 19 of 28 budgets
+[`docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md`, PR #195]. `TODO(team)`: Ganna to read the costs and after-likelihoods.
 
 ### Pillar IV: business impact and incidents
 
@@ -170,7 +171,7 @@ stated in the code.
 
 **SLA audit.** Flags vague third-party SLA clauses (no number, no remedy) (`grc/bia/sla_audit.py`) [main].
 
-**419-A1.** BIA is built; the optimizer needs its data file (above).
+**419-A1.** BIA and the optimizer are built; the optimizer runs on synthetic data (above).
 
 **CSIRT escalation.** Who must be told for an incident of a given type, by role, with a deadline, from a file
 (`grc/csirt.py`) [PR #188]. The roles are synthetic job titles (IR duty officer, CSIRT lead, CISO, data protection officer, asset owner), not people, and the minutes to notify each role are our own estimates, not from a standard (`data/horusmart/csirt.yaml`).
@@ -231,7 +232,7 @@ Only results that exist are listed; everything else is a gap, not a number.
 | Breach clocks | Clocks read "running" with about 72 h left when the incident is recent; stale examples read "overdue". `TODO(result)`: screenshot | `scripts/demo_events.py` [PR #191] |
 | Mapping quality against the gold set | `TODO(result)`: 20 gold pairs exist (`data/grc/gold_mappings.yaml`); the run needs a real model (Ganna, G-08) | — |
 | Mapping on an unseen regulation with a real model | `TODO(result)`: obligations kept and refused, links accepted and refused | — |
-| Optimizer budget sweep | `TODO(result)`: needs `safeguards.yaml` | — |
+| Optimizer budget sweep | 4 budgets and a 28-budget sweep on **synthetic** costs; the optimizer matches brute force on the real file at 13 budgets | `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` [PR #195] |
 | Risk methods compared on the same 8 scenarios | `TODO(result)`: produce from `GET /internal/v1/risks?method=...` | — |
 | Automated tests | GRC service: about 450 test functions on `main`; full unit and contract suite on the stacked branches: 1,662 passed, 10 skipped (2026-12-24, local; GitHub Actions is blocked, D-035) | local run |
 
@@ -243,7 +244,7 @@ Only results that exist are listed; everything else is a gap, not a number.
 |---|---|---|
 | Standard upload | CISO page, Regulations tab | possible now [main]; needs a real model for a real result |
 | Risk-register updates | Risk register tab and "What changed and why" | possible now [main] |
-| Optimizer | Optimizer tab | blocked on `safeguards.yaml` |
+| Optimizer | Optimizer tab | after PR #195; needs a screenshot |
 | Cross-course JSON | `contracts/examples/valid/envelope_finding.json`, `envelope_incident.json` | exists [main] |
 | After-action review | After-action review tab | possible now [main] |
 | Breach-notification draft | Breach notice tab | after PR #188 |
@@ -279,8 +280,8 @@ contract route.
   notice sections are our reading of it. A lawyer or the instructor must confirm.
 - **Conflicts are decided by people.** The four candidates are our guesses at where the laws might disagree. We do not claim
   any of them is a real conflict until a reviewer decides.
-- **The optimizer has no data file yet.** The code is tested against brute force, but the costs have to come from
-  the team and are assumptions.
+- **The optimizer runs on made-up costs.** The code is tested against brute force, but every cost and risk
+  reduction in `safeguards.yaml` is a team assumption, so the results show how it behaves, not what a real company would pay.
 - **Live risk changes likelihood only**, never impact, and the rules are a team assumption (D-026).
 - **Drift is coarse.** A verified finding flags every implemented or partial control on the asset, not only the one that failed.
 - **"Proven" by Blue's virtual patch** means the attack is stopped at the WAF, not that the API's own check was fixed.
