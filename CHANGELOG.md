@@ -9,7 +9,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `grc/pg_proof_store.py`: with `GRC_DATABASE_URL` set, GRC keeps control test requests and the CISO's decisions in `grc.proof_requests` (created at start, like the treatment table), so they survive a restart. Without a database it still uses memory. Same methods as the memory store, so the API does not change.
 - One change per test request at a time: each change takes a transaction lock on the request ID first, so two people proposing the same test, or two CISOs deciding on it, at once run one after the other and the rule refuses the second. A database that is down gives 503, as for the other stores.
-- Tested without a database (row conversion, statements against the column list, statement order and rollback with a fake connection, wiring). The SQL itself is covered only by integration tests that need `GRC_DATABASE_URL`; they were **not run** on the machine that wrote this.
+- Tested without a database (row conversion, statements against the column list, statement order and rollback with a fake connection, wiring), and on 2026-12-23 against a throwaway `pgvector/pgvector:pg16` container set up with `lab/postgres-init`: the five integration tests (`GRC_DATABASE_URL`, role `grc_svc`) passed, and a full GRC start-up, propose, approve and restart through the API kept the approval. Without the lock, the two race tests fail there. Not run: the compose stack itself, or the other services together with it.
 
 ### 2026-12-23 — feat — Control proof: CISO approval of control tests and a console tab (A-12 step 3)
 
