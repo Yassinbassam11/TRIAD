@@ -11,8 +11,20 @@ Draft by Ganna for Omar's report (O-10). Numbers come from
 
 The run list has 28 lab runs; one of them has no logs. The dataset is built separately for each scenario (AD, Linux,
 network). The train and test split is by run, so windows of one run are never on both sides. Each window is described
-by 20 features. We compare two models: a supervised model (alert at score 0.5 or more) and an Isolation Forest (its
-own default rule). The test set has 171 windows from 10 runs.
+by 20 features. The test set has 171 windows from 10 runs.
+
+| Group | Features |
+|---|---|
+| Auth (6) | `auth_failure_count`, `auth_success_count`, `auth_failure_ratio`, `auth_failure_max_10s`, `auth_failed_users`, `logon_host_count` |
+| DNS (5) | `dns_query_count`, `dns_entropy_mean`, `dns_entropy_max`, `dns_name_length_max`, `dns_unique_subdomains` |
+| Network (3) | `dst_ip_count`, `dst_port_count`, `deny_count` |
+| Kerberos (2) | `kerberos_ticket_count`, `kerberos_rc4_ticket_count` |
+| Process (4) | `process_start_count`, `sudo_count`, `cron_change_count`, `setuid_count` |
+
+We compare two models, both with random seed 42:
+
+- **Supervised:** HistGradientBoosting with `class_weight="balanced"`. It alerts at score 0.5 or more.
+- **Isolation Forest:** trained on benign train windows only. It alerts by its own default rule.
 
 A window is labelled malicious either by the attacker IP or only by a `mitre_hint`. A hint label and a feature can
 share the same source, so our main result is **leak-free**: benign windows plus windows labelled by attacker IP. The
