@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — docs — Real lab lines, clean clone and video script (H-06, H-09, H-10, H-14)
+
+- 31,738 real lines of DC01, LNX-APP01 and OPNsense (O-02 runs, PR #161) give one valid event each. Evidence: `docs/evidence/blue/2026-12-24_h06-real-lines-every-lab-host_services-host.md`.
+- Clean clone of `main` with a new `.env`: 7 containers, preflight 0 failed. Evidence: `docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md`. The test by another member stays open.
+- `scripts/lab/demo_411.ps1`: one step per command of Hamza's part of the CNC 411 video; `-DryRun` changes nothing.
+- `docs/DELIVERABLES.md`, `docs/TESTING.md`: the optimizer and its tests are Ganna's (G-07).
+
 ### 2026-12-23 — fix — Real OPNsense lines and WAF lines with binary bytes are read (H-06)
 
 - `normalize/network.py`: the BSD syslog format is read next to RFC 5424. On 20 Dec our OPNsense sent 314 lines in that format and none was normalized; all 314 are read now. Suricata's own notices are no longer dead letters.

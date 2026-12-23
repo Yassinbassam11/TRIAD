@@ -173,7 +173,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-02](../TASKS.md#h-02) |
 | Requirements | 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #23 |
-| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Lab link EVE host side (20 Dec, PR #162): 4th EVE NIC on Cloud3, OPT3 rules; L1, L3, L4, L6, L8 pass. Still open: Kali node, FortiGate node (H-04). |
+| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Lab link EVE host side (20 Dec, PR #162): 4th EVE NIC on Cloud3, OPT3 rules; L1, L3, L4, L6, L8 pass. Attack scripts: 27 O-02 runs of 18-23 Dec with logs of DC01, LNX-APP01 and OPNsense (PR #161). They run from Omar's laptop, so there is no Kali node (D-034). Still open: FortiGate node (H-04). |
 
 **Objective.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 
@@ -330,7 +330,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-05](../TASKS.md#h-05), [Y-02](../TASKS.md#y-02) |
 | Requirements | 411-R1, 411-Q-A, 411-I1, M05-04, DEP-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #45 |
-| Completion evidence | Parser tests pass for every source (96 passed, 23 Dec: test_normalize_network_linux, _windows, _web, _cisco, _worker). asset_id and tier from GRC: docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt (357 of 359 events; the 2 without one had an address not in the example register). Web proxy: docs/evidence/blue/2026-12-14_h05-h06-web-proxy-logs_services-host.md. Before Completed: real lines of every lab device (acceptance step R1). Real OPNsense lines of 20 Dec and the WAF line of the shop home page: docs/evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md. |
+| Completion evidence | Parser tests pass for every source (96 passed, 23 Dec: test_normalize_network_linux, _windows, _web, _cisco, _worker). asset_id and tier from GRC: docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt (357 of 359 events; the 2 without one had an address not in the example register). Web proxy: docs/evidence/blue/2026-12-14_h05-h06-web-proxy-logs_services-host.md. Before Completed: real lines of every lab device (acceptance step R1). Real OPNsense lines of 20 Dec and the WAF line of the shop home page: docs/evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md. 31,738 real lines of DC01, LNX-APP01 and OPNsense, each one valid event with asset and tier: docs/evidence/blue/2026-12-24_h06-real-lines-every-lab-host_services-host.md. |
 
 **Objective.** Normalizer: one common schema + GRC asset enrichment
 
@@ -369,7 +369,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-02](../TASKS.md#h-02) |
 | Requirements | BONUS-6, 411-G3, GATE-2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Still open: the clean-clone steps tested by one other member. |
+| Completion evidence | PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Still open: the clean-clone steps tested by one other member. Clean clone of main by Hamza, 24 Dec: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. |
 
 **Objective.** Compose completeness and EVE-NG scope (D-031)
 
@@ -410,7 +410,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-06](../TASKS.md#h-06) |
 | Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #36 |
-| Completion evidence | — |
+| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Before Completed: a real block and rollback on OPNsense and DC01 (acceptance steps S1-S5, next lab session). |
 
 **Objective.** SOAR containment adapters with rollback
 
@@ -491,7 +491,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-02](../TASKS.md#h-02), [G-02](../TASKS.md#g-02) |
 | Requirements | M01-06, E04-01, E05-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #46 |
-| Completion evidence | Roles see only their pages, append-only hash-chained log: docs/evidence/ui/2026-12-10_h11-console-audit-log_services-host.txt. Approve and reject write the audit row before the gate is asked, audit_verify() 0 broken links: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (O-08, PR #176). Risk sign-off writes risk.signoff first (views/ciso.py, tests/test_ciso.py). Token budgets on the Admin page: PR #174. Before Completed: these PRs merged. |
+| Completion evidence | Roles see only their pages, append-only hash-chained log: docs/evidence/ui/2026-12-10_h11-console-audit-log_services-host.txt. Approve and reject write the audit row before the gate is asked, audit_verify() 0 broken links: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (O-08, PR #176). Risk sign-off writes risk.signoff first (views/ciso.py, tests/test_ciso.py). Token budgets on the Admin page: merged with PR #175. Before Completed: PR #176 merged. |
 
 **Objective.** Shared console: role workspaces, audited action log, Red Operator and Admin pages
 
@@ -532,7 +532,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-07](../TASKS.md#h-07) |
 | Requirements | 418-R5, 411-R5, 419-R5, 418-R4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt |
+| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt; clean clone of main, 7 containers, preflight 0 failed: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. Before Completed: the same steps by another member. |
 
 **Objective.** Reproducible setup guide + isolation check
 
@@ -569,7 +569,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-07](../TASKS.md#h-07) |
 | Requirements | 411-R5, 411-V1, 411-V3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Before Completed: lab results, the video, and the merge into the team report (O-10). |
 
 **Objective.** CNC 411 report and video sections (lab, logs, SOAR)
 

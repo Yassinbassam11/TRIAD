@@ -7,7 +7,7 @@ Draft text for Omar's report (O-10). Three sections, about 4.5 of the 8–10 pag
 How to read this file:
 
 - Every claim points to code or to a file in `docs/evidence/`. A number we have not measured is `TODO(result)`.
-- Status, checked on 2026-12-23: ✅ merged on `main` (or in the combined PR #175) · 🟡 built, in an open PR · 🔬 needs the next lab session
+- Status, checked on 2026-12-24: ✅ merged on `main` · 🟡 built, in an open PR · 🔬 needs the next lab session
   (the cable link itself is built and tested, 20 Dec) · ❌ not built.
 - Parts owned by Omar (rules, triage, policy gate, incidents) and Ganna (ML: dataset, models, evaluation) are only
   named here, so the report links them in one place; they write those sections. The ML section is
@@ -35,7 +35,7 @@ Following Dr. Hataba's notice of 14 Dec 2026 (issue #95), the work is split in t
   (10.10.99.0/24) to the services host (10.10.99.10). Nothing else is bridged, and the services host has no gateway
   into the lab except static routes to the three lab segments ([LAB_LINK.md](../lab/LAB_LINK.md), ✅ #98).
   **Built and tested on 20 Dec** with Omar ([evidence](../evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md),
-  🟡 #162): the link (L1), the isolation check with clock offset +0.935 s to DC01 (L3, P7), OPNsense syslog reaching
+  ✅ #162): the link (L1), the isolation check with clock offset +0.935 s to DC01 (L3, P7), OPNsense syslog reaching
   the collector (L4: 17, then 54 and 210 events per 10 min during attack runs), the SOAR paths to OPNsense, DC01 and
   LNX-APP01 (L6) and no IPv4 on the EVE host's cable side (L8) pass; the agent tests (L5, L7) wait for the Fluent Bit
   agents. The services host publishes the APIs on 10.10.99.10 but keeps Postgres on 127.0.0.1 (✅ #164).
@@ -136,8 +136,10 @@ Design rules we can defend:
 
 The Windows and Linux parsers were tested on real exports from DC01 (Omar, H-03) and synthetic lines; the
 firewall parsers on lines written in each vendor's documented format. OPNsense lines from the lab already reach
-`blue.raw_events` over the cable (L4, 20 Dec). `TODO(result)`: parse the real lines from every lab device in the
-next session (🔬).
+`blue.raw_events` over the cable (L4, 20 Dec). **31,738 real lines** of DC01, LNX-APP01 and OPNsense, from 27 O-02 runs,
+give one valid event each, all with the asset and its tier
+([evidence](../evidence/blue/2026-12-24_h06-real-lines-every-lab-host_services-host.md)). These are lines a parser had
+already accepted, so `TODO(result)`: the share of unknown lines, live in the next session (R1, 🔬).
 
 ### 2.3 High-signal artifacts
 

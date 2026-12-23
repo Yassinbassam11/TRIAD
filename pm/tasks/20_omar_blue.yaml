@@ -286,7 +286,7 @@
   - An analyst can approve an action and see why it was proposed.
   issue: ''
   pr: ''
-  evidence: ''
+  evidence: 'SOC page, gate and blue-soar together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (PR #176). Before Completed: PR #176 merged and one approval with a real device in the lab.'
 - id: O-09
   title: Harden Blue's LLM against prompt injection in logs
   owner: Omar

@@ -497,7 +497,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Depends on | [O-05](../TASKS.md#o-05) |
 | Requirements | 411-V2, 411-V3, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | SOC page, gate and blue-soar together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (PR #176). Before Completed: PR #176 merged and one approval with a real device in the lab. |
 
 **Objective.** Blue console page: alerts, explanations, approval queue
 

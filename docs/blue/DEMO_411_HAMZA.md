@@ -8,8 +8,8 @@ three attacks with their explanations (0:40–2:40) and the closing; Ganna the e
 | A. Topology and logs | 0:00–0:40 | 411-V1: multi-vendor / multi-OS topology, GRC profiles in enrichment |
 | B. Containment and safety | 2:40–3:40 | 411-V3: automatic containment, approval, never-block denial |
 
-Recording rules: synthetic HorusMart data only; no `.env`, tokens or passwords on screen (close the editor first); terminal font large enough to read at 1080p; each command already typed in a
-script so nothing is typed live.
+Recording rules: synthetic HorusMart data only; no `.env`, tokens or passwords on screen (close the editor first); terminal font large enough to read at 1080p; nothing is typed live: every command
+is a step of `scripts/lab/demo_411.ps1` (`-Step A2`, `A3`, `A4`, `B1`, `B3`, `B4`, `B4-Rollback`; `-DryRun` to rehearse).
 
 ## Before recording (checklist)
 
