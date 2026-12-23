@@ -10,6 +10,8 @@ COPY --from=red red/__init__.py red/scope.py ./red/
 COPY --from=contracts schemas ./contracts/schemas
 COPY console ./console
 
+# LLM usage log folder (G-14): writable for every service user; compose mounts the llm-usage volume here.
+RUN mkdir -p /var/log/triad && chmod 1777 /var/log/triad
 RUN useradd --system --uid 10002 console
 USER console
 ENV PYTHONPATH=/app
