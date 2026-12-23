@@ -9,9 +9,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - New compose service `blue-incidents` (`services/blue/blue/incidents/`): groups detections per run and asset, proposes their actions to the gate, follows approval and containment, computes MTTD / MTTC / MTTR and sends `incident.opened` / `incident.updated` to GRC. An unsent event keeps its ID across retries and restarts.
 - After a review by Ahmed (#181): a virtual patch that was rolled back or removed no longer sends `poc_blocked: true` to GRC; `DELETE /internal/v1/virtual-patches/{finding_id}` reports a removal; an incident stays `contained` while a virtual patch still holds, also after the IP block expired.
+- Incidents outside a run now go to GRC as `EXR-<YYYYMMDD>-LIVE` (UTC date), agreed by Yassin (Red) and Ahmed (GRC). Rule in `docs/integration/CONVENTIONS.md` section 1. No contract change.
 - `POST /api/v1/findings` on Blue now exists (host port 8002, moved from `blue-api`, where nothing listened). Inside compose the address is `http://blue-incidents:8000`: **change `BLUE_BASE_URL` in an existing `.env`**.
 - New rule `WEB-WAF-001`, so a web attack by Red becomes an incident linked to its finding. A detection takes the run ID from its evidence when Red's header is there.
-- Alerts outside a run stay in Blue until `EXR-<date>-LIVE` is agreed.
 - A virtual patch made before the alert now gives an empty `mttc_sec`, not 0 (found by Hamza with the O-07 evidence file). GRC would have counted the 0 as a met target.
 
 ### 2026-12-22 — feature — LLM triage with an evidence-ID check (O-04)

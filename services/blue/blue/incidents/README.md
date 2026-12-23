@@ -18,8 +18,10 @@ blue.detections -> group -> blue.incidents -> build (record.py) -> POST GRC /api
 - **Grouping:** one incident per exercise run and asset. The strongest alert leads (severity, then confidence, so a
   chain wins); the others are listed as related techniques and indicators.
 - **Run ID:** from Red's header for web traffic, from the run markers for lab attacks (`detect/runs.py`).
-- **Outside a run:** the incident stays in Blue (`INC-<date>-<nn>`, new one after 30 quiet minutes) and is handled the
-  same, but is **not sent to GRC**: the contract needs a run ID. The proposal `EXR-<date>-LIVE` waits for Yassin and Ahmed.
+- **Outside a run:** one incident per asset (`INC-<date>-<nn>`), a new one after 30 quiet minutes. It is handled the
+  same and reported to GRC with the run ID `EXR-<date>-LIVE` (UTC date of its first event). Agreed by Yassin and Ahmed on
+  22 Dec. There is no start marker, so MTTD counts from the first event of the evidence: leave these incidents out of
+  averages over exercise runs.
 - **Actions:** each action is proposed once per incident. This service cannot act or approve.
 - **Red's findings** are linked by run and asset. They are never used to detect anything.
 

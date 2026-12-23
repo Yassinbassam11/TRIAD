@@ -102,8 +102,7 @@ triad_run end EXR-20261219-NET01 2026-12-19T10:07:00.000Z
 - **Detection code never reads `exercise_run_id`** (same rule as DEP-02). It says which run is active, never which
   host is the attacker. Labels for the dataset come from `runs.jsonl` only, never from markers.
 
-## Open question (Yassin, Ahmed)
+## Alerts with no run active
 
-The incident schema requires `exercise_run_id`. For a real alert with no run active, the proposal is a documented
-placeholder `EXR-<date>-LIVE` (it fits the schema pattern, so no contract change). GRC must accept it; G-12 and the
-MTTD metrics skip `LIVE`. Needs a line in CONVENTIONS.md if agreed.
+`exercise_run_id` stays empty here. The incident manager reports such incidents to GRC as `EXR-<YYYYMMDD>-LIVE`
+(CONVENTIONS.md section 1, agreed by Yassin and Ahmed).
