@@ -381,14 +381,31 @@ class TestChain:
         lab.run()
         assert lab.net.to_grc()[-1]["payload"]["residual_status"] == "contained"
 
-    def test_alerts_outside_a_run_stay_in_blue(self, lab):
+    def test_alerts_outside_a_run_are_reported_as_live(self, lab):
         from test_detect import linux_attack
         lab.logs(linux_attack())
         lab.logs(linux_attack(600))
         lab.logs(linux_attack(7200))
         lab.run()
         assert [i["incident_id"] for i in lab.incidents()] == ["INC-20261220-01", "INC-20261220-02"]
-        assert lab.net.to_grc() == [] and lab.incidents()[0]["incident"]["containment_action"] == "block_ip"
+        assert lab.incidents()[0]["incident"]["containment_action"] == "block_ip"
+        sent = lab.net.to_grc()
+        assert {e["payload"]["incident_id"] for e in sent} == {"INC-20261220-01", "INC-20261220-02"}
+        assert {e["exercise_run_id"] for e in sent} == {e["payload"]["exercise_run_id"] for e in sent} == {
+            "EXR-20261220-LIVE"}
+        first = sent[0]["payload"]
+        assert first["first_attack_event_at"].startswith("2026-12-20T") and first["related_finding_ids"] == []
+        lab.run(2)
+        assert len(lab.net.to_grc()) == len(sent) and lab.dead() == []            # nothing new, so nothing sent
+
+    def test_an_old_live_incident_without_a_run_id_is_not_sent(self, lab):
+        """Rows written before LIVE existed: too old to be built again, and not valid for GRC."""
+        lab.manager.db.create_tables()
+        with lab.database.connect() as conn:
+            conn.execute("INSERT INTO blue.incidents (incident_id, created_at, last_event_at, incident) VALUES "
+                         "('INC-20261201-01', '2026-12-01', '2026-12-01', '{\"exercise_run_id\": \"\"}')")
+        lab.run()
+        assert lab.net.to_grc() == [] and lab.dead() == []
 
     def test_a_web_attack_is_linked_to_reds_finding_and_the_virtual_patch(self, lab):
         run = ENVELOPE["exercise_run_id"]

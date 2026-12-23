@@ -27,7 +27,7 @@ CREATE_TABLES = """
 CREATE TABLE IF NOT EXISTS blue.incidents (
     incident_id     text PRIMARY KEY,
     created_at      timestamptz NOT NULL DEFAULT now(),
-    exercise_run_id text,                       -- null: outside a run, kept in Blue only (README.md)
+    exercise_run_id text,                       -- null: outside a run, reported as EXR-<date>-LIVE
     asset_id        text,
     last_event_at   timestamptz NOT NULL,
     incident        jsonb,                      -- the newest contract document
@@ -77,6 +77,12 @@ SELECT min(timestamp_utc) AS at FROM blue.events
 WHERE event->>'action' = 'run_marker' AND event->>'event_code' = 'run_start'
   AND event->'labels'->>'exercise_run_id' = %s
 """
+
+
+def reported_run(row: dict) -> str:
+    """The run ID in the contract. Outside a run: EXR-<date>-LIVE, with the UTC date that is in the incident ID, so it
+    never changes for one incident (CONVENTIONS.md section 1)."""
+    return row["exercise_run_id"] or f"EXR-{row['incident_id'].split('-')[1]}-LIVE"
 
 
 class Database:
@@ -202,7 +208,7 @@ class Manager:
                              "(poc_blocked AND removed_at IS NULL) DESC, finished_at LIMIT 1",
                              ([f["finding_id"] for f in findings],)).fetchone()
         return Facts(
-            incident_id, run_id or "", detections, start[0]["at"] if start else None,
+            incident_id, reported_run(row), detections, start[0]["at"] if start else None,
             rows(conn, "blue.decisions", "SELECT * FROM blue.decisions WHERE incident_id = %s", (incident_id,)),
             rows(conn, "blue.soar_actions", "SELECT * FROM blue.soar_actions WHERE incident_id = %s ORDER BY id",
                  (incident_id,)),
@@ -213,8 +219,8 @@ class Manager:
         if self.clock() < self.wait_until["grc"]:
             return
         with self.db.connect() as conn:
-            todo = conn.execute("SELECT * FROM blue.incidents WHERE exercise_run_id IS NOT NULL AND (unsent IS NOT "
-                                "NULL OR incident IS DISTINCT FROM answered) ORDER BY created_at").fetchall()
+            todo = conn.execute("SELECT * FROM blue.incidents WHERE incident->>'exercise_run_id' <> '' AND (unsent "
+                                "IS NOT NULL OR incident IS DISTINCT FROM answered) ORDER BY created_at").fetchall()
         for row in todo:
             envelope = row["unsent"] or self._envelope(row)
             if envelope is None:
@@ -236,7 +242,7 @@ class Manager:
         envelope = {
             "event_id": str(uuid.uuid4()), "schema_version": "1.0.0", "source_system": "blue",
             "event_type": "incident.updated" if row["known_to_grc"] else "incident.opened",
-            "exercise_run_id": row["exercise_run_id"], "event_time": utc(datetime.now(timezone.utc)),
+            "exercise_run_id": row["incident"]["exercise_run_id"], "event_time": utc(datetime.now(timezone.utc)),
             "provenance": "deterministic", "correlation": {"incident_id": row["incident_id"]},
             "payload": row["incident"]}
         problems = errors_in(envelope, "envelope.schema.json") + errors_in(row["incident"], "incident.schema.json")
