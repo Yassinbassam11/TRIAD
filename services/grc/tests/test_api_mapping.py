@@ -112,7 +112,8 @@ def test_a_run_ends_with_the_report_as_data_and_markdown():
     verdicts = [o["verdict"] for o in body["obligations"]]
     assert verdicts == ["partly_met", "partly_met", "not_reviewed", "met", "not_met"]
     assert by_id["OBL-GDPR-0004"]["reasons"] == [] and by_id["OBL-GDPR-0004"]["links"][0]["relation"] == "equivalent"
-    assert by_id["OBL-GDPR-0005"]["reasons"] == ["framework-specific: A date of entry into force is not a security duty."]
+    assert by_id["OBL-GDPR-0005"]["reasons"] == [
+        "framework-specific: A date of entry into force is not a security duty."]
     first = by_id["OBL-GDPR-0001"]
     assert (first["clause_id"], first["page_start"], first["page_end"]) == ("Article 32", 51, 51)
     assert first["quote"] == SECURITY and first["reasons"]
