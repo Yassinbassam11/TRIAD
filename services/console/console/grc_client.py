@@ -90,6 +90,9 @@ class GrcClient:
     def aar(self, incident_id: str) -> dict:
         return self.call("GET", f"/internal/v1/incidents/{segment(incident_id)}/aar")
 
+    def breach(self, incident_id: str) -> dict:
+        return self.call("GET", f"/internal/v1/incidents/{segment(incident_id)}/breach")
+
     def trace(self, run_id: str) -> dict:
         return self.call("GET", f"/api/v1/trace/{segment(run_id)}")
 
@@ -142,6 +145,26 @@ def queue(treatments: list[dict]) -> dict[str, list[dict]]:
 def aar_rows(aar: dict) -> list[dict]:
     return [{"metric": c["metric"], "against": c["against"], "value (min)": c["value_minutes"],
              "target (min)": c["target_minutes"], "verdict": c["verdict"]} for c in aar["checks"]]
+
+
+def time_left(seconds: int | None) -> str:
+    """'47 h 59 min left' or 'overdue by 2 h 5 min'. None means GRC has no deadline to count down to."""
+    if seconds is None:
+        return "no deadline known"
+    minutes = abs(seconds) // 60
+    text = f"{minutes // 60} h {minutes % 60} min"
+    return f"overdue by {text}" if seconds < 0 else f"{text} left"
+
+
+def clock_rows(clocks: list[dict]) -> list[dict]:
+    return [{"regulation": c["regulation"], "article": c["article"] or "not known yet", "state": c["state"],
+             "deadline (UTC)": c["deadline"] or "", "time": time_left(c["remaining_sec"]),
+             "send to": c["recipient"]} for c in clocks]
+
+
+def step_rows(steps: list[dict]) -> list[dict]:
+    return [{"within (min)": s["within_min"], "who": s["role"], "why": s["reason"], "what they do": s["duty"]}
+            for s in steps]
 
 
 def risk_rows(data: dict) -> list[dict]:
