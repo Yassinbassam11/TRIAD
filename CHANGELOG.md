@@ -8,6 +8,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-22 — feature — Incident manager: Red's findings in, incidents to GRC (O-06)
 
 - New compose service `blue-incidents` (`services/blue/blue/incidents/`): groups detections per run and asset, proposes their actions to the gate, follows approval and containment, computes MTTD / MTTC / MTTR and sends `incident.opened` / `incident.updated` to GRC. An unsent event keeps its ID across retries and restarts.
+- After a review by Ahmed (#181): a virtual patch that was rolled back or removed no longer sends `poc_blocked: true` to GRC; `DELETE /internal/v1/virtual-patches/{finding_id}` reports a removal; an incident stays `contained` while a virtual patch still holds, also after the IP block expired.
 - `POST /api/v1/findings` on Blue now exists (host port 8002, moved from `blue-api`, where nothing listened). Inside compose the address is `http://blue-incidents:8000`: **change `BLUE_BASE_URL` in an existing `.env`**.
 - New rule `WEB-WAF-001`, so a web attack by Red becomes an incident linked to its finding. A detection takes the run ID from its evidence when Red's header is there.
 - Alerts outside a run stay in Blue until `EXR-<date>-LIVE` is agreed.
@@ -23,7 +24,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `services/blue/blue/detect/`: 10 Sigma-style rules in YAML (`rules/`), a small matcher (`engine.py`) and the compose service `blue-detector`, which writes `blue.detections`. Covers password spraying, Kerberoasting, sudo and cron abuse, ARP spoofing and DNS tunnelling, two chains (spraying then Kerberoasting; ARP spoofing then DNS tunnelling) and the H-08 silence events. Severity is weighted by the asset's tier.
 - Rules cannot read `labels` or `raw_log`, so they never know that an exercise is running (DEP-02). The run ID is stamped afterwards from the run markers.
-- `python -m blue.detect.replay` checks exported events against `runs.jsonl`. Tested on synthetic logs and on the benign DC01 export; not yet on real attack runs.
+- `python -m blue.detect.replay` checks exported events against `runs.jsonl`. Tested on synthetic logs and, for the Windows rules, on real DC01 logs of 3 attack and 3 benign AD runs (evidence in `docs/evidence/blue/`). Linux and network rules: not yet on real runs.
 
 ### 2026-12-22 — feature — Policy gate service with the approval API (O-05, part 2)
 

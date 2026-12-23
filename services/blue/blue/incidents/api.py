@@ -2,6 +2,7 @@
 
     POST /api/v1/findings                Red's verified findings (CONTRACTS.md section 2), key RED_API_KEY
     POST /internal/v1/virtual-patches    the evidence file of scripts/lab/virtual_patch.py (O-07), key BLUE_API_KEY
+    DELETE /internal/v1/virtual-patches/{finding_id}    after "virtual_patch.py remove", key BLUE_API_KEY
     GET  /healthz
 
 A finding is stored and linked, never used for detection: Blue must find the attack in its own logs.
@@ -38,7 +39,7 @@ SAVE_PATCH = """
 INSERT INTO blue.virtual_patches (finding_id, poc_blocked, approved_by, finished_at, validation)
 VALUES (%s, %s, %s, %s, %s)
 ON CONFLICT (finding_id) DO UPDATE SET poc_blocked = EXCLUDED.poc_blocked, approved_by = EXCLUDED.approved_by,
-    finished_at = EXCLUDED.finished_at, validation = EXCLUDED.validation
+    finished_at = EXCLUDED.finished_at, validation = EXCLUDED.validation, removed_at = NULL
 """
 
 
@@ -141,6 +142,16 @@ def create_app(database: Database, red_key: str, blue_key: str, manager: Manager
         with database.connect() as conn:
             conn.execute(SAVE_PATCH, values)
         return {"finding_id": values[0], "poc_blocked": values[1]}
+
+    @app.delete("/internal/v1/virtual-patches/{finding_id}", dependencies=[Depends(only("Blue", blue_key, red_key))])
+    def virtual_patch_removed(finding_id: str) -> dict:
+        """The patch is no longer on the proxy. Asked twice, the first time stays."""
+        with database.connect() as conn:
+            row = conn.execute("UPDATE blue.virtual_patches SET removed_at = coalesce(removed_at, now()) "
+                               "WHERE finding_id = %s RETURNING removed_at", (finding_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "no virtual patch is known for this finding")
+        return {"finding_id": finding_id, "removed_at": utc(row["removed_at"])}
 
     return app
 
