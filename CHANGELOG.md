@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — feature — Linux logs of the O-02 lab runs for G-03 (O-02)
+
+- `tests/fixtures/lab_runs/logs/`: LNX-APP01 events of one attack and three benign Linux runs. The runner's clean-up after each run is cut off; EXR-20261220-LNX02 has no logs because the host's clock was about 16 minutes behind (README there).
+
 ### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
 
 - `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
