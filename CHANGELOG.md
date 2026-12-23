@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — feature — Control mapping of an uploaded regulation, on the CISO page (A-04, 419-V1)
+
+- The mapping code (links, checks, gap finder, report) was built in #88 and #89 but nothing ran it. Now `POST /internal/v1/regulations/{code}/mapping` starts a background run (one model call per obligation, through `triad_common.llm`, role `grc`, local model) on the checked obligations of an uploaded regulation, and `GET` gives the result as data (`grc/mapping/view.py`) plus the Markdown report. Console key plus user and role; only `ciso` and `admin` may start a run; a run that fails ends as `failed` with the reason.
+- Runs are kept in memory (`grc/mapping/registry.py`): a restart loses them. A Postgres version is not built. `stale` is true when the regulation was uploaded again after the run.
+- Console: the **Regulations** tab now has a mapping view that refreshes itself every 10 s while a run goes: totals per verdict, a table of obligations (law's clause and pages, verdict, controls, why not met) with a filter, a card per obligation (first 50) with each link's relation, rationale, both quotes and the other frameworks it also meets, refused proposals, asset and control gaps, and a Markdown download. Starting a run writes the audit entry first.
+- Limits, written on the page: every link is a draft (no human approval is built), and conflicts between regulations are not checked (needs a second regulation and the PDPL text). Not tested: the 10 s refresh in a real browser, and any run with a real model.
+
 ### 2026-12-23 — feature — Breach-notification clock, draft notice and CSIRT escalation (A-08, SRS M12-03)
 
 - `GET /internal/v1/incidents/{id}/breach` (`grc/api/breach.py`, console key plus user and role; Red and Blue keys get 403). It reads the newest stored version of the incident and works out, on every read: one clock per breach law in the asset's `applicable_standards` (`grc/breach.py`), a draft notice, and the CSIRT steps (`grc/csirt.py`).
