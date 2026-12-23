@@ -1,4 +1,4 @@
-"""Breach-notification clock, draft notice and CSIRT escalation for one incident (A-08, SRS M12-03).
+"""Breach-notification clock, draft notices and CSIRT escalation for one incident (A-08, SRS M12-03).
 
 GRC-internal: console key plus user and role (D-029).
 GET /internal/v1/incidents/{incident_id}/breach
@@ -15,7 +15,7 @@ from dataclasses import asdict
 from fastapi import APIRouter, HTTPException
 
 from grc.api.treatments import Console
-from grc.breach import build_clocks, build_notice
+from grc.breach import build_clocks, build_notices
 from grc.csirt import escalate
 from grc.intake import utc_now
 
@@ -39,12 +39,12 @@ def breach_router(store, register: dict, rules: dict, matrix: dict, now: Callabl
             clocks = build_clocks(incident, asset, rules, moment)
         except ValueError as error:
             raise HTTPException(422, str(error)) from error
-        notice = build_notice(incident, asset, rules)
+        notices = build_notices(incident, asset, rules)
         escalation = escalate(incident, asset, matrix, rules)
         log.info("breach %s: clocks=%s", incident_id, ", ".join(f"{c.regulation}/{c.state}" for c in clocks) or "none")
         return {"incident_id": incident_id, "asset_id": asset["asset_id"], "now": moment,
                 "clocks": [asdict(c) for c in clocks],
-                "notice": asdict(notice) if notice else None,
+                "notices": [asdict(n) for n in notices],
                 "escalation": asdict(escalation),
                 "needs_human": "The DPO decides if this is a personal-data breach; nobody has sent a notice."}
 

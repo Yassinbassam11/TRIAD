@@ -351,11 +351,13 @@ def show_breach(incident_id: str) -> None:
     for clock in data["clocks"]:
         line = f"{clock['regulation']} {clock['article'] or ''}: {time_left(clock['remaining_sec'])}. {clock['reason']}"
         {"overdue": st.error, "due_soon": st.warning}.get(clock["state"], st.info)(plain(line))
+        if clock["follow_up"]:
+            st.caption(f"After the report ({clock['regulation']}): {plain(clock['follow_up'])}")
     if data["clocks"]:
         st.dataframe(clock_rows(data["clocks"]), hide_index=True, width="stretch")
-    if data["notice"]:
-        with st.expander(f"Draft notice to the {plain(data['notice']['recipient'])} (draft, not sent)"):
-            for section in data["notice"]["sections"]:
+    for notice in data["notices"]:
+        with st.expander(f"Draft notice to the {plain(notice['recipient'])} (draft, not sent)"):
+            for section in notice["sections"]:
                 gap = " (a person must fill this in)" if section["needs_human"] else ""
                 st.markdown(f"**{section['clause']}: {section['title']}**{gap}")
                 st.markdown(plain(section["text"]))
