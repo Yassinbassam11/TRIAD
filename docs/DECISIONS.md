@@ -39,7 +39,7 @@
 | D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
 | D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Merged by team lead; Blue confirmed all 4 points 2026-12-18 | Yassin | INTEGRATION, GRC, BLUE |
 | D-033 | Dynamic programming instead of OR-Tools for the budget optimizer (G-07) | Proposed | Ganna | GRC |
-| D-034 | Attack scripts (O-02) run as Python on Omar's laptop, not from a Kali VM in EVE-NG | Accepted by Omar (Blue) with 2 conditions 2026-12-18; Hamza (H-04) pending | Yassin | BLUE, INFRA |
+| D-034 | Attack scripts (O-02) run as Python on Omar's laptop, not from a Kali VM in EVE-NG | Accepted by Omar (Blue) with 2 conditions 2026-12-18 and by Hamza (H-04) 2026-12-21 with the FortiGate cabling of LAB_TOPOLOGY §5 | Yassin | BLUE, INFRA |
 
 ---
 
@@ -375,7 +375,7 @@ so the decision log is complete; the wording is copied from the plan and nothing
     - Needs a host-only adapter and an EVE Cloud on Omar's laptop; not tested yet.
 - **Choice:** B.
 - **Consequences:** O-02 step text, `docs/lab/LAB_TOPOLOGY.md` (Kali node, `kali-edge`, section 5), `docs/lab/ACCEPTANCE_RUN.md` and `docs/lab/LAB_SETUP.md` say "attack-runner" where they said Kali. Acceptance runs (S1, S2, S4) use the laptop runner only. D-031 point 4 is narrowed by this decision. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` are renamed to attack-runner / `ATTACKER_SRC` (same value). Omar (O-02 owner) and Hamza (H-04) must confirm the cabling. No contract change.
-- **Status:** Accepted by Omar (Blue, O-02 owner) on 2026-12-18 with the two conditions above (compose attack-runner is dev only; the ARP leg is off by default). Hamza (H-04) has not confirmed yet. Windows needs Npcap for the ARP stage (Scapy cannot send raw ARP without it): see `docs/lab/LAB_SETUP.md`.
+- **Status:** Accepted by Omar (Blue, O-02 owner) on 2026-12-18 with the two conditions above (compose attack-runner is dev only; the ARP leg is off by default). Accepted by Hamza (H-04) on 2026-12-21, with one condition on the cabling: once the FortiGate is built, the runner's Cloud1 network and OPNsense's attack interface must be two different EVE networks (`runner-edge` = Cloud1 → port2, a new bridge `lab-attack` → port3 and OPNsense vtnet2); otherwise the wire is shorted and attacks bypass the FortiGate (LAB_TOPOLOGY §5). Windows needs Npcap for the ARP stage (Scapy cannot send raw ARP without it): see `docs/lab/LAB_SETUP.md`.
 
 ## D-035 — CI unavailable (Actions budget $0): owner merges after local checks, with a branch-protection bypass
 

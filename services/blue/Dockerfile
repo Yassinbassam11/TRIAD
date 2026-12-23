@@ -9,6 +9,8 @@ COPY --from=libs triad_common ./triad_common
 COPY --from=contracts schemas ./contracts/schemas
 COPY blue ./blue
 
+# LLM usage log folder (G-14): writable for every service user; compose mounts the llm-usage volume here.
+RUN mkdir -p /var/log/triad && chmod 1777 /var/log/triad
 RUN useradd --system --uid 10001 blue
 USER blue
 

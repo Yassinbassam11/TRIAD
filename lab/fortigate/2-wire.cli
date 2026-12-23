@@ -1,0 +1,31 @@
+config system virtual-wire-pair
+    edit "vwp-attack"
+        set member "port2" "port3"
+    next
+end
+config firewall policy
+    edit 1
+        set name "runner-to-lab"
+        set srcintf "port2"
+        set dstintf "port3"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+        set logtraffic-start enable
+    next
+    edit 2
+        set name "lab-to-runner"
+        set srcintf "port3"
+        set dstintf "port2"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+        set logtraffic-start enable
+    next
+end
