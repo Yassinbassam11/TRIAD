@@ -6,7 +6,8 @@
     python -m attack_runner loop --plan plan.example.yaml
     add --dry-run to print what would run, with no traffic, markers or records
 
-Every run: start marker -> stages -> end marker -> runs.jsonl line -> reset -> 30 s gap.
+Every run: start marker -> stages -> reset (attack runs) -> end marker -> runs.jsonl line -> 30 s gap.
+The reset is inside the run because on Linux it uses the same sudo command as the attack and raises the same alerts.
 A failed run is still recorded (status "aborted") so G-03 can drop it; Ctrl+C does the same and stops.
 """
 
@@ -110,15 +111,16 @@ def one_run(cfg: LabConfig, scenario: str, kind: str, minutes: float | None, sec
             run.status, run.note = "failed", f"{type(err).__name__}: {err}"
             print(f"  FAILED: {run.note}")
         finally:
+            if kind == "attack":                 # a benign run changes nothing, so there is nothing to undo
+                try:
+                    module.reset(cfg, secrets)
+                    print("  reset done")
+                except Exception as err:  # noqa: BLE001
+                    print(f"  WARNING reset failed: {err}  -> fix by hand before the next {scenario} run")
             run.end_utc = utc_now()
             markers.send("end", run.run_id, run.end_utc)
             append_run(runs_file, run)
             print(f"  recorded {run.run_id} status={run.status}")
-            try:
-                module.reset(cfg, secrets)
-                print("  reset done")
-            except Exception as err:  # noqa: BLE001
-                print(f"  WARNING reset failed: {err}  -> fix by hand before the next {scenario} run")
     finally:
         if scenario == "network":
             set_internal_leg(cfg, False)

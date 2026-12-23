@@ -104,3 +104,22 @@ def test_lab_guard_rejects_addresses_outside_the_lab(tmp_path):
     cfg_file.write_text("dc_ipp: 10.10.20.10\n")
     with pytest.raises(ValueError):
         load_config(str(cfg_file))
+
+
+@pytest.mark.parametrize("kind, expected", [("attack", ["start", "attack", "reset", "end"]),
+                                            ("benign", ["start", "benign", "end"])])
+def test_the_reset_is_inside_an_attack_run_and_never_after_a_benign_one(tmp_path, monkeypatch, kind, expected):
+    """On Linux the reset uses the attack's sudo command: after the end marker it would be an alert with no run."""
+    from types import SimpleNamespace
+
+    from attack_runner import cli
+    from attack_runner.config import LabConfig
+
+    steps = []
+    scenario = SimpleNamespace(run_attack=lambda *_: steps.append("attack"), reset=lambda *_: steps.append("reset"),
+                               run_benign=lambda *_, **__: steps.append("benign"))
+    monkeypatch.setitem(cli.SCENARIOS, "linux", scenario)
+    monkeypatch.setattr(cli, "sleep_until_quiet", lambda *_: None)
+    markers = SimpleNamespace(send=lambda what, *_: steps.append(what))
+    assert cli.one_run(LabConfig(), "linux", kind, 1, {}, markers, tmp_path / "runs.jsonl", False) == "completed"
+    assert steps == expected
