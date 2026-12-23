@@ -12,8 +12,8 @@ from grc.mapping.gaps import GapReport
 from grc.mapping.links import Link, MappingSet, ObligationLike
 from grc.mapping.report import VERDICTS, render
 
-CONFLICTS_NOTE = ("Conflicts between regulations are not checked yet (needs a second regulation and, for the "
-                  "Egyptian PDPL, its official text).")
+CONFLICTS_NOTE = ("Conflicts between regulations are not decided here: the Conflicts tab lists candidates that a "
+                  "person reviews.")
 DRAFT_NOTE = ("Draft. Links were proposed by the model and passed the deterministic checks; each one still needs a "
               "human decision, which is not built yet.")
 
