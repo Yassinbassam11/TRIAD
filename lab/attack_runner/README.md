@@ -58,6 +58,9 @@ Every run: start marker → stages (each timed) → reset (attack runs only) →
 Between two stages the runner waits 65 s, because G-03 labels windows of 60 s and a shorter gap hides the second stage.
 A failed run is recorded as `aborted` and the reason is shown on the console; G-03 keeps only `completed` runs.
 The lines have the format of `services/ml/ml/runs.py`. Lines written before 23 December have the old format.
+A **slow spraying** run (under the rule threshold, for the ML drift test) uses `config.slow-spray.example.yaml`:
+`variant: slow-spray` keeps it out of training, `spray_delay: 40` keeps it under 5 accounts in 120 s. It takes ~30 min.
+
 Run IDs: `EXR-<date>-NET01`, `-AD01`, `-LNX01` (attack) and `-BNET01` … (benign), never reused (CONVENTIONS.md).
 
 ## Needed from others

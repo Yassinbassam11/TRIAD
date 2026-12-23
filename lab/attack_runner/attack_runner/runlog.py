@@ -78,8 +78,10 @@ class Run:
     def record(self) -> dict:
         """The line for runs.jsonl, in the format of services/ml/ml/runs.py (G-03)."""
         attack = self.kind == "attack"
-        return {"run_id": self.run_id, "kind": self.kind, "scenario": self.scenario, "variant": self.variant != "v1",
-                "attacker_ips": self.attacker_ips if attack else [], "target_hosts": self.target_hosts if attack else [],
+        return {"run_id": self.run_id, "kind": self.kind, "scenario": self.scenario,
+                "variant": self.variant != "v1",
+                "attacker_ips": self.attacker_ips if attack else [],
+                "target_hosts": self.target_hosts if attack else [],
                 "start_utc": self.start_utc, "end_utc": self.end_utc,
                 "status": "completed" if self.status == "completed" else "aborted", "stages": self.stages}
 

@@ -51,6 +51,7 @@ class LabConfig:
     runs_file: str = "data/datasets/runs.jsonl"
     gap_seconds: int = 30                   # quiet time after each run's reset (Ganna, 17 Dec)
     variant: str = "v1"
+    spray_delay: float = 1.0        # seconds between spray attempts; raise it (e.g. 40) for a slow, under-threshold run
 
     def targets(self) -> list[str]:
         """Every address an attack may touch, checked against the lab guard."""

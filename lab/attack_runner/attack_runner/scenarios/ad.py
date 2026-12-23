@@ -89,7 +89,7 @@ def request_tickets(cfg: LabConfig, user: str, password: str, spns: list[tuple[s
 def run_attack(cfg: LabConfig, run: Run, secrets: dict) -> None:
     candidates = list(cfg.spray_candidates) + [secrets["helpdesk_password"]]
     with run.stage("password_spraying", "T1110.003"):
-        hit = spray(cfg, candidates)
+        hit = spray(cfg, candidates, delay=cfg.spray_delay)
     if not hit:
         raise RuntimeError("spraying found no password (check helpdesk01's password)")
     with run.stage("kerberoasting", "T1558.003"):
