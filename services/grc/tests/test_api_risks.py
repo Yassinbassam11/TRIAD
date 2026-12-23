@@ -102,3 +102,10 @@ def test_ebios_rm_can_be_chosen(client):
     assert body["scale"].startswith("0-16") and "ANSSI" in body["source"]
     shop = by_id(body)["RSK-SHOP-WEB-001"]
     assert (shop["score"], shop["level"]) == (12, "High")                   # V3 x G4, worked by hand in test_risk_ebios
+
+
+def test_the_adapted_methods_can_be_chosen(client):
+    cramm = client.get(URL, params={"method": "cramm_adapted"}, headers=CISO).json()
+    mehari = client.get(URL, params={"method": "mehari_adapted"}, headers=CISO).json()
+    assert "adapted" in cramm["scale"] and "adapted" in mehari["scale"]
+    assert (by_id(cramm)["RSK-SHOP-WEB-001"]["score"], by_id(mehari)["RSK-SHOP-WEB-001"]["score"]) == (40, 4)
