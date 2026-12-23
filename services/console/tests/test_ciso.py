@@ -171,6 +171,8 @@ def fake_grc(monkeypatch):
                 raise GrcError("GRC answered 404: no mapping run for GDPR", 404)
             if FAKE["mapping"] == "missing":
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
+            if FAKE["mapping"] == "broken":
+                raise GrcError("GRC answered 503: database down", 503)
             return FAKE["mapping"]
         if path.endswith("/breach"):  # missing unless the test sets FAKE["breach"]
             if FAKE["breach"] is None:
@@ -860,6 +862,13 @@ def mapping_page(monkeypatch, data=None, start: bool = True) -> AppTest:
 def test_page_says_when_the_mapping_endpoint_is_not_deployed(fake_grc, monkeypatch):
     app = mapping_page(monkeypatch, "missing")
     assert any("waiting for the mapping endpoint" in i.value for i in app.info)
+
+
+def test_a_grc_error_is_shown_as_an_error_not_as_no_run_yet(fake_grc, monkeypatch):
+    app = mapping_page(monkeypatch, "broken")
+    assert any("database down" in w.value for w in app.warning)
+    assert not any("No mapping run yet" in i.value for i in app.info)
+    assert not [b for b in app.button if b.label.startswith("Map")]
 
 
 def test_page_offers_to_start_when_nobody_has_mapped_it_yet(fake_grc, monkeypatch):
