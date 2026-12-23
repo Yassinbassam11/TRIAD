@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — feature — EBIOS Risk Manager as the third ISRM method (A-05)
+
+- `grc/risk/methods/ebios_rm.py`: severity G1 Minor to G4 Critical times likelihood V1 Rather unlikely to V4 Nearly certain, with the three acceptance classes (Low acceptable as is, Moderate tolerable under control, High unacceptable). The level names and classes are the ones printed in the ANSSI guide "EBIOS Risk Manager - The method" (English v1.0, 2019); the guide's scales are an example for a sample company, and GRC adopts them for HorusMart. Names only, no text copied (D-015). Chosen like the others: `GRC_RISK_METHOD=ebios_rm`, `?method=ebios_rm`, and the console method picker.
+- **GRC assumptions, not from the guide** (the guide draws a grid and says the level is "deduced", with no rule): our 0-5 ratings map to four levels (impact 1-2 G1, 3 G2, 4 G3, 5 G4; likelihood the same way to V1-V4), score = G x V (1-16), level Low 1-4, Moderate 6-8, High 9-16. Written in the module and in the method's `source`.
+- **CRAMM and MEHARI are not built.** CRAMM's rating scales live in its commercial tool and manual; for MEHARI I found no free document with the scales. The ENISA inventory (2006) only describes both methods and gives no scales. Inventing scales and calling them CRAMM's or MEHARI's would be a false citation, so A-05's "five methods" stays open at three. If the instructor accepts the handout's "support or adapt" (419-P2), the report should say how the plug-in interface hosts them (add one file and one line).
+- Tests: 28 for the method (every rating, every band, the 9 possible products, ties, N/A, the source note), one API test, and the existing tests that run every registered method pass with it. 20 deliberate breaks, 19 caught; the miss (Low up to 5) changes nothing, because no product equals 5.
+
 ### 2026-12-20 — infra — Lab link built and tested (H-03, H-05, O-02)
 
 - Cable link EVE host ↔ services host built; L1, L3, L4, L6, L8 pass, L2 skipped, L5 and L7 open. Evidence in `docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md`. On Omar's laptop the cable uses the EVE VM's 4th NIC (`eth3`/`pnet3`/Cloud3), because Cloud1/Cloud2 already carry the attack-runner legs; `docs/lab/LAB_LINK.md` updated, with notes on the IPv4 binding coming back, markers counted as `opnsense`, and `sender` = Docker's gateway. O-02 run markers verified in `blue.raw_events` (6 of 6).

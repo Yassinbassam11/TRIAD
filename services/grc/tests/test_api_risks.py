@@ -95,3 +95,10 @@ def test_register_shows_red_raise_and_blue_drop_with_history(client):
     assert len(client.get(f"{URL}/history", headers=CISO).json()) == 5
     assert client.get(f"{URL}/history", params={"risk_id": "RSK-NOPE"}, headers=CISO).status_code == 404
     assert client.get(f"{URL}/history", headers=KEY).status_code == 401                    # console user needed
+
+
+def test_ebios_rm_can_be_chosen(client):
+    body = client.get(URL, params={"method": "ebios_rm"}, headers=CISO).json()
+    assert body["scale"].startswith("0-16") and "ANSSI" in body["source"]
+    shop = by_id(body)["RSK-SHOP-WEB-001"]
+    assert (shop["score"], shop["level"]) == (12, "High")                   # V3 x G4, worked by hand in test_risk_ebios
