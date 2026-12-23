@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — feature — BIA what-if scenario: both rules failing, with worked numbers (A-07, 419-V4)
+
+- `data/horusmart/scenarios/bia_what_if.yaml` (synthetic): five changes to three assets, each with a reason. AST-SHOP-WEB breaks rule 1 (270 > 240), AST-MOBILE-API breaks rule 2 (backup 120 > RPO 60), AST-DC01 breaks both (150 > 120 and 240 > 60). The real register is not changed (it still fails 0 of 8) and Red and Blue never see the scenario.
+- `grc/bia/scenarios.py`: loads the files and refuses a wrong one at start (unknown asset, not a BIA number, bad or unchanged value, no reason, a number changed twice, bad file name).
+- `GET /internal/v1/bia` takes an optional `scenario`; the answer lists the scenario, its changes and a `changed` list per asset (404 for an unknown name). The console's Assets and BIA tab has a Data switch (real register or what-if) with a warning, a table of changes and a `changed` column.
+- `scripts/bia_worked_numbers.py` writes `docs/evidence/grc/2026-12-24_bia-what-if_bia_what_if.md` (the arithmetic of both rules before and after, and what the CISO could do). A test fails when the committed file is out of date.
+- Tests: 29 in `services/grc/tests/test_bia_scenarios.py` and 5 in `services/console/tests/test_ciso.py`; 20 deliberate breaks, all caught.
+
 ### 2026-12-20 — infra — Lab link built and tested (H-03, H-05, O-02)
 
 - Cable link EVE host ↔ services host built; L1, L3, L4, L6, L8 pass, L2 skipped, L5 and L7 open. Evidence in `docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md`. On Omar's laptop the cable uses the EVE VM's 4th NIC (`eth3`/`pnet3`/Cloud3), because Cloud1/Cloud2 already carry the attack-runner legs; `docs/lab/LAB_LINK.md` updated, with notes on the IPv4 binding coming back, markers counted as `opnsense`, and `sender` = Docker's gateway. O-02 run markers verified in `blue.raw_events` (6 of 6).

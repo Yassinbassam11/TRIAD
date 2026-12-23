@@ -67,8 +67,9 @@ class GrcClient:
             raise GrcError(f"GRC answered {response.status_code}: {detail}", response.status_code, missing)
         return response.json()
 
-    def bia(self, budget: str) -> dict:
-        return self.call("GET", "/internal/v1/bia", params={"budget": budget})
+    def bia(self, budget: str, scenario: str | None = None) -> dict:
+        params = {"budget": budget} | ({"scenario": scenario} if scenario else {})
+        return self.call("GET", "/internal/v1/bia", params=params)
 
     def risks(self, method: str) -> dict:
         return self.call("GET", "/internal/v1/risks", params={"method": method})
@@ -99,13 +100,18 @@ class GrcClient:
 
 # ---- table rows (plain dicts for st.dataframe)
 
+CHANGED_NAMES = {"mtd_minutes": "MTD", "rto_minutes": "RTO", "wrt_minutes": "WRT", "rpo_minutes": "RPO",
+                 "backup_interval_minutes": "backup every"}
+
+
 def bia_rows(data: dict) -> list[dict]:
     rows = []
     for a in data["assets"]:
         site = a.get("site") or {}
-        rows.append({"asset": a["asset_id"], "tier": a["criticality_tier"], "MTD": a["mtd_minutes"],
-                     "RTO": a["rto_minutes"], "WRT": a["wrt_minutes"], "RPO": a["rpo_minutes"],
-                     "backup every": a["backup_interval_minutes"],
+        rows.append({"asset": a["asset_id"], "tier": a["criticality_tier"],
+                     "MTD": a["mtd_minutes"], "RTO": a["rto_minutes"], "WRT": a["wrt_minutes"],
+                     "RPO": a["rpo_minutes"], "backup every": a["backup_interval_minutes"],
+                     "changed": ", ".join(CHANGED_NAMES[f] for f in a.get("changed", [])),
                      "BIA rules": "ok" if not a["violations"] else "; ".join(v["message"] for v in a["violations"]),
                      "site": site.get("site", "-"), "within budget": site.get("within_budget")})
     return rows
