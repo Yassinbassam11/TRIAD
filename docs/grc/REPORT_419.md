@@ -49,7 +49,7 @@ Missing for this section: ISO 42001 and Egypt PDPL refs (no texts yet); the KB /
 | **419-C6** conflicts | Not built: needs the official PDPL text to compare with GDPR (OQ-04) | — | ❌ blocked |
 | **419-P2** ISRM plug-ins | ISO 27005 + NIST 800-30 matrix (Lec. 3 slides 15–17) and OCTAVE Allegro, chosen in config | `grc/risk/methods/` | 🟡 #75, #78 |
 | 419-P2 SPOF, STRIDE | SPOF: an asset others need with no recorded backup, most critical first. STRIDE: the LLM proposes threats per asset, a human decides | `grc/risk/spof.py`, `grc/risk/stride.py` | 🟡 #77 |
-| 419-P2 live updates | Verified finding → likelihood 5 (chain: every verified step); contained → estimate, remediated → 1; ordered by when things happened (`verified_at` vs `contained_at`), not arrival. Rules proposed as D-026 | `grc/risk/live.py`, `docs/DECISIONS.md` | 🟡 #100, #108 |
+| 419-P2 live updates | Verified finding → likelihood 5 (chain: every verified step); contained → estimate, remediated → 1, monitoring (containment ended) → back to inherent; ordered by when things happened (`verified_at` vs `contained_at`), not arrival. Rules proposed as D-026 and D-036 | `grc/risk/live.py`, `docs/DECISIONS.md` | 🟡 #100, #108 |
 | **419-P3** treatments | Mitigate / Transfer / Avoid / Accept, each needs a CISO sign-off; Accept needs a longer rationale | `grc/risk/treatment.py` | 🟡 #86 |
 | 419-P3 optimizer | Not built (G-07). Agreed on #75: ROI = risk points per EGP, ≤ 1 safeguard per risk | — | ❌ G-07 |
 | **419-P4** BIA | Rule 1 RTO + WRT ≤ MTD and rule 2 backup interval ≤ RPO, checked separately | `grc/bia/validator.py` | ✅ |
@@ -83,6 +83,7 @@ must approve them before the report calls them decisions):
 | D-027 | LLM quote kept only if found word for word; no similarity | 419-P1, 419-C3, 419-G2 |
 | D-028 | Stored events are the record; live risk rebuilt by replay | 419-P2, 419-A3, BONUS-3D |
 | D-029 | Console-only endpoints under `/internal/v1/`, outside the frozen contract | 419-A2, 419-I1–I3 |
+| D-036 | `monitoring` ends a containment: residual goes back to inherent (one exception to D-026) | 419-P2 |
 
 ## 5. Results and evaluation (2 p)
 
