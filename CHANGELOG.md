@@ -15,8 +15,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-23 — docs — CNC 411 report, defense answers and task evidence brought up to date (H-10, DOC-05)
 
 - `docs/blue/REPORT_411_HAMZA.md`: approval screen and AI brief as built (O-08), new section on the virtual patch (O-07) and one web attack through the whole chain; lab results stay `TODO(result)`. `DEMO_411_HAMZA.md` follows.
+- Report section 1.2, the figure in `docs/ARCHITECTURE.md` section 7 and `LAB_SETUP.md` section 9 now say that the ML models are evaluated offline and are not in the live pipeline (found by Ganna).
 - `docs/DEFENSE_QA.md`: Hamza's 3 assigned answers and 12 questions on infrastructure, logs, containment and the console.
 - Evidence of the web run of 22 Dec (`docs/evidence/blue/2026-12-22_web-run_services-host.md`); H-06 and H-11 to In Review, H-14 evidence added.
+
 ### 2026-12-20 — infra — Lab link built and tested (H-03, H-05, O-02)
 
 - Cable link EVE host ↔ services host built; L1, L3, L4, L6, L8 pass, L2 skipped, L5 and L7 open. Evidence in `docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md`. On Omar's laptop the cable uses the EVE VM's 4th NIC (`eth3`/`pnet3`/Cloud3), because Cloud1/Cloud2 already carry the attack-runner legs; `docs/lab/LAB_LINK.md` updated, with notes on the IPv4 binding coming back, markers counted as `opnsense`, and `sender` = Docker's gateway. O-02 run markers verified in `blue.raw_events` (6 of 6).

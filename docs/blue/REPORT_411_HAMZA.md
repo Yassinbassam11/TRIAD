@@ -9,8 +9,9 @@ How to read this file:
 - Every claim points to code or to a file in `docs/evidence/`. A number we have not measured is `TODO(result)`.
 - Status, checked on 2026-12-23: ✅ merged on `main` (or in the combined PR #175) · 🟡 built, in an open PR · 🔬 needs the next lab session
   (the cable link itself is built and tested, 20 Dec) · ❌ not built.
-- Parts owned by Omar (rules, ML, triage, policy gate, incidents) and Ganna (dataset, evaluation) are only named
-  here, so the report links them in one place; they write those sections.
+- Parts owned by Omar (rules, triage, policy gate, incidents) and Ganna (ML: dataset, models, evaluation) are only
+  named here, so the report links them in one place; they write those sections. The ML section is
+  `REPORT_411_GANNA.md` (🟡 #197).
 - Before the PDF: update the status markers, replace every `TODO(result)`, and cut to the page budget.
 
 ---
@@ -67,8 +68,10 @@ Figure: the Blue part of [ARCHITECTURE.md](../ARCHITECTURE.md) §7, which now sh
 3. **Normalize** (H-06, ✅): a worker reads new raw rows in order, picks the parser by source, and writes one
    `normalized_event` per line to `blue.events`.
 4. **Enrich** (✅): each event gets `asset_id` and `criticality_tier` from GRC's asset profiles (API-01).
-5. **Detect, triage, decide** (Omar O-03…O-05, 🟡 #179, #180, #121; Ganna G-03/G-04): rules and ML read
-   `blue.events`; a local LLM writes a short brief for the analyst; the policy gate decides auto / approval / deny.
+5. **Detect, triage, decide** (Omar O-03…O-05, 🟡 #179, #180, #121): rules read `blue.events`; a local LLM writes a
+   short brief for the analyst; the policy gate decides auto / approval / deny. The ML models (Ganna, G-03…G-05) are
+   **not part of this live pipeline**: they are evaluated offline on events exported from the lab runs, and no service
+   sends a model score to the gate.
 6. **Contain** (H-07, ✅ code, 🔬 lab test): the `blue-soar` service (✅ #127) carries out the gate's decision
    through the SOAR adapters and logs every step (section 3).
 7. **Report** (O-06, 🟡 #181): the incident with MTTD/MTTC/MTTR goes to GRC (API-04).

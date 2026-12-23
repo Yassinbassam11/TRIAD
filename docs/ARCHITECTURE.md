@@ -68,7 +68,7 @@ sequenceDiagram
   P-->>B: Proxy + WAF logs, host and firewall telemetry
   R->>G: finding.verified (chain with steps, SARIF)
   R->>B: finding.verified (PoC for correlation)
-  B->>B: Rules + ML detect; explanation attached
+  B->>B: Rules detect; explanation attached
   B->>B: LLM triage (validated narrative)
   B->>H: High-impact action? show explanation
   H-->>B: Approve / reject (written to audit log)
@@ -191,8 +191,8 @@ flowchart LR
   RAW --> NOR["Normalizer<br/>vendor parsers → common event (ECS names)<br/>+ asset enrichment (tier, stale flag)"]
   NOR --> EV[("Postgres blue.events<br/>+ blue.dead_letter")]
   EV --> RU["Rule engine<br/>(Sigma-style, windows)"]
-  EV --> ML["ML detectors<br/>GBM + IsolationForest + SHAP"]
-  RU & ML --> AL[("alerts + Explanation")]
+  EV -.->|"exported events"| ML["ML models, offline evaluation only<br/>GBM + IsolationForest + SHAP"]
+  RU --> AL[("alerts + Explanation")]
   AL --> TR["Triage<br/>group → RAG → LLM narrative → evidence-ID validator"]
   TR --> GATE{"Policy gate<br/>impact × tier × confidence × stale"}
   GATE -->|"auto"| SOAR["SOAR adapters<br/>execute → verify → expire/rollback"]
