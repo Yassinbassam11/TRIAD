@@ -102,6 +102,12 @@ class GrcClient:
     def regulation(self, code: str) -> dict:
         return self.call("GET", f"/internal/v1/regulations/{segment(code)}")
 
+    def start_mapping(self, code: str) -> dict:
+        return self.call("POST", f"/internal/v1/regulations/{segment(code)}/mapping")
+
+    def mapping(self, code: str) -> dict:
+        return self.call("GET", f"/internal/v1/regulations/{segment(code)}/mapping")
+
     def proof(self) -> dict:
         return self.call("GET", "/internal/v1/proof")
 
@@ -199,6 +205,41 @@ def obligation_rows(regulation: dict) -> list[dict]:
     return [{"obligation": o["obligation_id"], "clause": o["clause_id"], "actor": o["actor"],
              "quote (checked word for word)": o["quote"], "restated by model (not checked)": o["obligation"],
              "by": o["extracted_by"]} for o in regulation.get("obligations", [])]
+
+
+VERDICTS = {"met": "Met", "partly_met": "Partly met", "not_met": "Not met (framework-specific)",
+            "not_reviewed": "Not reviewed"}
+
+
+def pages(first: int | None, last: int | None) -> str:
+    if first is None:
+        return ""
+    return f"p. {first}" if first == last else f"pp. {first}-{last}"
+
+
+def mapping_rows(obligations: list[dict], verdict: str | None = None) -> list[dict]:
+    """One row per obligation, worst first is left to the reader: the order is the law's own. `verdict` filters."""
+    return [{"obligation": o["obligation_id"], "clause": o["clause_id"], "pages": pages(o["page_start"], o["page_end"]),
+             "verdict": VERDICTS[o["verdict"]], "controls": ", ".join(k["control_id"] for k in o["links"]),
+             "why not met": " | ".join(o["reasons"])}
+            for o in obligations if verdict in (None, o["verdict"])]
+
+
+def mapped_link_rows(links: list[dict]) -> list[dict]:
+    return [{"control": f"{k['control_id']}: {k['control_name']}", "control status": k["control_status"],
+             "relation": k["relation"], "why": k["rationale"], "law words": k["obligation_quote"],
+             "control words": k["control_quote"], "also meets": "; ".join(f"{fw} {', '.join(c)}" for fw, c
+                                                                          in k["also_meets"].items()) or "none",
+             "decision": f"{k['status']} (by {k['provenance']}, no human yet)"} for k in links]
+
+
+def asset_gap_rows(gaps: list[dict]) -> list[dict]:
+    return [{"asset": g["asset_id"], "framework": g["framework"], "why": g["reason"]} for g in gaps]
+
+
+def control_gap_rows(gaps: list[dict]) -> list[dict]:
+    return [{"control": g["control_id"], "cites": ", ".join(g["cites"]), "missing": ", ".join(g["missing"])}
+            for g in gaps]
 
 
 WHO = {"verified": "Verified observation", "deterministic": "Rule (deterministic)",

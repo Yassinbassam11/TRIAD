@@ -318,7 +318,7 @@ so the decision log is complete; the wording is copied from the plan and nothing
     - `/internal/v1/bia`;
     - `/internal/v1/risks` (+ `/history`, treatments, sign-off);
     - `/internal/v1/incidents/{id}/aar`;
-    - `/internal/v1/regulations`;
+    - `/internal/v1/regulations` (+ `/{code}/mapping`: a control mapping run and its report, A-04);
     - `/internal/v1/proof` (control tests, CISO approval and proof status, A-12 step 3).
     - `/internal/v1/drift` (controls put in doubt by a verified Red finding, A-06; read-only).
     - `/internal/v1/incidents/{id}/breach` (breach-notification clock, draft notice, CSIRT steps, A-08; read-only).

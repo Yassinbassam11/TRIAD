@@ -21,6 +21,7 @@ from grc.api.aar import aar_router, require_console_key
 from grc.api.bia import bia_router
 from grc.api.breach import breach_router
 from grc.api.drift import drift_router
+from grc.api.mapping import mapping_router
 from grc.api.optimizer import optimizer_router
 from grc.api.proof import proof_router
 from grc.api.regulations import default_llm, regulations_router
@@ -33,6 +34,7 @@ from grc.csirt import load_matrix
 from grc.ingest.registry import MemoryRegulationStore
 from grc.intake import check_finding, check_incident, utc_now
 from grc.mapping.controls import load_controls
+from grc.mapping.registry import MemoryMappingStore
 from grc.proof import load_plans
 from grc.proof_approval import MemoryProofStore
 from grc.risk.live import LiveRisk
@@ -146,7 +148,8 @@ def app_from_env() -> FastAPI:
 
 
 def create_app(register_path: Path | None = None, store=None, auditor=None, treatment_store=None,
-               llm_factory=default_llm, regulation_store=None, proof_store=None) -> FastAPI:
+               llm_factory=default_llm, regulation_store=None, proof_store=None,
+               mapping_store=None) -> FastAPI:
     register = load_register(register_path)  # checked once at start: a bad register stops the service
     store = store or MemoryStore()
     regulation_store = regulation_store or MemoryRegulationStore()
@@ -179,6 +182,9 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     app.state.treatment_store = treatment_store
     app.include_router(treatments_router(treatment_store, app.state.auditor))  # A-08 treatment + CISO sign-off
     controls = load_controls(register=register)   # A-12: a bad control or test plan file stops the service
+    # A-04: map the checked obligations to controls (the model proposes, rules check; a draft for a human)
+    app.include_router(mapping_router(regulation_store, mapping_store or MemoryMappingStore(), controls, register,
+                                      llm_factory))
     proof_store = app.state.proof_store = proof_store or MemoryProofStore()
     app.include_router(proof_router(proof_store, store, controls, load_plans(controls), app.state.auditor))
     app.include_router(drift_router(store, controls))  # A-06 / M09-03: controls whose claim a verified attack broke

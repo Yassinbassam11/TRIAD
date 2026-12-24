@@ -12,16 +12,21 @@ import streamlit as st
 from console.context import record, require
 from console.grc_client import (
     TREATMENTS,
+    VERDICTS,
     GrcClient,
     GrcError,
     aar_rows,
+    asset_gap_rows,
     bia_rows,
     clock_rows,
+    control_gap_rows,
     decisions_needed,
     doubt_rows,
     drift_rows,
     history_rows,
     link_rows,
+    mapped_link_rows,
+    mapping_rows,
     obligation_rows,
     plain,
     proof_queue,
@@ -254,8 +259,76 @@ with drift_tab:
     except GrcError as error:
         show_error(error, "the compliance drift endpoint (A-06, M09-03)")
 
+SHOWN_AT_MOST = 50  # obligation cards on screen at once: a long law has hundreds; the table above lists all
+
+
+@st.fragment(run_every="10s")
+def show_mapping(code: str) -> None:
+    """The control mapping of one regulation (A-04). A run is one model call per obligation, so this view asks GRC
+    again every 10 s until it is done. Nothing here approves a link: every link is a draft."""
+    try:
+        run = grc.mapping(code)
+    except GrcError as error:
+        if error.status != 404 or error.missing_route:
+            show_error(error, "the mapping endpoint (A-04)")
+            return
+        run = None  # a normal state: nobody has started a run for this regulation yet
+    if st.button("Map to controls" if run is None else "Map again", key=f"map-{code}"):
+        if record("mapping.start", target=code, source="console/grc",
+                  reason="Map the checked obligations to the control catalog (the model proposes, rules check)"):
+            try:
+                grc.start_mapping(code)
+                st.success("Mapping started. This view updates by itself.")
+            except GrcError as error:
+                st.error(plain(error))
+        return
+    if run is None:
+        st.info("No mapping run yet. The model proposes which controls meet each obligation; fixed rules then check "
+                "every quote. It takes one model call per obligation.")
+        return
+    if run["status"] == "processing":
+        st.info(f"Mapping is running (started {plain(run['started_at'])} by {plain(run['started_by'])}).")
+        return
+    if run["status"] == "failed":
+        st.error(f"The mapping run failed: {plain(run['reason'])}")
+        return
+    if run["stale"]:
+        st.warning("The regulation was uploaded again after this run: these results belong to the old text. "
+                   "Map again.")
+    totals = run["totals"]
+    st.markdown(f"**{totals['obligations']} obligations** · {totals['links']} links accepted · "
+                f"{totals['framework_specific']} marked framework-specific · {totals['refused']} proposals refused")
+    for column, name in zip(st.columns(4), VERDICTS, strict=True):
+        column.metric(VERDICTS[name], totals[name])
+    st.caption(plain(run["note"]))
+    choice = st.selectbox("Show", ["all", *VERDICTS], format_func=lambda v: "All obligations" if v == "all"
+                          else VERDICTS[v], key=f"map-filter-{code}")
+    wanted = None if choice == "all" else choice
+    st.dataframe(mapping_rows(run["obligations"], wanted), hide_index=True, width="stretch")
+    shown = [o for o in run["obligations"] if wanted in (None, o["verdict"])]
+    for o in shown[:SHOWN_AT_MOST]:
+        with st.expander(f"{o['obligation_id']} ({o['clause_id']}): {VERDICTS[o['verdict']]}"):
+            st.markdown(f"Law: {plain(o['quote'])}")
+            for reason in o["reasons"]:
+                st.markdown(f"- Gap: {plain(reason)}")
+            if o["links"]:
+                st.dataframe(mapped_link_rows(o["links"]), hide_index=True, width="stretch")
+    if len(shown) > SHOWN_AT_MOST:
+        st.caption(f"Cards for the first {SHOWN_AT_MOST} of {len(shown)} only; the table above lists all of them.")
+    with st.expander(f"Proposals refused by the checks ({len(run['refused'])})"):
+        st.dataframe([{"obligation": r["obligation_id"], "control": r["control_id"] or "framework-specific",
+                       "why refused": r["reason"]} for r in run["refused"]], hide_index=True, width="stretch")
+    with st.expander(f"Assets that follow a framework no implemented control cites ({len(run['asset_gaps'])})"):
+        st.dataframe(asset_gap_rows(run["asset_gaps"]), hide_index=True, width="stretch")
+    with st.expander(f"Controls that meet one framework but not another ({len(run['control_gaps'])})"):
+        st.dataframe(control_gap_rows(run["control_gaps"]), hide_index=True, width="stretch")
+    st.info(plain(run["conflicts"]))
+    st.download_button("Download the report (Markdown)", run["markdown"], file_name=f"mapping_{code}.md",
+                       mime="text/markdown", key=f"map-download-{code}")
+
+
 with reg_tab:
-    code = st.text_input("Regulation code", placeholder="GDPR")
+    code = st.text_input("Regulation code", placeholder="GDPR", key="reg_code")
     if code:
         try:
             regulation = grc.regulation(code.strip())
@@ -266,7 +339,10 @@ with reg_tab:
                 st.caption(f"{len(regulation['rejected'])} model quotes refused: not found word for word in the law.")
         except GrcError as error:
             show_error(error, "regulation upload and obligations (#82)")
-    st.info("Control mapping and gap report: built in A-04 (#88, #89); shown here once GRC stores a mapping run.")
+    if code:
+        show_mapping(code.strip())
+    else:
+        st.info("Type the code of an uploaded regulation to see its obligations and map them to controls.")
 
 with optimizer_tab:
     st.info("Waiting for G-07 (Ganna): the safeguard optimizer. Agreed on #75: ROI = risk points reduced per EGP, "

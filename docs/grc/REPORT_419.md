@@ -42,7 +42,7 @@ Missing for this section: ISO 42001 and Egypt PDPL refs (no texts yet); the KB /
 | 419-P1 policy hierarchy | Policy → 13 standards → 27 SOPs generated from the catalog, traceable to clauses | `grc/governance/policies.py`, `docs/grc/POLICY_HIERARCHY.md` | 🟡 #91 |
 | 419-P1 AI governance | Register of 6 AI systems with oversight, limits and drift check vs `.env` | `grc/governance/ai_register.py` | 🟡 #90 |
 | 419-P1 pre-loaded standards | ISO 27001, NIST, PCI, GDPR by clause ID | `controls.yaml` | 🟡 #88; ❌ ISO 42001, PDPL |
-| **419-C1** relation types | equivalent / overlapping / partially_overlapping / framework-specific, as the handout names them | `grc/mapping/links.py` | 🟡 #88 |
+| **419-C1** relation types | equivalent / overlapping / partially_overlapping / framework-specific, as the handout names them; shown per link on the **Regulations** tab (mapping view) | `grc/mapping/links.py`, `grc/mapping/view.py` | 🟡 #88 |
 | **419-C2** many-to-many | One obligation → up to 5 controls; one control → many obligations | `links.py`, `propose.py` | 🟡 #88, #89 |
 | **419-C3** rationale | Each link needs a rationale and two exact quotes (law and control), ≥ 3 words | `links.py` | 🟡 #88 |
 | **419-C4** traceability | SOP → control → standard → policy → clauses works; control → test → evidence for one control (A-12); requirement → risk link not built | `policies.py` `trace()`, `grc/proof.py` | 🟡 #91, #107; ❌ A-04 step 6 |
@@ -90,7 +90,7 @@ must approve them before the report calls them decisions):
 
 | Result | Source | Status |
 |---|---|---|
-| Mapping on an unseen regulation: obligations kept / refused, links accepted / refused | real model run (419-V1) | ❌ needs Ganna's model + #82 merged |
+| Mapping on an unseen regulation: obligations kept / refused, links accepted / refused | real model run (419-V1); the page and API are built (`POST /internal/v1/regulations/{code}/mapping`), tested with a fake model only | ❌ needs Ganna's model + #82 merged |
 | Mapping gold-set evaluation | Ganna writes (DELIVERABLES §2) | ❌ |
 | BIA worked numbers for both rules | `docs/evidence/grc/2026-12-24_bia-what-if_bia_what_if.md` | 🟡 in review: from a synthetic what-if (3 of 8 assets fail, each rule on its own and both together); the real register still fails 0 of 8, see open question 1 |
 | Risk method comparison on the same 8 scenarios | `GET /internal/v1/risks` with both methods | 🟡 can be produced after #93 merges |
