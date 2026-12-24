@@ -102,6 +102,19 @@ class GrcClient:
     def regulation(self, code: str) -> dict:
         return self.call("GET", f"/internal/v1/regulations/{segment(code)}")
 
+    def start_mapping(self, code: str) -> dict:
+        return self.call("POST", f"/internal/v1/regulations/{segment(code)}/mapping")
+
+    def mapping(self, code: str) -> dict:
+        return self.call("GET", f"/internal/v1/regulations/{segment(code)}/mapping")
+
+    def conflicts(self) -> dict:
+        return self.call("GET", "/internal/v1/conflicts")
+
+    def decide_conflict(self, pair_id: str, decision: str, reason: str) -> dict:
+        return self.call("POST", f"/internal/v1/conflicts/{segment(pair_id)}/decision",
+                         json={"decision": decision, "reason": reason})
+
     def proof(self) -> dict:
         return self.call("GET", "/internal/v1/proof")
 
@@ -150,9 +163,25 @@ def queue(treatments: list[dict]) -> dict[str, list[dict]]:
             "decided": [t for t in treatments if t["state"] == "treatment_approved"]}
 
 
+VERDICT_WORDS = {"met": "met", "missed": "missed", "not_yet": "not yet"}
+RUN_OF_INCIDENT = re.compile(r"^INC-(EXR-\d{8}-[A-Z0-9]+)-\d+$")
+
+
+def minutes_text(value: float | None) -> str:
+    """A time in minutes for a table. Text, so a missing time reads 'not measured' and the column stays one type."""
+    return "not measured" if value is None else f"{value:g}"
+
+
+def run_of(incident_id: str) -> str | None:
+    """The exercise run an incident belongs to: INC-EXR-20261223-001-01 -> EXR-20261223-001. None if it does not fit."""
+    match = RUN_OF_INCIDENT.match(incident_id.strip())
+    return match.group(1) if match else None
+
+
 def aar_rows(aar: dict) -> list[dict]:
-    return [{"metric": c["metric"], "against": c["against"], "value (min)": c["value_minutes"],
-             "target (min)": c["target_minutes"], "verdict": c["verdict"]} for c in aar["checks"]]
+    return [{"metric": c["metric"], "against": c["against"], "value (min)": minutes_text(c["value_minutes"]),
+             "target (min)": minutes_text(c["target_minutes"]),
+             "verdict": VERDICT_WORDS.get(c["verdict"], c["verdict"])} for c in aar["checks"]]
 
 
 def time_left(seconds: int | None) -> str:
@@ -199,6 +228,56 @@ def obligation_rows(regulation: dict) -> list[dict]:
     return [{"obligation": o["obligation_id"], "clause": o["clause_id"], "actor": o["actor"],
              "quote (checked word for word)": o["quote"], "restated by model (not checked)": o["obligation"],
              "by": o["extracted_by"]} for o in regulation.get("obligations", [])]
+
+
+VERDICTS = {"met": "Met", "partly_met": "Partly met", "not_met": "Not met (framework-specific)",
+            "not_reviewed": "Not reviewed"}
+
+
+def pages(first: int | None, last: int | None) -> str:
+    if first is None:
+        return ""
+    return f"p. {first}" if first == last else f"pp. {first}-{last}"
+
+
+def mapping_rows(obligations: list[dict], verdict: str | None = None) -> list[dict]:
+    """One row per obligation, worst first is left to the reader: the order is the law's own. `verdict` filters."""
+    return [{"obligation": o["obligation_id"], "clause": o["clause_id"], "pages": pages(o["page_start"], o["page_end"]),
+             "verdict": VERDICTS[o["verdict"]], "controls": ", ".join(k["control_id"] for k in o["links"]),
+             "why not met": " | ".join(o["reasons"])}
+            for o in obligations if verdict in (None, o["verdict"])]
+
+
+CONFLICT_DECISIONS = {"conflict": "A real conflict", "no_conflict": "Not a conflict", "unsure": "Not sure yet"}
+
+
+def conflict_rows(screen: dict) -> list[dict]:
+    rows = []
+    for pair in screen["pairs"]:
+        decision = pair["decision"]
+        rows.append({"candidate": pair["pair_id"], "question": pair["topic"],
+                     "sides": " vs ".join(f"{s['regulation']} {s['article']}" for s in pair["sides"]),
+                     "quotes ready": "yes" if pair["ready"] else "no",
+                     "reviewer decision": "undecided" if decision is None else
+                     CONFLICT_DECISIONS[decision["decision"]] + (" (old upload)" if decision["stale"] else "")})
+    return rows
+
+
+def mapped_link_rows(links: list[dict]) -> list[dict]:
+    return [{"control": f"{k['control_id']}: {k['control_name']}", "control status": k["control_status"],
+             "relation": k["relation"], "why": k["rationale"], "law words": k["obligation_quote"],
+             "control words": k["control_quote"], "also meets": "; ".join(f"{fw} {', '.join(c)}" for fw, c
+                                                                          in k["also_meets"].items()) or "none",
+             "decision": f"{k['status']} (by {k['provenance']}, no human yet)"} for k in links]
+
+
+def asset_gap_rows(gaps: list[dict]) -> list[dict]:
+    return [{"asset": g["asset_id"], "framework": g["framework"], "why": g["reason"]} for g in gaps]
+
+
+def control_gap_rows(gaps: list[dict]) -> list[dict]:
+    return [{"control": g["control_id"], "cites": ", ".join(g["cites"]), "missing": ", ".join(g["missing"])}
+            for g in gaps]
 
 
 WHO = {"verified": "Verified observation", "deterministic": "Rule (deterministic)",

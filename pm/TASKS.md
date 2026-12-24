@@ -1753,7 +1753,7 @@ Rules:
 | Estimated effort | 10 h |
 | Depends on | [A-03](#a-03), [G-06](#g-06) |
 | Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 88, 89 |
+| GitHub issue / PR | — / 88, 89, 189, 190 |
 | Completion evidence | — |
 
 **Objective.** Cross-framework mapping, gaps and conflicts
@@ -2607,7 +2607,7 @@ Rules:
 | Estimated effort | 10 h |
 | Depends on | [A-08](#a-08) |
 | Requirements | 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 103, 194 |
+| GitHub issue / PR | — / 103, 191, 194 |
 | Completion evidence | — |
 
 **Objective.** CNC 419 report, video, README (lead, with Ganna)
