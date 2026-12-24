@@ -237,3 +237,103 @@ The 2 errors are both the already-known Windows-only teardown failure in
 `services/grc/tests/test_ingest_docx.py` (`ValueError: the environment variable is longer than
 32767 characters`), unrelated to this change — nothing in `services/red/**` or this PR's diff
 touches that test or that service. No test failed.
+
+## Follow-up (2026-12-24): a generic `login` parameter for `sqli_blind`, and why it still isn't enough for DVWA
+
+The section above found that `sqli_blind.run()`'s `base_url` parameter did not make it
+generic: its hard-coded `LOGIN_PATH` and JSON login body are Juice Shop's own API shape. This
+follow-up generalizes *how `run()` logs in*, the same pattern `session.py` already uses for
+its own fixation/hijack checks (`login=_juice_login`), and then checks, honestly, whether
+that is enough to make `sqli_blind` work against DVWA.
+
+### What changed
+
+`services/red/red/domains/web/sqli_blind.py`: `run()` gained a `login: LoginAttempt =
+_juice_login_attempt` parameter (`LoginAttempt = Callable[[HttpTool, str, str],
+HttpResult]`), mirroring `session.py`'s `Login`/`LoginWithToken` pattern. `_juice_login_attempt`
+is the exact same `POST base_url + LOGIN_PATH, json=_login(email)` call `run()` always made,
+just pulled out into a named default. **Nothing about the actual SQLi judging changed**:
+`judge_login`, `judge_login_error_based`, `_has_auth_token` and `_has_db_error` are untouched,
+byte-for-byte. All 16 pre-existing tests in `test_sqli_blind.py`, `test_sqli_error_based.py`
+and `test_oracles_sqli.py` pass unmodified after the refactor, and `repeat_attacks.py` and the
+rest of `services/red/**` call `sqli_blind.run()` the same way as before (no `login` argument
+passed, so the default applies) and needed no change.
+
+Three new unit tests were added to `test_sqli_blind.py`, all against fake `login` callables
+(no real network call): one proves `run()` calls the custom `login` with the exact
+`(base_url, payload)` pairs for both the true and the false attempt, and judges whatever it
+returns; one proves a `login` whose two responses look the same to `_has_auth_token` still
+correctly rejects; one proves that with no `login` argument at all, `run()` still sends the
+exact same JSON POST to Juice Shop's own path it always did.
+
+A new file, `services/red/scripts/unseen_target_dvwa_login.py` (outside
+`services/red/red/domains/web/`, as asked — alongside `repeat_attacks.py` and
+`export_chain_to_grc.py`, the project's other standalone Red scripts, since this is a one-off
+unseen-target adapter, not a wired-in lab target), implements:
+
+- `ensure_db(http, base_url)`: DVWA needs its database created once (`POST /setup.php`,
+  `create_db=Create / Reset Database`, with the page's own CSRF `user_token`) before login
+  works at all; idempotent (does nothing if `setup.php` already reports it is done).
+- `dvwa_login_attempt(http, base_url, payload)`: the actual `LoginAttempt` passed to `run()`.
+  Fetches a fresh CSRF `user_token` from `GET /login.php` (DVWA issues a new one per request),
+  then `POST`s `username=<payload>, password="x", user_token=<token>, Login=Login` — DVWA's
+  real HTML form, injecting the same one field (`username`, DVWA's equivalent of Juice Shop's
+  `email`) that `sqli_blind.py` always only injects.
+
+### Running it, and the real result
+
+```
+docker compose --profile red build red-api
+docker run --rm --network triad_lab_targets --entrypoint python \
+    triad-red-api:latest scripts/unseen_target_dvwa_login.py
+```
+
+```
+Step 1: ensure DVWA's database exists
+
+Step 2: sqli_blind.run(), core unchanged, login=dvwa_login_attempt
+  run() -> None
+
+Step 3 (control): does ANY signal tell a REAL login success from a REAL failure on DVWA,
+independent of whether the SQLi payload itself bypasses anything?
+  real success (admin/password): status=302 location=index.php 'authentication' in body: False
+  real failure (admin/wrong): status=302 location=login.php 'authentication' in body: False
+  judge_login(real success, real failure) -> Verdict.REJECTED | observed: true=False false=False
+  (the only real difference is the Location header -- index.php vs login.php -- which
+   _has_auth_token never looks at, because it only checks for the literal word
+   'authentication' in the body, a detail of Juice Shop's JSON reply)
+```
+
+**Honest result: the login adapter itself worked** (database created, CSRF token fetched and
+resubmitted each attempt, cookies kept across the session, form posted correctly) — but
+`sqli_blind.run()` still returns `None` against DVWA, and the SQLi payload bypass
+(`' OR 1=1--` in `username`) did not work on this DVWA image either: both the true- and
+false-condition attempts redirected back to `login.php` (neither logged in).
+
+**This is reported plainly, not patched around, and it is not only about the payload.** Step
+3's control shows the deeper reason the generalized engine still cannot work here, with no
+SQLi involved at all: a genuinely successful login (`admin`/`password`, DVWA's own documented
+default account, which does log in — `Location: index.php`) and a genuinely failed one
+(`admin`/wrong password — `Location: login.php`) are **still judged identical** by
+`judge_login`, because `_has_auth_token` only checks for the literal word `"authentication"`
+in the response body — a detail of Juice Shop's JSON reply shape, not a general "did this
+login work" signal. DVWA's login never puts that word anywhere in its response; the real
+difference is in the `Location` header, which the signal never looks at.
+
+Fixing that would mean changing `_has_auth_token` (or `judge_login`'s `signal=`), which is
+exactly the SQLi engine's own detection logic — out of scope for this refactor by the task's
+own rule, so it was not touched. **The honest conclusion:** a `login` parameter makes the
+*request* side of `sqli_blind` portable, as `session.py`'s pattern intends, but the engine's
+*judging* side is still hard-wired to one target's response wording, and that is a separate,
+larger piece of work (a pluggable `signal=`, already a parameter on `BooleanDiffOracle` itself
+— see `services/red/red/verify/oracles/boolean_diff.py` — just not yet threaded through
+`sqli_blind.run()`) than this task asked for.
+
+### Local checks (after this follow-up)
+
+```
+python -m ruff check .                 -> All checks passed!
+python scripts/validate_contracts.py   -> 7 schemas checked. Problems: 0
+python -m pytest -m "unit or contract" -> all existing tests + 3 new ones pass (same 2 known,
+                                           unrelated test_ingest_docx.py teardown errors as above)
+```
