@@ -1,0 +1,45 @@
+# Candidate conflicts between two regulations, for a human reviewer (A-04, 419-C6, 419-V2, SRS OQ-04).
+#
+# These are CANDIDATES: places where two laws read differently. GRC does not decide that any of them is a real
+# conflict; the CISO does, on the Conflicts tab, after reading both quotes. The "why" lines are written by the team in
+# its own words. No law text is copied here (D-015): only article numbers. The quotes shown in the console are the
+# checked quotes of the uploaded regulations (grc/ingest/obligations.py).
+#
+# How they were found (2026-12-23): GDPR Regulation (EU) 2016/679 official text (EUR-Lex) against the UNOFFICIAL English
+# translation of the Egyptian PDPL, Law 151 of 2020, by Youssry Saleh & Partners (Legal 500). The translation numbers its
+# promulgation articles first and the law's own articles after them, so `page_from` skips the promulgation articles:
+# it is a page of THIS translation and must be changed if another translation is uploaded.
+# Each side lists the article to read; the candidate is only shown once both regulations are uploaded and extracted.
+pairs:
+  - id: CAND-REPORT-DUTY
+    topic: Must every breach be reported to the regulator?
+    why: >-
+      GDPR lets the controller skip the report when the breach is unlikely to risk people's rights. The PDPL
+      translation states the report without that exception. A reviewer should check the Executive Regulations.
+    sides:
+      - {regulation: GDPR, article: "Article 33", page_from: 1}
+      - {regulation: PDPL, article: "Article 7", page_from: 5}
+  - id: CAND-TELL-PEOPLE
+    topic: When must the affected people be told?
+    why: >-
+      GDPR asks for it only when the risk to people is high, without undue delay, with exceptions. The PDPL
+      translation sets a number of working days after the report to the regulator and names no risk level.
+    sides:
+      - {regulation: GDPR, article: "Article 34", page_from: 1}
+      - {regulation: PDPL, article: "Article 7", page_from: 5}
+  - id: CAND-STORE-ABROAD
+    topic: Can personal data be stored or sent abroad?
+    why: >-
+      GDPR allows transfers to countries with an adequacy decision without a specific authorisation. The PDPL
+      translation needs a licence or permit from the Center to store or share data in another state.
+    sides:
+      - {regulation: GDPR, article: "Article 45", page_from: 1}
+      - {regulation: PDPL, article: "Article 14", page_from: 5}
+  - id: CAND-ERASURE
+    topic: When must personal data be erased?
+    why: >-
+      Both laws tie erasure to the purpose ending, with different rights and exceptions. The wording was read only
+      briefly, so this one needs the closest human reading.
+    sides:
+      - {regulation: GDPR, article: "Article 17", page_from: 1}
+      - {regulation: PDPL, article: "Article 3", page_from: 5}

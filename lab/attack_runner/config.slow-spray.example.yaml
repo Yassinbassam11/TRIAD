@@ -1,0 +1,14 @@
+# Copy to config.yaml for a SLOW password-spraying run, the ML drift / unseen-attack case (411-X5).
+# It stays under WIN-SPRAY-001 (5 accounts in 120 s): at 40 s apart, any 120 s window sees only ~3 accounts,
+# so the rule does not fire. The ML model is then evaluated on an attack the rule misses.
+# variant is not v1, so G-03 keeps this run for TESTING only, never for training.
+# Passwords are NEVER put here: the runner asks for them at start-up.
+attack_ip: 10.10.30.50
+internal_ip: 10.10.20.50
+internal_adapter: "VMware Network Adapter VMnet2"
+collector_ip: 10.10.99.10
+collector_port: 5514
+runs_file: data/datasets/runs.jsonl
+gap_seconds: 30
+variant: slow-spray
+spray_delay: 40               # seconds between spray attempts (default 1); 40 keeps the run under the rule

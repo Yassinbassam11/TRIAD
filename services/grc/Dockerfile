@@ -11,6 +11,8 @@ COPY --from=contracts schemas ./contracts/schemas
 COPY --from=data horusmart ./data/horusmart
 COPY grc ./grc
 
+# LLM usage log folder (G-14): writable for every service user; compose mounts the llm-usage volume here.
+RUN mkdir -p /var/log/triad && chmod 1777 /var/log/triad
 RUN useradd --system --uid 10003 grc
 USER grc
 

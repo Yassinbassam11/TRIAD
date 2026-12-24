@@ -46,6 +46,8 @@ def plain(text: object) -> str:
 
 
 class GrcClient:
+    service = "GRC"          # name in error messages; BlueClient (O-08) reuses this class
+
     def __init__(self, base_url: str, api_key: str, user: str, role: str,
                  transport: httpx.BaseTransport | None = None) -> None:
         self.base_url, self.transport = base_url, transport
@@ -57,18 +59,19 @@ class GrcClient:
                               headers=self.headers) as client:
                 response = client.request(method, path, **kwargs)
         except httpx.HTTPError as error:
-            raise GrcError(f"GRC not reachable at {self.base_url}: {error}") from error
+            raise GrcError(f"{self.service} not reachable at {self.base_url}: {error}") from error
         if response.status_code >= 400:
             try:
                 detail = response.json().get("detail", response.text)
             except ValueError:
                 detail = response.text
             missing = response.status_code == 404 and detail == "Not Found"
-            raise GrcError(f"GRC answered {response.status_code}: {detail}", response.status_code, missing)
+            raise GrcError(f"{self.service} answered {response.status_code}: {detail}", response.status_code, missing)
         return response.json()
 
-    def bia(self, budget: str) -> dict:
-        return self.call("GET", "/internal/v1/bia", params={"budget": budget})
+    def bia(self, budget: str, scenario: str | None = None) -> dict:
+        params = {"budget": budget} | ({"scenario": scenario} if scenario else {})
+        return self.call("GET", "/internal/v1/bia", params=params)
 
     def risks(self, method: str) -> dict:
         return self.call("GET", "/internal/v1/risks", params={"method": method})
@@ -90,22 +93,56 @@ class GrcClient:
     def aar(self, incident_id: str) -> dict:
         return self.call("GET", f"/internal/v1/incidents/{segment(incident_id)}/aar")
 
+    def breach(self, incident_id: str) -> dict:
+        return self.call("GET", f"/internal/v1/incidents/{segment(incident_id)}/breach")
+
     def trace(self, run_id: str) -> dict:
         return self.call("GET", f"/api/v1/trace/{segment(run_id)}")
 
     def regulation(self, code: str) -> dict:
         return self.call("GET", f"/internal/v1/regulations/{segment(code)}")
 
+    def start_mapping(self, code: str) -> dict:
+        return self.call("POST", f"/internal/v1/regulations/{segment(code)}/mapping")
+
+    def mapping(self, code: str) -> dict:
+        return self.call("GET", f"/internal/v1/regulations/{segment(code)}/mapping")
+
+    def conflicts(self) -> dict:
+        return self.call("GET", "/internal/v1/conflicts")
+
+    def decide_conflict(self, pair_id: str, decision: str, reason: str) -> dict:
+        return self.call("POST", f"/internal/v1/conflicts/{segment(pair_id)}/decision",
+                         json={"decision": decision, "reason": reason})
+
+    def proof(self) -> dict:
+        return self.call("GET", "/internal/v1/proof")
+
+    def drift(self) -> dict:
+        return self.call("GET", "/internal/v1/drift")
+
+    def propose_test(self, control_id: str, asset_id: str) -> dict:
+        return self.call("POST", "/internal/v1/proof/requests", json={"control_id": control_id, "asset_id": asset_id})
+
+    def decide_test(self, request_id: str, approve: bool, rationale: str) -> dict:
+        return self.call("POST", f"/internal/v1/proof/requests/{segment(request_id)}/decision",
+                         json={"decision": "approve" if approve else "reject", "rationale": rationale})
+
 
 # ---- table rows (plain dicts for st.dataframe)
+
+CHANGED_NAMES = {"mtd_minutes": "MTD", "rto_minutes": "RTO", "wrt_minutes": "WRT", "rpo_minutes": "RPO",
+                 "backup_interval_minutes": "backup every"}
+
 
 def bia_rows(data: dict) -> list[dict]:
     rows = []
     for a in data["assets"]:
         site = a.get("site") or {}
-        rows.append({"asset": a["asset_id"], "tier": a["criticality_tier"], "MTD": a["mtd_minutes"],
-                     "RTO": a["rto_minutes"], "WRT": a["wrt_minutes"], "RPO": a["rpo_minutes"],
-                     "backup every": a["backup_interval_minutes"],
+        rows.append({"asset": a["asset_id"], "tier": a["criticality_tier"],
+                     "MTD": a["mtd_minutes"], "RTO": a["rto_minutes"], "WRT": a["wrt_minutes"],
+                     "RPO": a["rpo_minutes"], "backup every": a["backup_interval_minutes"],
+                     "changed": ", ".join(CHANGED_NAMES[f] for f in a.get("changed", [])),
                      "BIA rules": "ok" if not a["violations"] else "; ".join(v["message"] for v in a["violations"]),
                      "site": site.get("site", "-"), "within budget": site.get("within_budget")})
     return rows
@@ -126,9 +163,45 @@ def queue(treatments: list[dict]) -> dict[str, list[dict]]:
             "decided": [t for t in treatments if t["state"] == "treatment_approved"]}
 
 
+VERDICT_WORDS = {"met": "met", "missed": "missed", "not_yet": "not yet"}
+RUN_OF_INCIDENT = re.compile(r"^INC-(EXR-\d{8}-[A-Z0-9]+)-\d+$")
+
+
+def minutes_text(value: float | None) -> str:
+    """A time in minutes for a table. Text, so a missing time reads 'not measured' and the column stays one type."""
+    return "not measured" if value is None else f"{value:g}"
+
+
+def run_of(incident_id: str) -> str | None:
+    """The exercise run an incident belongs to: INC-EXR-20261223-001-01 -> EXR-20261223-001. None if it does not fit."""
+    match = RUN_OF_INCIDENT.match(incident_id.strip())
+    return match.group(1) if match else None
+
+
 def aar_rows(aar: dict) -> list[dict]:
-    return [{"metric": c["metric"], "against": c["against"], "value (min)": c["value_minutes"],
-             "target (min)": c["target_minutes"], "verdict": c["verdict"]} for c in aar["checks"]]
+    return [{"metric": c["metric"], "against": c["against"], "value (min)": minutes_text(c["value_minutes"]),
+             "target (min)": minutes_text(c["target_minutes"]),
+             "verdict": VERDICT_WORDS.get(c["verdict"], c["verdict"])} for c in aar["checks"]]
+
+
+def time_left(seconds: int | None) -> str:
+    """'47 h 59 min left' or 'overdue by 2 h 5 min'. None means GRC has no deadline to count down to."""
+    if seconds is None:
+        return "no deadline known"
+    minutes = abs(seconds) // 60
+    text = f"{minutes // 60} h {minutes % 60} min"
+    return f"overdue by {text}" if seconds < 0 else f"{text} left"
+
+
+def clock_rows(clocks: list[dict]) -> list[dict]:
+    return [{"regulation": c["regulation"], "article": c["article"] or "not known yet", "state": c["state"],
+             "deadline (UTC)": c["deadline"] or "", "time": time_left(c["remaining_sec"]),
+             "send to": c["recipient"]} for c in clocks]
+
+
+def step_rows(steps: list[dict]) -> list[dict]:
+    return [{"within (min)": s["within_min"], "who": s["role"], "why": s["reason"], "what they do": s["duty"]}
+            for s in steps]
 
 
 def risk_rows(data: dict) -> list[dict]:
@@ -157,6 +230,56 @@ def obligation_rows(regulation: dict) -> list[dict]:
              "by": o["extracted_by"]} for o in regulation.get("obligations", [])]
 
 
+VERDICTS = {"met": "Met", "partly_met": "Partly met", "not_met": "Not met (framework-specific)",
+            "not_reviewed": "Not reviewed"}
+
+
+def pages(first: int | None, last: int | None) -> str:
+    if first is None:
+        return ""
+    return f"p. {first}" if first == last else f"pp. {first}-{last}"
+
+
+def mapping_rows(obligations: list[dict], verdict: str | None = None) -> list[dict]:
+    """One row per obligation, worst first is left to the reader: the order is the law's own. `verdict` filters."""
+    return [{"obligation": o["obligation_id"], "clause": o["clause_id"], "pages": pages(o["page_start"], o["page_end"]),
+             "verdict": VERDICTS[o["verdict"]], "controls": ", ".join(k["control_id"] for k in o["links"]),
+             "why not met": " | ".join(o["reasons"])}
+            for o in obligations if verdict in (None, o["verdict"])]
+
+
+CONFLICT_DECISIONS = {"conflict": "A real conflict", "no_conflict": "Not a conflict", "unsure": "Not sure yet"}
+
+
+def conflict_rows(screen: dict) -> list[dict]:
+    rows = []
+    for pair in screen["pairs"]:
+        decision = pair["decision"]
+        rows.append({"candidate": pair["pair_id"], "question": pair["topic"],
+                     "sides": " vs ".join(f"{s['regulation']} {s['article']}" for s in pair["sides"]),
+                     "quotes ready": "yes" if pair["ready"] else "no",
+                     "reviewer decision": "undecided" if decision is None else
+                     CONFLICT_DECISIONS[decision["decision"]] + (" (old upload)" if decision["stale"] else "")})
+    return rows
+
+
+def mapped_link_rows(links: list[dict]) -> list[dict]:
+    return [{"control": f"{k['control_id']}: {k['control_name']}", "control status": k["control_status"],
+             "relation": k["relation"], "why": k["rationale"], "law words": k["obligation_quote"],
+             "control words": k["control_quote"], "also meets": "; ".join(f"{fw} {', '.join(c)}" for fw, c
+                                                                          in k["also_meets"].items()) or "none",
+             "decision": f"{k['status']} (by {k['provenance']}, no human yet)"} for k in links]
+
+
+def asset_gap_rows(gaps: list[dict]) -> list[dict]:
+    return [{"asset": g["asset_id"], "framework": g["framework"], "why": g["reason"]} for g in gaps]
+
+
+def control_gap_rows(gaps: list[dict]) -> list[dict]:
+    return [{"control": g["control_id"], "cites": ", ".join(g["cites"]), "missing": ", ".join(g["missing"])}
+            for g in gaps]
+
+
 WHO = {"verified": "Verified observation", "deterministic": "Rule (deterministic)",
        "ai_generated": "AI conclusion (not checked)", "human_approved": "Human decision"}
 ORDER = ("asset", "finding", "detection", "incident", "containment", "risk", "risk_update", "decision", "aar")
@@ -173,3 +296,39 @@ def trace_rows(graph: dict) -> list[dict]:
 
 def link_rows(graph: dict) -> list[dict]:
     return [{"from": lk["from"], "relation": lk["relation"], "to": lk["to"]} for lk in graph["links"]]
+
+
+# ---- compliance drift (A-06, M09-03)
+def drift_rows(flags: list[dict]) -> list[dict]:
+    return [{"asset": f["asset_id"], "control": f"{f['control_id']}: {f['control_name']}",
+             "claimed status": f["status"], "Red findings": ", ".join(f["finding_ids"]),
+             "frameworks in doubt": ", ".join(sorted(f["refs"]))} for f in flags]
+
+
+def doubt_rows(clauses: dict[str, list[str]]) -> list[dict]:
+    return [{"framework": framework, "clauses": ", ".join(ids), "how many": len(ids)}
+            for framework, ids in clauses.items()]
+
+
+# ---- control proof (A-12 step 3)
+PROOF_WORDS = {"not_tested": "not tested yet", "failed": "failed: the control did not hold",
+               "fixed_waiting_retest": "fixed, waiting for a retest", "proven": "proven"}
+
+
+def proof_queue(data: dict) -> dict[str, list[dict]]:
+    """What the CISO can do on the Control proof tab."""
+    return {"to_decide": [r for r in data["requests"] if r["status"] == "proposed"],
+            "to_propose": [t for t in data["testable"] if t["can_propose"]],
+            "blocked": [t for t in data["testable"] if not t["can_propose"]]}
+
+
+def proof_rows(requests: list[dict]) -> list[dict]:
+    return [{"request": r["request_id"], "control": r["control_id"], "asset": r["asset_id"], "decision": r["status"],
+             "proof": PROOF_WORDS.get(r["proof"]["status"], r["proof"]["status"]) if r["proof"] else "-",
+             "proposed by": r["proposed_by"], "decided by": r["decided_by"] or "-"} for r in requests]
+
+
+def proof_step_rows(proof: dict) -> list[dict]:
+    """The events that moved the status, oldest first, each with the evidence a person can open."""
+    return [{"when": s["at"], "status": PROOF_WORDS.get(s["status"], s["status"]), "what": s["what"],
+             "source": s["source_id"], "evidence": ", ".join(s["evidence_refs"]) or "-"} for s in proof["steps"]]

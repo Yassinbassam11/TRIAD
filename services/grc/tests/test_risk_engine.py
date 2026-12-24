@@ -26,7 +26,7 @@ def test_switching_method_is_only_a_config_change(monkeypatch, name):
 
 @pytest.mark.unit
 def test_unknown_method_is_refused(monkeypatch):
-    monkeypatch.setenv("GRC_RISK_METHOD", "cramm")  # not built yet (A-05.3)
+    monkeypatch.setenv("GRC_RISK_METHOD", "cramm")  # only the adapted CRAMM exists, as cramm_adapted (A-05)
     with pytest.raises(MethodError, match="unknown risk method 'cramm'; choose one of"):
         score_all(data=DATA)
 

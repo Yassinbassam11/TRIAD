@@ -31,11 +31,24 @@ python scripts/lab/send_test_events.py     # synthetic syslog + DC01 fixtures, t
 
 ## Install on the lab hosts (during H-03 / H-05, while the VM is on `setup-nat`)
 
-- **DC01:** Fluent Bit for Windows (zip) into `C:\TRIAD\fluent-bit`, this folder's `windows/fluent-bit.conf` next to
-  it, `setx /M INGEST_TOKEN <value>`, then register it as a service:
-  `sc.exe create fluent-bit binpath= "C:\TRIAD\fluent-bit\bin\fluent-bit.exe -c C:\TRIAD\fluent-bit\fluent-bit.conf" start= auto`.
-- **LNX-APP01:** the `fluent-bit` package from packages.fluentbit.io, `linux/fluent-bit.conf` as
-  `/etc/fluent-bit/fluent-bit.conf`, `INGEST_TOKEN=<value>` in `/etc/default/fluent-bit`, `systemctl restart fluent-bit`.
+One script per host installs the agent, asks for the token (never shown, never in a file in git) and ends with a
+check (`PASS`/`FAIL`). The services host's `INGEST_TOKEN` is typed in by whoever sits at the console.
+
+- **Files to bring (Hamza downloads them before the meeting, the lab has no internet):** the Fluent Bit Windows zip
+  (`fluent-bit-<version>-win64.zip`) and the Ubuntu 24.04 package (`fluent-bit_<version>_amd64.deb` for `noble`), both
+  from fluentbit.io / packages.fluentbit.io, same version, SHA256 written down.
+- **DC01:** copy `windows/install_fluent_bit.ps1`, `windows/fluent-bit.conf` and the zip to `C:\TRIAD\` (data CD,
+  `lab/windows/README.md` §0.1), then as Administrator `.\install_fluent_bit.ps1`. It unpacks to
+  `C:\TRIAD\fluent-bit`, checks the config (`--dry-run`), registers the `fluent-bit` service (automatic, restarts after
+  a crash but not after `Stop-Service`, which L9 needs), and puts `INGEST_TOKEN` only in that service's environment
+  (no `setx /M`, no reboot). Agent log: `C:\TRIAD\fluent-bit\fluent-bit.log`. Check again: `-Verify` (also prints
+  the agent's CPU and RAM for P1).
+- **LNX-APP01:** from the services host, `scp linux/install_fluent_bit.sh linux/fluent-bit.conf fluent-bit_<version>_amd64.deb <user>@10.10.20.30:`,
+  then on LNX-APP01 `sudo bash install_fluent_bit.sh install fluent-bit_<version>_amd64.deb`. The token goes to
+  `/etc/default/fluent-bit` (mode 600); a systemd drop-in starts the agent with this config and restarts it if it
+  stops. If apt reports a missing dependency, move e0 to `setup-nat` once and run `install` without the `.deb`
+  (it then uses packages.fluentbit.io). Check again: `sudo bash install_fluent_bit.sh verify` (it also sends a
+  `logger` marker for L5).
 - **OPNsense / FortiGate:** remote syslog to `10.10.99.10` port 5514 / 5515 (`docs/lab/LAB_TOPOLOGY.md` section 3).
   On OPNsense tick **RFC5424** in the remote logging target: the normalizer reads only that format.
 

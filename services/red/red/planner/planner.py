@@ -12,6 +12,15 @@
 - Everything the LLM actually sees is a short summary (OQ-02): the ordered target list with
   only id/hostname/tier/regulated, the action names and one-line descriptions, and the
   session's short summary (`session.py`) — never a raw HTTP response body.
+
+Usage metering (2026-12-24, AI FinOps for the CNC 418 report): `_ask_llm()` wraps its one
+`complete_json()` call in `triad_common.llm_usage.llm_context(run_id=self.run_id,
+module="red")`. `LLMClient` already meters every attempt (tokens, latency, model) to
+`LLM_USAGE_LOG` regardless -- that part needed no change -- but without an active
+`llm_context`, the record carries no `run_id`, so a planner run's own calls could not be
+picked out of the shared per-service file. This is the only change: it labels calls that were
+already being metered, using the exact format/machinery `libs/triad_common/llm_usage.py`
+(G-14) already defines for Blue and GRC. See docs/evidence/red/2026-12-24_finops.md.
 """
 
 import logging
@@ -24,6 +33,7 @@ from red.planner.actions import ActionSpec
 from red.planner.budget import PayloadDedup, RateLimiter, StepBudget, StepBudgetExceeded
 from red.planner.session import Session, SessionStore
 from red.planner.targeting import RankedTarget, order_targets
+from triad_common.llm_usage import llm_context
 
 logger = logging.getLogger(__name__)
 
@@ -119,9 +129,10 @@ class Planner:
             "session": self._session.summary(),
             "steps_remaining": self._budget.remaining(),
         }
-        result = self._llm.complete_json(
-            system=_SYSTEM_PROMPT, user=str(user), schema=schema, data_class="lab", role="planner",
-        )
+        with llm_context(run_id=self.run_id, module="red"):
+            result = self._llm.complete_json(
+                system=_SYSTEM_PROMPT, user=str(user), schema=schema, data_class="lab", role="planner",
+            )
         return result.data
 
     def _decide(self, proposal: dict[str, Any]) -> StepResult:
