@@ -12,6 +12,8 @@ Two cases change this (review by Hamza on #87):
     nothing. No checks; one suggestion: tune the rule that fired.
   - not finished yet (residual_status "open" and status not recovered / closed): Blue may simply not have acted,
     so there is nothing to review yet. build_aar raises AarNotReady (the API answers 409).
+Third case (Omar on #181): when the policy gate let Blue block automatically (gate.decision "auto"), Blue's mttr_sec is
+the 30-minute timer of that block, not a recovery. It is not used: MTTR is "not measured" and a note says why.
 """
 from __future__ import annotations
 
@@ -38,6 +40,7 @@ class AarNotReady(Exception):
 
 
 FINISHED = ("recovered", "closed")
+TIMER_GATE = "auto"   # gate.decision for which Blue's mttr_sec is a block timer, not a recovery time
 
 
 @dataclass(frozen=True)
@@ -68,6 +71,7 @@ class Aar:
     status: str = "draft"
     provenance: str = "deterministic"
     created_at: str = field(default_factory=utc_now)
+    notes: list[str] = field(default_factory=list)   # facts a reader needs to read the checks correctly
 
 
 def data_dir() -> Path:
@@ -120,7 +124,13 @@ def build_aar(incident: dict, register: dict, targets: dict[int, dict], slas: li
         raise AarNotReady(f"{incident['incident_id']} is still open (status {incident.get('status')}): "
                           "the AAR is made once Blue reports an outcome")
     goal = targets[tier]
-    mttd, mttc, mttr = (minutes(incident[k]) for k in ("mttd_sec", "mttc_sec", "mttr_sec"))
+    mttr_sec, notes = incident["mttr_sec"], []
+    if (incident.get("gate") or {}).get("decision") == TIMER_GATE:
+        if mttr_sec is not None:
+            notes.append("MTTR is not measured: this was an automatic block, and Blue's mttr_sec "
+                         f"({minutes(mttr_sec)} min) is the timer of the block, not a recovery time.")
+        mttr_sec = None
+    mttd, mttc, mttr = minutes(incident["mttd_sec"]), minutes(incident["mttc_sec"]), minutes(mttr_sec)
 
     label = f"GRC target, Tier {tier}"
     checks = [Check("MTTD", "grc_target", label, mttd, goal["mttd_minutes"], verdict(mttd, goal["mttd_minutes"])),
@@ -128,12 +138,12 @@ def build_aar(incident: dict, register: dict, targets: dict[int, dict], slas: li
               Check("MTTR", "rto", "RTO", mttr, asset["rto_minutes"], verdict(mttr, asset["rto_minutes"]))]
     for sla in slas:
         if asset_id in sla.get("covers_assets", []) and sla.get("restore_minutes") is not None:
-            result = check_mttr(sla, incident["mttr_sec"])
+            result = check_mttr(sla, mttr_sec)
             checks.append(Check("MTTR", "sla", f"{sla['sla_id']} restore time", mttr, sla["restore_minutes"],
                                 SLA_VERDICT[result.status]))
 
     return Aar(incident["incident_id"], asset_id, tier, technique, timeline, checks,
-               suggest(incident, checks, technique, asset_id))
+               suggest(incident, checks, technique, asset_id), notes=notes)
 
 
 def suggest(incident: dict, checks: list[Check], technique: str, asset_id: str) -> list[Suggestion]:
