@@ -46,6 +46,8 @@ def plain(text: object) -> str:
 
 
 class GrcClient:
+    service = "GRC"          # name in error messages; BlueClient (O-08) reuses this class
+
     def __init__(self, base_url: str, api_key: str, user: str, role: str,
                  transport: httpx.BaseTransport | None = None) -> None:
         self.base_url, self.transport = base_url, transport
@@ -57,14 +59,14 @@ class GrcClient:
                               headers=self.headers) as client:
                 response = client.request(method, path, **kwargs)
         except httpx.HTTPError as error:
-            raise GrcError(f"GRC not reachable at {self.base_url}: {error}") from error
+            raise GrcError(f"{self.service} not reachable at {self.base_url}: {error}") from error
         if response.status_code >= 400:
             try:
                 detail = response.json().get("detail", response.text)
             except ValueError:
                 detail = response.text
             missing = response.status_code == 404 and detail == "Not Found"
-            raise GrcError(f"GRC answered {response.status_code}: {detail}", response.status_code, missing)
+            raise GrcError(f"{self.service} answered {response.status_code}: {detail}", response.status_code, missing)
         return response.json()
 
     def bia(self, budget: str, scenario: str | None = None) -> dict:

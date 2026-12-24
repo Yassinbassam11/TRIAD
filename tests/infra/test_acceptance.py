@@ -153,6 +153,24 @@ def test_agent_stop_judgement(events, ok):
     assert acceptance.judge_agent_stop(events, "DC01")[0] is ok
 
 
+def test_an_empty_last_column_from_psql_is_kept(monkeypatch):
+    """Found on the real monitor: pipeline events have no mitre_hint, and losing that column crashed L7 and L9."""
+    printed = "pipeline_silent\tPIPELINE\t\npipeline_resumed\tPIPELINE\t\n"
+    monkeypatch.setattr(acceptance.subprocess, "run",
+                        lambda *a, **k: acceptance.subprocess.CompletedProcess(a, 0, printed, ""))
+    events = acceptance.silence_events(make_run(), acceptance.datetime.now(acceptance.timezone.utc))
+    assert events == [["pipeline_silent", "PIPELINE", ""], ["pipeline_resumed", "PIPELINE", ""]]
+    assert acceptance.judge_outage(events)[0]
+
+
+@pytest.mark.parametrize("bind, address", [("10.10.99.10", "10.10.99.10"), ("", "127.0.0.1")])
+def test_a_rehearsal_sends_to_the_address_the_stack_listens_on(monkeypatch, bind, address):
+    monkeypatch.delenv("PLATFORM_BIND_IP", raising=False)
+    run = make_run(rehearse=True)
+    run.env = {"PLATFORM_BIND_IP": bind}
+    assert acceptance.stack_address(run) == address
+
+
 def test_rollback_runs_even_when_the_run_is_stopped_after_the_block(monkeypatch):
     calls = []
 

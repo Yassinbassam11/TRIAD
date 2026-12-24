@@ -51,6 +51,9 @@ data/raw/
 data/red-reports/*
 !data/red-reports/README.md
 
+# Virtual patches generated from Red findings (O-07)
+lab/proxy/virtual-patches/VP-*.conf
+
 # Embedding index of the standards KB; rebuildable (G-06)
 data/index/
 
