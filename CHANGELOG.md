@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
+
+- First real run (local `qwen3.5:4b`, GDPR, 126 clauses): after about 28 minutes one clause was cut at the 512-token limit twice (a repetition loop) and the whole extraction failed with 20 clauses done. Now a part whose answer is not valid (`LLMOutputError`, also a timeout) is skipped and recorded in `Extraction.skipped` (clause, part number, size, reason), returned as `skipped` by `GET /internal/v1/regulations/{code}`, and shown as a warning on the CISO Regulations tab: a person must read that text. If every part fails, or the error is not a bad answer (connection, policy), the run still fails.
+- Tests: 7 in `test_ingest_obligations.py`, 2 in `test_api_regulations.py`, 2 in `test_ciso.py`; 11 deliberate breaks, all caught. Known gap: the Postgres store does not keep `skipped` (it needs a new table); after a restart with Postgres the list is empty. The GDPR run itself has NOT been repeated with this change.
+
 ### 2026-12-24 — feature — Generic `login` parameter on `sqli_blind.run()` (unseen-target follow-up)
 
 - `services/red/red/domains/web/sqli_blind.py`: `run()` now takes an optional `login: LoginAttempt = _juice_login_attempt` parameter, the same pattern `session.py`'s `login=_juice_login` already uses, so a caller that knows a different target's login shape can supply its own `(http, base_url, payload) -> HttpResult` callable. The default is byte-for-byte Juice Shop's own JSON `POST /rest/user/login`; `judge_login`, `judge_login_error_based`, `_has_auth_token` and `_has_db_error` — the actual SQLi detection logic — are untouched. All 16 pre-existing tests pass unmodified; `repeat_attacks.py` and the chain need no change (no `login` argument, so the default applies).
