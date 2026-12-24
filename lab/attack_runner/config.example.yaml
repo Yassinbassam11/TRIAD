@@ -1,0 +1,10 @@
+# Copy to config.yaml next to this file and change what differs. It holds only lab addresses.
+# Passwords are NEVER put here: the runner asks for them at start-up.
+attack_ip: 10.10.30.50        # laptop host-only leg 1 -> lab-attack (AD + Linux runs)
+internal_ip: 10.10.20.50      # laptop host-only leg 2 -> lab-internal (network runs only)
+internal_adapter: "VMware Network Adapter VMnet2"   # Windows name of leg 2; the runner enables it only for network runs
+collector_ip: 10.10.99.10
+collector_port: 5514
+runs_file: data/datasets/runs.jsonl
+gap_seconds: 30
+variant: v1

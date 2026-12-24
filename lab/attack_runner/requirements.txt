@@ -1,0 +1,5 @@
+# O-02 attack runner (laptop, Python 3.12). Scapy on Windows also needs Npcap (https://npcap.com).
+impacket==0.13.1
+paramiko==5.1.0
+scapy==2.8.0
+pyyaml==6.0.5
