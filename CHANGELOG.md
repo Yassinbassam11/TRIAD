@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — docs — CNC 411 ML section and ARP wording fix (G-05)
+
+- New `docs/blue/REPORT_411_GANNA.md`: ML section of the CNC 411 report, with the leak-free confusion matrices and limits. Evaluation evidence added in `docs/evidence/ml/`. ML stays offline evaluation only, not connected to containment.
+- `ml.evaluate` wording fix: T1557.002 windows are left out of the per-technique table only; they were never removed from the headline or scenario numbers. No number changed.
+
 ### 2026-12-24 — docs — CNC 419 report draft text (A-11)
 
 - `docs/grc/REPORT_419_DRAFT.md`: the nine report sections written out (about 3,600 words). Each statement names its source and says whether it is on `main` or only in an open PR (#183 to #193). Results nobody has produced (real-model mapping run, gold-set score, optimizer sweep, screenshots) are `TODO(result)`; team facts are `TODO(team)`. Found while checking: the optimizer cannot run because `data/horusmart/safeguards.yaml` does not exist.
