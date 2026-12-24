@@ -3,7 +3,7 @@
 OPNsense: the address goes into an alias (pf table) that a rule already uses. Lab setup creates once, by hand:
   - alias TRIAD_BLOCK (type Host(s)) + floating rule "block in, all interfaces, source TRIAD_BLOCK", first in order;
   - alias TRIAD_ISOLATE + floating rules that block source/destination TRIAD_ISOLATE except to/from lab-mgmt.
-  API user with only the "Firewall: Alias: Edit" and "Diagnostics: Alias" privileges.
+  API user with only the "Diagnostics: PF Table IP addresses" privilege (alias_util is all this adapter calls).
 FortiGate: the quarantine ("banned users") monitor API blocks all traffic from the IP and expires by itself.
   REST API admin with a trusted host of 10.10.99.10 only.
 
