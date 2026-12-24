@@ -113,7 +113,8 @@
     clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md,
     docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate):
     EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows
-    images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Still open: Kali node, FortiGate node (H-04).'
+    images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Lab link EVE host side (20 Dec, PR #162): 4th
+    EVE NIC on Cloud3, OPT3 rules; L1, L3, L4, L6, L8 pass. Still open: Kali node, FortiGate node (H-04).'
 - id: H-04
   title: FortiGate-VM (Cisco ASAv only if hardware allows)
   owner: Hamza
@@ -185,7 +186,9 @@
   - Events from every host type land in Postgres within seconds.
   issue: ''
   pr: '#30'
-  evidence: ''
+  evidence: 'Lab link to the services host built and tested with Omar (20 Dec, PR #162,
+    docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md): OPNsense syslog reaches /ingest/raw (L4), O-02 run
+    markers in blue.raw_events. Still open: Fluent Bit agents on DC01 and LNX-APP01 (L5), L7.'
 - id: H-06
   title: 'Normalizer: one common schema + GRC asset enrichment'
   owner: Hamza

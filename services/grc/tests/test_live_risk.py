@@ -90,7 +90,7 @@ def test_remediated_lowers_residual_to_1():
     assert (state[rid].inherent, state[rid].residual) == (5, 1)
 
 
-@pytest.mark.parametrize("status", ["open", "failed_containment", "monitoring", "false_positive", "accepted"])
+@pytest.mark.parametrize("status", ["open", "failed_containment", "false_positive", "accepted"])
 def test_other_blue_outcomes_leave_residual_unchanged(status):
     state, _ = apply_finding(start(SCENARIOS), proven("AST-MOBILE-API"), "evt-1", AT)
     after, changes = apply_incident(state, incident(status), "evt-3", AT)
@@ -205,3 +205,142 @@ def test_a_late_older_containment_never_hides_a_newer_proof(order):
     live = LiveRisk(SCENARIOS)
     live.replay([events[i] for i in order])
     assert (live.state[rid].inherent, live.state[rid].residual) == (5, 5)
+
+
+# "monitoring" = Blue's containment ended (rolled back or expired). D-036: residual goes back up to inherent, but only
+# where this incident was holding it down.
+def named(status: str, incident_id: str, asset: str = "AST-MOBILE-API") -> dict:
+    return {**incident(status, asset), "incident_id": incident_id}
+
+
+def held(asset: str = "AST-MOBILE-API"):
+    """Proven (inherent 5, residual 5), then contained by INC-A (residual back to the estimate)."""
+    state, _ = apply_finding(start(SCENARIOS), proven(asset), "evt-1", AT)
+    state, _ = apply_incident(state, named("contained", "INC-A", asset), "evt-2", AT)
+    return state, risk_of(asset)
+
+
+def test_monitoring_puts_residual_back_to_inherent_when_the_containment_ended():
+    state, rid = held()
+    assert state[rid].residual == state[rid].estimate < 5
+    state, changes = apply_incident(state, named("monitoring", "INC-A"), "evt-3", AT)
+    assert (state[rid].inherent, state[rid].residual) == (5, 5)
+    [change] = changes
+    assert (change.field, change.before, change.after, change.source, change.source_id, change.event_id) == \
+        ("residual", state[rid].estimate, 5, "incident", "INC-A", "evt-3")
+    assert "containment ended" in change.reason
+    assert state[rid].held_by is None and state[rid].lowered_at is None     # nothing holds it now
+
+
+def test_monitoring_never_raises_inherent_and_a_second_one_changes_nothing():
+    state, rid = held()
+    state, _ = apply_incident(state, named("monitoring", "INC-A"), "evt-3", AT)
+    again, changes = apply_incident(state, named("monitoring", "INC-A"), "evt-4", AT)
+    assert changes == [] and again == state and again[rid].inherent == 5
+
+
+def test_monitoring_leaves_a_fix_alone():
+    state, rid = held()
+    state, _ = apply_incident(state, named("remediated", "INC-A"), "evt-3", AT)    # fixed: residual 1
+    state, changes = apply_incident(state, named("monitoring", "INC-A"), "evt-4", AT)
+    assert changes == [] and state[rid].residual == 1
+
+
+def test_monitoring_of_an_incident_that_held_nothing_changes_nothing():
+    state, _ = apply_finding(start(SCENARIOS), proven("AST-MOBILE-API"), "evt-1", AT)
+    after, changes = apply_incident(state, named("monitoring", "INC-X"), "evt-2", AT)
+    assert changes == [] and after == state
+    fresh, changes = apply_incident(start(SCENARIOS), named("monitoring", "INC-X"), "evt-3", AT)
+    assert changes == [] and fresh == start(SCENARIOS)
+
+
+def test_a_containment_that_lowered_nothing_does_not_hold_anything():
+    """Remediated first (residual 1); a later contained incident lowers nothing, so its end changes nothing."""
+    state, rid = held()
+    state, _ = apply_incident(state, named("remediated", "INC-A"), "evt-3", AT)
+    state, _ = apply_incident(state, named("contained", "INC-B"), "evt-4", AT)
+    state, changes = apply_incident(state, named("monitoring", "INC-B"), "evt-5", AT)
+    assert changes == [] and state[rid].residual == 1
+
+
+def test_another_incident_still_holding_it_is_not_undone():
+    state, rid = held()                                                            # INC-A holds it
+    state, _ = apply_incident(state, named("contained", "INC-B"), "evt-3", AT)     # INC-B now holds it (same value)
+    state, changes = apply_incident(state, named("monitoring", "INC-A"), "evt-4", AT)
+    assert changes == [] and state[rid].residual == state[rid].estimate
+    state, changes = apply_incident(state, named("monitoring", "INC-B"), "evt-5", AT)
+    assert [(c.before, c.after) for c in changes] == [(state[rid].estimate, 5)]
+
+
+def test_monitoring_only_touches_risks_on_its_own_asset():
+    state, rid = held("AST-MOBILE-API")
+    other = risk_of("AST-SHOP-WEB")
+    state, _ = apply_finding(state, proven("AST-SHOP-WEB"), "evt-9", AT)
+    state, _ = apply_incident(state, named("contained", "INC-W", "AST-SHOP-WEB"), "evt-10", AT)
+    low = state[other].residual
+    state, changes = apply_incident(state, named("monitoring", "INC-A"), "evt-11", AT)
+    assert {c.risk_id for c in changes} == {rid} and state[other].residual == low
+
+
+def test_a_stale_containment_does_not_hold_the_new_proof():
+    """Verified again after the containment (10:05:00 beats nothing: the incident example is at 10:04:25), then an
+    older 'contained' arrives late: it lowers nothing, so its end changes nothing."""
+    state, _ = apply_finding(start(SCENARIOS), proven("AST-MOBILE-API"), "evt-1", AT)
+    again = {**proven("AST-MOBILE-API"), "verified_at": "2026-12-15T11:00:00.000Z"}
+    state, _ = apply_finding(state, again, "evt-2", AT)
+    state, _ = apply_incident(state, named("contained", "INC-A"), "evt-3", AT)    # contained_at 10:04, before 11:00
+    rid = risk_of("AST-MOBILE-API")
+    assert state[rid].residual == 5
+    state, changes = apply_incident(state, named("monitoring", "INC-A"), "evt-4", AT)
+    assert changes == [] and state[rid].residual == 5
+
+
+def test_after_the_end_of_a_containment_a_proof_from_before_it_counts_fully():
+    """Nothing proven yet; contained, then it ended. Red's finding, verified before that containment, arrives late:
+    nothing holds the risk any more, so residual goes to 5 as well (not only inherent)."""
+    state, _ = apply_incident(start(SCENARIOS), named("contained", "INC-A"), "evt-1", AT)   # contained_at 10:04:25
+    state, _ = apply_incident(state, named("monitoring", "INC-A"), "evt-2", AT)
+    late = {**proven("AST-MOBILE-API"), "verified_at": "2026-12-15T09:00:00.000Z"}
+    state, _ = apply_finding(state, late, "evt-3", AT)
+    rid = risk_of("AST-MOBILE-API")
+    assert (state[rid].inherent, state[rid].residual) == (5, 5)
+
+
+def test_an_older_containment_that_is_stale_does_not_take_over_the_hold():
+    """INC-A holds it. Red's finding (verified 10:03, before A's 10:04:25) raises inherent only. Then INC-B arrives
+    late with contained_at 10:02, older than that proof: stale, so it holds nothing and A's end still counts."""
+    state, rid = held_by_first_then_finding()
+    older = {**named("contained", "INC-B"), "contained_at": "2026-12-15T10:02:00.000Z"}
+    state, _ = apply_incident(state, older, "evt-4", AT)
+    assert state[rid].held_by == "INC-A"
+    state, changes = apply_incident(state, named("monitoring", "INC-A"), "evt-5", AT)
+    assert [(c.before, c.after) for c in changes] == [(state[rid].estimate, 5)]
+
+
+def held_by_first_then_finding():
+    state, _ = apply_incident(start(SCENARIOS), named("contained", "INC-A"), "evt-1", AT)    # contained_at 10:04:25
+    early = {**proven("AST-MOBILE-API"), "verified_at": "2026-12-15T10:03:00.000Z"}
+    state, _ = apply_finding(state, early, "evt-2", AT)                                      # inherent 5 only
+    rid = risk_of("AST-MOBILE-API")
+    assert (state[rid].inherent, state[rid].residual) == (5, state[rid].estimate)
+    return state, rid
+
+
+def test_monitoring_for_another_asset_does_not_touch_this_one():
+    """The same incident_id arriving with a different target asset must not release the first asset's risk."""
+    state, rid = held()
+    state, changes = apply_incident(state, named("monitoring", "INC-A", "AST-SHOP-WEB"), "evt-3", AT)
+    assert changes == [] and state[rid].residual == state[rid].estimate
+
+
+def test_replaying_stored_events_gives_the_same_result():
+    events = [envelope("finding", proven("AST-MOBILE-API"), "evt-1", AT),
+              envelope("incident", named("contained", "INC-A"), "evt-2", AT),
+              envelope("incident", named("monitoring", "INC-A"), "evt-3", AT)]
+    live = LiveRisk(SCENARIOS)
+    assert live.replay(events) == 4          # finding: inherent and residual; contained; monitoring
+    rid = risk_of("AST-MOBILE-API")
+    assert live.state[rid].residual == 5
+    estimate = live.state[rid].estimate
+    assert [(c.field, c.after) for c in live.history] == [("inherent", 5), ("residual", 5), ("residual", estimate),
+                                                          ("residual", 5)]

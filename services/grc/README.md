@@ -14,7 +14,7 @@ services/grc/
 │   ├── conflicts/        GRC-06  rules.py, detector.py
 │   ├── risk/             GRC-07  methods/{nist80030,iso27005,octave_allegro}.py, stride.py, spof.py, register.py
 │   ├── live/             GRC-08  update_rules.py, handlers.py
-│   ├── bia/              GRC-09  validator.py, sites.py, sla_audit.py
+│   ├── bia/              GRC-09  validator.py, sites.py, sla_audit.py, scenarios.py (what-if copies)
 │   ├── governance/       GRC-10/12/13  signoff.py, aar.py, notification.py, policy_hierarchy.py, ai_register.py
 │   ├── optimizer/        GRC-11  cpsat.py, brute_force.py
 │   └── trace/            INT-06  links.py, audit_chain.py
