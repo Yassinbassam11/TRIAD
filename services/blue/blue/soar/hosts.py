@@ -141,7 +141,8 @@ class LinuxIsolateAdapter(Adapter):
 
     def verify(self, action: Action) -> bool:
         both = f"{IPT} -C INPUT -j {CHAIN} 2>/dev/null && {IPT} -C OUTPUT -j {CHAIN} 2>/dev/null"
-        return self.sh(action, both, allowed=(0, 1)) == 0
+        # 1 = the rule is not there, 2 = the whole chain is gone, as after rollback(). Both mean: not isolated.
+        return self.sh(action, both, allowed=(0, 1, 2)) == 0
 
     def rollback(self, action: Action) -> str:
         script = "; ".join([
