@@ -1,7 +1,7 @@
 # H-06: live DC01 records in the normalizer, lab session 24 Dec 2026 (services host)
 
 **Build of the session:** `40f84ab` (`test/lab-session`) **plus this fix** in one service, `blue-normalizer`, from 19:36
-local time (17:36 UTC), with one more parser file from 19:57 (17:57 UTC). Every other service runs `40f84ab` unchanged. Reports must name both.
+local time (17:36 UTC), with one more parser file from 19:57 (17:57 UTC). Every other service runs `40f84ab` unchanged. Exception: one line in `blue-soar` from 20:03 (last section). Reports must name all of it.
 
 ## What was wrong
 
@@ -56,3 +56,15 @@ Limit: the agent's `TimeCreated` has whole seconds, so times of live Windows Sec
 - Lost: Security records 25271 to 25450 (180 records), held in the agent's memory at the restart. No attack ran in that
   time and DC01's own event log still has them. A wrong-password test at 19:46:47 local time is among them.
 - The WinRM logons from 10.10.30.50 between 19:17 and 19:55 local time were admin work (file copy, diagnosis), no attack.
+
+## blue-soar: DC01 login and answer (H-07), found before the acceptance run
+
+- `soar_ops` could log on (4624) but got "Access is denied" from WinRM. Its groups were right (Remote Management Users,
+  Account Operators, not Domain Admins). Cause: `run_ps` opens a WinRM command shell, and the WinRM RootSDDL of DC01 let
+  only administrators do that. Omar added one entry, Read + Execute for `soar_ops` only; old value saved on DC01.
+- DC01 then answered `True` plus progress text (`#< CLIXML`), so `verify()` could never see a plain `False` and S3 would
+  have disabled the account and reported a failure. `services/blue/blue/soar/hosts.py` now switches progress messages off.
+- Read-only check on the running service: the answer for `helpdesk01` is exactly `True`; `verify()` says not disabled.
+- Image from 20:03 local time: `sha256:9235a4501b4510b397ccd8d815a480cdec3840cd079166ef54b798427a576a81`
+- Image before: `sha256:727f3f9155460b5301fba7ca9e223682dbdc1df955459a9137a09d44f788be73` (kept as `triad-blue-soar:session`)
+- Blue tests with this change: 395 passed, 16 skipped. Ruff clean.
