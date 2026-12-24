@@ -159,6 +159,16 @@ the scope check, never to GRC or Blue, and never from LLM output.
 official OASIS SARIF schema (not downloaded, licence not checked). `sender.py` posts the same envelope to GRC and
 Blue through the scoped transport.
 
+**ADRs (GATE-3).** Written in [DECISIONS.md](../DECISIONS.md); per CLAUDE.md none is marked `Accepted` here —
+all are `Proposed` until the team votes.
+
+| ADR | Decision | Why it matters for Red |
+|---|---|---|
+| D-011 | Own ~200-line planner loop instead of LangGraph | every line of 4-A can be defended on screen |
+| D-012 | Evidence Court (`red/verify/`) as a module inside Red, not a separate service | one fewer service to run and defend; same verified-only guarantee |
+| D-018 | SARIF chains as `codeFlows`/`threadFlows`; CVSS v3.1 (v4.0 optional) | how the chain in section 5 is reported, machine-readably |
+| D-037 | Generalize unseen-target web engines via injectable parameters, not per-target hardcoding | how section 6's DVWA generalization was done without touching Juice Shop/crAPI behaviour |
+
 ## 5. Attack-chain design (handout section 3)
 
 `chain_leaked_token_bola_admin.py` runs three steps across two domains against crAPI (the lab's stand-in for an
@@ -208,9 +218,62 @@ All commands and run IDs are in `docs/evidence/red/`. Flow files with credential
 | Export to GRC, live | `accepted`, then `duplicate` | `2026-12-11_y13-export-chain-to-grc.md` |
 | Tests on `main` | `pytest -m "unit or contract"` for the whole repo: 1807 passed, 10 skipped; Red alone: 478 passed | run on 2026-12-18 |
 
-`TODO(result)`: the repeated-run table (true and false positives, negative controls) does not exist yet. The script
-`services/red/scripts/repeat_attacks.py --runs 5` produces it from real runs (16 cases, 4 of them negative controls);
-run it with the lab up, save the output in `docs/evidence/red/`, and paste it here. Do not write numbers by hand.
+### Repeat-run reliability
+
+`services/red/scripts/repeat_attacks.py --runs 5`, 16 cases (12 positive, 4 negative control), run live against the
+lab on 2026-12-24: **60/60 positive runs verified** (0 false negatives, 0 errors) and **20/20 negative-control runs
+correctly not verified** (0 false positives, 0 errors) — cors, clickjacking-on-Juice-Shop, session fixation and the
+crAPI query-string token check each stayed at 0 findings across all 5 runs.
+Source: `docs/evidence/red/2026-12-24_repeat-runs.md`.
+**Honest caveat:** this shows stability on already-known targets, run after run — it says nothing about
+generalization to a target the engines were never built for. That is what the next subsection shows.
+
+### Unseen-target validation (DVWA)
+
+A one-off CNC 418 defense demo: can Red's existing engines, unmodified, run against a lab target they were never
+written for? `vulnerables/web-dvwa` was added to the lab (profile `targets`, static `172.30.0.60`, no host port —
+`lab_targets` is `internal: true`, so a host-port mapping cannot be forwarded into it; see the evidence file for the
+full reasoning). Of 16 web modules, only `clickjacking.py` and `cors.py` take no target-specific knowledge at all;
+the rest were tried honestly, not patched to force a result:
+
+| Engine | Result on DVWA, unmodified / generalized |
+|---|---|
+| `clickjacking.py` (unmodified) | **Verified**: DVWA's `/login.php` ships no `X-Frame-Options`/`frame-ancestors` |
+| `cors.py` (unmodified) | **Correctly rejected** — no finding: DVWA sends no `Access-Control-Allow-Origin` here; a true negative, not a bug |
+| `sqli_blind.py` (generalized: `login`, `success_check` params, D-037) | **Correctly rejected, with a positive control proving the mechanism works.** A real login success (`admin`/`password`) is told apart from a real failure (`judge_login` → `VERIFIED` once `success_check` reads DVWA's `Location` header); the actual `' OR 1=1--` payload still → `REJECTED`, because this DVWA image escapes its login inputs (`mysqli_real_escape_string`). Not SQL-injectable by design — a correct rejection, not a tooling gap |
+| `session.py` fixation + hijack (generalized: `auth_headers` param, D-037) | **Verified** (both): DVWA never calls `session_regenerate_id()`, so the pre-login `PHPSESSID` stays valid after login and is replayable by a second client. A negative control (a login that always fails) correctly stayed `INCONCLUSIVE` |
+| `ssrf_oob.py` (generalized: `path`, `field_name`, `auth_headers` params, D-037) | **Honestly not applicable.** DVWA's File Inclusion module looks SSRF-shaped (`include($file)`, no sanitizing), but this image's `php.ini` has `allow_url_include=Off`, so `include()` never fetches a URL; confirmed live (0 listener hits). No other DVWA module fetches a URL server-side |
+| `xss_callback.py` (generalized: `path`, `param`, `cookies` params, D-037) | **Verified**: a real headless-browser render of DVWA's `vulnerabilities/xss_r/` triggered the `<img onerror>` payload, caught by the same OOB-callback oracle used for Juice Shop |
+
+**3 verified findings** (clickjacking; session fixation + hijack, the same underlying flaw from two angles; XSS),
+**1 correct rejection** (cors), **1 honestly-not-applicable result with its reason** (ssrf_oob — no fetch surface
+on this image), **1 correctly-rejected SQLi with a positive control proving the detection mechanism itself works**
+(sqli_blind). `bola.py`, `param_tampering.py` and `workflow_bypass.py` were deliberately left untouched: they test
+Juice-Shop-specific business features (a cart, a checkout flow, an admin workflow) that DVWA — a deliberately
+vulnerable training app built from individually broken primitives — has no equivalent of; nothing would be honest
+to point them at (D-037). Source: `docs/evidence/red/2026-12-24_unseen-target-dvwa.md`.
+
+### AI FinOps metrics (G-14)
+
+Red's own LLM use is the planner only (`Planner._ask_llm()`); `llm_extraction.py` attacks a target's chatbot and
+spends no tokens of Red's own. Run live on 2026-12-24 (model `qwen2.5:1.5b`, Ollama, 3 real planner calls against
+Juice Shop; `docs/evidence/red/2026-12-24_finops.md`):
+
+| Metric | Value |
+|---|---|
+| Average tokens per planner call | 335.7 (287.0 prompt + 48.7 output) |
+| Average latency per planner call | 2.01 s |
+| Cost (local Ollama, this lab — D-005) | $0.00; no hosted-API charge |
+| Cost estimate on a paid hosted API | ≈$0.0002 for these 3 calls (estimate only, published list price of a cheap hosted model — never a real charge; this lab never sends lab data to a hosted model) |
+
+**Honest sentence:** Red's tested attack path — the crAPI chain (section 5) and the five generic engines above —
+makes **zero** LLM calls; only the planner does, and the planner is not wired into any production entry point
+today (4-A). **Known limitation (not fixed):** `StepBudget.take()` only counts an *executed* decision; a proposal
+the planner rejects or dedupes never advances the budget, so `Planner.run()` with no `max_steps` produced **over
+65 real LLM calls in under a minute** against this small model, which kept re-proposing an already-tried
+action/target. This is a real cost/latency risk against a less capable model or a paid hosted API; fixing it
+(e.g. counting rejected/deduped proposals too) changes the run-loop's behaviour and was out of scope here.
+
 `TODO(screenshot)`: CLI output, proxy traffic, an oracle verdict, and one full SARIF chain in a viewer.
 
 **Safety evidence (allowlist).** `scope.py` holds a constant allowlist (127.0.0.1, 10.10.10.0/24, 10.10.20.0/24,
@@ -245,6 +308,12 @@ check is also still open for the whole stack). API examples: `docs/integration/C
 - **SARIF** is checked by our own validator, not the official schema.
 - **Known engine gaps** (`2026-12-10_y15-srs-gap-check.md`): no DNS out-of-band listener (HTTP only); HAR but not
   mitmproxy `.flow`; attribute and JS-string XSS not proven on a live sink.
+- **Planner budget bug (found, not fixed; section 6 AI FinOps).** `StepBudget` only advances on an executed
+  decision, so a model that keeps re-proposing an already-tried action/target can call the LLM far more than the
+  budget implies (65+ calls observed in under a minute) — a real cost risk against a hosted model; not fixed here.
+- **Unseen-target coverage (section 6, D-037):** only `clickjacking`/`cors` were target-agnostic before this
+  task; 4 engines needed injectable parameters to generalize, and 3 (`bola`, `param_tampering`, `workflow_bypass`)
+  still can't honestly run on DVWA — it has no business-logic surface to test them against.
 - **Lessons:** (1) a value copied from a spec's example (VIN, pincode) failed live; verify against the running
   target, and say so in the evidence. (2) Naming the gating limit of the chain early avoided overclaiming.
   (3) Small PRs with live proof each (three Red PRs in one evening) were easier to review than one large one.
