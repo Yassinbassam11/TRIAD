@@ -193,7 +193,7 @@
   acceptance:
   - Same asset scored by all five methods; switching method is a config change.
   issue: ''
-  pr: ''
+  pr: '186'
   evidence: ''
 - id: A-06
   title: Live risk updates from Red findings and Blue incidents

@@ -76,7 +76,8 @@ with assets_tab:
         show_error(error, "the BIA endpoint (A-10)")
 
 with risk_tab:
-    method = st.selectbox("Method", ["iso27005_nist80030", "octave_allegro"])
+    method = st.selectbox("Method", ["iso27005_nist80030", "octave_allegro", "ebios_rm", "cramm_adapted",
+                                     "mehari_adapted"])
     try:
         risks = grc.risks(method)
         st.dataframe(risk_rows(risks), hide_index=True, width="stretch")

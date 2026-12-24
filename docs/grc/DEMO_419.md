@@ -21,7 +21,7 @@ docker compose --profile grc up -d
 |---|---|---|---|
 | 0:00–0:40 | Sign in as `c.owner`; show that the Red Operator cannot open this page | One console, four roles; every action goes to the audit log first | ✅ H-11 |
 | 0:40–1:40 | **Assets and BIA** tab; switch budget medium → high | Rule 1 RTO + WRT ≤ MTD and rule 2 backup ≤ RPO are checked separately; the site is the cheapest that meets the RTO; over budget = CISO decision; the vague SLA is flagged | ✅ A-07; endpoint 🟡 #92; what-if 🟡 |
-| 1:40–2:40 | **Risk register**; switch ISO 27005 / NIST 800-30 ↔ OCTAVE Allegro | Same 8 scenarios, two methods, each shows its working; scales from Lecture 3 | 🟡 #75, #93 |
+| 1:40–2:40 | **Risk register**; switch ISO 27005 / NIST 800-30 ↔ OCTAVE Allegro ↔ EBIOS RM ↔ CRAMM / MEHARI (adapted) | Same 8 scenarios, five methods, each shows its working; scales from Lecture 3 and the ANSSI guide; CRAMM and MEHARI use GRC's own scales and say so | 🟡 #75, #93 |
 | 2:40–3:40 | Send Red's verified finding; refresh the register | RSK-MOBILE-API-001 inherent and residual 16 → 20; "What changed and why" names the finding | 🟡 #100 |
 | 3:40–4:30 | Send Blue's incident (contained); refresh | Residual back to 16, inherent stays 20: blocked, not fixed. `open` or `failed_containment` would change nothing | 🟡 #100 |
 | 4:30–5:30 | **Sign-off queue**: `r.owner` proposes *mitigate*, then `c.owner` approves with a rationale | No treatment without a CISO signature; nobody signs their own proposal; two audit lines per decision | 🟡 #86, #92; `r.owner` needs Hamza |
