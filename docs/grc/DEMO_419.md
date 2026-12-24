@@ -20,7 +20,7 @@ docker compose --profile grc up -d
 | Time | Do (on the CISO page, user `c.owner`) | Say | Needs |
 |---|---|---|---|
 | 0:00–0:40 | Sign in as `c.owner`; show that the Red Operator cannot open this page | One console, four roles; every action goes to the audit log first | ✅ H-11 |
-| 0:40–1:40 | **Assets and BIA** tab; switch budget medium → high | Rule 1 RTO + WRT ≤ MTD and rule 2 backup ≤ RPO are checked separately; the site is the cheapest that meets the RTO; over budget = CISO decision; the vague SLA is flagged | ✅ A-07; endpoint 🟡 #92 |
+| 0:40–1:40 | **Assets and BIA** tab; switch budget medium → high | Rule 1 RTO + WRT ≤ MTD and rule 2 backup ≤ RPO are checked separately; the site is the cheapest that meets the RTO; over budget = CISO decision; the vague SLA is flagged | ✅ A-07; endpoint 🟡 #92; what-if 🟡 |
 | 1:40–2:40 | **Risk register**; switch ISO 27005 / NIST 800-30 ↔ OCTAVE Allegro | Same 8 scenarios, two methods, each shows its working; scales from Lecture 3 | 🟡 #75, #93 |
 | 2:40–3:40 | Send Red's verified finding; refresh the register | RSK-MOBILE-API-001 inherent and residual 16 → 20; "What changed and why" names the finding | 🟡 #100 |
 | 3:40–4:30 | Send Blue's incident (contained); refresh | Residual back to 16, inherent stays 20: blocked, not fixed. `open` or `failed_containment` would change nothing | 🟡 #100 |
@@ -64,5 +64,7 @@ Sending the same file twice returns `duplicate` and changes nothing: show this i
 1. Merge order so all of this is on `main`: contract changes #72, #73, #76, #104 → #71, #75, #87 → #86 → #93 → #100 → #105; #87 → #92
    (stacked PRs need their base switched to `main` first).
 2. Second CISO user `r.owner` in `console/roles.py` (asked Hamza).
-3. A BIA violation to show (the real register has none): see open question 1 in [REPORT_419.md](REPORT_419.md).
+3. A BIA violation to show: the real register has none, so on the **Assets and BIA** tab switch *Data* to
+   `what-if: bia_what_if (synthetic)`. Three assets fail (one rule 1, one rule 2, one both) and the page says it is not
+   the register. Say so out loud. Switch back to *real register* afterwards. Open question 1 in [REPORT_419.md](REPORT_419.md).
 4. One full rehearsal on the lab, timed.

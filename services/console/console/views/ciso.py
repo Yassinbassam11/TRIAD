@@ -52,6 +52,15 @@ with assets_tab:
     budget = st.radio("Recovery budget", ["low", "medium", "high"], index=1, horizontal=True)
     try:
         bia = grc.bia(budget)
+        names = bia.get("available_scenarios", [])
+        scenario = st.selectbox("Data", ["real register", *names], key="bia_scenario",
+                                format_func=lambda n: n if n == "real register" else f"what-if: {n} (synthetic)")
+        if scenario != "real register":
+            bia = grc.bia(budget, scenario)
+            st.warning("WHAT-IF, not the register: " + plain(bia["scenario"]["description"])
+                       + " The changed column names the numbers that moved. Red and Blue never see this.")
+            st.dataframe([{"asset": c["asset_id"], "number": c["field"], "was": c["from"], "now": c["to"],
+                           "why": c["why"]} for c in bia["scenario"]["changes"]], hide_index=True, width="stretch")
         st.dataframe(bia_rows(bia), hide_index=True, width="stretch")
         st.caption("Minutes. BIA rules: RTO + WRT <= MTD, backup interval <= RPO (A-07). Site = cheapest that "
                    "meets the RTO; over budget means the CISO must approve more budget or a longer RTO.")
@@ -134,6 +143,8 @@ with aar_tab:
         try:
             aar = grc.aar(incident_id.strip())
             st.dataframe(aar_rows(aar), hide_index=True, width="stretch")
+            for note in aar.get("notes", []):
+                st.info(plain(note))
             st.caption(f"{plain(aar['asset_id'])} (tier {aar['tier']}) · {plain(aar['technique'])} · {aar['status']}, "
                        f"{aar['provenance']}: rules only, no model")
             for s in aar["suggestions"]:
