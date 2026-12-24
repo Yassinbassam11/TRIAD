@@ -119,6 +119,21 @@ services:
       blue-api: { condition: service_healthy }   # blue-api creates blue.raw_events
     healthcheck: { disable: true }
 
+  blue-gate:                              # O-05, D-031: policy gate and approval API (services/blue/blue/gate/README.md)
+    <<: *service-common
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
+    profiles: [blue, all]
+    command: ["uvicorn", "--factory", "blue.gate.api:app_from_env", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      retries: 5
+    # No host port on purpose: only the console and Blue's own services use it, as http://blue-gate:8000.
+
   blue-soar:                              # H-07, D-031: containment service; the approval gate (O-05) calls it
     <<: *service-common
     build:
@@ -178,6 +193,7 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
     environment:
+      BLUE_BASE_URL: http://blue-gate:8000   # approval queue of the SOC page (O-08)
       RED_REPORTS_DIR: /reports/red       # Y-10 JSON + SARIF, read-only (services/console/README.md)
       LLM_USAGE_LOG: /var/log/triad/console.jsonl   # one usage file per service (G-14)
     volumes:

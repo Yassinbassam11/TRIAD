@@ -5,20 +5,90 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — feature — Linux and network logs of the O-02 lab runs for G-03 (O-02, O-03)
+
+- `tests/fixtures/lab_runs/logs/`: LNX-APP01 events of one attack and three benign Linux runs. The runner's clean-up after each run is cut off; EXR-20261220-LNX02 has no logs because the host's clock was about 16 minutes behind (README there).
+- 12 new attack runs of 23 December, four per scenario, with logs. Every scenario now has at least 5 completed attack runs. The README says why the dataset must be built per scenario.
+- OPNsense events of all five network runs. The detection rules were replayed on these logs: evidence in `docs/evidence/blue/2026-12-23_o03-rules-on-linux-and-network-logs_omar-laptop.md`.
+
+### 2026-12-24 — feature — Slow password-spraying run for the ML drift test (O-02)
+
+- `config.spray_delay` sets the gap between spray attempts (default 1 s). `config.slow-spray.example.yaml` uses 40 s so the run stays under WIN-SPRAY-001 (5 accounts in 120 s) and `variant: slow-spray`, which keeps it out of training and gives the unseen-attack case (411-X5).
+
+### 2026-12-23 — fix — The attack-runner resets the lab inside the run (O-02)
+
+- On Linux the reset uses the same sudo command as the attack. It ran after the end marker, also after benign runs, so it raised alerts that belonged to no run. Attack runs now reset before the end marker; benign runs change nothing and are not reset.
+
+### 2026-12-23 — fix — O-02 runner writes the run list in G-03's format
+
+- `runs.jsonl` lines now load in `services/ml/ml/runs.py` (Hamza's review of #161): `variant` is true/false, benign runs have no attacker or target, no `note`, and a failed run is `aborted`.
+- The runner waits 65 s between two attack stages, so each stage gets its own 60 s label window. An attack run is about one minute longer.
+
+### 2026-12-22 — feature — Policy gate service with the approval API (O-05, part 2)
+
+- New compose service `blue-gate` (`services/blue/blue/gate/api.py`, port 8000, no host port): Blue's services propose an action, the gate decides, stores it in `blue.decisions`, and sends automatic and approved actions to `blue-soar`. The approval queue and `POST /api/v1/approvals/{decision_id}` follow the examples the SOC page (O-08) was built on.
+- Proposing needs `BLUE_API_KEY`, approving needs `BLUE_CONSOLE_KEY` (new, same as in O-08) and the role `soc_analyst`. The audit entry is written before anything is sent. If blue-soar did not take the request, the decision stays in the queue; an unknown outcome is never sent again by itself.
+- `detect/README.md`: `blue.detections` gets a `severity` column (asked by Hamza for the SOC page).
+
+### 2026-12-24 — fix — After-action review ignores the timer of an automatic block (A-08)
+
+- Blue (Omar, #181): for an automatic block (`gate.decision: auto`) `mttr_sec` is the block's 30-minute timer, not a recovery. The after-action review used it as the repair time, so a timer read as "MTTR 30 min, met", and a long one as "missed" with a "review the recovery plan" suggestion. Now MTTR (against the RTO and every SLA) is "not yet" for such an incident, the AAR carries a `notes` entry that says why, and the CISO page shows it. MTTD and MTTC are still checked. Incidents with another gate decision, or without a gate (peers), keep their reported repair time.
+- Tests: 8 in `services/grc/tests/test_aar.py` and `test_api_aar.py`, 2 in `services/console/tests/test_ciso.py`; 10 deliberate breaks, all caught. Assumption to confirm with Blue: `gate.decision == "auto"` is the only way to tell a timer from a repair (Omar's wording).
+
+### 2026-12-23 — feat — Live risk: `monitoring` ends a containment (A-06, D-036)
+
+- A Blue incident with `residual_status: monitoring` (its containment was rolled back or expired) puts residual likelihood back up to inherent, but only where that incident was holding it down. A fix (`remediated`) or another incident's containment still holds. Inherent is never changed by Blue.
+- Before this, residual stayed lowered after an automatic block expired. Proposed as D-036 (one exception to "Blue never raises risk" in D-026); Blue should confirm what `monitoring` means.
+
+### 2026-12-24 — feature — Safeguards file for the optimizer, and its first results (G-07, 419-V5)
+
+- `data/horusmart/safeguards.yaml`: 14 safeguards for the 8 risks (one to three alternatives per risk), each with a cost in EGP and the likelihood after it. SYNTHETIC: every number is a team assumption and the file says so. Before this the optimizer stopped with "the safeguards file is missing".
+- `scripts/optimizer_evidence.py` writes `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` (four budgets, the reasons for 200,000 EGP, and a 28-budget sweep: the chosen set changes at 19 of them). A test fails when the committed file is out of date.
+- Tests: 25 in `services/grc/tests/test_safeguards_real.py`, including a brute-force check of the optimizer on the real file at 13 budgets; 9 deliberate breaks, all caught.
+
+### 2026-12-24 — feature — BIA what-if scenario: both rules failing, with worked numbers (A-07, 419-V4)
+
+- `data/horusmart/scenarios/bia_what_if.yaml` (synthetic): five changes to three assets, each with a reason. AST-SHOP-WEB breaks rule 1 (270 > 240), AST-MOBILE-API breaks rule 2 (backup 120 > RPO 60), AST-DC01 breaks both (150 > 120 and 240 > 60). The real register is not changed (it still fails 0 of 8) and Red and Blue never see the scenario.
+- `grc/bia/scenarios.py`: loads the files and refuses a wrong one at start (unknown asset, not a BIA number, bad or unchanged value, no reason, a number changed twice, bad file name).
+- `GET /internal/v1/bia` takes an optional `scenario`; the answer lists the scenario, its changes and a `changed` list per asset (404 for an unknown name). The console's Assets and BIA tab has a Data switch (real register or what-if) with a warning, a table of changes and a `changed` column.
+- `scripts/bia_worked_numbers.py` writes `docs/evidence/grc/2026-12-24_bia-what-if_bia_what_if.md` (the arithmetic of both rules before and after, and what the CISO could do). A test fails when the committed file is out of date.
+- Tests: 29 in `services/grc/tests/test_bia_scenarios.py` and 5 in `services/console/tests/test_ciso.py`; 20 deliberate breaks, all caught.
+
+### 2026-12-24 — docs — CNC 411 ML section and ARP wording fix (G-05)
+
+- New `docs/blue/REPORT_411_GANNA.md`: ML section of the CNC 411 report, with the leak-free confusion matrices and limits. Evaluation evidence added in `docs/evidence/ml/`. ML stays offline evaluation only, not connected to containment.
+- `ml.evaluate` wording fix: T1557.002 windows are left out of the per-technique table only; they were never removed from the headline or scenario numbers. No number changed.
+
+### 2026-12-24 — docs — CNC 419 report draft text (A-11)
+
+- `docs/grc/REPORT_419_DRAFT.md`: the nine report sections written out (about 3,600 words). Each statement names its source and says whether it is on `main` or only in an open PR (#183 to #193). Results nobody has produced (real-model mapping run, gold-set score, optimizer sweep, screenshots) are `TODO(result)`; team facts are `TODO(team)`. Found while checking: the optimizer cannot run because `data/horusmart/safeguards.yaml` does not exist.
+
+### 2026-12-23 — docs — SRS and Business Canvas ready for the final review (O-11, O-12)
+
+- `docs/srs/SRS.md`: working review table and old task statuses removed (progress lives in `pm/PROGRESS.md`), cable link in A-05, dated updates on DEP-02, OQ-01 and OQ-02, tiers in M07-02 as agreed in A-01.
+- `docs/srs/BUSINESS_CANVAS.md`: block 6 has the measured tokens of one GRC document and the labelled API estimate (G-14). Blue triage and Red runs are still marked as not measured.
+
+### 2026-12-20 — infra — Lab link built and tested (H-03, H-05, O-02)
+
+- Cable link EVE host ↔ services host built; L1, L3, L4, L6, L8 pass, L2 skipped, L5 and L7 open. Evidence in `docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md`. On Omar's laptop the cable uses the EVE VM's 4th NIC (`eth3`/`pnet3`/Cloud3), because Cloud1/Cloud2 already carry the attack-runner legs; `docs/lab/LAB_LINK.md` updated, with notes on the IPv4 binding coming back, markers counted as `opnsense`, and `sender` = Docker's gateway. O-02 run markers verified in `blue.raw_events` (6 of 6).
+
 ### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
 
 - `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
+
 ### 2026-12-22 — fix — Lab acceptance run reads the silence alarms (H-07, H-08)
 
 - `scripts/lab/acceptance.py`: L7 and L9 would have failed in the lab even with a correct monitor, because an empty last column was lost when reading Postgres. Found by running the real monitor with short limits.
 - `--rehearse` sends its test lines to the address in `PLATFORM_BIND_IP`, not always to 127.0.0.1.
 - `docs/lab/ACCEPTANCE_RUN.md`: how to rehearse without the cable; attack-runner instead of Kali (D-034).
 - Lab runbook, found by rehearsing on the real services host: ports that Windows reserves after a restart, an empty `known_hosts` before the session (without it `blue-soar` does not start), and `ssh-keyscan` output written as ASCII instead of PowerShell's UTF-16.
+
 ### 2026-12-22 — feature — Virtual patch from a Red finding, proven by replaying its PoC (O-07)
 
 - `services/blue/blue/soar/virtual_patch.py` and `scripts/lab/virtual_patch.py`: a verified SQL injection finding becomes one ModSecurity rule for exactly that method, path and field. The tool replays Red's PoC before and after, checks normal use and four variants of the attack, proves from the WAF log that this rule blocked it, and removes the patch if any check fails. Output includes the contract object `virtual_patch_validation`.
 - The lab proxy loads `lab/proxy/virtual-patches/*.conf`; the engine stays in DetectionOnly for all other traffic.
 - Red's blind SQL injection finding now carries the exact request bodies (`verified_poc.requests[].json`), because Blue could not replay the free-text note. No schema change.
+
 ### 2026-12-22 — feature — SOC Analyst page: alerts, explanations, approval queue, containment log (O-08)
 
 - `services/console/console/views/soc_analyst.py`: the analyst sees why an action was proposed and the log lines behind it, then approves or rejects with a reason. The audit entry is written before the gate is asked; a refusal and a lost answer are told apart; a proposal without a valid explanation cannot be approved. After an approval the page says what happened on the device: green only when it is contained, not for a dry run, a refusal or an unknown result. Tested live with the real gate of #121 (O-05 part 2); the proposals were test data and the device was a pretend one.
@@ -75,34 +145,46 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-18 — feature — Repeated-run results script for the CNC 418 report (Y-13)
 
 - `services/red/scripts/repeat_attacks.py` and 5 unit tests: runs 16 live cases (12 positives, 4 negative controls: Juice Shop CORS, clickjacking, session fixation and crAPI's token-in-URL) N times each and prints a table of verified, not verified, errors and false positives or negatives. It counts only what it sees. Not run yet: it needs the lab (and the chatbot with Ollama for the LLM case), so no numbers exist; the report keeps its `TODO(result)` until it is run. Hand-written numbers are not allowed.
+
 ### 2026-12-18 — docs — CNC 418 video shot list (Y-13 prep)
 
 - `docs/red/VIDEO_418.md`: 3 to 5 minute plan for 418-V1 to V4, using only commands that exist on `main`, with a "do not claim" list (no real-Blue export, no WAF or modified-target live run, planner not wired to all engines, Red image not built, no QA-06 tables). Y-13 stays Not Started: nothing has been recorded.
+
 ### 2026-12-18 — decision — D-034 accepted by Omar with two conditions
 
 - `docs/DECISIONS.md` D-034: Omar (Blue, O-02 owner) accepted it with two conditions, now written in it: the compose attack-runner is dev/convenience only and not valid for graded acceptance (source 10.10.99.10, skips FortiGate); the 10.10.20.50 ARP leg is disabled by default and up only during the ARP stage (traffic then bypasses both firewalls, so connectivity tests such as `ping 10.10.20.30` run with it off). Hamza (H-04) has not confirmed.
 - `services/blue/blue/attack/guard.py`: `arp_leg_enabled` (default off). The ARP source is refused unless it is on, and while it is on no other stage runs. 2 new tests.
 - `docs/lab/LAB_TOPOLOGY.md`, `docs/lab/ACCEPTANCE_RUN.md`: same rules. `docs/lab/LAB_SETUP.md`: Npcap is needed for the ARP stage on Windows.
+
 ### 2026-12-18 — infra — Red Dockerfile; red-api is a one-shot job (Y-13, D-031)
 
 - New `services/red/Dockerfile` (and `.dockerignore`); `docker-compose.yml`'s `red-api` now has the `libs` and `contracts` build contexts, `restart: "no"`, and no published port 8001 (nothing listens there: Red has no HTTP app). The container runs `scripts/export_chain_to_grc.py`. Not built or run inside Docker yet (no Docker daemon where this was written); the compose `config` check passes. A CI step `docker compose --profile red build red-api` is still to be added by someone who can edit workflows.
+
 ### 2026-12-18 — docs — CNC 418 report draft (Y-13 prep)
 
 - `docs/red/REPORT_418.md`: report on the DELIVERABLES §1 skeleton, answering handout §4-A to §4-D and §3 with facts from the code and `docs/evidence/red/`. Open items are marked `TODO(...)`: team names and IDs, QA-06 result tables, screenshots, a run on a teammate-modified target, a live Blue export, and the missing Red Dockerfile (section 8). Y-13 itself stays Not Started: the report, video and README are not finished.
+
 ### 2026-12-18 — feature — Attack-runner safety frame (O-02, D-034)
 
 - `services/blue/blue/attack/guard.py` and 8 unit tests: hard-coded target check (only 10.10.20.0/24), source check (acceptance runs only from 10.10.30.50, or 10.10.20.50 for the ARP stage; 10.10.99.10 always refused), and a JSON-lines run log with start/end times. It holds no attack code: the three scenarios of O-02 are still Omar's and O-02 stays Not Started. No compose service yet, no contract change. Not run against the lab.
+
 ### 2026-12-18 — decision — Attack scripts run on Omar's laptop, no Kali in EVE-NG (D-034, O-02)
 
 - Dr. Hataba: no Kali in EVE-NG. New D-034 (Proposed): the O-02 attack-runner runs as Python on Omar's laptop through a VMware host-only adapter -> EVE Cloud -> FortiGate port2 -> lab-attack, keeping source 10.10.30.50; a second leg 10.10.20.50 is used only for the ARP stage. The same code is also the compose `attack-runner` service for the single-command rule, but from the services host the source is 10.10.99.10 (never-block, misses the FortiGate), so it is not used for acceptance runs.
 - Updated: `docs/DECISIONS.md`, `docs/PLAN.md` §10.7 point 4, `pm/tasks/20_omar_blue.yaml` (O-02), `docs/lab/LAB_TOPOLOGY.md`, `docs/lab/ACCEPTANCE_RUN.md`, `docs/lab/LAB_SETUP.md`, `docs/ARCHITECTURE.md`. No contract or behaviour change. (Corrected on 2026-12-18 after Omar's review: this entry first said "no code change", but `scripts/lab/acceptance.py` was edited: prompts and the constant name only.) Not tested: the host-only adapter and EVE Cloud cabling is not built yet. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` renamed to attack-runner / `ATTACKER_SRC` (same value 10.10.30.50, no behaviour change), plus wording in Hamza's demo/report docs, soar README and LAB_LINK §6. Omar (O-02) and Hamza (H-04) still need to confirm.
+
 ### 2026-12-18 — contract — CONTRACTS.md's approvals row matches its existing 404 (Ahmed's open question on #121)
 
 - `docs/integration/CONTRACTS.md`: `POST /api/v1/approvals/{decision_id}`'s summary row now lists `404` beside `200 · 403`, with a one-line note. `contracts/openapi.json` already had this 404 ("Unknown decision_id") since 2026-12-06 — this is a doc-only sync fix, no schema, code or behaviour change. Needs contract-change sign-off (D-025: CONTRACTS.md is frozen at 1.0.0) even though nothing changes in practice.
 
+### 2026-12-18 — fix — Kerberoasting target must be RC4-only (hardened KDC ignores the downgrade)
+
+- `lab/windows/02_dc_populate.ps1`, `lab/windows/README.md`: the CVE-2026-20833 hardening makes the KDC issue an AES ticket whenever the account has an AES key, even for an RC4-only request, so a `0x1C` (RC4+AES) account cannot be roasted to `0x17`. Verified against DC01 on 18 Dec: an RC4-only request to each `0x1C` svc account returned `0x12`. Fix: `svc_sql` set to `0x04` (RC4-only legacy account) -> roasts to `0x17` (the `WIN-KERB-001` signal); `svc_web`/`svc_backup` stay `0x1C` AES decoys (`0x12`). O-02 target setting. Live DC already changed; script now reproduces it. Flagged to Hamza (populate script) and Ganna (one 0x17 among 0x12 in the AD scenario labels).
+
 ### 2026-12-18 — decision — D-032 confirmed by Blue
 
 - `docs/DECISIONS.md`: Omar (Blue owner) confirmed all 4 of D-032's open points (team group chat, no objection or follow-up change on any). Status changed from "Blue confirmation pending" to "confirmed 2026-12-18".
+
 ### 2026-12-18 — docs — Note H-14's outstanding clean-clone acceptance item (D-031)
 
 - `docs/lab/LAB_SETUP.md` §9: the compose table's `llm` row already shows the H-14 service as built, but did not say H-14 itself is still 🟦 In Progress. Added a line noting the one open acceptance item (a clean clone of the repo starting the whole stack on another member's laptop, not yet done). No status, owner or table content changed; the Omar-owned `blue-detector`/`blue-triage` placeholder on the row above is unrelated to H-14 and stays as written, since O-03/O-04 are accurately still Not Started.
@@ -112,6 +194,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `GET /api/v1/trace/{exercise_run_id}` now needs the GRC console key (`GRC_API_KEY`): Red and Blue keys get 403, a missing or wrong key 401. This matches the contract change in #104. D-029 corrected: it said Red and Blue may read the trace.
 
 ### 2026-12-15 — feature — GRC trace graph of an exercise run (BONUS-3D, A-10)
+
 ### 2026-12-17 — docs — Note the trace's unused `aar`/`reviews` values (review on #104)
 
 - `contracts/schemas/trace.schema.json`: `aar` (node kind) and `reviews` (link relation) stay in the schema per Omar's second option on his review of #104 (keep them, document as unused), rather than dropping them. No producer builds either in 1.1.0. Schema behaviour is unchanged; description text only. Pushed on Yassin's (Red) call, still pending Omar's and Ahmed's confirmation that this is the resolution they want.
@@ -171,6 +254,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-17 — docs — RAG section draft for the CNC 419 report (G-11, part 1)
 
 - `docs/reports/419/G-11_rag_section.md`: report text, results table, demo narration and defense Q&A for the knowledge base and retrieval. Numbers come from `docs/evidence/grc/`. G-11 stays In Progress (the 411 ML part and the video are not done).
+
+### 2026-12-16 — feature — Blue policy gate decisions and explanation object (O-05, part 1)
+
+- `blue/gate/policy.py`: `decide()` gives auto / approval / deny for one proposed action. The SOAR guard (never-block list, GRC protected assets, lab networks) runs first and always wins; no valid explanation = deny; only a self-expiring `block_ip` on a Tier 3/4 asset, from `GATE_AUTO_BLOCK_SOURCES`, with confidence >= `GATE_MIN_CONFIDENCE_BLOCK_IP` is automatic (SRS M07-02, M07-03). LLM triage is not an input.
+- `blue/gate/explanation.py`: builds and checks the incident `explanation` object (M06-03); a bare score is refused.
+- `blue/gate/README.md`: approval API for the console (O-08). The service and storage come in part 2.
 
 ### 2026-12-16 — feature — GRC standards knowledge base and retrieval (G-06)
 
