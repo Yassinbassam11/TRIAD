@@ -28,7 +28,7 @@ data/ (repo root): horusmart/assets.yaml, slas/, safeguards.yaml, standards/*.ya
 
 Called only by the GRC console page, not by Red or Blue, so they are not part of the frozen shared contract.
 They use the `/internal/v1/` prefix; the contract guard (`tests/test_api_openapi.py`) checks every `/api/v1/` path.
-Header `X-TRIAD-Key: <GRC_API_KEY>`; Red and Blue keys get 403. Code: `grc/api/regulations.py`.
+Header `X-TRIAD-Key: <GRC_API_KEY>`; Red and Blue keys get 403. Code: `grc/api/regulations.py`. Control test requests (A-12) are kept in `grc.proof_requests` when `GRC_DATABASE_URL` is set, otherwise in memory.
 
 | Method + path | Body / response | Status codes |
 |---|---|---|

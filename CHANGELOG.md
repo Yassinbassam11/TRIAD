@@ -5,10 +5,17 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — feat — Control test requests are kept in Postgres (A-12 step 3)
+
+- `grc/pg_proof_store.py`: with `GRC_DATABASE_URL` set, GRC keeps control test requests and the CISO's decisions in `grc.proof_requests` (created at start, like the treatment table), so they survive a restart. Without a database it still uses memory. Same methods as the memory store, so the API does not change.
+- One change per test request at a time: each change takes a transaction lock on the request ID first, so two people proposing the same test, or two CISOs deciding on it, at once run one after the other and the rule refuses the second. A database that is down gives 503, as for the other stores.
+- Tested without a database (row conversion, statements against the column list, statement order and rollback with a fake connection, wiring), and on 2026-12-23 against a throwaway `pgvector/pgvector:pg16` container set up with `lab/postgres-init`: the five integration tests (`GRC_DATABASE_URL`, role `grc_svc`) passed, and a full GRC start-up, propose, approve and restart through the API kept the approval. Without the lock, the two race tests fail there. Not run: the compose stack itself, or the other services together with it.
+
 ### 2026-12-23 — feat — Control proof: CISO approval of control tests and a console tab (A-12 step 3)
 
 - `GET /internal/v1/proof`, `POST /internal/v1/proof/requests` and `POST /internal/v1/proof/requests/{id}/decision` (console only, `grc/api/proof.py`, `grc/proof_approval.py`). A control test request (step 1) is proposed by a console user and approved or rejected by the CISO: not their own proposal, a rationale of 10 to 2000 characters, audited first. The proof status (step 2) is shown only for an approved request.
 - New **Control proof** tab on the CISO page: decide on requests (the console writes its own audit line first), propose a test, and read each approved request's proof steps with their evidence.
+- Limits: storage is in memory without a database (lost on restart; with `GRC_DATABASE_URL` it is Postgres, see the entry below), and Red cannot read an approval (the contracts are frozen, D-025), so a Red operator runs the test by hand. Whether "remediated" should wait for a proven control (D-026 option C) is not part of this change.
 - Limits: storage is in memory (lost on restart; Postgres follows in a separate PR), and Red cannot read an approval (the contracts are frozen, D-025), so a Red operator runs the test by hand. Whether "remediated" should wait for a proven control (D-026 option C) is not part of this change.
 
 ### 2026-12-24 — feature — Optional approval form in n8n (H-13, D-030)

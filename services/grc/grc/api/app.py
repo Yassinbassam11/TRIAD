@@ -126,13 +126,14 @@ def app_from_env() -> FastAPI:
     url = os.environ.get("GRC_DATABASE_URL")
     if url:
         from grc.ingest.pg_registry import PostgresRegulationStore
+        from grc.pg_proof_store import PostgresProofStore
         from grc.pg_store import PostgresStore  # imported here so tests without psycopg still run
         from grc.risk.pg_treatment_store import PostgresTreatmentStore
         from triad_common.audit_log import AuditLog
 
         risk_ids = [s["risk_id"] for s in load_scenarios()["scenarios"]]
         return create_app(store=PostgresStore(url), auditor=AuditLog(url),  # common.audit_log, hash chain
-                          treatment_store=PostgresTreatmentStore(url, risk_ids),
+                          treatment_store=PostgresTreatmentStore(url, risk_ids), proof_store=PostgresProofStore(url),
                           regulation_store=PostgresRegulationStore(url))
     if os.environ.get("GRC_STORE") == "memory":
         log.warning("GRC_STORE=memory: findings, incidents and audit entries are lost when the service stops")
@@ -141,7 +142,7 @@ def app_from_env() -> FastAPI:
 
 
 def create_app(register_path: Path | None = None, store=None, auditor=None, treatment_store=None,
-               llm_factory=default_llm, regulation_store=None) -> FastAPI:
+               llm_factory=default_llm, regulation_store=None, proof_store=None) -> FastAPI:
     register = load_register(register_path)  # checked once at start: a bad register stops the service
     store = store or MemoryStore()
     regulation_store = regulation_store or MemoryRegulationStore()
@@ -152,6 +153,7 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
         store.create_tables()  # CREATE ... IF NOT EXISTS: safe on every start
         regulation_store.create_tables()  # also marks uploads cut off by a restart as failed
         treatment_store.create_tables()  # adds a row for any new risk
+        proof_store.create_tables()
         log.info("live risk: replayed stored events, %d changes", live.replay(store.events()))  # A-06
         yield
 
@@ -172,8 +174,8 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     app.state.treatment_store = treatment_store
     app.include_router(treatments_router(treatment_store, app.state.auditor))  # A-08 treatment + CISO sign-off
     controls = load_controls(register=register)   # A-12: a bad control or test plan file stops the service
-    app.state.proof_store = MemoryProofStore()
-    app.include_router(proof_router(app.state.proof_store, store, controls, load_plans(controls), app.state.auditor))
+    proof_store = app.state.proof_store = proof_store or MemoryProofStore()
+    app.include_router(proof_router(proof_store, store, controls, load_plans(controls), app.state.auditor))
     app.include_router(risks_router(scenarios, treatment_store, live))  # A-10 / A-06 risk register for the console
     app.include_router(optimizer_router(scenarios, live))  # G-07 budget optimizer (safeguards file: see its docstring)
 

@@ -79,13 +79,16 @@ def decide(current: Tracked, approve: bool, rationale: str, user: str, role: str
 
 
 class MemoryProofStore:
-    """Test requests and their decisions, in memory: lost on restart (a Postgres version is a follow-up, as for
-    treatments in pg_treatment_store.py). change() holds the lock while the rule step checks and audits, so two
+    """Test requests and their decisions, in memory: lost on restart (GRC_DATABASE_URL set: pg_proof_store.py).
+    change() holds the lock while the rule step checks and audits, so two
     requests for the same test run one after the other."""
 
     def __init__(self) -> None:
         self._records: dict[str, Tracked] = {}
         self._lock = threading.Lock()
+
+    def create_tables(self) -> None:
+        """Nothing to create in memory; here so both stores have the same methods."""
 
     def all(self) -> list[Tracked]:
         with self._lock:
