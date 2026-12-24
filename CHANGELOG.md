@@ -11,6 +11,25 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - **GRC assumptions, not from the guide** (the guide draws a grid and says the level is "deduced", with no rule): our 0-5 ratings map to four levels (impact 1-2 G1, 3 G2, 4 G3, 5 G4; likelihood the same way to V1-V4), score = G x V (1-16), level Low 1-4, Moderate 6-8, High 9-16. Written in the module and in the method's `source`.
 - **CRAMM and MEHARI are built as ADAPTED methods, not with their published scales** (`cramm_adapted`, `mehari_adapted`). CRAMM's scales sit in a commercial tool and manual, the free sources we found disagreed, and for MEHARI we found no free document with them (the ENISA inventory of 2006 describes both and gives none). Copying scales from memory would be a false citation, so each plug-in takes only the structure of the method and uses GRC's own scales, as the handout allows ("support or adapt", 419-P2). CRAMM, adapted: asset value (2 x the worst impact, 1-10) x likelihood, score up to 50, bands in thirds. MEHARI, adapted: impact level + likelihood level - 2 on four levels, kept between 1 and 4, Low to Very high. The module, the method's `source`, the scale text and the last step of every score say "adapted" and "not the published scales". This departs from the A-05 step wording ("each using its own published rating scales"); if the instructor requires the real scales, replace the one file.
 - Tests: 28 for EBIOS RM and 37 for the two adapted methods (every rating, every band, ties, N/A, the "adapted" labels), plus API tests; the existing tests that run every registered method pass with all five. Deliberate breaks: 20 on EBIOS RM, 19 caught (the miss, Low up to 5, changes nothing, because no product equals 5); 25 on the adapted methods, all caught.
+### 2026-12-23 — feature — Linux and network logs of the O-02 lab runs for G-03 (O-02, O-03)
+
+- `tests/fixtures/lab_runs/logs/`: LNX-APP01 events of one attack and three benign Linux runs. The runner's clean-up after each run is cut off; EXR-20261220-LNX02 has no logs because the host's clock was about 16 minutes behind (README there).
+- 12 new attack runs of 23 December, four per scenario, with logs. Every scenario now has at least 5 completed attack runs. The README says why the dataset must be built per scenario.
+- OPNsense events of all five network runs. The detection rules were replayed on these logs: evidence in `docs/evidence/blue/2026-12-23_o03-rules-on-linux-and-network-logs_omar-laptop.md`.
+
+### 2026-12-24 — feature — Slow password-spraying run for the ML drift test (O-02)
+
+- `config.spray_delay` sets the gap between spray attempts (default 1 s). `config.slow-spray.example.yaml` uses 40 s so the run stays under WIN-SPRAY-001 (5 accounts in 120 s) and `variant: slow-spray`, which keeps it out of training and gives the unseen-attack case (411-X5).
+
+### 2026-12-23 — fix — The attack-runner resets the lab inside the run (O-02)
+
+- On Linux the reset uses the same sudo command as the attack. It ran after the end marker, also after benign runs, so it raised alerts that belonged to no run. Attack runs now reset before the end marker; benign runs change nothing and are not reset.
+
+### 2026-12-23 — fix — O-02 runner writes the run list in G-03's format
+
+- `runs.jsonl` lines now load in `services/ml/ml/runs.py` (Hamza's review of #161): `variant` is true/false, benign runs have no attacker or target, no `note`, and a failed run is `aborted`.
+- The runner waits 65 s between two attack stages, so each stage gets its own 60 s label window. An attack run is about one minute longer.
+
 ### 2026-12-22 — feature — Policy gate service with the approval API (O-05, part 2)
 
 - New compose service `blue-gate` (`services/blue/blue/gate/api.py`, port 8000, no host port): Blue's services propose an action, the gate decides, stores it in `blue.decisions`, and sends automatic and approved actions to `blue-soar`. The approval queue and `POST /api/v1/approvals/{decision_id}` follow the examples the SOC page (O-08) was built on.
@@ -62,6 +81,19 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
 
 - `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
+
+### 2026-12-22 — fix — Lab acceptance run reads the silence alarms (H-07, H-08)
+
+- `scripts/lab/acceptance.py`: L7 and L9 would have failed in the lab even with a correct monitor, because an empty last column was lost when reading Postgres. Found by running the real monitor with short limits.
+- `--rehearse` sends its test lines to the address in `PLATFORM_BIND_IP`, not always to 127.0.0.1.
+- `docs/lab/ACCEPTANCE_RUN.md`: how to rehearse without the cable; attack-runner instead of Kali (D-034).
+- Lab runbook, found by rehearsing on the real services host: ports that Windows reserves after a restart, an empty `known_hosts` before the session (without it `blue-soar` does not start), and `ssh-keyscan` output written as ASCII instead of PowerShell's UTF-16.
+
+### 2026-12-22 — feature — Virtual patch from a Red finding, proven by replaying its PoC (O-07)
+
+- `services/blue/blue/soar/virtual_patch.py` and `scripts/lab/virtual_patch.py`: a verified SQL injection finding becomes one ModSecurity rule for exactly that method, path and field. The tool replays Red's PoC before and after, checks normal use and four variants of the attack, proves from the WAF log that this rule blocked it, and removes the patch if any check fails. Output includes the contract object `virtual_patch_validation`.
+- The lab proxy loads `lab/proxy/virtual-patches/*.conf`; the engine stays in DetectionOnly for all other traffic.
+- Red's blind SQL injection finding now carries the exact request bodies (`verified_poc.requests[].json`), because Blue could not replay the free-text note. No schema change.
 
 ### 2026-12-22 — feature — Admin page shows LLM token use and budgets per service (H-11, G-14)
 
@@ -144,6 +176,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-18 — contract — CONTRACTS.md's approvals row matches its existing 404 (Ahmed's open question on #121)
 
 - `docs/integration/CONTRACTS.md`: `POST /api/v1/approvals/{decision_id}`'s summary row now lists `404` beside `200 · 403`, with a one-line note. `contracts/openapi.json` already had this 404 ("Unknown decision_id") since 2026-12-06 — this is a doc-only sync fix, no schema, code or behaviour change. Needs contract-change sign-off (D-025: CONTRACTS.md is frozen at 1.0.0) even though nothing changes in practice.
+
+### 2026-12-18 — fix — Kerberoasting target must be RC4-only (hardened KDC ignores the downgrade)
+
+- `lab/windows/02_dc_populate.ps1`, `lab/windows/README.md`: the CVE-2026-20833 hardening makes the KDC issue an AES ticket whenever the account has an AES key, even for an RC4-only request, so a `0x1C` (RC4+AES) account cannot be roasted to `0x17`. Verified against DC01 on 18 Dec: an RC4-only request to each `0x1C` svc account returned `0x12`. Fix: `svc_sql` set to `0x04` (RC4-only legacy account) -> roasts to `0x17` (the `WIN-KERB-001` signal); `svc_web`/`svc_backup` stay `0x1C` AES decoys (`0x12`). O-02 target setting. Live DC already changed; script now reproduces it. Flagged to Hamza (populate script) and Ganna (one 0x17 among 0x12 in the AD scenario labels).
 
 ### 2026-12-18 — decision — D-032 confirmed by Blue
 
