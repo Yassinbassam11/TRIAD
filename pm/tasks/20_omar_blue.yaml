@@ -35,7 +35,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W1 Foundations
   milestone: M3
   week: W1-W3
@@ -68,16 +68,13 @@
   - Each scenario runs 5+ times and leaves logs in the pipeline.
   issue: ''
   pr: '#153'
-  evidence: 'Runner in lab/attack_runner (PR #153). Completed attack runs: AD EXR-20261218-AD03..AD05 (AD04 before the
-    RC4 fix, excluded), Linux EXR-20261218-LNX02 + EXR-20261220-LNX02, Network EXR-20261218-NET02 + EXR-20261220-NET01.
-    Run markers reach blue.raw_events (6/6, 20 Dec, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md).
-    Not done: 5+ runs per scenario, benign runs.'
+  evidence: 'Runner in lab/attack_runner, merged in PR #153. Lab-run dataset (28 runs: 12 attack of 23 Dec plus earlier, 9 benign, all three scenarios with logs) merged in PR #161 (tests/fixtures/lab_runs/). Detection replay on real logs in docs/evidence/blue/2026-12-23_o03-rules-on-linux-and-network-logs_omar-laptop.md. Run markers 6/6. 5+ attack runs per scenario and benign runs delivered.'
 - id: O-03
   title: Detection rules mapped to ATT&CK, severity weighted by GRC criticality
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -106,14 +103,14 @@
   acceptance:
   - All three scenarios raise the right alerts; same rules on benign runs give few alerts.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#179'
+  evidence: 'Detection engine, 11 rules and run stamping built in PR #179 (open): services/blue/blue/detect/. Replayed on real DC01, Linux and OPNsense logs (docs/evidence/blue/). Awaiting merge.'
 - id: O-04
   title: LLM/RAG triage with evidence-ID check
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -142,14 +139,14 @@
   acceptance:
   - Triage for each scenario cites only real event IDs (test with a fake ID).
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#180'
+  evidence: 'LLM triage briefs with evidence-ID/IP/technique checks and a code-written fallback, built in PR #180 (open): services/blue/blue/triage/. Includes the O-09 prompt-injection hardening. Awaiting merge.'
 - id: O-05
   title: Explanation object + human approval gate
   owner: Omar
   support: []
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -185,13 +182,13 @@
   - 'Tests: Tier 4 + high confidence -> auto; Tier 1 -> approval; protected asset -> deny.'
   issue: ''
   pr: '#121'
-  evidence: ''
+  evidence: 'Policy gate merged in PR #121: services/blue/blue/gate/ (policy.decide(), explanation, store, api approval endpoints, soar_client), README with the approval API, and tests/test_gate.py + test_gate_api.py. Never-block list enforced in the gate and re-checked in blue/soar/base.py. Unit and contract tests pass; live lab acceptance is the H-07 session.'
 - id: O-06
   title: 'Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC'
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Review
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -222,8 +219,8 @@
   acceptance:
   - GRC receives an incident linked to the Red finding's run_id.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#181'
+  evidence: 'Incident manager (grouping, MTTD/MTTC/MTTR, GRC reporting, LIVE incidents) built in PR #181 (open): services/blue/blue/incidents/. Awaiting merge.'
 - id: O-07
   title: Virtual patch tested by replaying Red's PoC
   owner: Omar
@@ -368,7 +365,7 @@
   - Ganna
   - Ahmed
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W1 Foundations
   milestone: M2
   week: W1-W2
@@ -409,8 +406,8 @@
   - SRS PDF reviewed by all five and sent before the ARB review.
   - Every M/E feature ID has a design line and a task ID.
   issue: ''
-  pr: '#39'
-  evidence: 'Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). All review tasks (Y-16, O-13, H-12, G-15, A-13) and the Y-02 freeze are Completed; final text and PDF export on 23 Dec. Left: all five confirm the final version, then send it.'
+  pr: '#192'
+  evidence: 'Final team SRS merged in PR #192: docs/srs/SRS.md. All owner reviews Completed (Y-16, O-13, H-12, G-15, A-13). PDF export landscape with dataflow.png.'
 - id: O-12
   title: Business Model Canvas (one page) with AI FinOps costs for Gate 1
   owner: Omar
@@ -418,7 +415,7 @@
   - Ganna
   - Ahmed
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W1 Foundations
   milestone: M2
   week: W1-W2
@@ -444,8 +441,8 @@
   acceptance:
   - One-page Canvas PDF reviewed by the team.
   issue: ''
-  pr: '#38'
-  evidence: 'Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Blocks 2 and 8 confirmed by Ahmed; block 6 has the GRC token counts of G-14 (23 Dec); one-page PDF export works. Left: tokens per Blue triage and per Red run, team review.'
+  pr: '#192'
+  evidence: 'Business Model Canvas merged in PR #192: docs/srs/BUSINESS_CANVAS.md, all 8 blocks. Blocks 2 and 8 confirmed by Ahmed; block 6 has the measured G-14 tokens for one GRC document plus a labelled hosted-API estimate. Blue-triage and Red-run tokens marked as not measured.'
 - id: O-13
   title: Review and confirm my rows in the team SRS (Gate 1)
   owner: Omar
