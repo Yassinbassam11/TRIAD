@@ -1,0 +1,307 @@
+# CNC 419 report: draft text (A-11)
+
+Draft by Ahmed (GRC lead), 2026-12-24. This is the report **text**; the plan for it is [REPORT_419.md](REPORT_419.md).
+Target: 8–10 page PDF, sections as in [DELIVERABLES.md](../DELIVERABLES.md) §1.
+
+How to read this draft:
+
+- Every sentence is something the code, the data files or `docs/evidence/` show. The source is in brackets.
+- `[main]` means it is merged on `main` today. `[PR #n]` means it is built but still in an open pull request: the
+  sentence is true only once that PR is merged, and must be removed or changed if it is not.
+- `TODO(result)` is a number or screenshot nobody has produced yet. `TODO(team)` is a fact only the team has.
+  Nothing marked TODO is guessed here.
+- Standards and laws are cited by clause or article number only; no standard text is in the repository (D-015).
+- Before the PDF is made: delete this box, resolve every TODO, and re-check every `[PR #n]` against `main`.
+
+---
+
+## 1. Title page
+
+CNC 419, Information Security Governance, Risk and Compliance. Project **TRIAD** (Red, Blue and GRC).
+Course part: the GRC platform for the fictional company HorusMart. Dr. M. Hataba.
+Team: `TODO(team)`: five full names and student IDs. Ahmed Mohammed is the CNC 419 lead.
+
+## 2. Overview and architecture
+
+TRIAD has three parts that talk only through REST contracts: a Red agent that attacks an isolated lab (CNC 418), a Blue
+pipeline that detects and contains attacks (CNC 411), and the GRC platform described here (CNC 419). GRC sits in the
+middle of the loop [ARCHITECTURE.md]:
+
+1. GRC publishes what matters: the asset profiles, with each asset's criticality tier and business-impact numbers
+   (`GET /api/v1/assets/profile`) [main].
+2. Red sends verified findings (`POST /api/v1/findings`) and Blue sends incidents (`POST /api/v1/incidents`)
+   [main]. Both use the same envelope with event IDs, so a repeated message changes nothing.
+3. GRC turns them into risk changes, compliance flags and decisions for the CISO, and shows the whole chain of one
+   exercise run on one screen (`GET /api/v1/trace/{exercise_run_id}`) [main].
+
+Inside GRC there is one FastAPI service (`services/grc`), a PostgreSQL schema `grc`, and a CISO workspace in the
+shared Streamlit console (`services/console`). Contract routes live under `/api/v1/` and are frozen (D-025). Routes
+only the console uses live under `/internal/v1/` and are not part of the contract (D-029).
+
+One principle runs through everything: **the AI proposes, deterministic code decides.** A language model may read a
+regulation, suggest a mapping or suggest threats. It never changes a number, a link or a decision on its own:
+
+- model output must match a JSON schema, with fixed words for the fields that matter;
+- a quote from a regulation is accepted only if it is found word for word in the source text (D-027);
+- a refusal is kept with its reason, so a reviewer can see what was rejected and why;
+- a treatment of a risk needs a CISO signature, and nobody can sign their own proposal.
+
+`TODO(team)`: the architecture diagram (reuse the one in ARCHITECTURE.md).
+
+## 3. Tools, models and frameworks
+
+| Item | What we use | Why | Source |
+|---|---|---|---|
+| Service | Python 3.12, FastAPI, Pydantic v2 | Typed input at every border; the contracts are JSON Schemas | `services/grc` [main] |
+| Database | PostgreSQL 16 with pgvector, schema `grc` | One instance for all three parts (D-004); vectors for the knowledge base | `docker-compose.yml` [main] |
+| Console | Streamlit | One page per role, quick to build and test (D-014) | `services/console` [main] |
+| Language model | A local model through Ollama, role `grc` (`LLM_MODEL_GRC`; `.env.example` lists `qwen3.5:4b`, `TODO(team)`: confirm the final choice) | No company data leaves the machine (D-005); used only to propose | `libs/triad_common/llm` [main] |
+| Embeddings | `nomic-embed-text` is the default in `.env.example`; `qwen3` embeddings were compared with it on 14 questions | qwen3 found a counted clause in the top 5 for 12 of 14 questions, nomic for 10 of 14. `TODO(team)`: which one the final system uses | `docs/evidence/grc/kb_retrieval_comparison.md`, `.env.example` [main] |
+| Optimizer | Exact dynamic programming, our own code, no solver library | Small problem, answer can be checked against brute force, no new dependency (D-033) | `grc/optimizer/` [main] |
+
+Frameworks and laws in the control catalog (27 controls, each with clause IDs): ISO/IEC 27001, NIST SP 800-53, PCI DSS
+and GDPR [main] (`data/horusmart/controls.yaml`). The Egyptian Personal Data Protection Law (Law 151 of 2020) is used for
+the breach rules and the conflict screen [PR #188, #190]. Our copy is an **unofficial English translation**; the
+Executive Regulations were not read. ISO/IEC 42001: `TODO(team)`: not used so far (no text available); say so, or
+remove it from the handout list.
+
+Model versions and token use: `TODO(result)` from `docs/evidence/llm/` once the real runs are done.
+
+## 4. Engineering decisions (answers by handout label)
+
+### Pillar I: governance, ingestion and mapping
+
+**419-P1, ingestion.** A user uploads a PDF or DOCX of a regulation (`POST /internal/v1/regulations`) [main]. The
+reader keeps the page numbers, a splitter cuts the text into clauses (articles, sections or, if there is no heading,
+paragraphs), and the model proposes obligations per clause. An obligation is kept **only if its quote is found word for
+word** in the clause (D-027). On GDPR (88 pages) the splitter found all 99 articles once each; on NIST SP 800-53
+(an unseen document, 492 pages) the paragraph fallback gave 1,012 clauses [`docs/evidence/grc/2026-12-12_a03-unseen-regulation_split-and-quote-check.md`].
+That run used a stand-in that copies its quote from the text, so it shows the reader, splitter and quote check work,
+and that all 154 invented rules were rejected; it does **not** show how well a real model quotes.
+`TODO(result)`: real-model run (Ollama) on an unseen regulation: obligations kept and refused, with counts.
+
+**Policy hierarchy.** One policy, 13 standards (one per domain) and 27 SOPs, generated from the control catalog so
+every line traces back to clauses (`grc/governance/policies.py`, [POLICY_HIERARCHY.md](POLICY_HIERARCHY.md)) [main].
+
+**AI governance.** A register of 6 AI systems with oversight, limits and a drift check against `.env` (`data/grc/ai_register.yaml`,
+`grc/governance/ai_register.py`) [main].
+
+**Knowledge base.** Clauses of the pre-loaded standards are indexed for retrieval; text of the licensed standards (ISO 27001, ISO 42001, PCI DSS) is accepted only as our own summary, which
+the code enforces (D-015, `grc/kb/models.py`) [main].
+
+**419-C1 to C3, mapping.** A link between an obligation and a control uses the four relation types the handout names
+(equivalent, overlapping, partially overlapping, framework-specific). One obligation may link to up to 5 controls and a
+control to many obligations. Every link needs a rationale and two exact quotes, one from the law and one from the
+control, of at least 3 words each (`grc/mapping/links.py`) [main]. The model only proposes; a link that fails these
+checks is refused with a reason.
+
+**419-C4, traceability.** From a SOP to its control, standard, policy and clauses [main]; and from one control to its
+test and evidence (A-12) [main]. A direct link from a requirement to a risk is **not built**.
+
+**419-C5, gaps.** The report lists controls that satisfy one framework but not another, and assets missing a framework
+(`grc/mapping/gaps.py`) [main].
+
+**419-C6, conflicts.** A person compares a pair of articles of two laws on one screen and records a decision:
+*conflict*, *no conflict* or *unsure*, with a reason of at least 10 characters. Only the CISO and the admin may decide.
+Four candidate pairs are listed by article number with our own one-line reason: GDPR Art. 33 against PDPL Art. 7
+(who must be told and when), GDPR Art. 34 against PDPL Art. 7, GDPR Art. 45 against PDPL Art. 14 (moving data abroad),
+and GDPR Art. 17 against PDPL Art. 3 (erasure, read only briefly) [PR #190]. The code **proposes nothing**: it shows
+the quotes, and a human decides. Decisions are kept in memory for now. `TODO(result)`: at least one pair marked a real
+conflict by a reviewer, with a screenshot (this is requirement 419-V2).
+
+### Pillar II: risk
+
+**419-P2, methods.** Risk methods are plug-ins chosen in configuration: ISO 27005 with NIST 800-30 (a 0–5 likelihood and
+five impact areas, scale from Lecture 3, slides 15–17) and OCTAVE Allegro [main]; EBIOS RM and adapted CRAMM and
+MEHARI [PR #186]. All methods read the same 8 HorusMart scenarios (`data/horusmart/risks.yaml`), and each one shows its working.
+CRAMM and MEHARI are **adapted**: we did not have their full text, so we kept only their published structure (to confirm
+with the instructor). Single points of failure (an asset others depend on with no recorded backup, most critical first)
+and STRIDE (the model proposes threats per asset, a human decides) are in `grc/risk/spof.py` and `stride.py` [main].
+
+**Live updates (D-026, status: Proposed).** Rules, per risk on the asset, with the 0–5 likelihood scale:
+
+| Event | Effect |
+|---|---|
+| Red finding `verified` | inherent and residual likelihood go to 5 (a chain does it for every verified step) |
+| Blue `contained` | residual goes back to the estimate in `risks.yaml` (blocked, not fixed) |
+| Blue `monitoring` | ends a containment: residual goes back to inherent [PR #183, needs decision D-036] |
+| Blue `remediated` | residual goes to 1 |
+| Other outcomes | no change; Blue never raises risk and never changes inherent |
+
+Order is decided by when things happened (`verified_at` against `contained_at`), not by arrival, because Red's retries
+often make Blue's message arrive first. Stored events are the record and the live values are rebuilt by replaying them
+(D-028), so the same events always give the same history. Every change is stored with its reason and source event.
+These are a team assumption, not a standard. Clocks of different hosts may differ by up to 2 s (LAB_SETUP P7), so two
+events less than 2 s apart on different hosts can be ordered wrongly.
+
+### Pillar III: treatment and optimization
+
+**419-P3, treatments.** Mitigate, transfer, avoid or accept. Each needs a CISO sign-off, and *accept* needs a longer
+rationale (`grc/risk/treatment.py`) [main]. The proposer and the approver must be different people; the GRC service
+refuses a self-approval with 403, and the console writes an audit entry **before** it sends the action, so an action
+that cannot be audited is not carried out.
+
+**Optimizer.** Given a budget in EGP and a list of safeguards (cost and risk reduction), choose at most one safeguard
+per risk to reduce risk most: exact dynamic programming, with a fixed tie-break (most reduction, then lower cost, then
+lower IDs) and a brute-force test on small random cases (D-033, `grc/optimizer/`) [main]. The data file `data/horusmart/safeguards.yaml` holds 14
+safeguards for the 8 risks (one to three alternatives per risk). It is **synthetic**: every cost and every after-likelihood
+is a team assumption, stated in the file [PR #195]. Example for 200,000 EGP: the optimizer picks SG-01, SG-09, SG-11 and
+SG-14 (four safeguards, 29 risk points, nothing left), and as the budget grows the chosen set changes at 19 of 28 budgets
+[`docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md`, PR #195]. `TODO(team)`: Ganna to read the costs and after-likelihoods.
+
+### Pillar IV: business impact and incidents
+
+**419-P4, BIA, both rules.** Rule 1: RTO + WRT ≤ MTD. Rule 2: backup interval ≤ RPO. The two rules are checked
+separately, so an asset can break one, both or none (`grc/bia/validator.py`) [main]. Bad input (missing, negative or not a
+whole number) is rejected with a message, not checked. The real register of 8 assets breaks neither rule. To show both
+failing we use a **synthetic what-if copy** that changes three assets and never reaches Red or Blue [PR #193]:
+
+| Asset | Change | Rule 1 | Rule 2 |
+|---|---|---|---|
+| AST-SHOP-WEB | WRT 60 → 150 | 120 + 150 = 270 > 240: fails by 30 | 10 ≤ 15: passes |
+| AST-MOBILE-API | backup every 30 → 120 min | 240 + 120 = 360 ≤ 480: passes | 120 > 60: fails by 60 |
+| AST-DC01 | RTO 60 → 90, WRT 30 → 60, backup 60 → 240 | 90 + 60 = 150 > 120: fails by 30 | 240 > 60: fails by 180 |
+
+Source: `docs/evidence/grc/2026-12-24_bia-what-if_bia_what_if.md` [PR #193]. The report must call this a what-if
+wherever it uses it.
+
+**Resumption sites.** The cheapest site (cold, shared, warm, hot, mirrored) that meets the RTO; if it is over the budget
+level, the CISO decides (`grc/bia/sites.py`) [main]. The recovery times and cost order are our own planning values,
+stated in the code.
+
+**SLA audit.** Flags vague third-party SLA clauses (no number, no remedy) (`grc/bia/sla_audit.py`) [main].
+
+**419-A1.** BIA and the optimizer are built; the optimizer runs on synthetic data (above).
+
+**CSIRT escalation.** Who must be told for an incident of a given type, by role, with a deadline, from a file
+(`grc/csirt.py`) [PR #188]. The roles are synthetic job titles (IR duty officer, CSIRT lead, CISO, data protection officer, asset owner), not people, and the minutes to notify each role are our own estimates, not from a standard (`data/horusmart/csirt.yaml`).
+
+**Breach notification.** A countdown for each law that applies, started when the incident is detected: GDPR Art. 33
+(72 hours) and PDPL Art. 7 (72 hours, to the Personal Data Protection Center), a draft notice per law with the
+sections the law asks for and gaps left for the data-protection officer, and a "who must be told" table [PR #188].
+The PDPL text is the unofficial translation (see section 3). The draft notice is not sent anywhere.
+
+**419-A2, human in the loop.** No treatment without a CISO signature; nobody signs their own proposal; the console and
+GRC both write to the audit log [main].
+
+**419-A3, after-action review.** For a finished incident: the timeline, MTTD and MTTC against targets per tier, MTTR
+against the RTO and the SLA, and suggestions that come from rules, not from a model. Status stays *draft*. A false
+positive gets no timing checks; an incident still open returns 409 "still open" (`grc/aar.py`) [main].
+
+### Integration
+
+**419-I1 to I3.** `GET /api/v1/assets/profile`, `POST /api/v1/findings` (JSON, envelope or SARIF, chains explicit) and
+`POST /api/v1/incidents`, with the handout's field names [main]. A repeated event returns `duplicate`.
+
+**Bonus, traced run.** `GET /api/v1/trace/{exercise_run_id}` shows asset, finding, detection, incident, containment,
+risk update and CISO decision on one screen; each step says who concluded it: verified, rule, AI (not checked) or human
+(`grc/trace.py`) [main].
+
+**Proposal, Policy-to-Proof.** For control CTL-ACC-03 on AST-MOBILE-API: a test is proposed, Red's verified finding
+shows it failed, Blue's replay of the same proof of concept shows it blocked, so the control is *proven*, each step
+with its evidence (`grc/proof.py`, `data/horusmart/control_tests.yaml`) [main]. CISO approval of the test request and
+the console tab [PR #184, #185]. Blue's virtual patch stops the attack at the WAF; it does not mean the API's own check
+was fixed.
+
+**Compliance drift.** A verified finding flags the implemented and partial controls on the attacked asset, and the
+clauses in doubt (`grc/mapping/drift.py`) [main]; endpoint and console tab [PR #187].
+
+### Decision records (ADRs)
+
+| ID | Decision | Status |
+|---|---|---|
+| D-026 | Live risk rules: fixed likelihood values, ordered by event time | Proposed `TODO(team)` approve |
+| D-027 | LLM quote kept only if found word for word; no similarity | Proposed `TODO(team)` approve |
+| D-028 | Stored events are the record; live risk rebuilt by replay | Proposed `TODO(team)` approve |
+| D-029 | Console-only endpoints under `/internal/v1/`, outside the frozen contract | Proposed `TODO(team)` approve |
+| D-033 | Dynamic programming, not OR-Tools, for the optimizer | Proposed `TODO(team)` approve |
+
+The report may call these "decisions" only after the team approves them in `docs/DECISIONS.md`.
+
+## 5. Results and evaluation
+
+Only results that exist are listed; everything else is a gap, not a number.
+
+| Result | Value | Source |
+|---|---|---|
+| Reader and splitter on a seen and an unseen regulation | GDPR 88 pages, 99 articles; NIST 800-53 492 pages, 1,012 clauses; 0 invented rules kept of 1,136 tried (stand-in model) | `docs/evidence/grc/2026-12-12_a03-...md` [main] |
+| Knowledge-base retrieval | recall@5: qwen3 12/14, nomic 10/14; 14 questions, so one question moves a score by 0.07 | `docs/evidence/grc/kb_retrieval_comparison.md` [main] |
+| Knowledge-base on held-out questions | see the file; a very small set, so read the numbers as a hint only | `docs/evidence/grc/kb_retrieval_heldout.md` [main] |
+| BIA, both rules failing | 3 of 8 assets fail in the what-if (rule 1 only, rule 2 only, both); the real register fails 0 of 8 | `docs/evidence/grc/2026-12-24_bia-what-if_...md` [PR #193] |
+| Live risk update | `TODO(result)`: re-run on the live stack and attach the history; in a hand-run walk-through on 2026-12-24 RSK-MOBILE-API-001 went likelihood 4 → 5 (score 16 → 20) after Red's verified finding, and residual 5 → 4 after Blue's contained incident; the walk-through used a local GRC with an in-memory audit log, was not on Docker and is not committed | rehearsal notes; `docs/grc/DEMO_419.md` [PR #191] |
+| Breach clocks | Clocks read "running" with about 72 h left when the incident is recent; stale examples read "overdue". `TODO(result)`: screenshot | `scripts/demo_events.py` [PR #191] |
+| Mapping quality against the gold set | `TODO(result)`: 20 gold pairs exist (`data/grc/gold_mappings.yaml`); the run needs a real model (Ganna, G-08) | — |
+| Mapping on an unseen regulation with a real model | `TODO(result)`: obligations kept and refused, links accepted and refused | — |
+| Optimizer budget sweep | 4 budgets and a 28-budget sweep on **synthetic** costs; the optimizer matches brute force on the real file at 13 budgets | `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` [PR #195] |
+| Risk methods compared on the same 8 scenarios | `TODO(result)`: produce from `GET /internal/v1/risks?method=...` | — |
+| Automated tests | GRC service: about 450 test functions on `main`; full unit and contract suite on the stacked branches: 1,662 passed, 10 skipped (2026-12-24, local; GitHub Actions is blocked, D-035) | local run |
+
+## 6. Screenshots and telemetry artifacts
+
+`TODO(result)` for each: the file name under `docs/evidence/grc/` or `docs/evidence/ui/` once taken.
+
+| Handout item | Where | Status |
+|---|---|---|
+| Standard upload | CISO page, Regulations tab | possible now [main]; needs a real model for a real result |
+| Risk-register updates | Risk register tab and "What changed and why" | possible now [main] |
+| Optimizer | Optimizer tab | after PR #195; needs a screenshot |
+| Cross-course JSON | `contracts/examples/valid/envelope_finding.json`, `envelope_incident.json` | exists [main] |
+| After-action review | After-action review tab | possible now [main] |
+| Breach-notification draft | Breach notice tab | after PR #188 |
+| One flagged framework conflict (419-V2) | Conflicts tab | after PR #190 **and** a reviewer's decision; without it the report fails 419-V2 |
+| BIA with both rules failing | Assets and BIA tab, Data = what-if | after PR #193 |
+| Traced run (bonus) | Trace tab | possible now [main] |
+
+## 7. Deployment and user guide
+
+```
+docker compose --profile grc up -d
+```
+
+Settings in `.env` (see `.env.example`): `GRC_DATABASE_URL`, `GRC_API_KEY` (console), `RED_API_KEY`, `BLUE_API_KEY`,
+`LLM_MODEL_GRC` (local Ollama model for role `grc`). The console is at `http://127.0.0.1:8501` and the GRC API at
+`http://127.0.0.1:8003`. Contract routes use the Red or Blue key; console routes use the console key and a user and
+role header. Roles: red operator, SOC analyst, CISO, admin.
+
+Example (PowerShell), sending fresh demo events to a local GRC [PR #191]:
+
+```
+python scripts/demo_events.py --send http://127.0.0.1:8003
+```
+
+`TODO(Ahmed)`: the full list of routes, written from `main` after the open PRs are merged, and one `curl` example per
+contract route.
+
+## 8. Limitations, failures and lessons
+
+- **Real model results are missing.** The quote check, splitter and mapping rules are tested, but no run of a real
+  model on a regulation is in the evidence yet. Without a model the extraction fails fast with a clear message.
+- **The PDPL source is an unofficial translation** and the Executive Regulations were not read. The breach deadline and
+  notice sections are our reading of it. A lawyer or the instructor must confirm.
+- **Conflicts are decided by people.** The four candidates are our guesses at where the laws might disagree. We do not claim
+  any of them is a real conflict until a reviewer decides.
+- **The optimizer runs on made-up costs.** The code is tested against brute force, but every cost and risk
+  reduction in `safeguards.yaml` is a team assumption, so the results show how it behaves, not what a real company would pay.
+- **Live risk changes likelihood only**, never impact, and the rules are a team assumption (D-026).
+- **Drift is coarse.** A verified finding flags every implemented or partial control on the asset, not only the one that failed.
+- **"Proven" by Blue's virtual patch** means the attack is stopped at the WAF, not that the API's own check was fixed.
+- **Anyone who holds `GRC_API_KEY` can claim any console role**; roles are checked, but not authenticated (stated in
+  `grc/api/treatments.py`). Fine for the lab, not for production.
+- **Some data lives in memory:** conflict decisions and mapping runs are lost on restart (a Postgres version is not built).
+- **Real register passes both BIA rules**; the failing numbers are a what-if.
+- **CI was unavailable** (account billing, D-035). Every check was run locally; this is stated in each pull request.
+- Lessons `TODO(team)`: at least two real ones from the five weeks (for example a bug a deliberate break found, or a
+  contract change that cost time).
+
+## 9. Division of work and AI-assistance disclosure
+
+`TODO(team)`: table of members and areas from `pm/PROGRESS.md` (generated, so copy it rather than retyping).
+CNC 419: Ahmed (GRC lead: ingestion, mapping, risk, BIA, AAR, breach, report), Ganna (knowledge base, optimizer, mapping
+evaluation, LLM metering), Hamza (console shell and roles), Omar and Yassin (their courses, the contracts and the
+integration). Confirm with each person before printing.
+
+**AI assistance.** Claude Code (Anthropic) helped write code, tests and documents for the GRC part. Every pull request has
+an "AI assistance" section. The rules we kept: synthetic data only; no real data in a hosted model (the project model is
+local Ollama); each change is read, run and defended by the student who opens it; tests are mutation-checked by breaking
+the rule on purpose and confirming a test fails. Anything in this report that came from a run is labelled with its
+source; nothing was invented to fill a gap.

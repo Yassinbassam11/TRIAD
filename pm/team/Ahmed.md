@@ -60,10 +60,10 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
-| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | 🟦 In Progress |
-| O-12 | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | W1-W2 | review / help | 🟦 In Progress |
+| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | ✅ Completed |
+| O-12 | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | W1-W2 | review / help | ✅ Completed |
 | G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ✅ Completed |
-| H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | 🟨 In Review |
+| H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | ✅ Completed |
 
 ### ⚠️ Teammates waiting for my work
 
@@ -76,7 +76,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 ### What I am waiting for (dependencies owned by others)
 
 - A-04 needs **G-06** (Ganna, In Review)
-- A-06 needs **O-06** (Omar, Not Started)
+- A-06 needs **O-06** (Omar, In Review)
 
 ## Task details
 
@@ -254,7 +254,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 10 h |
 | Depends on | [A-03](../TASKS.md#a-03), [G-06](../TASKS.md#g-06) |
 | Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 88, 89 |
+| GitHub issue / PR | — / 88, 89, 189, 190 |
 | Completion evidence | — |
 
 **Objective.** Cross-framework mapping, gaps and conflicts
@@ -294,7 +294,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 11 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P2, 419-V3, M10-01, M10-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 186 |
 | Completion evidence | — |
 
 **Objective.** ISRM engine: 5 pluggable methods + STRIDE / single points of failure
@@ -333,7 +333,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 5 h |
 | Depends on | [A-05](../TASKS.md#a-05), [Y-10](../TASKS.md#y-10), [O-06](../TASKS.md#o-06) |
 | Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B, M10-03, M10-04, M09-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 100, 101, 108 |
+| GitHub issue / PR | — / 100, 101, 108, 183, 187 |
 | Completion evidence | — |
 
 **Objective.** Live risk updates from Red findings and Blue incidents
@@ -371,7 +371,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 5 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 42 |
+| GitHub issue / PR | — / 42, 193 |
 | Completion evidence | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
 
 **Objective.** BIA validator, recovery strategy, SLA audit
@@ -410,7 +410,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 6 h |
 | Depends on | [A-05](../TASKS.md#a-05) |
 | Requirements | 419-P3, 419-P4, 419-A2, 419-A3, 419-G2, M11-01, M11-03, M12-03, M12-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 86, 87 |
+| GitHub issue / PR | — / 86, 87, 188 |
 | Completion evidence | — |
 
 **Objective.** CISO sign-off, after-action review, breach-notification timeline
@@ -528,7 +528,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 10 h |
 | Depends on | [A-08](../TASKS.md#a-08) |
 | Requirements | 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 103 |
+| GitHub issue / PR | — / 103, 191, 194 |
 | Completion evidence | — |
 
 **Objective.** CNC 419 report, video, README (lead, with Ganna)
@@ -567,7 +567,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 3 h |
 | Depends on | [A-06](../TASKS.md#a-06) |
 | Requirements | PROPOSAL-A5 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 107 |
+| GitHub issue / PR | — / 107, 184, 185 |
 | Completion evidence | — |
 
 **Objective.** Policy-to-Proof loop (stretch)

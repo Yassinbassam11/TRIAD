@@ -25,6 +25,176 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Report section 1.2, the figure in `docs/ARCHITECTURE.md` section 7 and `LAB_SETUP.md` section 9 now say that the ML models are evaluated offline and are not in the live pipeline (found by Ganna).
 - `docs/DEFENSE_QA.md`: Hamza's 3 assigned answers and 12 questions on infrastructure, logs, containment and the console.
 - Evidence of the web run of 22 Dec (`docs/evidence/blue/2026-12-22_web-run_services-host.md`); H-06 and H-11 to In Review, H-14 evidence added.
+### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
+
+- First real run (local `qwen3.5:4b`, GDPR, 126 clauses): after about 28 minutes one clause was cut at the 512-token limit twice (a repetition loop) and the whole extraction failed with 20 clauses done. Now a part whose answer is not valid (`LLMOutputError`, also a timeout) is skipped and recorded in `Extraction.skipped` (clause, part number, size, reason), returned as `skipped` by `GET /internal/v1/regulations/{code}`, and shown as a warning on the CISO Regulations tab: a person must read that text. If every part fails, or the error is not a bad answer (connection, policy), the run still fails.
+- Tests: 7 in `test_ingest_obligations.py`, 2 in `test_api_regulations.py`, 2 in `test_ciso.py`; 11 deliberate breaks, all caught. Known gap: the Postgres store does not keep `skipped` (it needs a new table); after a restart with Postgres the list is empty. The GDPR run itself has NOT been repeated with this change.
+
+### 2026-12-24 — feature — Fresh demo events and a corrected demo script (A-11)
+
+- `scripts/demo_events.py`: copies `envelope_finding.json` and `envelope_incident.json` with every time moved so the incident was detected 5 minutes before the run (the examples are dated 2026-12-15, which made every breach clock read overdue), new event IDs, today's date in the run, finding and incident IDs, and `residual_status` `contained` (or `--status`). Both events are checked against the contract schemas. `--out DIR` writes the files; `--send URL` posts them with `RED_API_KEY` and `BLUE_API_KEY`, only to `localhost`, `127.0.0.1`, `::1` or `grc-api`.
+- `docs/grc/DEMO_419.md`: uses the script instead of hand-editing a copy, and lists what a first walk-through found (a typed URL resets the user, four tabs behind the scroll arrow, the incident ID is typed on each tab). The walk-through was plain Python with an in-memory audit log and no model; it was not on Docker and not timed.
+- Tests: 29 in `tests/test_demo_events.py`; 14 deliberate breaks, all caught.
+### 2026-12-24 — fix — CISO page polish from the demo walk-through (A-10, A-11)
+
+- One incident box at the top of the page now serves After-action review and Breach notice (it was typed again on each tab). The Trace tab offers a button that fills its run ID from that incident (`INC-EXR-20261223-001-01` gives `EXR-20261223-001`).
+- The 11 tabs wrap onto a second line instead of hiding four of them behind a scroll arrow (a small style rule; checked in a real browser).
+- After-action review shows `not measured` and `not yet` (with a one-line explanation) instead of `None` and `not_yet`. The columns are text, so the table keeps one type.
+- Tests: 10 new test functions (17 cases) in `services/console/tests/test_ciso.py`; 13 deliberate breaks, all caught. Looked at in a real browser: tab wrapping, the shared box on both tabs, the run button, and the new AAR words.
+
+### 2026-12-24 — feature — Conflict screen: GDPR and PDPL side by side, with a human decision (A-04, OQ-04, 419-C6)
+
+- `data/horusmart/conflict_candidates.yaml`: four **candidates** where the two laws read differently (report duty, telling the people affected, storing data abroad, erasure). Each has two article numbers and a one-line "why" in the team's own words; no law text (D-015). They were found by reading the official GDPR text against the **unofficial** PDPL translation, so they are candidates for a reviewer, not findings.
+- `GET /internal/v1/conflicts` (`grc/api/conflicts.py`, `grc/mapping/conflicts.py`): for each candidate, both sides with the checked quote, document, page and article taken from the uploaded regulations. The PDPL translation numbers its promulgation articles before the law's own, so each side has a `page_from` that skips them. A side says why it has no quote (not uploaded, still processing, failed, nothing kept from that article).
+- `POST /internal/v1/conflicts/{pair_id}/decision`: `conflict`, `no_conflict` or `unsure` with a reason of at least 10 characters. Only `ciso` and `admin`; refused (409) unless both sides have a quote. Every decision is kept, the newest counts, and a decision made before a regulation was uploaded again is marked stale. GRC never decides a conflict itself.
+- Console: a **Conflicts** tab (last): a table, then one card per candidate with the two citations in two columns and a decision box. The audit entry is written before the decision is sent.
+- Not done: decisions are in memory (lost on restart); the pairs are a short list read by people, not a detector, so "seeded conflict recall" (419-C6) is not measured; nothing was run with real extracted obligations, because the model run needs Ollama. The mapping note and report now say conflicts are decided on this tab.
+- Tests: 36 in `test_api_conflicts.py`, 12 in `test_ciso.py`. Deliberate breaks: 27 (all caught).
+
+### 2026-12-24 — feature — Control mapping of an uploaded regulation, on the CISO page (A-04, 419-V1)
+
+- The mapping code (links, checks, gap finder, report) was built in #88 and #89 but nothing ran it. Now `POST /internal/v1/regulations/{code}/mapping` starts a background run (one model call per obligation, through `triad_common.llm`, role `grc`, local model) on the checked obligations of an uploaded regulation, and `GET` gives the result as data (`grc/mapping/view.py`) plus the Markdown report. Console key plus user and role; only `ciso` and `admin` may start a run; a run that fails ends as `failed` with the reason.
+- Runs are kept in memory (`grc/mapping/registry.py`): a restart loses them. A Postgres version is not built. `stale` is true when the regulation was uploaded again after the run.
+- Console: the **Regulations** tab now has a mapping view that refreshes itself every 10 s while a run goes: totals per verdict, a table of obligations (law's clause and pages, verdict, controls, why not met) with a filter, a card per obligation (first 50) with each link's relation, rationale, both quotes and the other frameworks it also meets, refused proposals, asset and control gaps, and a Markdown download. Starting a run writes the audit entry first.
+- Limits, written on the page: every link is a draft (no human approval is built), and conflicts between regulations are not checked (needs a second regulation and the PDPL text). Not tested: the 10 s refresh in a real browser, and any run with a real model.
+
+### 2026-12-23 — feature — Breach-notification clock, draft notice and CSIRT escalation (A-08, SRS M12-03)
+### 2026-12-23 — feature — Breach-notification clocks (GDPR and Egyptian PDPL), draft notices and CSIRT escalation (A-08, SRS M12-03)
+
+- `GET /internal/v1/incidents/{id}/breach` (`grc/api/breach.py`, console key plus user and role; Red and Blue keys get 403). It reads the newest stored version of the incident and works out, on every read: one clock per breach law in the asset's `applicable_standards` (`grc/breach.py`), draft notices, and the CSIRT steps (`grc/csirt.py`).
+- Clock: 72 h from the incident's `detected_at` for GDPR (Art. 33) and for the Egyptian PDPL (Law 151 of 2020, Art. 7: report to the Center within 72 h of becoming aware), then `running`, `due_soon` (last 12 h), `overdue`. An asset with no personal data gets `not_applicable`; a false positive gets no clock. The PDPL's duty to tell the data subject within **three working days of the report to the Center**, and its "report immediately if national security is concerned", are shown as text under the clock, not counted down: GRC does not record when the report was made, and has no working-day calendar. A regulation with no `hours` in `data/horusmart/breach_rules.yaml` still gets a clock that says "deadline not known".
+- PDPL source: an **unofficial** English translation by Youssry Saleh & Partners on Legal 500 (printed 2026-12-23), whose disclaimer says it does not replace the official text. Art. 7 also leaves the reporting procedure to the Executive Regulations, which were **not read**. Both need confirming with the instructor or a lawyer. The law text is not copied into the repo.
+- Draft notices, one per law the asset lists, laid out in `breach_rules.yaml`: GDPR Art. 33(3)(a)-(d) and PDPL Art. 7(1)-(6) as clause numbers and short titles, no regulation text (D-015). Facts come from the incident and the register; every other field is `[to fill in]` and marked for a person. Status is always `draft`. The API returns `notices` (a list).
+- CSIRT matrix (`data/horusmart/csirt.yaml`): roles from lecture CNC 419 L7 (IR duty officer, CSIRT lead, CISO, DPO, asset owner) and minutes per severity. The minutes are **GRC estimates**, not from a standard; the CISO edits one file to change them. Rules on top: a Tier 1 asset is escalated at least as `high`; an asset with personal data adds the DPO within 60 min.
+- Console: a **Breach notice** tab (last tab) that asks GRC again every 30 s, so the countdown moves. It shows red for overdue and amber for due soon.
+- Limits, written in the code and the tab: the clock starts at detection, the law may count from a later moment; whether the incident is a personal-data breach is the DPO's decision; nothing is sent. Not tested: the 30 s refresh in a real browser (Streamlit's test tool cannot run a timer), and any lab run.
+
+### 2026-12-24 — docs — Red AI FinOps evidence for the CNC 418 report (G-14)
+
+- Finding: Red's tested attack path (the five generalized web engines, bola/param_tampering/workflow_bypass) makes zero LLM calls of its own — `llm_extraction.py` sends prompts to a *target's* chatbot (no Red-side FinOps cost), and the only place Red's own code calls an LLM for its own reasoning is `red/planner/planner.py`'s `Planner`, which was never actually run against a real LLM anywhere in the repo before this task (only fakes, in its own unit tests).
+- `services/red/red/planner/planner.py`: `_ask_llm()` now wraps its one `complete_json()` call in `triad_common.llm_usage.llm_context(run_id=self.run_id, module="red")`. `LLMClient` already metered every attempt (tokens, latency, model) to the shared `LLM_USAGE_LOG` file regardless — that needed no change — but without an active `llm_context` the record carried no `run_id`, so a planner run's own calls could not be told apart in the shared per-service file the console's admin usage view already reads. Exact existing G-14 format reused, no new log shape; confirmed neither GRC's nor Blue's own LLM call sites set an `llm_context` either (a platform-wide gap, closed here only for Red's planner, as scoped). One new unit test, fake LLM client only.
+- Real measurement (`services/red/scripts/finops_planner_run.py`, run against the live lab): 3 real `qwen2.5:1.5b` calls via the platform's own `llm` Ollama service (started for this task, removed after) — average 335.7 tokens/call, 2.01 s latency/call, $0.00 on local Ollama (D-005), labelled estimate ≈$0.0002 total at a small hosted model's list price (never a real charge). Full output in `docs/evidence/red/2026-12-24_finops.md`.
+- Also found, reported, not fixed (out of scope): `Planner.run()` with no `max_steps` can call the LLM far more than its `StepBudget` implies (budget only advances on an *executed* decision) — observed 65+ real calls in under a minute from a small model repeating itself; `red/report/usage.py`'s `UsageLog` class is dead code (never constructed outside its own test); `services/red/requirements.txt` is missing `jsonschema`/`openai`, so the shipped `red-api` image cannot import `triad_common.llm` at all without them installed by hand.
+
+### 2026-12-24 — feature — Generalize Red's SQLi/session/SSRF/XSS checks for unseen targets (unseen-target follow-up)
+
+- `services/red/red/domains/web/sqli_blind.py`: `judge_login()` and `run()` gain `success_check: Signal = _has_auth_token` (closing the gap the previous follow-up left: a `login` parameter alone made the request portable, not the judging). DVWA adapter `dvwa_success_check()` added to `services/red/scripts/unseen_target_dvwa_login.py` (reads the `Location` header). Run for real against DVWA: a genuine success/failure control VERIFIES, the actual SQLi payload correctly REJECTS (DVWA's own `login.php` escapes both fields with `mysqli_real_escape_string()` — confirmed from the container's source — so there is no bypass to find).
+- `services/red/red/domains/web/session.py`: `run_hijack()` gains `auth_headers: AuthHeaders` (the one remaining Juice-Shop-specific piece; `cookie_name`/`cookie_path`/`protected_path`/`login` were already parameters). New `services/red/scripts/unseen_target_dvwa_session.py` adapts both checks to DVWA's own `PHPSESSID` cookie. Both VERIFIED for real against DVWA: it never calls `session_regenerate_id()` at login, so a pre-login session cookie stays valid after login (fixation) and is fully reusable from a second client that never logs in (hijack) — a genuine finding, with a negative control (failed login) correctly INCONCLUSIVE.
+- `services/red/red/domains/web/ssrf_oob.py`: `run()` gains `path`/`field_name`/`auth_headers` parameters (which endpoint, which POST field, how auth is attached). Investigated DVWA's File Inclusion module (`vulnerabilities/fi/?page=`) as the candidate target; confirmed live (`services/red/scripts/unseen_target_dvwa_ssrf.py`) that this DVWA image's `allow_url_include=Off` blocks `include()` from ever fetching a remote URL — no honest SSRF-equivalent surface on this image. Reported plainly; no fit forced.
+- `services/red/red/domains/web/xss_callback.py`: the three context builders and `run()` gain `path`/`param` parameters (which page, which query field); `run()` also gains `cookies` to seed the browser's cookie jar for a target whose vulnerable page needs a login. New `services/red/scripts/unseen_target_dvwa_xss.py` logs in over plain HTTP, seeds the session cookie, and runs the unmodified `html_body` payload against DVWA's real `vulnerabilities/xss_r/?name=` — VERIFIED for real with a headless-browser listener hit, the same `OobCallbackOracle` standard Juice Shop's check already enforces.
+- `bola.py`, `param_tampering.py` and `workflow_bypass.py` are untouched: all three test Juice-Shop-specific business features (shopping cart, admin panel) DVWA has no equivalent of.
+- New unit tests for every new parameter, against fakes only (no real network call), in `test_sqli_blind.py`, `test_session_hijack.py`, `test_ssrf_oob.py` and `test_xss_contexts.py`. All pre-existing tests across every module pass unmodified. See `docs/evidence/red/2026-12-24_unseen-target-dvwa.md`'s new follow-up section for full output.
+
+### 2026-12-24 — feature — Generic `login` parameter on `sqli_blind.run()` (unseen-target follow-up)
+
+- `services/red/red/domains/web/sqli_blind.py`: `run()` now takes an optional `login: LoginAttempt = _juice_login_attempt` parameter, the same pattern `session.py`'s `login=_juice_login` already uses, so a caller that knows a different target's login shape can supply its own `(http, base_url, payload) -> HttpResult` callable. The default is byte-for-byte Juice Shop's own JSON `POST /rest/user/login`; `judge_login`, `judge_login_error_based`, `_has_auth_token` and `_has_db_error` — the actual SQLi detection logic — are untouched. All 16 pre-existing tests pass unmodified; `repeat_attacks.py` and the chain need no change (no `login` argument, so the default applies).
+- 3 new unit tests in `test_sqli_blind.py`, all against fake `login` callables (no real network call): the custom `login` is called with the exact true/false payload pair and its results are judged; a `login` with no signal difference still rejects; with no `login` argument, `run()` still sends Juice Shop's exact original request.
+- `services/red/scripts/unseen_target_dvwa_login.py` (outside `services/red/red/domains/web/`, a one-off unseen-target adapter alongside `repeat_attacks.py`): a working DVWA login adapter (one-time `setup.php` database creation, fresh CSRF `user_token` per attempt, DVWA's real `username`/`password` form). Run against the live DVWA container (added in the previous docs PR): the adapter itself worked, but `sqli_blind.run()` still returns no finding — not because of the login mechanics, but because `_has_auth_token`'s signal (the literal word "authentication" in the body) never appears in any DVWA response, success or failure, so `judge_login` cannot tell them apart even on a genuinely successful real login (confirmed with a real admin/password vs admin/wrong-password control). Fixing that needs a pluggable judging signal, not just a pluggable login — out of scope here, reported honestly rather than forced by touching the oracle. See `docs/evidence/red/2026-12-24_unseen-target-dvwa.md`'s new "Follow-up" section for the full output.
+
+### 2026-12-24 — docs — Unseen-target test: DVWA against Red's existing generic engines (Y-13 ad hoc)
+
+- Added one new lab target, `dvwa` (`vulnerables/web-dvwa`, Docker Hub) in `docker-compose.yml`, profile `targets`, on `lab_targets` at `172.30.0.60` (free; already inside the allowlist's `172.30.0.0/24`, so `red/scope.py` needed no change). No host port is published: `lab_targets` is `internal: true`, and a container only on it cannot have a host-published port (Docker silently drops it) without also joining `targets_edge`, which would give DVWA an outbound route and weaken the "no internet access for targets" rule for a one-off demo target. Reachable instead at `172.30.0.60` from anything already on `lab_targets`, same as Red itself.
+- `docs/evidence/red/2026-12-24_unseen-target-dvwa.md`: classified every `services/red/red/domains/web/*.py` module as generic (`base_url`/`path` parameters, no target-specific API or auth needed: `clickjacking.py`, `cors.py`) or chain/target-specific (the rest — Juice Shop's REST API, crAPI's OpenAPI paths, or the HorusMart chatbot). Ran the two generic engines, unmodified, against DVWA: `clickjacking` verified a real finding (DVWA ships with no `X-Frame-Options`/`frame-ancestors`); `cors` ran correctly and correctly found nothing (DVWA sends no `Access-Control-Allow-Origin` on the page tested). Also ran `sqli_blind.run()` unmodified, as an example of a `base_url`-parameterized engine that is still *not* generic: it 404s against DVWA because its hard-coded login path/JSON body are Juice Shop's own API shape, not DVWA's real `POST /login.php` HTML form with a CSRF `user_token` — reported as a real failure, not patched around.
+- DVWA stays running in the lab (`profile: targets`) as a standing demo target but is not wired into `repeat_attacks.py` or the main attack chain.
+
+### 2026-12-24 — fix — GRC starts again in Docker (A-07)
+
+- `grc/bia/scenarios.py` looked for `data/horusmart/scenarios` four folders above itself. The image has fewer folders, so `grc-api` stopped at start with `IndexError: 4` on every new build of main. It now uses `find_contracts_dir()`, like the asset register. New test with the image's path.
+
+### 2026-12-23 — feature — EBIOS Risk Manager, adapted CRAMM and adapted MEHARI: five ISRM methods (A-05)
+
+- `grc/risk/methods/ebios_rm.py`: severity G1 Minor to G4 Critical times likelihood V1 Rather unlikely to V4 Nearly certain, with the three acceptance classes (Low acceptable as is, Moderate tolerable under control, High unacceptable). The level names and classes are the ones printed in the ANSSI guide "EBIOS Risk Manager - The method" (English v1.0, 2019); the guide's scales are an example for a sample company, and GRC adopts them for HorusMart. Names only, no text copied (D-015). Chosen like the others: `GRC_RISK_METHOD=ebios_rm`, `?method=ebios_rm`, and the console method picker.
+- **GRC assumptions, not from the guide** (the guide draws a grid and says the level is "deduced", with no rule): our 0-5 ratings map to four levels (impact 1-2 G1, 3 G2, 4 G3, 5 G4; likelihood the same way to V1-V4), score = G x V (1-16), level Low 1-4, Moderate 6-8, High 9-16. Written in the module and in the method's `source`.
+- **CRAMM and MEHARI are built as ADAPTED methods, not with their published scales** (`cramm_adapted`, `mehari_adapted`). CRAMM's scales sit in a commercial tool and manual, the free sources we found disagreed, and for MEHARI we found no free document with them (the ENISA inventory of 2006 describes both and gives none). Copying scales from memory would be a false citation, so each plug-in takes only the structure of the method and uses GRC's own scales, as the handout allows ("support or adapt", 419-P2). CRAMM, adapted: asset value (2 x the worst impact, 1-10) x likelihood, score up to 50, bands in thirds. MEHARI, adapted: impact level + likelihood level - 2 on four levels, kept between 1 and 4, Low to Very high. The module, the method's `source`, the scale text and the last step of every score say "adapted" and "not the published scales". This departs from the A-05 step wording ("each using its own published rating scales"); if the instructor requires the real scales, replace the one file.
+- Tests: 28 for EBIOS RM and 37 for the two adapted methods (every rating, every band, ties, N/A, the "adapted" labels), plus API tests; the existing tests that run every registered method pass with all five. Deliberate breaks: 20 on EBIOS RM, 19 caught (the miss, Low up to 5, changes nothing, because no product equals 5); 25 on the adapted methods, all caught.
+
+### 2026-12-23 — feature — Compliance drift on the CISO page (A-06, SRS M09-03)
+
+- `GET /internal/v1/drift` (`grc/api/drift.py`, console key plus user and role; Red and Blue keys get 403): the existing drift rule (`grc/mapping/drift.py`, rule A) was only tested, never shown. The endpoint reads the stored Red findings (the newest stored version of each) and returns the flagged controls with their names, the findings behind each flag, the clauses in doubt per framework, and the number of verified findings. Read-only; worked out on every read. D-029 route list updated. No contract change.
+- Console: a **Compliance drift** tab on the CISO page, with a table of flagged controls, the clauses to re-check, the reason for each flag, and a caption with the limits: a flag names every claiming control on the asset (the catalog does not say which one an attack beat), planned controls are not flagged, no model is used, and **closing a flag after a re-check is not built**. GRC accepts only verified findings (SRS M01-04), so a flag is never cleared by Red.
+- Tests: 15 for the endpoint (every flag against the catalog, planned controls, clauses per framework, two findings on one asset, newest version and late older version, unverified refused, access by key and role) and 8 on the console side (client path, rows, page states, text from others shown as text, and the client against real GRC). 19 deliberate breaks, all caught after adding two missing assertions. Stacked on #185 (which stacks on #184): it needs the controls list that #184 loads in `app.py`.
+
+### 2026-12-23 — feat — Control test requests are kept in Postgres (A-12 step 3)
+
+- `grc/pg_proof_store.py`: with `GRC_DATABASE_URL` set, GRC keeps control test requests and the CISO's decisions in `grc.proof_requests` (created at start, like the treatment table), so they survive a restart. Without a database it still uses memory. Same methods as the memory store, so the API does not change.
+- One change per test request at a time: each change takes a transaction lock on the request ID first, so two people proposing the same test, or two CISOs deciding on it, at once run one after the other and the rule refuses the second. A database that is down gives 503, as for the other stores.
+- Tested without a database (row conversion, statements against the column list, statement order and rollback with a fake connection, wiring), and on 2026-12-23 against a throwaway `pgvector/pgvector:pg16` container set up with `lab/postgres-init`: the five integration tests (`GRC_DATABASE_URL`, role `grc_svc`) passed, and a full GRC start-up, propose, approve and restart through the API kept the approval. Without the lock, the two race tests fail there. Not run: the compose stack itself, or the other services together with it.
+
+### 2026-12-23 — feat — Control proof: CISO approval of control tests and a console tab (A-12 step 3)
+
+- `GET /internal/v1/proof`, `POST /internal/v1/proof/requests` and `POST /internal/v1/proof/requests/{id}/decision` (console only, `grc/api/proof.py`, `grc/proof_approval.py`). A control test request (step 1) is proposed by a console user and approved or rejected by the CISO: not their own proposal, a rationale of 10 to 2000 characters, audited first. The proof status (step 2) is shown only for an approved request.
+- New **Control proof** tab on the CISO page: decide on requests (the console writes its own audit line first), propose a test, and read each approved request's proof steps with their evidence.
+- Limits: storage is in memory without a database (lost on restart; with `GRC_DATABASE_URL` it is Postgres, see the entry below), and Red cannot read an approval (the contracts are frozen, D-025), so a Red operator runs the test by hand. Whether "remediated" should wait for a proven control (D-026 option C) is not part of this change.
+- Limits: storage is in memory (lost on restart; Postgres follows in a separate PR), and Red cannot read an approval (the contracts are frozen, D-025), so a Red operator runs the test by hand. Whether "remediated" should wait for a proven control (D-026 option C) is not part of this change.
+
+### 2026-12-24 — feature — Optional approval form in n8n (H-13, D-030)
+
+- New profile `n8n` (not in `all`): `n8n` with one flow (`lab/n8n/approval.json`) and `blue-approval-relay` (`services/blue/blue/approval_flow/relay.py`). A pending decision of the gate also gets a form; no answer in time means rejected.
+- n8n only carries messages: no gate key, no internet, no host port, telemetry off. The gate itself is unchanged.
+- `.env.example`: `N8N_RELAY_KEY`, `N8N_ENCRYPTION_KEY`, `APPROVAL_FORM_USER`, `APPROVAL_FORM_PASSWORD`, `APPROVAL_TIMEOUT_MINUTES`.
+
+### 2026-12-23 — feature — Linux and network logs of the O-02 lab runs for G-03 (O-02, O-03)
+
+- `tests/fixtures/lab_runs/logs/`: LNX-APP01 events of one attack and three benign Linux runs. The runner's clean-up after each run is cut off; EXR-20261220-LNX02 has no logs because the host's clock was about 16 minutes behind (README there).
+- 12 new attack runs of 23 December, four per scenario, with logs. Every scenario now has at least 5 completed attack runs. The README says why the dataset must be built per scenario.
+- OPNsense events of all five network runs. The detection rules were replayed on these logs: evidence in `docs/evidence/blue/2026-12-23_o03-rules-on-linux-and-network-logs_omar-laptop.md`.
+
+### 2026-12-24 — feature — Slow password-spraying run for the ML drift test (O-02)
+
+- `config.spray_delay` sets the gap between spray attempts (default 1 s). `config.slow-spray.example.yaml` uses 40 s so the run stays under WIN-SPRAY-001 (5 accounts in 120 s) and `variant: slow-spray`, which keeps it out of training and gives the unseen-attack case (411-X5).
+
+### 2026-12-23 — fix — The attack-runner resets the lab inside the run (O-02)
+
+- On Linux the reset uses the same sudo command as the attack. It ran after the end marker, also after benign runs, so it raised alerts that belonged to no run. Attack runs now reset before the end marker; benign runs change nothing and are not reset.
+
+### 2026-12-23 — fix — O-02 runner writes the run list in G-03's format
+
+- `runs.jsonl` lines now load in `services/ml/ml/runs.py` (Hamza's review of #161): `variant` is true/false, benign runs have no attacker or target, no `note`, and a failed run is `aborted`.
+- The runner waits 65 s between two attack stages, so each stage gets its own 60 s label window. An attack run is about one minute longer.
+
+### 2026-12-22 — feature — Policy gate service with the approval API (O-05, part 2)
+
+- New compose service `blue-gate` (`services/blue/blue/gate/api.py`, port 8000, no host port): Blue's services propose an action, the gate decides, stores it in `blue.decisions`, and sends automatic and approved actions to `blue-soar`. The approval queue and `POST /api/v1/approvals/{decision_id}` follow the examples the SOC page (O-08) was built on.
+- Proposing needs `BLUE_API_KEY`, approving needs `BLUE_CONSOLE_KEY` (new, same as in O-08) and the role `soc_analyst`. The audit entry is written before anything is sent. If blue-soar did not take the request, the decision stays in the queue; an unknown outcome is never sent again by itself.
+- `detect/README.md`: `blue.detections` gets a `severity` column (asked by Hamza for the SOC page).
+
+### 2026-12-24 — fix — After-action review ignores the timer of an automatic block (A-08)
+
+- Blue (Omar, #181): for an automatic block (`gate.decision: auto`) `mttr_sec` is the block's 30-minute timer, not a recovery. The after-action review used it as the repair time, so a timer read as "MTTR 30 min, met", and a long one as "missed" with a "review the recovery plan" suggestion. Now MTTR (against the RTO and every SLA) is "not yet" for such an incident, the AAR carries a `notes` entry that says why, and the CISO page shows it. MTTD and MTTC are still checked. Incidents with another gate decision, or without a gate (peers), keep their reported repair time.
+- Tests: 8 in `services/grc/tests/test_aar.py` and `test_api_aar.py`, 2 in `services/console/tests/test_ciso.py`; 10 deliberate breaks, all caught. Assumption to confirm with Blue: `gate.decision == "auto"` is the only way to tell a timer from a repair (Omar's wording).
+
+### 2026-12-23 — feat — Live risk: `monitoring` ends a containment (A-06, D-036)
+
+- A Blue incident with `residual_status: monitoring` (its containment was rolled back or expired) puts residual likelihood back up to inherent, but only where that incident was holding it down. A fix (`remediated`) or another incident's containment still holds. Inherent is never changed by Blue.
+- Before this, residual stayed lowered after an automatic block expired. Proposed as D-036 (one exception to "Blue never raises risk" in D-026); Blue should confirm what `monitoring` means.
+
+### 2026-12-24 — feature — Safeguards file for the optimizer, and its first results (G-07, 419-V5)
+
+- `data/horusmart/safeguards.yaml`: 14 safeguards for the 8 risks (one to three alternatives per risk), each with a cost in EGP and the likelihood after it. SYNTHETIC: every number is a team assumption and the file says so. Before this the optimizer stopped with "the safeguards file is missing".
+- `scripts/optimizer_evidence.py` writes `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` (four budgets, the reasons for 200,000 EGP, and a 28-budget sweep: the chosen set changes at 19 of them). A test fails when the committed file is out of date.
+- Tests: 25 in `services/grc/tests/test_safeguards_real.py`, including a brute-force check of the optimizer on the real file at 13 budgets; 9 deliberate breaks, all caught.
+
+### 2026-12-24 — feature — BIA what-if scenario: both rules failing, with worked numbers (A-07, 419-V4)
+
+- `data/horusmart/scenarios/bia_what_if.yaml` (synthetic): five changes to three assets, each with a reason. AST-SHOP-WEB breaks rule 1 (270 > 240), AST-MOBILE-API breaks rule 2 (backup 120 > RPO 60), AST-DC01 breaks both (150 > 120 and 240 > 60). The real register is not changed (it still fails 0 of 8) and Red and Blue never see the scenario.
+- `grc/bia/scenarios.py`: loads the files and refuses a wrong one at start (unknown asset, not a BIA number, bad or unchanged value, no reason, a number changed twice, bad file name).
+- `GET /internal/v1/bia` takes an optional `scenario`; the answer lists the scenario, its changes and a `changed` list per asset (404 for an unknown name). The console's Assets and BIA tab has a Data switch (real register or what-if) with a warning, a table of changes and a `changed` column.
+- `scripts/bia_worked_numbers.py` writes `docs/evidence/grc/2026-12-24_bia-what-if_bia_what_if.md` (the arithmetic of both rules before and after, and what the CISO could do). A test fails when the committed file is out of date.
+- Tests: 29 in `services/grc/tests/test_bia_scenarios.py` and 5 in `services/console/tests/test_ciso.py`; 20 deliberate breaks, all caught.
+
+### 2026-12-24 — docs — CNC 411 ML section and ARP wording fix (G-05)
+
+- New `docs/blue/REPORT_411_GANNA.md`: ML section of the CNC 411 report, with the leak-free confusion matrices and limits. Evaluation evidence added in `docs/evidence/ml/`. ML stays offline evaluation only, not connected to containment.
+- `ml.evaluate` wording fix: T1557.002 windows are left out of the per-technique table only; they were never removed from the headline or scenario numbers. No number changed.
+
+### 2026-12-24 — docs — CNC 419 report draft text (A-11)
+
+- `docs/grc/REPORT_419_DRAFT.md`: the nine report sections written out (about 3,600 words). Each statement names its source and says whether it is on `main` or only in an open PR (#183 to #193). Results nobody has produced (real-model mapping run, gold-set score, optimizer sweep, screenshots) are `TODO(result)`; team facts are `TODO(team)`. Found while checking: the optimizer cannot run because `data/horusmart/safeguards.yaml` does not exist.
+
+### 2026-12-23 — docs — SRS and Business Canvas ready for the final review (O-11, O-12)
+
+- `docs/srs/SRS.md`: working review table and old task statuses removed (progress lives in `pm/PROGRESS.md`), cable link in A-05, dated updates on DEP-02, OQ-01 and OQ-02, tiers in M07-02 as agreed in A-01.
+- `docs/srs/BUSINESS_CANVAS.md`: block 6 has the measured tokens of one GRC document and the labelled API estimate (G-14). Blue triage and Red runs are still marked as not measured.
 
 ### 2026-12-20 — infra — Lab link built and tested (H-03, H-05, O-02)
 
@@ -33,17 +203,20 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
 
 - `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
+
 ### 2026-12-22 — fix — Lab acceptance run reads the silence alarms (H-07, H-08)
 
 - `scripts/lab/acceptance.py`: L7 and L9 would have failed in the lab even with a correct monitor, because an empty last column was lost when reading Postgres. Found by running the real monitor with short limits.
 - `--rehearse` sends its test lines to the address in `PLATFORM_BIND_IP`, not always to 127.0.0.1.
 - `docs/lab/ACCEPTANCE_RUN.md`: how to rehearse without the cable; attack-runner instead of Kali (D-034).
 - Lab runbook, found by rehearsing on the real services host: ports that Windows reserves after a restart, an empty `known_hosts` before the session (without it `blue-soar` does not start), and `ssh-keyscan` output written as ASCII instead of PowerShell's UTF-16.
+
 ### 2026-12-22 — feature — Virtual patch from a Red finding, proven by replaying its PoC (O-07)
 
 - `services/blue/blue/soar/virtual_patch.py` and `scripts/lab/virtual_patch.py`: a verified SQL injection finding becomes one ModSecurity rule for exactly that method, path and field. The tool replays Red's PoC before and after, checks normal use and four variants of the attack, proves from the WAF log that this rule blocked it, and removes the patch if any check fails. Output includes the contract object `virtual_patch_validation`.
 - The lab proxy loads `lab/proxy/virtual-patches/*.conf`; the engine stays in DetectionOnly for all other traffic.
 - Red's blind SQL injection finding now carries the exact request bodies (`verified_poc.requests[].json`), because Blue could not replay the free-text note. No schema change.
+
 ### 2026-12-22 — feature — SOC Analyst page: alerts, explanations, approval queue, containment log (O-08)
 
 - `services/console/console/views/soc_analyst.py`: the analyst sees why an action was proposed and the log lines behind it, then approves or rejects with a reason. The audit entry is written before the gate is asked; a refusal and a lost answer are told apart; a proposal without a valid explanation cannot be approved. After an approval the page says what happened on the device: green only when it is contained, not for a dry run, a refusal or an unknown result. Tested live with the real gate of #121 (O-05 part 2); the proposals were test data and the device was a pretend one.
@@ -132,6 +305,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/integration/CONTRACTS.md`: `POST /api/v1/approvals/{decision_id}`'s summary row now lists `404` beside `200 · 403`, with a one-line note. `contracts/openapi.json` already had this 404 ("Unknown decision_id") since 2026-12-06 — this is a doc-only sync fix, no schema, code or behaviour change. Needs contract-change sign-off (D-025: CONTRACTS.md is frozen at 1.0.0) even though nothing changes in practice.
 
+### 2026-12-18 — fix — Kerberoasting target must be RC4-only (hardened KDC ignores the downgrade)
+
+- `lab/windows/02_dc_populate.ps1`, `lab/windows/README.md`: the CVE-2026-20833 hardening makes the KDC issue an AES ticket whenever the account has an AES key, even for an RC4-only request, so a `0x1C` (RC4+AES) account cannot be roasted to `0x17`. Verified against DC01 on 18 Dec: an RC4-only request to each `0x1C` svc account returned `0x12`. Fix: `svc_sql` set to `0x04` (RC4-only legacy account) -> roasts to `0x17` (the `WIN-KERB-001` signal); `svc_web`/`svc_backup` stay `0x1C` AES decoys (`0x12`). O-02 target setting. Live DC already changed; script now reproduces it. Flagged to Hamza (populate script) and Ganna (one 0x17 among 0x12 in the AD scenario labels).
+
 ### 2026-12-18 — decision — D-032 confirmed by Blue
 
 - `docs/DECISIONS.md`: Omar (Blue owner) confirmed all 4 of D-032's open points (team group chat, no objection or follow-up change on any). Status changed from "Blue confirmation pending" to "confirmed 2026-12-18".
@@ -205,6 +382,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-17 — docs — RAG section draft for the CNC 419 report (G-11, part 1)
 
 - `docs/reports/419/G-11_rag_section.md`: report text, results table, demo narration and defense Q&A for the knowledge base and retrieval. Numbers come from `docs/evidence/grc/`. G-11 stays In Progress (the 411 ML part and the video are not done).
+
+### 2026-12-16 — feature — Blue policy gate decisions and explanation object (O-05, part 1)
+
+- `blue/gate/policy.py`: `decide()` gives auto / approval / deny for one proposed action. The SOAR guard (never-block list, GRC protected assets, lab networks) runs first and always wins; no valid explanation = deny; only a self-expiring `block_ip` on a Tier 3/4 asset, from `GATE_AUTO_BLOCK_SOURCES`, with confidence >= `GATE_MIN_CONFIDENCE_BLOCK_IP` is automatic (SRS M07-02, M07-03). LLM triage is not an input.
+- `blue/gate/explanation.py`: builds and checks the incident `explanation` object (M06-03); a bare score is refused.
+- `blue/gate/README.md`: approval API for the console (O-08). The service and storage come in part 2.
 
 ### 2026-12-16 — feature — GRC standards knowledge base and retrieval (G-06)
 
