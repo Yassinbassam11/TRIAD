@@ -47,16 +47,16 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [O-01](#o-01) | Blue side of the contracts + incident format | P0 | ✅ Completed | W1 | 2 h | — | — |
-| [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | ⬜ Not Started | W1-W3 | 11 h | H-03 | — |
+| [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | P0 | 🟦 In Progress | W1-W3 | 11 h | H-03 | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | 🟦 In Progress | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | 🟦 In Progress | W1-W2 | 3 h | — | — |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | ⬜ Not Started | W2-W3 | 10 h | H-06 | — |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | ⬜ Not Started | W3 | 8 h | O-03, G-01 | — |
-| [O-05](#o-05) | Explanation object + human approval gate | P0 | ⬜ Not Started | W3 | 6 h | O-04 | — |
+| [O-05](#o-05) | Explanation object + human approval gate | P0 | 🟦 In Progress | W3 | 6 h | O-04 | — |
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | P0 | ⬜ Not Started | W3-W4 | 6 h | O-05, A-02 | — |
-| [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | P1 | ⬜ Not Started | W4 | 4 h | Y-06, H-07 | — |
-| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | ⬜ Not Started | W4 | 5 h | O-05 | — |
+| [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | P1 | 🟨 In Review | W4 | 4 h | Y-06, H-07 | — |
+| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | 🟦 In Progress | W4 | 5 h | O-05 | — |
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | P1 | ⬜ Not Started | W4 | 3 h | O-04 | — |
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | P0 | ⬜ Not Started | W4-W5 | 10 h | O-06 | — |
 
@@ -69,7 +69,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ✅ Completed |
 | H-07 | SOAR containment adapters with rollback | Hamza | W3-W4 | review / help | 🟦 In Progress |
 | H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | 🟦 In Progress |
-| H-13 | n8n approval and alert flow (stretch, D-030) | Hamza | W4-W5 | review / help | ⬜ Not Started |
+| H-13 | n8n approval and alert flow (stretch, D-030) | Hamza | W4-W5 | review / help | 🟨 In Review |
 
 ### ⚠️ Teammates waiting for my work
 
@@ -133,14 +133,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W1 Foundations / M3 / W1-W3 |
 | Module | BLUE |
 | Estimated effort | 11 h |
 | Depends on | [H-03](../TASKS.md#h-03) |
 | Requirements | 411-R4, 411-Q-D, 411-V1, M06-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #153 |
+| Completion evidence | Runner in lab/attack_runner (PR #153). Completed attack runs: AD EXR-20261218-AD03..AD05 (AD04 before the RC4 fix, excluded), Linux EXR-20261218-LNX02 + EXR-20261220-LNX02, Network EXR-20261218-NET02 + EXR-20261220-NET01. Run markers reach blue.raw_events (6/6, 20 Dec, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md). Not done: 5+ runs per scenario, benign runs. |
 
 **Objective.** Three multi-stage attack scripts (network, Windows/AD, Linux)
 
@@ -181,7 +181,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Depends on | [Y-16](../TASKS.md#y-16), [O-13](../TASKS.md#o-13), [H-12](../TASKS.md#h-12), [G-15](../TASKS.md#g-15), [A-13](../TASKS.md#a-13) |
 | Requirements | SRS-DOC, GATE-1, DEP-01, DEP-02, OQ-01, OQ-02, OQ-03, OQ-04, ASM-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #39 |
-| Completion evidence | Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). Waiting for G-15, A-13 and the Y-02 freeze. |
+| Completion evidence | Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). All review tasks (Y-16, O-13, H-12, G-15, A-13) and the Y-02 freeze are Completed; final text and PDF export on 23 Dec. Left: all five confirm the final version, then send it. |
 
 **Objective.** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions
 
@@ -222,7 +222,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Depends on | None |
 | Requirements | CANVAS-1, GATE-1, OQ-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #38 |
-| Completion evidence | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Waiting for Ahmed (blocks 2, 8) and Ganna (token counts for block 6). |
+| Completion evidence | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Blocks 2 and 8 confirmed by Ahmed; block 6 has the GRC token counts of G-14 (23 Dec); one-page PDF export works. Left: tokens per Blue triage and per Red run, team review. |
 
 **Objective.** Business Model Canvas (one page) with AI FinOps costs for Gate 1
 
@@ -372,13 +372,13 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [O-04](../TASKS.md#o-04) |
 | Requirements | 411-X1, 411-X2, 411-G3, 411-Q-C, BONUS-6, M06-03, M07-02, M07-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #121 |
 | Completion evidence | — |
 
 **Objective.** Explanation object + human approval gate
@@ -451,16 +451,16 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Field | Value |
 |---|---|
 | Owner | **Omar** |
-| Support | — |
+| Support | Hamza |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [Y-06](../TASKS.md#y-06), [H-07](../TASKS.md#h-07) |
 | Requirements | 411-I2, M07-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/blue/2026-12-22_o07-virtual-patch_services-host.md |
 
 **Objective.** Virtual patch tested by replaying Red's PoC
 
@@ -488,9 +488,9 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Field | Value |
 |---|---|
 | Owner | **Omar** |
-| Support | — |
+| Support | Hamza |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 5 h |
