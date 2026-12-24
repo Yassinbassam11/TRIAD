@@ -67,12 +67,12 @@ Rules:
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | H-05, Y-02 | — | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | Omar | P0 | 🟦 In Progress | W3-W4 | M4 | 10 h | H-06 | — | — |
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | 🟨 In Review | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
-| [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ⬜ Not Started | W1-W3 | M3 | 11 h | H-03 | — | — |
+| [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | 🟦 In Progress | W1-W3 | M3 | 11 h | H-03 | — | Runner in lab/attack_runner (PR #153). Completed attack runs |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | ⬜ Not Started | W2-W3 | M3 | 10 h | H-06 | — | — |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | ⬜ Not Started | W3 | M3 | 8 h | O-03, G-01 | — | — |
 | [O-05](#o-05) | Explanation object + human approval gate | Omar | — | P0 | 🟦 In Progress | W3 | M3 | 6 h | O-04 | — | — |
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | ⬜ Not Started | W3-W4 | M4 | 6 h | O-05, A-02 | — | — |
-| [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | Y-06, H-07 | — | — |
+| [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | Hamza | P1 | 🟨 In Review | W4 | M4 | 4 h | Y-06, H-07 | — | docs/evidence/blue/2026-12-22_o07-virtual-patch_services-hos |
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | Ahmed | — | P0 | ✅ Completed | W1 | M1 | 5 h | — | — | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-02, A-01 | — | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | 🟦 In Progress | W2 | M2 | 8 h | A-02 | — | — |
@@ -97,7 +97,7 @@ Rules:
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
 | [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | G-12 | — | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | 🟦 In Progress | W3-W4 | M4 | 7 h | H-02, G-02 | — | — |
-| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | O-05 | — | — |
+| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | Hamza | P0 | 🟦 In Progress | W4 | M4 | 5 h | O-05 | — | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | A-08 | — | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ⬜ Not Started | W5 | M5 | 5 h | G-05, G-07 | — | — |
@@ -1386,14 +1386,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W1 Foundations / M3 / W1-W3 |
 | Module | BLUE |
 | Estimated effort | 11 h |
 | Depends on | [H-03](#h-03) |
 | Requirements | 411-R4, 411-Q-D, 411-V1, M06-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #153 |
+| Completion evidence | Runner in lab/attack_runner (PR #153). Completed attack runs: AD EXR-20261218-AD03..AD05 (AD04 before the RC4 fix, excluded), Linux EXR-20261218-LNX02 + EXR-20261220-LNX02, Network EXR-20261218-NET02 + EXR-20261220-NET01. Run markers reach blue.raw_events (6/6, 20 Dec, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md). Not done: 5+ runs per scenario, benign runs. |
 
 **Objective.** Three multi-stage attack scripts (network, Windows/AD, Linux)
 
@@ -1586,16 +1586,16 @@ Rules:
 | Field | Value |
 |---|---|
 | Owner | **Omar** |
-| Support | — |
+| Support | Hamza |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [Y-06](#y-06), [H-07](#h-07) |
 | Requirements | 411-I2, M07-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/blue/2026-12-22_o07-virtual-patch_services-host.md |
 
 **Objective.** Virtual patch tested by replaying Red's PoC
 
@@ -1870,7 +1870,7 @@ Rules:
 | Estimated effort | 5 h |
 | Depends on | [A-01](#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 42 |
+| GitHub issue / PR | — / 42, 193 |
 | Completion evidence | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
 
 **Objective.** BIA validator, recovery strategy, SLA audit
@@ -2560,9 +2560,9 @@ Rules:
 | Field | Value |
 |---|---|
 | Owner | **Omar** |
-| Support | — |
+| Support | Hamza |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 5 h |
@@ -2607,7 +2607,7 @@ Rules:
 | Estimated effort | 10 h |
 | Depends on | [A-08](#a-08) |
 | Requirements | 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 103 |
+| GitHub issue / PR | — / 103, 194 |
 | Completion evidence | — |
 
 **Objective.** CNC 419 report, video, README (lead, with Ganna)
@@ -2875,7 +2875,7 @@ Rules:
 | Depends on | [Y-16](#y-16), [O-13](#o-13), [H-12](#h-12), [G-15](#g-15), [A-13](#a-13) |
 | Requirements | SRS-DOC, GATE-1, DEP-01, DEP-02, OQ-01, OQ-02, OQ-03, OQ-04, ASM-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #39 |
-| Completion evidence | Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). Waiting for G-15, A-13 and the Y-02 freeze. |
+| Completion evidence | Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). All review tasks (Y-16, O-13, H-12, G-15, A-13) and the Y-02 freeze are Completed; final text and PDF export on 23 Dec. Left: all five confirm the final version, then send it. |
 
 **Objective.** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions
 
@@ -2916,7 +2916,7 @@ Rules:
 | Depends on | None |
 | Requirements | CANVAS-1, GATE-1, OQ-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #38 |
-| Completion evidence | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Waiting for Ahmed (blocks 2, 8) and Ganna (token counts for block 6). |
+| Completion evidence | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Blocks 2 and 8 confirmed by Ahmed; block 6 has the GRC token counts of G-14 (23 Dec); one-page PDF export works. Left: tokens per Blue triage and per Red run, team review. |
 
 **Objective.** Business Model Canvas (one page) with AI FinOps costs for Gate 1
 

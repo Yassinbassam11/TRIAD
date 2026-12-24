@@ -222,7 +222,7 @@ so the decision log is complete; the wording is copied from the plan and nothing
     - **Blue `residual_status: contained`:** residual goes back to the estimate from `risks.yaml` (path blocked, not fixed).
     - **Blue `residual_status: remediated`:** residual goes to 1 ("rare").
     - **Other Blue outcomes:** no change.
-    - **Blue never raises risk and never changes inherent risk.**
+    - **Blue never raises risk and never changes inherent risk.** One exception, proposed in D-036: `monitoring` (the containment ended) puts residual back up to inherent where that incident was holding it down.
   - **Order:**
     - What counts is when things happened, not which event reached GRC first (Hamza's review on #100: Red's outbox retries, so Blue's containment often arrives first).
     - Each risk keeps the time Blue last contained (`contained_at`) or remediated (`recovered_at`) it.
@@ -383,6 +383,33 @@ so the decision log is complete; the wording is copied from the plan and nothing
 - **Context:** GitHub Actions has been blocked on the account since 2026-12-18 (Actions budget $0), so `.github/workflows/ci.yml` cannot run on any PR. Required-check branch protection on `main` would then block every PR forever, including ones with no real problem.
 - **Choice:** Yassin, repo owner and team lead, turned off "Do not allow bypassing the above settings" on `main` for the duration of the outage, and merges PRs himself with `gh pr merge --merge --admin`, but only after running ci.yml's own checks locally for that PR: `ruff check .`, `python scripts/validate_contracts.py`, `python scripts/pm/generate.py --check`, `pytest -m "unit or contract"`, and a secrets scan. Merge commits only (no squash, no rebase-merge, no force push). A PR with a real local failure, an unresolved must-fix review, or a security finding is not merged; it is skipped and reported.
 - **Consequences:** No PR gets a GitHub-run CI check while the outage lasts. The merge comment on every PR merged this way says plainly that GitHub Actions did not run and names who, if anyone, reviewed it. Branch protection's bypass setting must be turned back on once the backlog is processed or the Actions budget is restored, whichever is first.
+- **Status:** Proposed
+
+## D-036 — "monitoring" ends a containment: residual goes back up (A-06)
+
+- **Date / author:** 2026-12-23, Ahmed
+- **Context:**
+  - D-026 says Blue never raises risk, and any status other than `contained` and `remediated` changes nothing.
+  - Blue's incident manager (O-06, #181) sends `residual_status: monitoring` when every containment of an incident was rolled back or expired. An automatic block lasts 30 minutes, then it is removed.
+  - With D-026 as written, residual stays lowered after the block is gone, although the attack path is open again and the attack was proven.
+  - The schema lists `monitoring` but no document says what it means; this decision uses Blue's meaning in #181 ("containment ended") and Blue should confirm it.
+- **Options considered:**
+  - **A) No change (D-026 as written).** Simple, but the CISO page then shows a low residual risk for a path that is open again.
+  - **B) Back to inherent, only where this incident was holding residual down.**
+    - Inherent is the proven level (5 after a verified finding). The estimate would be no change, because `contained` already sets residual to the estimate.
+    - A fix (`remediated`) or another incident's containment still holds, so those are not undone.
+  - **C) Back to inherent for every `monitoring`, whoever held it.** Simpler, but it would undo a lasting fix.
+- **Choice:** B.
+  - GRC remembers, per risk, which incident's containment is holding residual down (`held_by`). A `contained` result becomes the holder only when it is what sets the residual now: not when a lower value from a fix is already there, and not when it is older than the newest proof (stale).
+  - `remediated` clears the holder.
+  - `monitoring` for the holding incident raises residual to inherent, and clears the holder and the containment time. Nothing holds it now, so a finding verified before the old containment, arriving late, raises residual too.
+  - `monitoring` for any other incident changes nothing. Inherent is never changed by Blue.
+  - This is the one exception to "Blue never raises risk" in D-026.
+- **Consequences:**
+  - `grc/risk/live.py` (`release`, `Live.held_by`) and `test_live_risk.py`: 11 new tests, and every part of the rule was broken on purpose to check a test fails.
+  - Known limit: if the `contained` version of an incident reaches GRC after its `monitoring` version, the residual stays lowered. Blue sends versions in order and retries only on 503, so this is rare; replay of the stored events gives the same result as live.
+  - Blue (Omar, Hamza) should confirm that `monitoring` is sent only when no containment of the incident is active any more.
+  - The CNC 419 report (A-11) lists the rule next to D-026.
 - **Status:** Proposed
 
 ## Template for new decisions

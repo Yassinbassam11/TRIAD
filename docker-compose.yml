@@ -152,6 +152,21 @@ services:
       retries: 5
     # No host port on purpose: only services on the platform network (the gate) reach it, as http://blue-soar:8091.
 
+  blue-console-api:                       # O-08, D-031: read-only alerts, evidence and containment log for the console
+    <<: *service-common
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
+    profiles: [blue, all]
+    command: ["uvicorn", "--factory", "blue.console_api:app_from_env", "--host", "0.0.0.0", "--port", "8092"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8092/healthz', timeout=2)"]
+      interval: 10s
+      retries: 5
+    # No host port on purpose: only the console reads it, as http://blue-console-api:8092.
+
   llm:                                    # D-031 / H-14: local models for Red, Blue and GRC (LLM_BASE_URL in .env)
     image: ollama/ollama:0.40.21          # same pin as the chatbot's model server, but a separate service: the
     profiles: [llm, all]                  # targets' ollama sits on lab_targets and must never reach the platform
@@ -194,12 +209,12 @@ services:
     image: owasp/modsecurity-crs:nginx
     profiles: [targets, all]
     environment:
-      MODSEC_RULE_ENGINE: DetectionOnly   # set to On for WAF / virtual patch tests
+      MODSEC_RULE_ENGINE: DetectionOnly   # a virtual patch (O-07) blocks only what it matches
       MODSEC_AUDIT_LOG: /var/log/modsecurity/audit/modsec.json
     volumes:
       - ./lab/proxy/nginx/triad.conf:/etc/nginx/templates/conf.d/default.conf.template:ro
       - proxy-logs:/var/log/modsecurity/audit   # this directory is writable by the image's nginx user
-      - ./lab/proxy/virtual-patches:/etc/modsecurity.d/triad:ro   # BLU-09 (not loaded until BLU-09 adds an Include)
+      - ./lab/proxy/virtual-patches:/etc/modsecurity.d/triad:ro   # O-07: loaded by triad.conf
     ports:
       - "127.0.0.1:8080:8080"             # Juice Shop
       - "127.0.0.1:8081:8081"             # crAPI
