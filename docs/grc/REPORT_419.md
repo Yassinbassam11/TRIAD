@@ -2,6 +2,7 @@
 
 Draft by Ahmed (lead) with Ganna. Target: 8–10 page PDF, using the skeleton in [DELIVERABLES.md](../DELIVERABLES.md) §1.
 This file says **what each section will contain and where its facts come from**. It is not the report.
+The report text is drafted in [REPORT_419_DRAFT.md](REPORT_419_DRAFT.md) (2026-12-24); statuses below may be older than the draft's.
 
 Rules for filling it in:
 
