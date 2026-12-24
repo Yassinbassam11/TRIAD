@@ -65,19 +65,17 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
-| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | 🟦 In Progress |
-| O-07 | Virtual patch tested by replaying Red's PoC | Omar | W4 | review / help | 🟨 In Review |
+| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | ✅ Completed |
+| O-07 | Virtual patch tested by replaying Red's PoC | Omar | W4 | review / help | ✅ Completed |
 | O-08 | Blue console page: alerts, explanations, approval queue | Omar | W4 | review / help | 🟦 In Progress |
 
 ### ⚠️ Teammates waiting for my work
 
-- **H-03** → blocks O-02 (Omar)
 - **H-06** → blocks O-03 (Omar), G-03 (Ganna)
-- **H-07** → blocks O-07 (Omar)
 
 ### What I am waiting for (dependencies owned by others)
 
-- H-13 needs **O-05** (Omar, In Progress)
+- Nothing.
 
 ## Task details
 
