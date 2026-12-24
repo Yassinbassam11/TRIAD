@@ -1,0 +1,54 @@
+"""The mapping report as plain data for the console (A-04 step 4, 419-V1). Same facts as report.render(), but as
+JSON-ready dicts so a page can sort and filter them. Nothing is decided here: it only arranges what the checked
+links (links.py) and the gap finder (gaps.py) already concluded.
+"""
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import asdict
+
+from grc.mapping.controls import Control
+from grc.mapping.gaps import GapReport
+from grc.mapping.links import Link, MappingSet, ObligationLike
+from grc.mapping.report import VERDICTS, render
+
+CONFLICTS_NOTE = ("Conflicts between regulations are not decided here: the Conflicts tab lists candidates that a "
+                  "person reviews.")
+DRAFT_NOTE = ("Draft. Links were proposed by the model and passed the deterministic checks; each one still needs a "
+              "human decision, which is not built yet.")
+
+
+def link_view(link: Link, control: Control, regulation: str) -> dict:
+    return {"control_id": link.control_id, "control_name": control.name, "control_status": control.status,
+            "relation": link.relation, "rationale": link.rationale, "obligation_quote": link.obligation_quote,
+            "control_quote": link.control_quote, "provenance": link.provenance, "status": link.status,
+            "also_meets": {fw: list(clauses) for fw, clauses in control.refs.items() if fw != regulation}}
+
+
+def build_view(regulation: str, obligations: list[ObligationLike], mapping: MappingSet, gaps: GapReport,
+               controls: list[Control]) -> dict:
+    """`obligations` are the stored ones (with page numbers); `gaps.coverage` has one entry each, in order."""
+    by_id = {c.control_id: c for c in controls}
+    counts = Counter(c.verdict for c in gaps.coverage)
+    rows = []
+    for obligation, coverage in zip(obligations, gaps.coverage, strict=True):
+        rows.append({
+            "obligation_id": obligation.obligation_id, "clause_id": obligation.clause_id,
+            "page_start": getattr(obligation, "page_start", None), "page_end": getattr(obligation, "page_end", None),
+            "quote": obligation.quote, "verdict": coverage.verdict, "reasons": list(coverage.reasons),
+            "links": [link_view(k, by_id[k.control_id], regulation)
+                      for k in mapping.links if k.obligation_id == obligation.obligation_id]})
+    return {
+        "regulation": regulation, "note": DRAFT_NOTE, "conflicts": CONFLICTS_NOTE,
+        "totals": {"obligations": len(obligations), **{v: counts[v] for v in VERDICTS},
+                   "links": len(mapping.links), "framework_specific": len(mapping.specific),
+                   "refused": len(mapping.rejected)},
+        "obligations": rows,
+        "refused": [{"obligation_id": getattr(r.proposal, "obligation_id", "?"),
+                     "control_id": getattr(r.proposal, "control_id", None), "reason": r.reason}
+                    for r in mapping.rejected],
+        "asset_gaps": [asdict(g) for g in gaps.asset_gaps],
+        "control_gaps": [{"control_id": g.control_id, "cites": list(g.cites), "missing": list(g.missing)}
+                         for g in gaps.control_gaps],
+        "markdown": render(regulation, obligations, mapping, gaps, controls),
+    }

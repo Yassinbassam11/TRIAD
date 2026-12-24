@@ -1,0 +1,29 @@
+# CSIRT roles and escalation matrix for HorusMart (A-08, SRS M12-03). Owner: Ahmed (GRC).
+# Read by services/grc/grc/csirt.py. All roles are synthetic job titles, not people.
+#
+# Roles follow lecture CNC 419 L7: an IR duty officer reviews adverse events and decides whether one is an actual
+# incident (slide 32), a CSIRT lead runs the team, and the policy names who has authority (slide 12).
+#
+# The "within_min" numbers are GRC ESTIMATES (the same status as response_targets.yaml): they are our proposal,
+# not taken from a standard. The CISO may change them; the change is a one-line edit here.
+
+roles:
+  - {id: DUTY_OFFICER, name: IR duty officer, duty: Reviews the alert and confirms it is a real incident}
+  - {id: CSIRT_LEAD, name: CSIRT lead, duty: Runs the response team and orders containment}
+  - {id: CISO, name: CISO, duty: Accepts residual risk, approves external notices}
+  - {id: DPO, name: Data protection officer, duty: Decides if it is a personal-data breach and files the notice}
+  - {id: ASSET_OWNER, name: Asset owner, duty: Decides business impact; takes the service back after recovery}
+
+# Who is told, by incident severity (the severity Blue sends). within_min = minutes after detection.
+escalation:
+  critical: {DUTY_OFFICER: 5, CSIRT_LEAD: 10, CISO: 15, ASSET_OWNER: 30}
+  high:     {DUTY_OFFICER: 10, CSIRT_LEAD: 20, CISO: 60, ASSET_OWNER: 120}
+  medium:   {DUTY_OFFICER: 30, CSIRT_LEAD: 120, ASSET_OWNER: 480}
+  low:      {DUTY_OFFICER: 120, CSIRT_LEAD: 480}
+  info:     {DUTY_OFFICER: 480}
+
+# Extra rules applied on top of the row for the severity.
+rules:
+  tier1_minimum_severity: high   # a Tier 1 asset is escalated at least like a high incident
+  personal_data_adds: DPO        # an asset with personal data adds the DPO
+  personal_data_within_min: 60
