@@ -27,7 +27,7 @@ The policy gate (O-05) decides whether to act; this package carries the action o
 
 - OPNsense: aliases `TRIAD_BLOCK` and `TRIAD_ISOLATE` (type Host(s)); floating rules, first in order: block source
   `TRIAD_BLOCK` on all interfaces; block source and destination `TRIAD_ISOLATE` except to/from lab-mgmt. API user
-  with only "Firewall: Alias: Edit" and "Diagnostics: Alias"; key and secret into `.env`.
+  with only "Diagnostics: PF Table IP addresses"; key and secret into `.env`.
 - FortiGate: REST API admin, trusted host 10.10.99.10/32 only, token into `.env` (H-04).
 - Export both certificates to one PEM file; path into `SOAR_CA_BUNDLE`.
 - DC01: an account for SOAR in `Account Operators` (can disable normal users, not admins); `WINRM_*` in `.env`.

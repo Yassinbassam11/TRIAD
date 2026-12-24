@@ -253,7 +253,7 @@ python scripts/lab/make_env.py --console-port 8650
 
 - The first command lists ports Windows keeps for itself. If `8501` is inside one of the ranges (it often is, for
   example `8431-8530`), give the console another free port with `--console-port`; otherwise leave the option out.
-  Also check that 5432, 8003, 8090, 5514, 5515, 5516 and 11435 are not inside a range.
+  Also check that 5432, 8002, 8003, 8090, 5514, 5515, 5516 and 11435 are not inside a range.
 - `make_env.py` copies `.env.example` to `.env` and replaces every `change-me` with a random value (the same value in
   a password and in its `*_DATABASE_URL`), and fills `RED_API_KEY`, `BLUE_API_KEY`, `GRC_API_KEY` and `SOAR_API_KEY`
   (four different values). It prints only the names.
@@ -356,6 +356,7 @@ Save the output (screenshot or text) in `docs/evidence/lab/` with the date in th
 | Symptom | Cause | Fix |
 |---|---|---|
 | `bind: An attempt was made to access a socket in a way forbidden by its access permissions` on 8501 | Windows reserves a port range that includes 8501 | `CONSOLE_PORT` to a free port (10.3) |
+| The same message on 8002, 8003, 8080-8090 or another fixed port, often only after a restart | `netsh interface ipv4 show dynamicport tcp` starts at 1024 instead of 49152, so Windows reserves blocks among our ports, others at every restart | PowerShell as administrator: `netsh interface ipv4 set dynamicport tcp start=49152 num=16384`, restart Windows, check the ranges again |
 | `RED_DB_PASSWORD ... is empty` and Postgres exits on first start | `.env` without the service passwords | `make_env.py`, or fill them, then `docker compose --profile base down -v` |
 | Services get `password authentication failed` after `.env` was changed | init scripts ran only on the first start, with the old passwords | `docker compose --profile all down -v` (deletes data), then start again |
 | Blue normalizer log: `GRC rejected our X-TRIAD-Key (401): check BLUE_API_KEY` | `BLUE_API_KEY` differs between the Blue and GRC hosts | same key on both hosts (10.3) |
