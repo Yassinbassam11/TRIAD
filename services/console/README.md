@@ -64,6 +64,16 @@ Action names in use: `console.sign_in`, `red.report.download`, `audit.verify`; p
 An existing database (created before H-11) needs the script once:
 `docker compose exec -T postgres sh /docker-entrypoint-initdb.d/03_audit_log.sh` (safe to run again).
 
+## Token use (Admin page, G-14)
+
+Every service that calls an LLM writes its own usage file into the shared `llm-usage` volume
+(`/var/log/triad/<service>.jsonl`, `docker-compose.yml`). The console reads every `*.jsonl` in the folder of its own
+`LLM_USAGE_LOG` and shows one row per service and role: calls, errors, tokens, p50/p95 latency, budget stops and the
+estimated equivalent API cost (prices from `triad_common/llm_prices.json`; real cost is 0 with local models). A
+second table shows each role's budget per run (`LLM_BUDGET_*`, empty = unlimited) and the largest run so far. Only
+counts and ID labels are shown, never prompt or answer text; any other text in a log line is shown as `?`. For per
+run and unit numbers in the report: `python -m triad_common.llm_report --log <files> --count RUN_ID:unit=N`.
+
 ## Add a page (O-08, A-10)
 
 1. Put the file in `console/views/` (not `pages/`, which Streamlit treats specially), starting with `require("<key>")`.

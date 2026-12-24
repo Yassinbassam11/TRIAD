@@ -1,0 +1,18 @@
+config system accprofile
+    edit "soar-quarantine"
+        set comments "TRIAD blue-soar (H-07): user quarantine only"
+        set authgrp read-write
+    next
+end
+config system api-user
+    edit "soar"
+        set comments "TRIAD blue-soar (H-07)"
+        set accprofile "soar-quarantine"
+        set vdom "root"
+        config trusthost
+            edit 1
+                set ipv4-trusthost 10.10.99.10 255.255.255.255
+            next
+        end
+    next
+end

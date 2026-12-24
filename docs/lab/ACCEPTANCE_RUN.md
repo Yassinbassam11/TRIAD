@@ -24,7 +24,7 @@ docstrings of `services/blue/blue/soar/firewall.py` and `hosts.py`). Without the
 |---|---|---|---|
 | Aliases `TRIAD_BLOCK`, `TRIAD_ISOLATE` and their floating rules | OPNsense | rules as in `firewall.py` | S1 |
 | API user, key and secret | OPNsense: System > Access > Users | only "Firewall: Alias: Edit" and "Diagnostics: Alias" | S1 |
-| Export the OPNsense web certificate (self-signed) | OPNsense: System > Trust > Certificates | public certificate only, saved as the file in `SOAR_CA_BUNDLE` | S1 |
+| Lab web certificate for 10.10.99.1 (`scripts/lab/make_lab_certs.py` on the services host) | OPNsense: System > Trust > Certificates > import, then System > Settings > Administration > SSL certificate | the CA key is never saved, so the lab CA signs nothing else; `SOAR_CA_BUNDLE` holds only the CA certificate | S1 |
 | REST API admin and token, trusted host 10.10.99.10 only | FortiGate | may change user quarantine only | S2 |
 | WinRM on (default on Server 2022) and a SOAR account | DC01 | member of "Account Operators" (can disable normal users, not admins) and "Remote Management Users"; never Domain Admin | S3 |
 | User `triad-soar` with Hamza's **public** key | LNX-APP01 | one sudoers line: `triad-soar ALL=(root) NOPASSWD: /usr/sbin/iptables` | S4 |

@@ -49,7 +49,7 @@ Rules:
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | 🟦 In Progress | W2-W3 | M3 | 2 h | H-02 | — | — |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
-| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | 🟦 In Progress | W3 | M3 | 5 h | Y-02 | — | — |
+| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | ✅ Completed | W3 | M3 | 5 h | Y-02 | — | Acceptance tests pass (40 passed, 21 Dec): services/blue/tes |
 | [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ✅ Completed | W1 | M1 | 2 h | — | — | PR #14 merged 2026-12-06 (approved by Yassin). Incident sche |
 | [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | — | — | PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC |
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210- |
@@ -63,7 +63,7 @@ Rules:
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | ✅ Completed | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | Merged into main (PR #56). Reviewed and accepted by Yassin,  |
 | [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | Yassin | — | P2 | ✅ Completed | W4 | M4 | 4 h | Y-11 | — | Merged into main (PR #57). Reviewed and accepted by Yassin.  |
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | Yassin | — | P1 | ✅ Completed | W2-W3 | M3 | 4 h | Y-06, Y-07 | — | Merged into main (PR #55). Reviewed and accepted by Yassin.  |
-| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | — |
+| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | Lab link to the services host built and tested with Omar (20 |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | H-05, Y-02 | — | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | Omar | P0 | 🟦 In Progress | W3-W4 | M4 | 10 h | H-06 | — | — |
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | ⬜ Not Started | W4-W5 | M5 | 4 h | O-05, H-07 | — | — |
@@ -434,7 +434,7 @@ Rules:
 | Depends on | [H-02](#h-02) |
 | Requirements | 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #23 |
-| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Still open: Kali node, FortiGate node (H-04). |
+| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Lab link EVE host side (20 Dec, PR #162): 4th EVE NIC on Cloud3, OPT3 rules; L1, L3, L4, L6, L8 pass. Still open: Kali node, FortiGate node (H-04). |
 
 **Objective.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 
@@ -659,14 +659,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | INTEGRATION |
 | Estimated effort | 5 h |
 | Depends on | [Y-02](#y-02) |
 | Requirements | BONUS-3C, BONUS-8, 411-I3, E08-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #45 |
-| Completion evidence | — |
+| Completion evidence | Acceptance tests pass (40 passed, 21 Dec): services/blue/tests/test_reliable_delivery.py (test_duplicate_line_is_stored_once, test_malformed_raw_lines_go_to_dead_letter, test_event_failing_the_schema_goes_to_dead_letter_with_the_event, test_late_events_keep_their_own_time, test_grc_down_uses_cached_profile_and_marks_stale), test_normalize_worker.py (GRC down, refused key, no profiles) and test_silence.py. Live: docs/evidence/blue/2026-12-09_h08-reliable-delivery_services-host.txt (712 raw rows, 353 duplicates, dead letters, Postgres restart), docs/evidence/blue/2026-12-15_h08-source-silence_services-host.md, docs/evidence/int/G-09_fault_injection_report.md (duplicate, malformed and late cases in a full run). PRs #34, #45, #110. |
 
 **Objective.** Reliable delivery: retries, duplicates, bad events, GRC down
 
@@ -1230,7 +1230,7 @@ Rules:
 | Depends on | [H-03](#h-03) |
 | Requirements | 411-R1, 411-Q-A, M05-01, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #30 |
-| Completion evidence | — |
+| Completion evidence | Lab link to the services host built and tested with Omar (20 Dec, PR #162, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md): OPNsense syslog reaches /ingest/raw (L4), O-02 run markers in blue.raw_events. Still open: Fluent Bit agents on DC01 and LNX-APP01 (L5), L7. |
 
 **Objective.** Log collection with Fluent Bit (Windows, Linux, firewalls)
 
@@ -1870,7 +1870,7 @@ Rules:
 | Estimated effort | 5 h |
 | Depends on | [A-01](#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 42 |
+| GitHub issue / PR | — / 42, 193 |
 | Completion evidence | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
 
 **Objective.** BIA validator, recovery strategy, SLA audit
@@ -2607,7 +2607,7 @@ Rules:
 | Estimated effort | 10 h |
 | Depends on | [A-08](#a-08) |
 | Requirements | 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 103 |
+| GitHub issue / PR | — / 103, 194 |
 | Completion evidence | — |
 
 **Objective.** CNC 419 report, video, README (lead, with Ganna)
@@ -2875,7 +2875,7 @@ Rules:
 | Depends on | [Y-16](#y-16), [O-13](#o-13), [H-12](#h-12), [G-15](#g-15), [A-13](#a-13) |
 | Requirements | SRS-DOC, GATE-1, DEP-01, DEP-02, OQ-01, OQ-02, OQ-03, OQ-04, ASM-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #39 |
-| Completion evidence | Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). Waiting for G-15, A-13 and the Y-02 freeze. |
+| Completion evidence | Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). All review tasks (Y-16, O-13, H-12, G-15, A-13) and the Y-02 freeze are Completed; final text and PDF export on 23 Dec. Left: all five confirm the final version, then send it. |
 
 **Objective.** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions
 
@@ -2916,7 +2916,7 @@ Rules:
 | Depends on | None |
 | Requirements | CANVAS-1, GATE-1, OQ-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #38 |
-| Completion evidence | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Waiting for Ahmed (blocks 2, 8) and Ganna (token counts for block 6). |
+| Completion evidence | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Blocks 2 and 8 confirmed by Ahmed; block 6 has the GRC token counts of G-14 (23 Dec); one-page PDF export works. Left: tokens per Blue triage and per Red run, team review. |
 
 **Objective.** Business Model Canvas (one page) with AI FinOps costs for Gate 1
 
