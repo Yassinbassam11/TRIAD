@@ -16,6 +16,7 @@ from console.grc_client import (
     GrcError,
     aar_rows,
     bia_rows,
+    clock_rows,
     decisions_needed,
     doubt_rows,
     drift_rows,
@@ -28,6 +29,8 @@ from console.grc_client import (
     proof_step_rows,
     queue,
     risk_rows,
+    step_rows,
+    time_left,
     trace_rows,
 )
 
@@ -44,9 +47,9 @@ def show_error(error: GrcError, waiting_for: str) -> None:
         st.warning(plain(error))
 
 
-assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, proof_tab, drift_tab, reg_tab, optimizer_tab = st.tabs(
-    ["Assets and BIA", "Risk register", "Sign-off queue", "After-action review", "Trace", "Control proof",
-     "Compliance drift", "Regulations", "Optimizer"])
+assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, proof_tab, drift_tab, reg_tab, optimizer_tab, breach_tab = (
+    st.tabs(["Assets and BIA", "Risk register", "Sign-off queue", "After-action review", "Trace", "Control proof",
+             "Compliance drift", "Regulations", "Optimizer", "Breach notice"]))
 
 with assets_tab:
     budget = st.radio("Recovery budget", ["low", "medium", "high"], index=1, horizontal=True)
@@ -268,3 +271,41 @@ with reg_tab:
 with optimizer_tab:
     st.info("Waiting for G-07 (Ganna): the safeguard optimizer. Agreed on #75: ROI = risk points reduced per EGP, "
             "at most one safeguard per risk, the CISO approves the numbers.")
+
+
+@st.fragment(run_every="30s")
+def show_breach(incident_id: str) -> None:
+    """Asks GRC again every 30 seconds, so the countdown moves without a click. GRC works the time out."""
+    try:
+        data = grc.breach(incident_id)
+    except GrcError as error:
+        show_error(error, "the breach-notice endpoint (A-08, M12-03)")
+        return
+    st.caption(f"{plain(data['asset_id'])} · time now (UTC) {plain(data['now'])}")
+    if not data["clocks"]:
+        st.success("No breach clock: this incident is a false positive, or the asset is not under a breach law.")
+    for clock in data["clocks"]:
+        line = f"{clock['regulation']} {clock['article'] or ''}: {time_left(clock['remaining_sec'])}. {clock['reason']}"
+        {"overdue": st.error, "due_soon": st.warning}.get(clock["state"], st.info)(plain(line))
+        if clock["follow_up"]:
+            st.caption(f"After the report ({clock['regulation']}): {plain(clock['follow_up'])}")
+    if data["clocks"]:
+        st.dataframe(clock_rows(data["clocks"]), hide_index=True, width="stretch")
+    for notice in data["notices"]:
+        with st.expander(f"Draft notice to the {plain(notice['recipient'])} (draft, not sent)"):
+            for section in notice["sections"]:
+                gap = " (a person must fill this in)" if section["needs_human"] else ""
+                st.markdown(f"**{section['clause']}: {section['title']}**{gap}")
+                st.markdown(plain(section["text"]))
+    st.subheader("Who must be told")
+    st.dataframe(step_rows(data["escalation"]["steps"]), hide_index=True, width="stretch")
+    for note in data["escalation"]["notes"]:
+        st.caption(plain(note))
+    st.caption(f"{data['needs_human']} The minutes in the table are GRC estimates the CISO can change "
+               "(data/horusmart/csirt.yaml). Nothing here sends a message.")
+
+
+with breach_tab:
+    breach_incident = st.text_input("Blue incident ID", placeholder="INC-...", key="breach_incident")
+    if breach_incident:
+        show_breach(breach_incident.strip())

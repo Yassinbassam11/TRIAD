@@ -29,3 +29,21 @@ Unit tests: `services/blue/tests/test_approval_flow.py` (11 passed). Memory: n8n
 
 **Not tested:** an approval that changes a real device (that path is the gate's and blue-soar's, H-07 in the lab), and
 n8n running next to the AI models.
+
+## Again on `main` after the merge (24 December, afternoon)
+
+`main` at `3e6a077`, built new, empty volumes, all services of the profiles `grc`, `blue` and `n8n` running together.
+Dry-run again. One change was needed first: `grc-api` did not start in Docker (`IndexError` in `grc/bia/scenarios.py`),
+so the test used `main` plus the one-line fix of branch `fix/419-grc-start-in-docker`.
+
+| Test | Result |
+|---|---|
+| Approve / reject | gate: `approved` with `dry_run` / `rejected`, both by `s.analyst` |
+| No answer, n8n restarted while waiting | `rejected` by `approval-timeout` after about 90 s |
+| SOC page's API answered first, form later | gate keeps `rejected`; the form shows an error |
+| No password, wrong password, wrong relay key / n8n webhook from the host | 401, 401, 401 / 404 |
+| From inside n8n: internet, blue-gate, grc-api, host | all blocked; only the relay answers |
+| `common.audit_verify()` | 0 broken links; one audit row for each of the 4 answers |
+
+The answers were sent by a script to the real forms. The browser test above was not repeated: the flow and the relay did
+not change.
