@@ -89,6 +89,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - The lab proxy loads `lab/proxy/virtual-patches/*.conf`; the engine stays in DetectionOnly for all other traffic.
 - Red's blind SQL injection finding now carries the exact request bodies (`verified_poc.requests[].json`), because Blue could not replay the free-text note. No schema change.
 
+### 2026-12-22 — feature — SOC Analyst page: alerts, explanations, approval queue, containment log (O-08)
+
+- `services/console/console/views/soc_analyst.py`: the analyst sees why an action was proposed and the log lines behind it, then approves or rejects with a reason. The audit entry is written before the gate is asked; a refusal and a lost answer are told apart; a proposal without a valid explanation cannot be approved. After an approval the page says what happened on the device: green only when it is contained, not for a dry run, a refusal or an unknown result. Tested live with the real gate of #121 (O-05 part 2); the proposals were test data and the device was a pretend one.
+- The page shows the triage brief (O-04) next to each alert: the verdict and who wrote it in the table, the sentences with the events they cite under the alert, marked as AI advice that can be wrong. New read-only route `/internal/v1/triage` in `blue-console-api`.
+- New read-only service `blue-console-api` (`services/blue/blue/console_api.py`) for alerts, evidence events and the containment log, with its own key `BLUE_CONSOLE_KEY` (`make_env.py` generates it; add it to an existing `.env`).
+
 ### 2026-12-22 — feature — Admin page shows LLM token use and budgets per service (H-11, G-14)
 
 - The "Token budgets and usage" part of the Admin page was a placeholder waiting for G-14. It now reads every service's usage file from the `llm-usage` volume (#172) with `triad_common.llm_report`'s own loaders: one row per service and role (calls, errors, prompt/output tokens, p50/p95 latency, budget stops, estimated equivalent API cost), and per role the budget per run and the largest run. Labels outside the ID pattern are shown as `?`, so no free text from a log reaches the page. 5 new tests (`services/console/tests/test_admin_usage.py`), including the page itself.

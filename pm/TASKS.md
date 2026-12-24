@@ -97,7 +97,7 @@ Rules:
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
 | [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | G-12 | — | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | 🟦 In Progress | W3-W4 | M4 | 7 h | H-02, G-02 | — | — |
-| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | O-05 | — | — |
+| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | Hamza | P0 | 🟦 In Progress | W4 | M4 | 5 h | O-05 | — | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | A-08 | — | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ⬜ Not Started | W5 | M5 | 5 h | G-05, G-07 | — | — |
@@ -2560,9 +2560,9 @@ Rules:
 | Field | Value |
 |---|---|
 | Owner | **Omar** |
-| Support | — |
+| Support | Hamza |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 5 h |
