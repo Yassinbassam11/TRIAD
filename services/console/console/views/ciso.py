@@ -17,6 +17,8 @@ from console.grc_client import (
     aar_rows,
     bia_rows,
     decisions_needed,
+    doubt_rows,
+    drift_rows,
     history_rows,
     link_rows,
     obligation_rows,
@@ -42,9 +44,9 @@ def show_error(error: GrcError, waiting_for: str) -> None:
         st.warning(plain(error))
 
 
-assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, proof_tab, reg_tab, optimizer_tab = st.tabs(
+assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, proof_tab, drift_tab, reg_tab, optimizer_tab = st.tabs(
     ["Assets and BIA", "Risk register", "Sign-off queue", "After-action review", "Trace", "Control proof",
-     "Regulations", "Optimizer"])
+     "Compliance drift", "Regulations", "Optimizer"])
 
 with assets_tab:
     budget = st.radio("Recovery budget", ["low", "medium", "high"], index=1, horizontal=True)
@@ -225,6 +227,29 @@ with proof_tab:
                    "D-025). A Red operator runs the test in the lab; the result arrives as a normal finding, and the "
                    "status is worked out from the stored Red and Blue events by rules only (no model). "
                    "Proven by Blue's virtual patch means the attack is blocked at the WAF, not that the code is fixed.")
+
+with drift_tab:
+    try:
+        drift = grc.drift()
+        if drift["flags"]:
+            st.warning(f"{len(drift['flags'])} control claims are in doubt: Red verified an attack on an asset the "
+                       f"control says it protects ({drift['verified_findings']} verified finding(s)).")
+            st.dataframe(drift_rows(drift["flags"]), hide_index=True, width="stretch")
+            st.subheader("Clauses to re-check")
+            st.dataframe(doubt_rows(drift["clauses_in_doubt"]), hide_index=True, width="stretch")
+            with st.expander("Why each control is flagged"):
+                for flag in drift["flags"]:
+                    st.markdown(f"- {plain(flag['reason'])}")
+        else:
+            st.success("No control is in doubt: no verified Red finding has been received yet."
+                       if not drift["verified_findings"] else "No control is in doubt.")
+        st.caption("Rule: a verified Red finding flags every implemented or partial control that lists the attacked "
+                   "asset (rule A, A-06). The catalog does not say which control an attack beat, so the CISO narrows "
+                   "it down when re-checking; planned controls claim nothing and are not flagged. Nothing here is "
+                   "decided by a model. Closing a flag after a re-check is not built: the flag stays while the "
+                   "finding exists.")
+    except GrcError as error:
+        show_error(error, "the compliance drift endpoint (A-06, M09-03)")
 
 with reg_tab:
     code = st.text_input("Regulation code", placeholder="GDPR")
