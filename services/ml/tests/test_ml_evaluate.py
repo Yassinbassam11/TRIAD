@@ -77,13 +77,17 @@ def test_variant_is_never_in_the_headline(tmp_path):
         assert {int(r["windows"]) for r in csv.DictReader(handle)} == {2}
 
 
-def test_arp_stage_is_listed_as_not_measurable_not_a_miss(tmp_path):
+def test_arp_is_left_out_of_the_per_technique_table_only(tmp_path):
     rows = [*sample(), make("R1", True, 0.0, False, technique="T1557.002")]
     write(tmp_path / "p.csv", rows)
     report = evaluate(read_predictions(tmp_path / "p.csv"), tmp_path / "out").read_text(encoding="utf-8")
-    assert "T1557.002" in report and "not measurable" in report
+    assert "T1557.002" in report and "excluded from the per-technique table only" in report
+    assert "not a miss" not in report and "not counted as miss" not in report
     with (tmp_path / "out" / "per_technique.csv").open(encoding="utf-8") as handle:
         assert "T1557.002" not in {r["technique"] for r in csv.DictReader(handle)}
+    with (tmp_path / "out" / "headline.csv").open(encoding="utf-8") as handle:
+        every = next(r for r in csv.DictReader(handle) if r["view"] == "all" and r["model"] == "supervised")
+    assert int(every["windows"]) == sum(not r["variant"] for r in rows)  # ARP still counts in the headline
     assert "T1557.002" in NOT_MEASURABLE
 
 
