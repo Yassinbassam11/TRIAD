@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-23 — feat — Live risk: `monitoring` ends a containment (A-06, D-036)
+
+- A Blue incident with `residual_status: monitoring` (its containment was rolled back or expired) puts residual likelihood back up to inherent, but only where that incident was holding it down. A fix (`remediated`) or another incident's containment still holds. Inherent is never changed by Blue.
+- Before this, residual stayed lowered after an automatic block expired. Proposed as D-036 (one exception to "Blue never raises risk" in D-026); Blue should confirm what `monitoring` means.
+
 ### 2026-12-24 — feature — Safeguards file for the optimizer, and its first results (G-07, 419-V5)
 
 - `data/horusmart/safeguards.yaml`: 14 safeguards for the 8 risks (one to three alternatives per risk), each with a cost in EGP and the likelihood after it. SYNTHETIC: every number is a team assumption and the file says so. Before this the optimizer stopped with "the safeguards file is missing".
