@@ -114,3 +114,61 @@ def test_make_event_refuses_unknown_fields():
     with pytest.raises(ValueError):
         make_event(source="sysmon", host_id="DC01", timestamp=parse_time("2026-12-07T00:00:00Z"), raw_log="x",
                    auth_burst_rate=14)
+
+
+# ---- the live agent on DC01 (Fluent Bit winevtlog input, format captured in the lab on 24 Dec 2026)
+
+def as_agent(record: dict) -> dict:
+    """An export record in the shape the agent sends it: values without names, and Sysmon's names in the message."""
+    time = parse_time(record["@timestamp"])
+    message = "".join(f"{name}: {value}\r\n" for name, value in record["data"].items())
+    return {"Channel": record["channel"], "EventID": record["event_id"], "Computer": record["computer"],
+            "EventRecordID": record["record_id"], "TimeCreated": time.strftime("%Y-%m-%d %H:%M:%S +0000"),
+            "Message": "Header:\r\n" + message, "StringInserts": list(record["data"].values())}
+
+
+@pytest.mark.parametrize(("name", "source"), [("DC01_h03-verify_security.jsonl", "windows_security"),
+                                             ("DC01_h03-verify_sysmon.jsonl", "sysmon")])
+def test_live_agent_record_gives_the_same_event_as_the_export(name, source):
+    records = [r for r in fixture(name) if r.get("data")]
+    assert records
+    own = ("event_id", "raw_log", "timestamp_utc")       # these three depend on the format itself
+    for record in records:
+        exported, live = normalize(source, "dc01", record), normalize(source, "dc01", as_agent(record))
+        assert live is not None, record["event_id"]
+        assert {k: v for k, v in live.items() if k not in own} == {k: v for k, v in exported.items() if k not in own}
+        assert live["timestamp_utc"][:19] == exported["timestamp_utc"][:19]
+
+
+def agent_security(code: int, values: list) -> dict:
+    return {"Channel": "Security", "EventID": code, "Computer": "DC01.horusmart.lab", "EventRecordID": 1,
+            "TimeCreated": "2026-12-24 17:32:07 +0000", "Message": "", "StringInserts": values}
+
+
+def test_live_failed_logon_has_what_the_spraying_rule_needs():
+    values = ["S-1-0-0", "-", "-", "0x0", "S-1-0-0", "helpdesk01", "HORUSMART", "0xc000006d", "%%2313", "0xc000006a",
+              3, "NtLmSsp ", "NTLM", "RUNNER", "-", "-", 0, "0x0", "-", "10.10.30.50", "50123"]
+    event = normalize("windows_security", "dc01", agent_security(4625, values))
+    assert (event["action"], event["user"], event["src_ip"], event["src_port"], event["host_id"]) == (
+        "logon_failure", "helpdesk01", "10.10.30.50", 50123, "DC01")
+    assert event["timestamp_utc"] == "2026-12-24T17:32:07.000Z"
+
+
+def test_live_rc4_ticket_gets_the_kerberoasting_hint():
+    values = ["helpdesk01@HORUSMART.LAB", "HORUSMART.LAB", "svc_sql", "S-1-5-21-1-2-3-1110", "0x40810000", "0x17",
+              "::ffff:10.10.30.50", "50124", "0x0", "{00000000-0000-0000-0000-000000000000}", "-"]
+    event = normalize("windows_security", "dc01", agent_security(4769, values))
+    assert (event["action"], event["mitre_hint"], event["user"], event["src_ip"]) == (
+        "kerberos_service_ticket", "T1558.003", "helpdesk01", "10.10.30.50")
+
+
+def test_live_record_with_missing_fields_is_not_guessed():
+    assert normalize("windows_security", "dc01", agent_security(4625, ["S-1-0-0", "-"])) is None
+    assert normalize("windows_security", "dc01", {**agent_security(4624, []), "StringInserts": "text"}) is None
+    sysmon = {**agent_security(1, []), "Channel": "Microsoft-Windows-Sysmon/Operational"}
+    assert normalize("sysmon", "dc01", sysmon) is None
+
+
+def test_live_unknown_event_id_is_kept_without_fields():
+    event = normalize("windows_security", "dc01", agent_security(5156, ["a", "b"]))
+    assert (event["event_code"], event["action"], event["user"]) == ("5156", None, None)
