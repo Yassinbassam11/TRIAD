@@ -415,7 +415,7 @@
   acceptance:
   - All members reviewed; PDF within page limit.
   issue: ''
-  pr: '103, 194'
+  pr: '103, 191, 194'
   evidence: ''
 - id: A-12
   title: Policy-to-Proof loop (stretch)

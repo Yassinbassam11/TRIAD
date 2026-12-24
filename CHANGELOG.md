@@ -10,6 +10,19 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Blue's gate gives every `block_ip` the 30-minute timer, also a block that a person approved (`gate/policy.py`, `to_action`). The rule of #199 looked at `gate.decision: auto`, so an approved block still read as "MTTR 30 min, met". The rule now looks at `containment_action: block_ip`. This also fixes the opposite case: after a failed automatic block, a virtual patch keeps its real MTTR.
 - Known limit: when an analyst ends a block early, that time is not used either, because the incident does not say why the block ended. MTTD and MTTC are still checked. Tests in `services/grc/tests/test_aar.py`, `test_api_aar.py` and `services/console/tests/test_ciso.py`.
 
+### 2026-12-24 — feature — Fresh demo events and a corrected demo script (A-11)
+
+- `scripts/demo_events.py`: copies `envelope_finding.json` and `envelope_incident.json` with every time moved so the incident was detected 5 minutes before the run (the examples are dated 2026-12-15, which made every breach clock read overdue), new event IDs, today's date in the run, finding and incident IDs, and `residual_status` `contained` (or `--status`). Both events are checked against the contract schemas. `--out DIR` writes the files; `--send URL` posts them with `RED_API_KEY` and `BLUE_API_KEY`, only to `localhost`, `127.0.0.1`, `::1` or `grc-api`.
+- `docs/grc/DEMO_419.md`: uses the script instead of hand-editing a copy, and lists what a first walk-through found (a typed URL resets the user, four tabs behind the scroll arrow, the incident ID is typed on each tab). The walk-through was plain Python with an in-memory audit log and no model; it was not on Docker and not timed.
+- Tests: 29 in `tests/test_demo_events.py`; 14 deliberate breaks, all caught.
+
+### 2026-12-24 — fix — CISO page polish from the demo walk-through (A-10, A-11)
+
+- One incident box at the top of the page now serves After-action review and Breach notice (it was typed again on each tab). The Trace tab offers a button that fills its run ID from that incident (`INC-EXR-20261223-001-01` gives `EXR-20261223-001`).
+- The 11 tabs wrap onto a second line instead of hiding four of them behind a scroll arrow (a small style rule; checked in a real browser).
+- After-action review shows `not measured` and `not yet` (with a one-line explanation) instead of `None` and `not_yet`. The columns are text, so the table keeps one type.
+- Tests: 10 new test functions (17 cases) in `services/console/tests/test_ciso.py`; 13 deliberate breaks, all caught. Looked at in a real browser: tab wrapping, the shared box on both tabs, the run button, and the new AAR words.
+
 ### 2026-12-24 — feature — Conflict screen: GDPR and PDPL side by side, with a human decision (A-04, OQ-04, 419-C6)
 
 - `data/horusmart/conflict_candidates.yaml`: four **candidates** where the two laws read differently (report duty, telling the people affected, storing data abroad, erasure). Each has two article numbers and a one-line "why" in the team's own words; no law text (D-015). They were found by reading the official GDPR text against the **unofficial** PDPL translation, so they are candidates for a reviewer, not findings.
