@@ -35,7 +35,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W1 Foundations
   milestone: M3
   week: W1-W3
@@ -67,8 +67,11 @@
   acceptance:
   - Each scenario runs 5+ times and leaves logs in the pipeline.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#153'
+  evidence: 'Runner in lab/attack_runner (PR #153). Completed attack runs: AD EXR-20261218-AD03..AD05 (AD04 before the
+    RC4 fix, excluded), Linux EXR-20261218-LNX02 + EXR-20261220-LNX02, Network EXR-20261218-NET02 + EXR-20261220-NET01.
+    Run markers reach blue.raw_events (6/6, 20 Dec, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md).
+    Not done: 5+ runs per scenario, benign runs.'
 - id: O-03
   title: Detection rules mapped to ATT&CK, severity weighted by GRC criticality
   owner: Omar
@@ -146,7 +149,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: Not Started
+  status: In Progress
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -181,7 +184,7 @@
   - High-impact action waits for approval; a never-block asset is refused (test).
   - 'Tests: Tier 4 + high confidence -> auto; Tier 1 -> approval; protected asset -> deny.'
   issue: ''
-  pr: ''
+  pr: '#121'
   evidence: ''
 - id: O-06
   title: 'Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC'
@@ -405,7 +408,7 @@
   - Every M/E feature ID has a design line and a task ID.
   issue: ''
   pr: '#39'
-  evidence: 'Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). Waiting for G-15, A-13 and the Y-02 freeze.'
+  evidence: 'Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). All review tasks (Y-16, O-13, H-12, G-15, A-13) and the Y-02 freeze are Completed; final text and PDF export on 23 Dec. Left: all five confirm the final version, then send it.'
 - id: O-12
   title: Business Model Canvas (one page) with AI FinOps costs for Gate 1
   owner: Omar
@@ -440,7 +443,7 @@
   - One-page Canvas PDF reviewed by the team.
   issue: ''
   pr: '#38'
-  evidence: 'Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Waiting for Ahmed (blocks 2, 8) and Ganna (token counts for block 6).'
+  evidence: 'Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Blocks 2 and 8 confirmed by Ahmed; block 6 has the GRC token counts of G-14 (23 Dec); one-page PDF export works. Left: tokens per Blue triage and per Red run, team review.'
 - id: O-13
   title: Review and confirm my rows in the team SRS (Gate 1)
   owner: Omar
