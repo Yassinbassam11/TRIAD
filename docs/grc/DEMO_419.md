@@ -66,11 +66,16 @@ Sending the same file twice returns `duplicate` and changes nothing: show this i
 
 - Typing a page address in the browser starts a new session and resets the signed-in user. Pick the user in the
   sidebar, then click the page in the sidebar.
-- The CISO page has 11 tabs; the last four (Regulations, Optimizer, Breach notice, Conflicts) are behind the scroll
-  arrow on a narrow window.
+- The CISO page has 11 tabs. They wrap onto two rows (PR #196); without #196 the last four (Regulations, Optimizer,
+  Breach notice, Conflicts) are behind the scroll arrow on a narrow window.
+- One *Blue incident ID* box above the tabs feeds After-action review and Breach notice, so type the ID once (PR #196).
+  On the Trace tab, the button "Use the run of the incident above" fills the run ID from it. Without #196 each tab has
+  its own box and the run ID is typed again.
 - A tab shows new data after the next interaction or after pressing `r`. The Breach notice countdown refreshes itself every 30 s.
 - The risk table is wide; the score columns are to the right of the first screen.
-- The After-action review shows the raw words `None` and `not_yet` for an unfinished repair time.
+- The After-action review says "not yet" and "not measured" in words, with a caption (PR #196); without #196 it
+  shows the raw `None` and `not_yet`. For an automatic block it shows MTTR as "not yet" with a note, because Blue's
+  repair time is then only the timer of the block (PR #199, on main).
 
 ## If the panel injects something
 
