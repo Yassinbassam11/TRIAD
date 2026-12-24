@@ -165,3 +165,19 @@ def test_ssh_uses_the_given_known_hosts_file_and_still_refuses_unknown_keys(tmp_
 def test_ssh_with_a_missing_known_hosts_file_fails_at_start(tmp_path):
     with pytest.raises(OSError):
         SshRunner("10.10.20.30", "triad-soar", "key", str(tmp_path / "missing"))
+
+
+def test_winrm_asks_for_no_progress_messages(monkeypatch):
+    """DC01, 24 Dec: progress text on stderr made the answer "False\\r\\n#< CLIXML...", so S3's verify failed."""
+    import winrm
+
+    class Session:
+        def __init__(self, *_, **__):
+            pass
+
+        def run_ps(self, script):
+            noise = b"" if script.startswith("$ProgressPreference='SilentlyContinue'; ") else b"#< CLIXML"
+            return winrm.Response((b"False\r\n", noise, 0))
+
+    monkeypatch.setattr(winrm, "Session", Session)
+    assert WinrmRunner("10.10.20.10", "u", "p").run("(Get-ADUser -Identity 'helpdesk01').Enabled") == (0, "False")
