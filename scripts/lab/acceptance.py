@@ -169,7 +169,8 @@ def sh(command: list[str], timeout: int = 120) -> tuple[int, str]:
     try:
         done = subprocess.run(command, cwd=ROOT, text=True, capture_output=True, encoding="utf-8",  # noqa: S603
                               errors="replace", timeout=timeout)
-        return done.returncode, (done.stdout + done.stderr).strip()
+        # Line ends only: a tab at the end is an empty last column of psql (pipeline_silent has no mitre_hint).
+        return done.returncode, (done.stdout + done.stderr).strip("\r\n")
     except (FileNotFoundError, subprocess.TimeoutExpired) as error:
         return 127, str(error)
 
@@ -216,10 +217,15 @@ def tcp(address: str, port: int) -> bool:
         return False
 
 
+def stack_address(run: Run) -> str:
+    """Where the local stack publishes its ports: 127.0.0.1, or 10.10.99.10 once .env is set for the lab."""
+    return setting(run.env, "PLATFORM_BIND_IP") or "127.0.0.1"
+
+
 def post_raw(run: Run, tag: str, line: str) -> None:
     """Rehearsal only: what the LNX-APP01 agent would send to /ingest/raw."""
-    request = urllib.request.Request(  # noqa: S310 - fixed local URL
-        "http://127.0.0.1:8090/ingest/raw", data=json.dumps([{"log": line}]).encode(),
+    request = urllib.request.Request(  # noqa: S310 - this host only
+        f"http://{stack_address(run)}:8090/ingest/raw", data=json.dumps([{"log": line}]).encode(),
         headers={"X-Ingest-Token": setting(run.env, "INGEST_TOKEN"), "X-Fluent-Tag": tag,
                  "Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=10):  # noqa: S310
@@ -279,7 +285,7 @@ def l4(run: Run, r: Result) -> Result:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:   # same line format as send_test_events.py
             udp.sendto((f"<134>1 {datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%S}.000Z opnsense.horusmart.lab "
                         "filterlog 1 - - 96,,,b7e1,vtnet2,match,block,in,4,0x0,,64,0,0,DF,6,tcp,60,"
-                        "10.10.30.50,10.10.20.10,51234,445,0,S,1,,64240,,mss").encode(), ("127.0.0.1", 5514))
+                        "10.10.30.50,10.10.20.10,51234,445,0,S,1,,64240,,mss").encode(), (stack_address(run), 5514))
     elif run.ask(f"Omar: on LNX-APP01 run   ping -c1 {SERVICES_HOST}   (hits the logged LAN -> lab-mgmt block rule, "
                  "#96, so OPNsense writes a filterlog line). Done?") is None:
         return answer_result(r, None, "Omar")
@@ -333,7 +339,7 @@ def l7(run: Run, r: Result) -> Result:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
             udp.sendto((f"<33>1 {datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%S}.000Z opnsense.horusmart.lab "
                         f"suricata 9 - - [1:9000001:1] TRIAD TEST {marker} [Classification: Misc activity] "
-                        "[Priority: 3] {TCP} 10.10.30.50:40000 -> 10.10.20.30:22").encode(), ("127.0.0.1", 5514))
+                        "[Priority: 3] {TCP} 10.10.30.50:40000 -> 10.10.20.30:22").encode(), (stack_address(run), 5514))
         time.sleep(20)
         sh([*COMPOSE, "start", "blue-api"])
     else:

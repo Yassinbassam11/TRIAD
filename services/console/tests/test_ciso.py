@@ -14,10 +14,15 @@ from console.grc_client import (
     GrcError,
     bia_rows,
     decisions_needed,
+    doubt_rows,
+    drift_rows,
     history_rows,
     link_rows,
     obligation_rows,
     plain,
+    proof_queue,
+    proof_rows,
+    proof_step_rows,
     queue,
     risk_rows,
     segment,
@@ -92,6 +97,62 @@ BIA = {"budget": "medium", "slas": [], "assets": [
      "site": {"site": "hot", "within_budget": True, "reason": "ok"}}]}
 
 
+def test_bia_rows_name_the_numbers_a_what_if_changed_and_keep_them_numbers():
+    data = {"assets": [{"asset_id": "AST-A", "criticality_tier": 1, "mtd_minutes": 100, "rto_minutes": 40,
+                        "wrt_minutes": 70, "rpo_minutes": 30, "backup_interval_minutes": 30, "changed": ["wrt_minutes"],
+                        "violations": [{"message": "x"}], "site": None}]}
+    (row,) = bia_rows(data)
+    assert (row["MTD"], row["RTO"], row["WRT"], row["RPO"], row["backup every"]) == (100, 40, 70, 30, 30)
+    assert row["changed"] == "WRT"
+    assert bia_rows({"assets": [{**data["assets"][0], "changed": []}]})[0]["changed"] == ""    # no scenario: empty
+
+
+def test_client_sends_the_scenario_only_when_one_is_chosen(monkeypatch):
+    sent = []
+    monkeypatch.setattr(GrcClient, "call", lambda self, method, path, **kw: sent.append(kw.get("params")))
+    client = GrcClient("http://grc", "k", "c.owner", "ciso")
+    client.bia("medium")
+    client.bia("high", "bia_what_if")
+    assert sent == [{"budget": "medium"}, {"budget": "high", "scenario": "bia_what_if"}]
+
+
+def choose_data(app, label: str) -> None:
+    next(s for s in app.selectbox if s.key == "bia_scenario").set_value(label).run()
+
+
+def test_page_offers_the_what_if_and_starts_on_the_real_register(fake_grc):
+    app = open_ciso_page()
+    box = next(s for s in app.selectbox if s.key == "bia_scenario")
+    assert box.value == "real register" and list(box.options) == ["real register", "what-if: bia_what_if (synthetic)"]
+    assert not any("WHAT-IF" in w.value for w in app.warning)
+
+
+def test_page_shows_the_what_if_with_a_warning_the_changes_and_the_violations(fake_grc):
+    app = open_ciso_page()
+    choose_data(app, "bia_what_if")
+    assert not app.exception
+    assert any("WHAT-IF, not the register" in w.value and "Red and Blue never see this" in w.value for w in app.warning)
+    changes, table = app.dataframe[0].value, app.dataframe[1].value
+    assert len(changes) == 5 and set(changes["asset"]) == {"AST-SHOP-WEB", "AST-MOBILE-API", "AST-DC01"}
+    rows = {r["asset"]: r for _, r in table.iterrows()}
+    assert rows["AST-SHOP-WEB"]["WRT"] == 150 and rows["AST-SHOP-WEB"]["changed"] == "WRT"
+    assert "= 270 > MTD 240" in rows["AST-SHOP-WEB"]["BIA rules"]
+    assert "backup every 120 min > RPO 60" in rows["AST-MOBILE-API"]["BIA rules"]
+    assert rows["AST-DC01"]["changed"] == "RTO, WRT, backup every"
+    dc01 = rows["AST-DC01"]["BIA rules"]
+    assert "= 150 > MTD 120" in dc01 and "backup every 240 min > RPO 60" in dc01
+    assert rows["AST-WAF-PROXY"]["BIA rules"] == "ok" and rows["AST-WAF-PROXY"]["changed"] == ""
+    assert sum("backup every" in w.value or "RTO" in w.value for w in app.warning) >= 4          # the CISO's list
+
+
+def test_switching_back_to_the_real_register_removes_the_what_if(fake_grc):
+    app = open_ciso_page()
+    choose_data(app, "bia_what_if")
+    choose_data(app, "real register")
+    assert not any("WHAT-IF" in w.value for w in app.warning)
+    assert (app.dataframe[0].value["BIA rules"] == "ok").all()
+
+
 def test_bia_rows_and_the_decisions_the_ciso_must_make():
     rows = bia_rows(BIA)
     assert [(r["asset"], r["BIA rules"], r["site"]) for r in rows] == [("AST-A", "ok", "mirrored"),
@@ -126,7 +187,8 @@ PROPOSED = {"risk_id": "RSK-SHOP-WEB-001", "state": "treatment_proposed", "treat
             "proposed_at": "2026-12-14T10:00:00Z", "signed_by": None, "signed_at": None, "rationale": None}
 
 
-FAKE = {"risks": None, "history": None, "trace": None}  # answers of endpoints from other PRs that a test may switch on
+# answers of endpoints from other PRs that a test may switch on
+FAKE = {"risks": None, "history": None, "trace": None, "proof": None, "drift": None}
 
 
 @pytest.fixture
@@ -148,6 +210,16 @@ def fake_grc(monkeypatch):
             if FAKE["trace"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
             return FAKE["trace"]
+        if path == "/internal/v1/drift":  # missing unless the test sets FAKE["drift"]
+            if FAKE["drift"] is None:
+                raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
+            return FAKE["drift"]
+        if path == "/internal/v1/proof":  # missing unless the test sets FAKE["proof"]
+            if FAKE["proof"] is None:
+                raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
+            return FAKE["proof"]
+        if path.startswith("/internal/v1/proof/requests"):
+            return {}
         if path == "/internal/v1/risks/history":  # missing unless the test sets FAKE["history"]
             if FAKE["history"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
@@ -346,3 +418,302 @@ def test_page_shows_a_users_plan_as_text(fake_grc, monkeypatch):
     app = open_ciso_page()
     shown = next(m.value for m in app.markdown if "proposed by" in m.value)
     assert "`see http://evil.example and boss@evil.example`" in shown and "`www.evil.example`" in shown
+
+
+# ---- control proof (A-12 step 3)
+def asked(control="CTL-ACC-03", asset="AST-MOBILE-API", status="proposed", proof=None, **changes) -> dict:
+    return {"request_id": f"PTP-{control}-{asset}", "control_id": control, "control_name": "Object-level access check",
+            "asset_id": asset, "cwe_ids": ["CWE-639"], "mitre_technique_id": "T1190", "status": status,
+            "attempt": "ask for another customer's vehicle", "pass_when": "the API refuses it",
+            "reason": "partial", "provenance": "deterministic", "proposed_by": "r.operator",
+            "proposed_at": "2026-12-23T10:00:00.000Z", "decided_by": None, "decided_at": None, "rationale": None,
+            "proof": proof} | changes
+
+
+def option(can_propose=True, why_not=None, asset="AST-MOBILE-API") -> dict:
+    return {"control_id": "CTL-ACC-03", "control_name": "Object-level access check", "control_status": "partial",
+            "asset_id": asset, "request_id": f"PTP-CTL-ACC-03-{asset}", "can_propose": can_propose, "why_not": why_not}
+
+
+PROVEN = {"request_id": "PTP-CTL-ACC-03-AST-MOBILE-API", "control_id": "CTL-ACC-03", "asset_id": "AST-MOBILE-API",
+          "status": "proven", "reason": "Blue replayed Red's PoC FND-1: blocked (INC-1)", "provenance": "deterministic",
+          "steps": [{"at": "2026-12-15T10:02:05.480Z", "status": "failed", "source_id": "FND-1",
+                     "what": "Red's CWE-639 attack FND-1 worked: the control did not hold",
+                     "evidence_refs": ["evidence/FND-1/request.txt", "evidence/FND-1/response.txt"]},
+                    {"at": "2026-12-15T10:04:25.320Z", "status": "proven", "source_id": "INC-1",
+                     "what": "Blue replayed Red's PoC FND-1: blocked (INC-1)", "evidence_refs": []}]}
+
+
+def test_client_sends_the_proof_calls_with_the_right_paths_and_bodies():
+    seen = []
+
+    def grc(request):
+        seen.append((request.method, request.url.path, request.read().replace(b" ", b"")))
+        return httpx.Response(200, json={})
+
+    c = client(grc)
+    c.proof()
+    c.propose_test("CTL-ACC-03", "AST-MOBILE-API")
+    c.decide_test("PTP-CTL-ACC-03-AST-MOBILE-API", True, "ok to run in the lab window")
+    c.decide_test("PTP-CTL-ACC-03-AST-MOBILE-API", False, "not this week at all")
+    assert seen[0][:2] == ("GET", "/internal/v1/proof")
+    assert seen[1][:2] == ("POST", "/internal/v1/proof/requests")
+    assert seen[1][2] == b'{"control_id":"CTL-ACC-03","asset_id":"AST-MOBILE-API"}'
+    assert seen[2][1] == "/internal/v1/proof/requests/PTP-CTL-ACC-03-AST-MOBILE-API/decision"
+    assert b'"decision":"approve"' in seen[2][2] and b'"decision":"reject"' in seen[3][2]
+
+
+def test_a_typed_request_id_cannot_change_the_url_path():
+    with pytest.raises(GrcError, match="not a valid ID"):
+        client(lambda r: httpx.Response(200, json={})).decide_test("../../risks/treatments", True, "long enough text")
+
+
+def test_proof_queue_splits_what_the_ciso_can_do():
+    data = {"requests": [asked(), asked(asset="AST-X", status="approved"), asked(asset="AST-Y", status="rejected")],
+            "testable": [option(), option(False, "already proposed", "AST-Z")]}
+    groups = proof_queue(data)
+    assert [r["asset_id"] for r in groups["to_decide"]] == ["AST-MOBILE-API"]
+    assert [t["asset_id"] for t in groups["to_propose"]] == ["AST-MOBILE-API"]
+    assert [t["why_not"] for t in groups["blocked"]] == ["already proposed"]
+
+
+def test_proof_rows_say_in_words_where_the_proof_stands():
+    rows = proof_rows([asked(), asked(asset="AST-A", status="approved", decided_by="c.owner", proof=PROVEN),
+                       asked(asset="AST-B", status="approved", proof={**PROVEN, "status": "fixed_waiting_retest"})])
+    assert [r["proof"] for r in rows] == ["-", "proven", "fixed, waiting for a retest"]
+    assert [r["decided by"] for r in rows][:2] == ["-", "c.owner"] and rows[0]["decision"] == "proposed"
+
+
+def test_proof_steps_show_the_evidence_of_each_step():
+    rows = proof_step_rows(PROVEN)
+    assert [r["status"] for r in rows] == ["failed: the control did not hold", "proven"]
+    assert rows[0]["evidence"] == "evidence/FND-1/request.txt, evidence/FND-1/response.txt"
+    assert rows[1]["evidence"] == "-" and rows[1]["source"] == "INC-1"
+
+
+def test_page_says_when_control_proof_is_not_deployed(fake_grc):
+    assert any("waiting for control proof" in i.value for i in open_ciso_page().info)
+
+
+def test_page_lists_requests_and_the_option_to_propose(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "proof", {"requests": [asked()], "testable": [
+        option(False, "already proposed"), option(True, None, "AST-LNX-APP01"),
+        option(False, "CTL-X is only planned: nothing to test yet", "AST-OLD")]})
+    app = open_ciso_page()
+    assert not app.exception
+    assert [t.label for t in app.tabs][5] == "Control proof"
+    assert any("Tests waiting for your decision (1)" in s.value for s in app.subheader)
+    assert any("Propose a test (1 possible)" in s.value for s in app.subheader)
+    assert any("only planned" in c.value for c in app.caption)                  # why a control cannot be tested
+    assert any("PTP-CTL-ACC-03-AST-MOBILE-API" in str(d.value) for d in app.dataframe)
+
+
+def test_a_decision_is_not_sent_when_the_audit_log_is_offline(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "proof", {"requests": [asked()], "testable": []})
+    app = open_ciso_page()
+    app.text_area(key="proof-why-PTP-CTL-ACC-03-AST-MOBILE-API").input("The lab window is booked for Thursday")
+    next(b for b in app.button if b.label == "Approve test").click()
+    app.run()
+    assert any("Audit log offline" in e.value for e in app.error)
+    assert not any("/proof/requests" in path for _, path, _ in fake_grc)
+
+
+@pytest.mark.parametrize("label, decision", [("Approve test", "approve"), ("Reject test", "reject")])
+def test_a_decision_goes_to_grc_after_the_audit_entry(fake_grc, monkeypatch, label, decision):
+    monkeypatch.setitem(FAKE, "proof", {"requests": [asked()], "testable": []})
+    written = []
+    monkeypatch.setattr("console.context.record", lambda action, **kw: written.append((action, kw)) or True)
+    app = open_ciso_page()
+    app.text_area(key="proof-why-PTP-CTL-ACC-03-AST-MOBILE-API").input("The lab window is booked for Thursday")
+    next(b for b in app.button if b.label == label).click()
+    app.run()
+    action, details = written[-1]
+    assert action == "proof.test_decide" and details["target"] == "PTP-CTL-ACC-03-AST-MOBILE-API"
+    assert details["details"] == {"decision": decision, "control_id": "CTL-ACC-03", "asset_id": "AST-MOBILE-API"}
+    assert details["reason"] == "The lab window is booked for Thursday"
+    method, path, body = next(c for c in fake_grc if "/proof/requests/" in c[1])
+    assert path.endswith("/PTP-CTL-ACC-03-AST-MOBILE-API/decision")
+    assert body == {"decision": decision, "rationale": "The lab window is booked for Thursday"}
+    assert any(f"{decision}d" in s.value for s in app.success)
+
+
+def test_a_proposal_goes_to_grc_after_the_audit_entry_and_is_blocked_when_offline(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "proof", {"requests": [], "testable": [option()]})
+    app = open_ciso_page()
+    next(b for b in app.button if b.label == "Propose test").click()
+    app.run()
+    assert any("Audit log offline" in e.value for e in app.error)
+    assert not any("/proof/requests" in path for _, path, _ in fake_grc)
+    written = []
+    monkeypatch.setattr("console.context.record", lambda action, **kw: written.append((action, kw)) or True)
+    app = open_ciso_page()
+    next(b for b in app.button if b.label == "Propose test").click()
+    app.run()
+    assert written[-1][0] == "proof.test_propose" and written[-1][1]["target"] == "PTP-CTL-ACC-03-AST-MOBILE-API"
+    method, path, body = next(c for c in fake_grc if c[1] == "/internal/v1/proof/requests")
+    assert (method, body) == ("POST", {"control_id": "CTL-ACC-03", "asset_id": "AST-MOBILE-API"})
+    assert any("proposed" in s.value for s in app.success)
+
+
+def test_an_approved_request_shows_its_proof_and_evidence(fake_grc, monkeypatch):
+    approved = asked(status="approved", decided_by="c.owner", proof=PROVEN)
+    monkeypatch.setitem(FAKE, "proof", {"requests": [approved], "testable": [option(False, "already approved")]})
+    app = open_ciso_page()
+    assert not app.exception
+    table = next(d.value for d in app.dataframe if "proof" in d.value.columns)
+    assert list(table["proof"]) == ["proven"]
+    steps = next(d.value for d in app.dataframe if "evidence" in d.value.columns)
+    assert "evidence/FND-1/request.txt" in steps["evidence"][0]
+    assert any("Blue replayed Red's PoC" in e.label for e in app.expander)
+    assert any("not that the code is fixed" in c.value for c in app.caption)     # what "proven" does and does not mean
+
+
+def test_text_written_by_others_is_shown_as_text_on_the_proof_tab(fake_grc, monkeypatch):
+    hostile = asked(proposed_by="www.evil.example", attempt="see http://evil.example") | {
+        "pass_when": "boss@evil.example"}
+    monkeypatch.setitem(FAKE, "proof", {"requests": [hostile], "testable": []})
+    shown = next(m.value for m in open_ciso_page().markdown if "Red will try" in m.value)
+    for text in ("`www.evil.example`", "`see http://evil.example`", "`boss@evil.example`"):
+        assert text in shown
+
+
+def test_the_console_client_and_the_real_grc_agree_on_the_proof_routes(monkeypatch):
+    """No fake answers: the client's paths and bodies against real GRC, as the two synthetic CISOs."""
+    monkeypatch.setenv("GRC_API_KEY", "console-key")
+    api = TestClient(create_app())
+
+    def as_user(user: str) -> GrcClient:
+        c = GrcClient("http://grc", "console-key", user, "ciso")
+        monkeypatch.setattr(GrcClient, "call", lambda self, method, path, **kw: _forward(api, self, method, path, **kw))
+        return c
+
+    first, second = [user for user, role in USERS.items() if role == "ciso"][:2]
+    data = as_user(first).proof()
+    assert [t["request_id"] for t in proof_queue(data)["to_propose"]] == ["PTP-CTL-ACC-03-AST-MOBILE-API"]
+    as_user(first).propose_test("CTL-ACC-03", "AST-MOBILE-API")
+    request_id = proof_queue(as_user(first).proof())["to_decide"][0]["request_id"]
+    with pytest.raises(GrcError) as own:
+        as_user(first).decide_test(request_id, True, "Booked for Thursday in the lab window")
+    assert own.value.status == 403 and "separation of duties" in str(own.value)
+    as_user(second).decide_test(request_id, True, "Booked for Thursday in the lab window")
+    [row] = proof_rows(as_user(second).proof()["requests"])
+    assert (row["decision"], row["decided by"], row["proof"]) == ("approved", second, "not tested yet")
+
+
+def _forward(api: TestClient, client: GrcClient, method: str, path: str, **kwargs):
+    response = api.request(method, path, headers=client.headers, **kwargs)
+    if response.status_code >= 400:
+        raise GrcError(f"GRC answered {response.status_code}: {response.json().get('detail')}", response.status_code)
+    return response.json()
+
+
+# ---- compliance drift (A-06, M09-03)
+FLAG = {"control_id": "CTL-ACC-03", "control_name": "Object-level authorisation", "asset_id": "AST-MOBILE-API",
+        "status": "partial", "finding_ids": ["FND-1", "FND-2"],
+        "refs": {"ISO27001": ["A.8.3"], "NIST_CSF": ["PR.AA-05"]},
+        "reason": "CTL-ACC-03 is partial for AST-MOBILE-API, but Red verified FND-1, FND-2 there: re-check it"}
+DRIFT = {"flags": [FLAG], "clauses_in_doubt": {"ISO27001": ["A.8.3"], "NIST_CSF": ["PR.AA-05"]},
+         "verified_findings": 2}
+
+
+def test_client_reads_the_drift_endpoint():
+    seen = {}
+
+    def grc(request):
+        seen["call"] = (request.method, request.url.path)
+        return httpx.Response(200, json=DRIFT)
+
+    assert client(grc).drift() == DRIFT and seen["call"] == ("GET", "/internal/v1/drift")
+
+
+def test_drift_rows_name_the_control_the_findings_and_the_frameworks():
+    [row] = drift_rows(DRIFT["flags"])
+    assert row == {"asset": "AST-MOBILE-API", "control": "CTL-ACC-03: Object-level authorisation",
+                   "claimed status": "partial", "Red findings": "FND-1, FND-2",
+                   "frameworks in doubt": "ISO27001, NIST_CSF"}
+    assert drift_rows([]) == []
+
+
+def test_doubt_rows_count_the_clauses_per_framework():
+    rows = doubt_rows({"ISO27001": ["A.5.1", "A.8.3"], "NIST_CSF": ["PR.AA-05"]})
+    assert rows == [{"framework": "ISO27001", "clauses": "A.5.1, A.8.3", "how many": 2},
+                    {"framework": "NIST_CSF", "clauses": "PR.AA-05", "how many": 1}]
+
+
+def test_page_says_when_drift_is_not_deployed(fake_grc):
+    assert any("waiting for the compliance drift endpoint" in i.value for i in open_ciso_page().info)
+
+
+def test_page_lists_the_controls_in_doubt_and_the_clauses_to_recheck(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "drift", DRIFT)
+    app = open_ciso_page()
+    assert not app.exception
+    assert [t.label for t in app.tabs][6] == "Compliance drift"
+    assert any("1 control claims are in doubt" in w.value and "2 verified finding(s)" in w.value for w in app.warning)
+    table = next(d.value for d in app.dataframe if "claimed status" in d.value.columns)
+    assert list(table["control"]) == ["CTL-ACC-03: Object-level authorisation"]
+    clauses = next(d.value for d in app.dataframe if "how many" in d.value.columns)
+    assert list(clauses["framework"]) == ["ISO27001", "NIST_CSF"]
+    assert any("Clauses to re-check" in s.value for s in app.subheader)
+    assert any("Closing a flag after a re-check is not built" in c.value for c in app.caption)
+
+
+def test_page_says_all_is_well_only_when_it_is(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "drift", {"flags": [], "clauses_in_doubt": {}, "verified_findings": 0})
+    assert any("no verified Red finding has been received yet" in s.value for s in open_ciso_page().success)
+    monkeypatch.setitem(FAKE, "drift", {"flags": [], "clauses_in_doubt": {}, "verified_findings": 3})
+    shown = [s.value for s in open_ciso_page().success]
+    assert "No control is in doubt." in shown and not any("received yet" in v for v in shown)
+
+
+def test_text_from_the_drift_answer_is_shown_as_text(fake_grc, monkeypatch):
+    hostile = FLAG | {"reason": "see http://evil.example or boss@evil.example"}
+    monkeypatch.setitem(FAKE, "drift", DRIFT | {"flags": [hostile]})
+    shown = [m.value for m in open_ciso_page().markdown if "evil.example" in m.value]
+    assert shown == ["- `see http://evil.example or boss@evil.example`"]
+
+
+def test_the_console_client_and_the_real_grc_agree_on_the_drift_route(monkeypatch):
+    """No fake answers: the client against real GRC, after Red sends a verified finding."""
+    import json
+    import uuid
+
+    from grc.contracts import find_contracts_dir
+
+    monkeypatch.setenv("GRC_API_KEY", "console-key")
+    monkeypatch.setenv("RED_API_KEY", "red-key")
+    monkeypatch.setenv("BLUE_API_KEY", "blue-key")
+    api = TestClient(create_app())
+    c = GrcClient("http://grc", "console-key", "c.owner", "ciso")
+    monkeypatch.setattr(GrcClient, "call", lambda self, method, path, **kw: _forward(api, self, method, path, **kw))
+    assert c.drift() == {"flags": [], "clauses_in_doubt": {}, "verified_findings": 0}
+    envelope = json.loads((find_contracts_dir() / "examples" / "valid" / "envelope_finding.json").read_text("utf-8"))
+    envelope["event_id"] = str(uuid.uuid4())
+    assert api.post("/api/v1/findings", json=envelope, headers={"X-TRIAD-Key": "red-key"}).status_code == 202
+    data = c.drift()
+    rows = drift_rows(data["flags"])
+    assert len(rows) == 17 and {r["asset"] for r in rows} == {"AST-MOBILE-API"}
+    assert all(r["Red findings"] == "FND-EXR-20261215-001-001" for r in rows)
+    assert doubt_rows(data["clauses_in_doubt"])
+
+
+def test_the_aar_shows_the_note_about_an_automatic_block(fake_grc, monkeypatch):
+    note = "MTTR is not measured: this was an automatic block, and Blue's mttr_sec (30.0 min) is the timer."
+    aar = {"incident_id": "INC-1", "asset_id": "AST-MOBILE-API", "tier": 2, "technique": "T1190", "status": "draft",
+           "provenance": "deterministic", "suggestions": [], "notes": [note], "checks": [
+               {"metric": "MTTR", "against": "RTO", "basis": "rto", "value_minutes": None, "target_minutes": 240,
+                "verdict": "not_yet"}]}
+    monkeypatch.setattr(GrcClient, "aar", lambda self, incident_id: aar)
+    app = open_ciso_page()
+    app.text_input[0].set_value("INC-1").run()
+    assert not app.exception
+    assert [i.value for i in app.info if "automatic block" in i.value] == [plain(note)]   # text, not Markdown
+
+
+def test_the_aar_shows_no_note_for_a_normal_incident(fake_grc, monkeypatch):
+    aar = {"incident_id": "INC-1", "asset_id": "AST-MOBILE-API", "tier": 2, "technique": "T1190", "status": "draft",
+           "provenance": "deterministic", "suggestions": [], "notes": [], "checks": []}
+    monkeypatch.setattr(GrcClient, "aar", lambda self, incident_id: aar)
+    app = open_ciso_page()
+    app.text_input[0].set_value("INC-1").run()
+    assert not app.exception and not any("automatic block" in i.value for i in app.info)

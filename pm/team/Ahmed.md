@@ -294,7 +294,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 11 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P2, 419-V3, M10-01, M10-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 186 |
 | Completion evidence | — |
 
 **Objective.** ISRM engine: 5 pluggable methods + STRIDE / single points of failure
@@ -333,7 +333,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 5 h |
 | Depends on | [A-05](../TASKS.md#a-05), [Y-10](../TASKS.md#y-10), [O-06](../TASKS.md#o-06) |
 | Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B, M10-03, M10-04, M09-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 100, 101, 108 |
+| GitHub issue / PR | — / 100, 101, 108, 183, 187 |
 | Completion evidence | — |
 
 **Objective.** Live risk updates from Red findings and Blue incidents
@@ -371,7 +371,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 5 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 42 |
+| GitHub issue / PR | — / 42, 193 |
 | Completion evidence | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
 
 **Objective.** BIA validator, recovery strategy, SLA audit
@@ -528,7 +528,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 10 h |
 | Depends on | [A-08](../TASKS.md#a-08) |
 | Requirements | 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 103, 191 |
+| GitHub issue / PR | — / 103, 191, 194 |
 | Completion evidence | — |
 
 **Objective.** CNC 419 report, video, README (lead, with Ganna)
@@ -567,7 +567,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 3 h |
 | Depends on | [A-06](../TASKS.md#a-06) |
 | Requirements | PROPOSAL-A5 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 107 |
+| GitHub issue / PR | — / 107, 184, 185 |
 | Completion evidence | — |
 
 **Objective.** Policy-to-Proof loop (stretch)

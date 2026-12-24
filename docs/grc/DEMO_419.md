@@ -21,8 +21,8 @@ docker compose --profile grc up -d
 | Time | Do (on the CISO page, user `c.owner`) | Say | Needs |
 |---|---|---|---|
 | 0:00–0:40 | Sign in as `c.owner`; show that the Red Operator cannot open this page | One console, four roles; every action goes to the audit log first | ✅ H-11 |
-| 0:40–1:40 | **Assets and BIA** tab; switch budget medium → high | Rule 1 RTO + WRT ≤ MTD and rule 2 backup ≤ RPO are checked separately; the site is the cheapest that meets the RTO; over budget = CISO decision; the vague SLA is flagged | ✅ A-07; endpoint 🟡 #92 |
-| 1:40–2:40 | **Risk register**; switch ISO 27005 / NIST 800-30 ↔ OCTAVE Allegro | Same 8 scenarios, two methods, each shows its working; scales from Lecture 3 | 🟡 #75, #93 |
+| 0:40–1:40 | **Assets and BIA** tab; switch budget medium → high | Rule 1 RTO + WRT ≤ MTD and rule 2 backup ≤ RPO are checked separately; the site is the cheapest that meets the RTO; over budget = CISO decision; the vague SLA is flagged | ✅ A-07; endpoint 🟡 #92; what-if 🟡 |
+| 1:40–2:40 | **Risk register**; switch ISO 27005 / NIST 800-30 ↔ OCTAVE Allegro ↔ EBIOS RM ↔ CRAMM / MEHARI (adapted) | Same 8 scenarios, five methods, each shows its working; scales from Lecture 3 and the ANSSI guide; CRAMM and MEHARI use GRC's own scales and say so | 🟡 #75, #93 |
 | 2:40–3:40 | Send Red's verified finding; refresh the register | RSK-MOBILE-API-001 inherent and residual 16 → 20; "What changed and why" names the finding | 🟡 #100 |
 | 3:40–4:30 | Send Blue's incident (contained); refresh | Residual back to 16, inherent stays 20: blocked, not fixed. `open` or `failed_containment` would change nothing | 🟡 #100 |
 | 4:30–5:30 | **Sign-off queue**: `r.owner` proposes *mitigate*, then `c.owner` approves with a rationale | No treatment without a CISO signature; nobody signs their own proposal; two audit lines per decision | 🟡 #86, #92; `r.owner` needs Hamza |
@@ -34,7 +34,7 @@ In the lab users pick their own identity, so this only demonstrates separation o
 Say this at the sign-off step.
 
 Not in the live demo yet, add when built: regulation upload + mapping report with a flagged conflict (419-V1, V2),
-optimizer (419-V5), breach-notification countdown, Policy-to-Proof view for CTL-ACC-03 (A-12 step 3; the logic is in #107).
+optimizer (419-V5), breach-notification countdown, Policy-to-Proof for CTL-ACC-03 on the **Control proof** tab (A-12 step 3: propose, second CISO approves, then the proof status from Red's and Blue's events; add once the lab run exists), and the **Compliance drift** tab (the controls a verified finding puts in doubt, and the clauses to re-check).
 
 ## Making and sending the events
 
@@ -89,5 +89,7 @@ Sending the same file twice returns `duplicate` and changes nothing: show this i
 1. Merge order so all of this is on `main`: contract changes #72, #73, #76, #104 → #71, #75, #87 → #86 → #93 → #100 → #105; #87 → #92
    (stacked PRs need their base switched to `main` first).
 2. Second CISO user `r.owner` in `console/roles.py`: it exists (used in the 2026-12-24 walk-through).
-3. A BIA violation to show (the real register has none): see open question 1 in [REPORT_419.md](REPORT_419.md).
+3. A BIA violation to show: the real register has none, so on the **Assets and BIA** tab switch *Data* to
+   `what-if: bia_what_if (synthetic)`. Three assets fail (one rule 1, one rule 2, one both) and the page says it is not
+   the register. Say so out loud. Switch back to *real register* afterwards. Open question 1 in [REPORT_419.md](REPORT_419.md).
 4. One full rehearsal on the Docker lab, timed.

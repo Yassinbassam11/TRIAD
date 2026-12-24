@@ -18,8 +18,10 @@ and the video's lab parts.
 | H0.1 | Download the Fluent Bit Windows zip and the Ubuntu `noble` `.deb`, same version; note both SHA256 (`lab/collectors/README.md`) | two files in `E:\hatabaProjects\lab-images\fluent-bit\` |
 | H0.2 | `python scripts/lab/make_lab_certs.py` (lab CA + web certificates for 10.10.99.1 and 10.10.99.2) | `lab/soar/secrets/` has `lab-ca.pem`, two `.crt`, two `.key`; `.env` has `SOAR_CA_BUNDLE=/run/soar/lab-ca.pem` |
 | H0.3 | Give Omar the files for the DC01 data CD: `lab/collectors/windows/install_fluent_bit.ps1`, `fluent-bit.conf`, the zip | Omar has them (USB or the cable, not chat) |
-| H0.4 | Stack up and rehearse: `docker compose --profile blue --profile grc up -d --build --wait`, then `python scripts/lab/acceptance.py --rehearse` | ends with `0 FAIL` |
-| H0.5 | Laptop charged, charger, Ethernet cable; Wi-Fi off only when the session starts | — |
+| H0.4 | Windows must not hold our ports (it can take new ones at every restart): `netsh interface ipv4 show excludedportrange protocol=tcp`. If 5432, 8002, 8003, 8090 or 5514-5516 is inside a range: LAB_SETUP §10.10 | none of them inside a range, checked after the last restart |
+| H0.5 | An empty `lab/soar/secrets/known_hosts` if there is none yet: with `LINUX_SSH_KNOWN_HOSTS` set and no file, `blue-soar` does not start. Empty = every host key is refused | the file exists; the real key comes in step 5 |
+| H0.6 | Without the cable, first `$env:PLATFORM_BIND_IP = '127.0.0.1'` in the same terminal (`docs/lab/ACCEPTANCE_RUN.md`). Stack up and rehearse: `docker compose --profile blue --profile grc up -d --build --wait`, then `python scripts/lab/acceptance.py --rehearse` | ends with `0 FAIL`; only L3 may fail without the cable, and only on the clock check (P7), because DC01 is the time server |
+| H0.7 | Laptop charged and on its charger for the whole session (on battery it may go to sleep), Ethernet cable; Wi-Fi off only when the session starts | — |
 
 **Omar (EVE laptop):**
 
@@ -76,7 +78,17 @@ If the trial refuses the virtual wire (4.4), use the fallback in LAB_TOPOLOGY §
 
 ## 5. Acceptance run (55 min) → L7, L9, S1-S5, P1, R1
 
-`docker compose up -d --force-recreate blue-soar` first, so it reads the new `.env` lines. Then:
+First the host key of LNX-APP01 (S4), on the services host in PowerShell, from the repository folder:
+
+```powershell
+ssh-keyscan -t ed25519 10.10.20.30 | Out-File -Encoding ascii lab\soar\secrets\known_hosts
+ssh-keygen -lf lab\soar\secrets\known_hosts
+```
+
+Compare the fingerprint with the one on LNX-APP01's console (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`). Do not
+use `>`: Windows PowerShell then writes UTF-16, which `blue-soar` cannot read.
+
+Then `docker compose up -d --force-recreate blue-soar`, so it reads the new file and the new `.env` lines, and:
 
 ```powershell
 python scripts/lab/acceptance.py

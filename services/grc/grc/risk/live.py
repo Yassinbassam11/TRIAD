@@ -11,7 +11,10 @@ TEAM ASSUMPTION (Ahmed, 2026-12-14; not from a standard):
     A chain does the same for every asset named in its verified steps.
   - Blue incident residual_status "contained": residual goes back to the estimate (path blocked, not fixed).
     "remediated": residual goes to 1 ("rare"). Any other status leaves it unchanged (SRS M10-04).
-    Blue can only lower residual risk, never raise it, and never touches inherent risk.
+    Blue never touches inherent risk, and a Blue result never raises residual, with ONE exception (D-036):
+  - Blue incident residual_status "monitoring" means its containment ended (rolled back or expired). If this
+    incident was the one holding residual down, residual goes back up to inherent: the path is open again.
+    A fix ("remediated") or another incident's containment still holds, so they are not undone.
   - Order (Hamza's review on #100): what counts is when things happened, not which event reached GRC first. Red
     sends a finding only after verifying it, and its outbox retries, so Blue's "contained" often arrives first.
     So each risk keeps the time of Blue's last containment/remediation, and a finding raises RESIDUAL only if
@@ -44,6 +47,7 @@ class Live:
     residual: int
     lowered_at: str | None = None   # when Blue last contained or remediated it (not when GRC heard of it)
     proven_at: str | None = None    # when Red last proved an attack on it
+    held_by: str | None = None      # the incident whose containment is holding residual down now (D-036)
 
 
 @dataclass(frozen=True)
@@ -117,8 +121,11 @@ def apply_finding(state: dict[str, Live], finding: dict, event_id: str,
 
 def apply_incident(state: dict[str, Live], incident: dict, event_id: str,
                    at: str) -> tuple[dict[str, Live], list[Change]]:
-    """Blue's residual_status lowers residual likelihood: contained -> estimate, remediated -> 1, else nothing."""
+    """Blue's residual_status lowers residual likelihood: contained -> estimate, remediated -> 1. "monitoring" ends
+    a containment (see release); anything else changes nothing."""
     status = incident.get("residual_status")
+    if status == "monitoring":
+        return release(state, incident, event_id, at)
     if status not in ("contained", "remediated"):
         return state, []
     reason = f"Blue incident {incident['incident_id']} reports {status}"
@@ -133,8 +140,28 @@ def apply_incident(state: dict[str, Live], incident: dict, event_id: str,
         stale = live.proven_at is not None and moment(done_at) < moment(live.proven_at)   # proven again since
         live, change = set_value(live, "residual", live.residual if stale else min(live.residual, goal), reason,
                                  "incident", incident["incident_id"], event_id, at)
-        live = replace(live, lowered_at=later(live.lowered_at, done_at))
+        holds = not stale and live.residual == goal      # this result is what sets the residual now
+        held_by = (incident["incident_id"] if status == "contained" else None) if holds else live.held_by
+        live = replace(live, lowered_at=later(live.lowered_at, done_at), held_by=held_by)
         state[risk_id] = live
+        changes += [change] if change else []
+    return state, changes
+
+
+def release(state: dict[str, Live], incident: dict, event_id: str,
+            at: str) -> tuple[dict[str, Live], list[Change]]:
+    """Blue reports "monitoring": every containment of this incident ended. Where this incident was the one holding
+    residual down, residual goes back up to inherent (the attack was proven and nothing holds it now). Where a fix
+    or another incident holds it, nothing changes. If this incident never lowered anything, nothing changes."""
+    incident_id = incident["incident_id"]
+    reason = f"Blue incident {incident_id} reports monitoring: its containment ended"
+    state, changes = dict(state), []
+    for risk_id, live in state.items():
+        if live.asset_id != incident["target_asset"] or live.held_by != incident_id:
+            continue
+        live, change = set_value(live, "residual", max(live.residual, live.inherent), reason, "incident", incident_id,
+                                 event_id, at)
+        state[risk_id] = replace(live, held_by=None, lowered_at=None)   # nothing holds it now, so any proof counts
         changes += [change] if change else []
     return state, changes
 

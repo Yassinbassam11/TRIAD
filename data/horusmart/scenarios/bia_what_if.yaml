@@ -1,0 +1,20 @@
+# What-if scenario for the BIA rules (A-07, 419-V4). SYNTHETIC: it is NOT the register and never reaches Red or Blue.
+#
+# The real register (data/horusmart/assets.yaml) passes both rules on all 8 assets, so the report and the video have
+# nothing to show failing. This file changes three assets in a copy, in memory, only for the CISO console and the
+# report evidence. Each change says why, in plain words, as a decision someone could plausibly have taken.
+#   Rule 1: RTO + WRT <= MTD            Rule 2: backup interval <= RPO
+description: >-
+  Three plausible changes that each break a rule on purpose: one asset breaks rule 1 only, one breaks rule 2 only,
+  one breaks both. The other five assets are unchanged and still pass.
+changes:
+  - {asset_id: AST-SHOP-WEB, field: wrt_minutes, value: 150,
+     why: "The shop database grew, so checking the restored data now takes 2.5 h instead of 1 h"}
+  - {asset_id: AST-MOBILE-API, field: backup_interval_minutes, value: 120,
+     why: "To save storage cost, backups were moved from every 30 min to every 2 h"}
+  - {asset_id: AST-DC01, field: rto_minutes, value: 90,
+     why: "The domain controller restore was re-planned: bringing it back now takes 90 min, not 60"}
+  - {asset_id: AST-DC01, field: wrt_minutes, value: 60,
+     why: "Checking directory data after a restore now takes 60 min, not 30"}
+  - {asset_id: AST-DC01, field: backup_interval_minutes, value: 240,
+     why: "The directory backup job was moved to every 4 h"}
