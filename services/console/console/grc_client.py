@@ -99,6 +99,16 @@ class GrcClient:
     def regulation(self, code: str) -> dict:
         return self.call("GET", f"/internal/v1/regulations/{segment(code)}")
 
+    def proof(self) -> dict:
+        return self.call("GET", "/internal/v1/proof")
+
+    def propose_test(self, control_id: str, asset_id: str) -> dict:
+        return self.call("POST", "/internal/v1/proof/requests", json={"control_id": control_id, "asset_id": asset_id})
+
+    def decide_test(self, request_id: str, approve: bool, rationale: str) -> dict:
+        return self.call("POST", f"/internal/v1/proof/requests/{segment(request_id)}/decision",
+                         json={"decision": "approve" if approve else "reject", "rationale": rationale})
+
 
 # ---- table rows (plain dicts for st.dataframe)
 
@@ -181,3 +191,27 @@ def trace_rows(graph: dict) -> list[dict]:
 
 def link_rows(graph: dict) -> list[dict]:
     return [{"from": lk["from"], "relation": lk["relation"], "to": lk["to"]} for lk in graph["links"]]
+
+
+# ---- control proof (A-12 step 3)
+PROOF_WORDS = {"not_tested": "not tested yet", "failed": "failed: the control did not hold",
+               "fixed_waiting_retest": "fixed, waiting for a retest", "proven": "proven"}
+
+
+def proof_queue(data: dict) -> dict[str, list[dict]]:
+    """What the CISO can do on the Control proof tab."""
+    return {"to_decide": [r for r in data["requests"] if r["status"] == "proposed"],
+            "to_propose": [t for t in data["testable"] if t["can_propose"]],
+            "blocked": [t for t in data["testable"] if not t["can_propose"]]}
+
+
+def proof_rows(requests: list[dict]) -> list[dict]:
+    return [{"request": r["request_id"], "control": r["control_id"], "asset": r["asset_id"], "decision": r["status"],
+             "proof": PROOF_WORDS.get(r["proof"]["status"], r["proof"]["status"]) if r["proof"] else "-",
+             "proposed by": r["proposed_by"], "decided by": r["decided_by"] or "-"} for r in requests]
+
+
+def proof_step_rows(proof: dict) -> list[dict]:
+    """The events that moved the status, oldest first, each with the evidence a person can open."""
+    return [{"when": s["at"], "status": PROOF_WORDS.get(s["status"], s["status"]), "what": s["what"],
+             "source": s["source_id"], "evidence": ", ".join(s["evidence_refs"]) or "-"} for s in proof["steps"]]

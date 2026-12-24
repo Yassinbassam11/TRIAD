@@ -20,6 +20,7 @@ from grc.aar import load_slas, load_targets
 from grc.api.aar import aar_router, require_console_key
 from grc.api.bia import bia_router
 from grc.api.optimizer import optimizer_router
+from grc.api.proof import proof_router
 from grc.api.regulations import default_llm, regulations_router
 from grc.api.risks import risks_router
 from grc.api.treatments import treatments_router
@@ -27,6 +28,9 @@ from grc.assets import load_register, profile_response
 from grc.bia.scenarios import load_scenarios as load_bia_scenarios
 from grc.ingest.registry import MemoryRegulationStore
 from grc.intake import check_finding, check_incident, utc_now
+from grc.mapping.controls import load_controls
+from grc.proof import load_plans
+from grc.proof_approval import MemoryProofStore
 from grc.risk.live import LiveRisk
 from grc.risk.scenarios import load_scenarios
 from grc.risk.treatment import MemoryAuditor
@@ -167,6 +171,9 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
         treatment_store = MemoryTreatmentStore([s["risk_id"] for s in scenarios["scenarios"]])
     app.state.treatment_store = treatment_store
     app.include_router(treatments_router(treatment_store, app.state.auditor))  # A-08 treatment + CISO sign-off
+    controls = load_controls(register=register)   # A-12: a bad control or test plan file stops the service
+    app.state.proof_store = MemoryProofStore()
+    app.include_router(proof_router(app.state.proof_store, store, controls, load_plans(controls), app.state.auditor))
     app.include_router(risks_router(scenarios, treatment_store, live))  # A-10 / A-06 risk register for the console
     app.include_router(optimizer_router(scenarios, live))  # G-07 budget optimizer (safeguards file: see its docstring)
 

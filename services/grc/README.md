@@ -34,6 +34,9 @@ Header `X-TRIAD-Key: <GRC_API_KEY>`; Red and Blue keys get 403. Code: `grc/api/r
 |---|---|---|
 | `POST /internal/v1/regulations` | multipart `file` (PDF or DOCX, chosen by content; max 20 MB) + `code` (2-12 capitals/digits, e.g. `GDPR`) -> `{code, status: "processing", pages, clause_count}` | 202 · 401 · 403 · 409 still processing · 411 no `Content-Length` · 413 too large · 422 bad PDF or code · 500 `GRC_API_KEY` not set |
 | `GET /internal/v1/regulations/{code}` | status (`processing`/`done`/`failed`), reason, obligations with page citations, rejected quotes with reasons | 200 · 401 · 403 · 404 |
+| `GET /internal/v1/proof` (A-12) | `{requests, testable}`: every control test request with its decision and, once approved, its proof status and steps; and which control and asset pairs can be proposed (or why not) | 200 · 401 · 403 |
+| `POST /internal/v1/proof/requests` (A-12) | `{control_id, asset_id}` -> the proposed request. Needs `X-TRIAD-User` and `X-TRIAD-Role` | 201 · 401 · 403 · 404 no plan for the control · 409 already open · 422 cannot be tested |
+| `POST /internal/v1/proof/requests/{request_id}/decision` (A-12) | `{decision: approve\|reject, rationale}` (10 to 2000 characters). CISO only, not the proposer; audited first | 200 · 401 · 403 · 404 · 409 · 422 |
 | `POST /internal/v1/optimizer` (G-07) | `{budget_egp, method?, before?: estimate\|live, sweep?}` -> chosen safeguards, total cost, budget left, total reduction, points per 100,000 EGP, a reason per safeguard, sweep rows if asked. Reads `GRC_SAFEGUARDS_PATH` (default `data/horusmart/safeguards.yaml`) | 200 · 401 · 403 · 422 bad budget or method · 503 safeguards file missing or wrong |
 
 Reading and splitting run before the 202 reply. A DOCX has no real pages: page numbers come from Word's saved
