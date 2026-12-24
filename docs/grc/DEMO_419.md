@@ -33,7 +33,7 @@ docker compose --profile grc up -d
 In the lab users pick their own identity, so this only demonstrates separation of duties.
 Say this at the sign-off step.
 
-Not in the live demo yet, add when built: regulation upload + mapping report with a flagged conflict (419-V1, V2),
+Not in the live demo yet, add when built: the **Conflicts** tab (419-V2: needs the GDPR and PDPL extraction from a real model run, then a person marks one candidate as a conflict); regulation upload and the mapping view (**Regulations** tab) need a real model run to show real links (419-V1),
 optimizer (419-V5), Policy-to-Proof for CTL-ACC-03 on the **Control proof** tab (A-12 step 3: propose, second CISO approves, then the proof status from Red's and Blue's events; add once the lab run exists), and the **Compliance drift** tab (the controls a verified finding puts in doubt, and the clauses to re-check).
 
 ## Sending the events (PowerShell, lab keys from `.env`)
