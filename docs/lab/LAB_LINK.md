@@ -1,6 +1,7 @@
 # LAB_LINK.md: EVE-NG lab ↔ services host (H-03, H-05)
 
-> Status: **Plan, not built yet.** Owner: Hamza, with Omar (EVE host). Closes the gap in issue #95 point 4: lab logs
+> Status: **Built 20 Dec 2026; L1, L3, L4, L6, L8 passed, L2/L5/L7 still open**
+> ([evidence](../evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md)). Owner: Hamza, with Omar (EVE host). Closes the gap in issue #95 point 4: lab logs
 > cannot reach the Blue stack on Hamza's laptop, and SOAR cannot reach the lab devices, because EVE-NG sits on
 > VMware's NAT network on Omar's laptop.
 
@@ -45,12 +46,19 @@ run on the EVE host), so the lab and the Compose services meet over a cable:
 ## 3. Steps on Omar's laptop (EVE host)
 
 1. **Windows:** in the Ethernet adapter's properties, untick IPv4 and IPv6 (keep "VMware Bridge Protocol"). Windows
-   itself then has no address in the lab, only the bridge.
+   itself then has no address in the lab, only the bridge. In PowerShell (admin):
+   `Disable-NetAdapterBinding -Name Ethernet -ComponentID ms_tcpip,ms_tcpip6`. On 20 Dec IPv4 came back on by itself
+   during the session (a 169.254 address appeared), so check it again before each session:
+   `Get-NetAdapterBinding -Name Ethernet -ComponentID ms_tcpip,ms_tcpip6,vmware_bridge` (False, False, True).
 2. **Second network adapter of the EVE VM, bridged to the Ethernet card only** (VM powered off). The first adapter
    (NAT, EVE's web page) stays as it is. Which steps depend on the VMware edition:
    - **VMware Workstation Player** (no Virtual Network Editor; Omar's laptop): VM → Settings → Add → Network Adapter.
      Select it → **Bridged**, untick "Replicate physical network connection state" → **Configure Adapters** → tick
      **only** the Ethernet card (untick Wi-Fi, VirtualBox, VPN and any other adapter) → OK.
+   - **If the EVE VM already has extra NICs** (Omar's laptop: adapter 2 = VMnet1 → `eth1`/`pnet1`/Cloud1 =
+     `lab-attack`, adapter 3 = VMnet2 → `eth2`/`pnet2`/Cloud2 = `lab-internal`, for the attack-runner, D-034), the
+     cable gets the **next free adapter**: adapter 4 → `eth3` → `pnet3` → **Cloud3**. Never put `lab-mgmt` on a Cloud
+     that another lab network already uses: that joins the two segments into one.
    - **VMware Workstation Pro**: Edit → Virtual Network Editor → Change Settings → add `VMnet2`, type **Bridged**,
      bridged to the Ethernet card by name (not "Automatic"); then VM → Settings → Add → Network Adapter →
      `Custom: VMnet2`.
@@ -59,8 +67,10 @@ run on the EVE host), so the lab and the Compose services meet over a cable:
    "Configure Adapters" sets the list for bridged networking on this laptop, so another bridged VM there would also
    use only the Ethernet card. With Wi-Fi unticked the bridge never falls back to Wi-Fi, even when the cable is out.
 3. **Start the EVE VM and check:** in the EVE shell, `ip link show eth1` must show the new NIC; `brctl show pnet1`
-   must list `eth1`.
-4. **EVE lab `TRIAD-Blue`:** stop OPNsense (and FortiGate, if built). Edit network `lab-mgmt` → type **Cloud1**
+   must list `eth1` (or `eth3`/`pnet3` on a VM with the two attack legs). After step 4, the same bridge must also list
+   one `vunl…` interface: OPNsense's OPT3. A VMware NIC shows `UP` even with no cable, so this does not test the wire.
+4. **EVE lab `TRIAD-Blue`:** stop OPNsense (and FortiGate, if built). Edit network `lab-mgmt` → type **Cloud1** (Cloud3 on
+   Omar's laptop)
    (keep the name). Start the nodes again (EVE applies link changes only after a node restart, LAB_TOPOLOGY §3.6).
 5. **OPNsense → Firewall → Rules → OPT3** (today OPT3 has no rule, so everything from lab-mgmt is dropped). Add, in
    this order, each with logging on:
@@ -111,6 +121,18 @@ Then in `.env`: `PLATFORM_BIND_IP=10.10.99.10`, `PREFLIGHT_NTP_SERVER=10.10.20.1
 | L8 | Omar's laptop: `ipconfig` | no IPv4 address on the Ethernet adapter |
 
 Save the outputs in `docs/evidence/lab/H-03/<date>_lab-link_<host>.md`.
+
+Notes from the first test (20 Dec):
+
+- The OPNsense GUI is reached from DC01's browser (`https://10.10.20.1`); the attack-runner laptop reaches the lab
+  through OPT1, which allows only LAN, DMZ and the collector.
+- L2 was skipped: Windows Firewall on the services host drops inbound ping by default (not checked), and L1 already
+  proves the link in both directions.
+- Everything that reaches port 5514 is tagged `opnsense.syslog` by Fluent Bit, including the attack-runner's
+  `triad_run` markers, so markers count under `opnsense` in `/ingest/stats` until H-06 maps them to `other`.
+- For the six markers, the `sender` stored in `blue.raw_events` was `udp://172.31.0.1:<port>` (Docker's gateway), not
+  10.10.30.50. OPNsense rows were not checked. If they show the same, the device cannot be taken from `sender` with
+  Docker Desktop port publishing (H-05/H-06 to decide).
 
 ## 6. Open: Red and attack traffic (waits for #95)
 

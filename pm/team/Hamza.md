@@ -42,7 +42,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 78 h** · Completed: 10 h · Progress: █░░░░░░░░░ 13% · P2 stretch: 4 h
+**Planned effort (P0+P1): 78 h** · Completed: 15 h · Progress: ██░░░░░░░░ 19% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -55,7 +55,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | 🟦 In Progress | W2-W3 | 10 h | H-05, Y-02 | — |
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | P0 | 🟦 In Progress | W2-W3 | 2 h | H-02 | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | P0 | 🟦 In Progress | W3-W4 | 10 h | H-06 | — |
-| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | 🟦 In Progress | W3 | 5 h | Y-02 | — |
+| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | ✅ Completed | W3 | 5 h | Y-02 | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | 🟦 In Progress | W3-W4 | 7 h | H-02, G-02 | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟦 In Progress | W4 | 4 h | H-07 | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | 🟦 In Progress | W4-W5 | 6 h | H-07 | — |
@@ -75,7 +75,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ### What I am waiting for (dependencies owned by others)
 
-- H-13 needs **O-05** (Omar, Not Started)
+- H-13 needs **O-05** (Omar, In Progress)
 
 ## Task details
 
@@ -171,7 +171,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-02](../TASKS.md#h-02) |
 | Requirements | 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #23 |
-| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Still open: Kali node, FortiGate node (H-04). |
+| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Lab link EVE host side (20 Dec, PR #162): 4th EVE NIC on Cloud3, OPT3 rules; L1, L3, L4, L6, L8 pass. Still open: Kali node, FortiGate node (H-04). |
 
 **Objective.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 
@@ -288,7 +288,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-03](../TASKS.md#h-03) |
 | Requirements | 411-R1, 411-Q-A, M05-01, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #30 |
-| Completion evidence | — |
+| Completion evidence | Lab link to the services host built and tested with Omar (20 Dec, PR #162, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md): OPNsense syslog reaches /ingest/raw (L4), O-02 run markers in blue.raw_events. Still open: Fluent Bit agents on DC01 and LNX-APP01 (L5), L7. |
 
 **Objective.** Log collection with Fluent Bit (Windows, Linux, firewalls)
 
@@ -443,14 +443,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | INTEGRATION |
 | Estimated effort | 5 h |
 | Depends on | [Y-02](../TASKS.md#y-02) |
 | Requirements | BONUS-3C, BONUS-8, 411-I3, E08-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #45 |
-| Completion evidence | — |
+| Completion evidence | Acceptance tests pass (40 passed, 21 Dec): services/blue/tests/test_reliable_delivery.py (test_duplicate_line_is_stored_once, test_malformed_raw_lines_go_to_dead_letter, test_event_failing_the_schema_goes_to_dead_letter_with_the_event, test_late_events_keep_their_own_time, test_grc_down_uses_cached_profile_and_marks_stale), test_normalize_worker.py (GRC down, refused key, no profiles) and test_silence.py. Live: docs/evidence/blue/2026-12-09_h08-reliable-delivery_services-host.txt (712 raw rows, 353 duplicates, dead letters, Postgres restart), docs/evidence/blue/2026-12-15_h08-source-silence_services-host.md, docs/evidence/int/G-09_fault_injection_report.md (duplicate, malformed and late cases in a full run). PRs #34, #45, #110. |
 
 **Objective.** Reliable delivery: retries, duplicates, bad events, GRC down
 
