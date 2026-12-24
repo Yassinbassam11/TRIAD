@@ -193,3 +193,11 @@ def test_other_kernel_lines_are_not_arp_signals():
     line = "<6>1 2026-12-20T21:29:01.512Z opnsense.horusmart.lab kernel - - - vtnet1: link state changed to UP"
     e = normalize("opnsense", "syslog", {"message": line})
     assert e["action"] is None and e["mitre_hint"] is None and e["process"] == "kernel"
+
+
+def test_systemd_user_session_line_is_read():
+    """Real line of LNX-APP01, 24 Dec: written each time SOAR logs in over SSH. The program name has brackets."""
+    e = run("linux_auth", "lnx-app01", "log",
+            "2026-12-24T17:55:38.017116+00:00 lnx-app01 (systemd): pam_unix(systemd-user:session): session opened "
+            "for user triad-soar(uid=1002) by triad-soar(uid=0)")
+    assert (e["process"], e["action"], e["host_id"]) == ("(systemd)", None, "LNX-APP01")
