@@ -40,6 +40,7 @@
 | D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Merged by team lead; Blue confirmed all 4 points 2026-12-18 | Yassin | INTEGRATION, GRC, BLUE |
 | D-033 | Dynamic programming instead of OR-Tools for the budget optimizer (G-07) | Proposed | Ganna | GRC |
 | D-034 | Attack scripts (O-02) run as Python on Omar's laptop, not from a Kali VM in EVE-NG | Accepted by Omar (Blue) with 2 conditions 2026-12-18 and by Hamza (H-04) 2026-12-21 with the FortiGate cabling of LAB_TOPOLOGY §5 | Yassin | BLUE, INFRA |
+| D-037 | Generalize unseen-target web engines via injectable parameters (login, success_check, auth_headers, path, param), not per-target hardcoding | Proposed | Yassin | RED |
 
 ---
 
@@ -413,6 +414,42 @@ so the decision log is complete; the wording is copied from the plan and nothing
   - Blue (Omar, Hamza) should confirm that `monitoring` is sent only when no containment of the incident is active any more.
   - The CNC 419 report (A-11) lists the rule next to D-026.
 - **Status:** Proposed
+
+## D-037 — Generalize unseen-target web engines via injectable parameters, not per-target hardcoding
+
+- **Date / author:** 2026-12-24, Yassin (with AI assistance).
+- **Context:** The Y-09 unseen-target test (DVWA, never seen before) found that four of Red's "generic-looking"
+  web engines (`sqli_blind.py`, `session.py`, `ssrf_oob.py`, `xss_callback.py`) take `base_url` as a parameter but
+  still hardwire Juice Shop's own login path, request body shape, auth-header convention, or judging signal inside
+  the module. Only `clickjacking.py` and `cors.py` were genuinely target-agnostic. A decision was needed on how to
+  make the other four reusable without hardcoding DVWA (or any other target) into the attack-engine package.
+- **Options considered:**
+  - **A) A separate DVWA-specific clone of each engine.** Fast to write once, but duplicates the oracle/judging
+    logic per target and needs a new full copy for every future unseen target — the opposite of generalizing.
+  - **B) Hardcode DVWA's paths/fields into the existing modules behind an `if target == DVWA` branch.** Fastest,
+    but permanently pollutes a supposedly generic engine with one target's assumptions; every new target needs
+    another branch forever.
+  - **C) Add injectable parameters** (`login`, `success_check`, `auth_headers` callables; `path`, `param`,
+    `field_name` strings) with Juice Shop's own behaviour kept as the unchanged default, and put each target's
+    concrete values in a standalone script outside `services/red/red/domains/web/`.
+- **Choice:** C.
+  - Every module's pre-existing tests were run before and after each change and pass byte-for-byte unmodified
+    with no arguments supplied, proving the default (Juice Shop/crAPI) behaviour did not change.
+  - New unit tests exercise the new parameters only against fake callables (no real network).
+  - DVWA's own values live in `services/red/scripts/unseen_target_dvwa_login.py`,
+    `unseen_target_dvwa_session.py`, `unseen_target_dvwa_ssrf.py` and `unseen_target_dvwa_xss.py` — outside the
+    engine package, so the engines stay target-agnostic and the per-target adapter is one explicit, reviewable
+    file, not a branch buried inside shared code.
+  - `bola.py`, `param_tampering.py` and `workflow_bypass.py` were deliberately left untouched: they test
+    Juice-Shop-specific business features (a shopping cart, a checkout flow, an admin-role-gated workflow) that
+    DVWA has no equivalent of. No parameter makes a cart generic when the target has no cart; adding one would
+    have meant inventing a feature DVWA doesn't have, which the task's own rule rules out.
+- **Consequences:** `sqli_blind.py` gained `login` and `success_check`; `session.py` gained `auth_headers`;
+  `ssrf_oob.py` gained `path`, `field_name`, `auth_headers`; `xss_callback.py` gained `path`, `param`, `cookies`.
+  All defaults unchanged. A future unseen target follows the same pattern: a new
+  `scripts/unseen_target_<name>_*.py`, no change to any engine's default behaviour. Evidence:
+  `docs/evidence/red/2026-12-24_unseen-target-dvwa.md`.
+- **Status:** Proposed.
 
 ## Template for new decisions
 
