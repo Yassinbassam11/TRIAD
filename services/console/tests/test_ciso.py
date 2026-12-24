@@ -13,6 +13,7 @@ from console.grc_client import (
     GrcClient,
     GrcError,
     bia_rows,
+    clock_rows,
     decisions_needed,
     doubt_rows,
     drift_rows,
@@ -26,6 +27,8 @@ from console.grc_client import (
     queue,
     risk_rows,
     segment,
+    step_rows,
+    time_left,
     trace_rows,
 )
 from console.roles import USERS
@@ -188,7 +191,7 @@ PROPOSED = {"risk_id": "RSK-SHOP-WEB-001", "state": "treatment_proposed", "treat
 
 
 # answers of endpoints from other PRs that a test may switch on
-FAKE = {"risks": None, "history": None, "trace": None, "proof": None, "drift": None}
+FAKE = {"risks": None, "history": None, "trace": None, "proof": None, "drift": None, "breach": None}
 
 
 @pytest.fixture
@@ -210,6 +213,10 @@ def fake_grc(monkeypatch):
             if FAKE["trace"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
             return FAKE["trace"]
+        if path.endswith("/breach"):  # missing unless the test sets FAKE["breach"]
+            if FAKE["breach"] is None:
+                raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
+            return FAKE["breach"]
         if path == "/internal/v1/drift":  # missing unless the test sets FAKE["drift"]
             if FAKE["drift"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
@@ -695,6 +702,150 @@ def test_the_console_client_and_the_real_grc_agree_on_the_drift_route(monkeypatc
     assert len(rows) == 17 and {r["asset"] for r in rows} == {"AST-MOBILE-API"}
     assert all(r["Red findings"] == "FND-EXR-20261215-001-001" for r in rows)
     assert doubt_rows(data["clauses_in_doubt"])
+
+
+# ---- breach notice (A-08, M12-03)
+CLOCK = {"regulation": "GDPR", "article": "Art. 33", "recipient": "supervisory authority", "state": "running",
+         "starts_at": "2026-12-15T10:02:50.320Z", "deadline": "2026-12-18T10:02:50.320Z", "remaining_sec": 172740,
+         "reason": "72 h from detection."}
+CLOCK = CLOCK | {"follow_up": None}
+FOLLOW_UP = "Tell the data subject within three working days of the date of the report to the Center (Art. 7)."
+PDPL = {"regulation": "EG-PDPL", "article": "Art. 7", "recipient": "Personal Data Protection Center",
+        "state": "running", "starts_at": "2026-12-15T10:02:50.320Z", "deadline": "2026-12-18T10:02:50.320Z",
+        "remaining_sec": 172740, "reason": "72 h from detection.", "follow_up": FOLLOW_UP}
+UNKNOWN = {"regulation": "EG-XYZ", "article": None, "recipient": "a regulator", "state": "deadline_unknown",
+           "starts_at": "2026-12-15T10:02:50.320Z", "deadline": None, "remaining_sec": None,
+           "reason": "Deadline not known; waits for the text.", "follow_up": None}
+STEP = {"role_id": "DUTY_OFFICER", "role": "IR duty officer", "duty": "Confirms it is a real incident",
+        "within_min": 10, "reason": "high incident"}
+BREACH = {"incident_id": "INC-1", "asset_id": "AST-MOBILE-API", "now": "2026-12-16T10:02:50.320Z",
+          "clocks": [CLOCK, PDPL],
+          "notices": [
+              {"regulation": "GDPR", "recipient": "supervisory authority", "status": "draft", "sections": [
+                  {"clause": "Art. 33(3)(a)", "title": "Nature of the breach", "text": "Incident INC-1 on the API",
+                   "needs_human": True},
+                  {"clause": "Art. 33(3)(d)", "title": "Measures taken or proposed",
+                   "text": "Containment: virtual_patch", "needs_human": False}]},
+              {"regulation": "EG-PDPL", "recipient": "Personal Data Protection Center", "status": "draft",
+               "sections": [{"clause": "Art. 7(2)", "title": "Data protection officer details",
+                             "text": "Data protection officer: [to fill in]", "needs_human": True}]}],
+          "escalation": {"severity_used": "high", "steps": [STEP], "notes": ["Tier 1 asset: raised from low to high."]},
+          "needs_human": "The DPO decides if this is a personal-data breach; nobody has sent a notice."}
+
+
+@pytest.mark.parametrize("seconds,text", [(None, "no deadline known"), (172740, "47 h 59 min left"),
+                                          (60, "0 h 1 min left"), (59, "0 h 0 min left"), (0, "0 h 0 min left"),
+                                          (-120, "overdue by 0 h 2 min"), (-7500, "overdue by 2 h 5 min")])
+def test_time_left_reads_like_a_countdown(seconds, text):
+    assert time_left(seconds) == text
+
+
+def test_clock_rows_say_when_the_deadline_is_not_known():
+    gdpr, pdpl = clock_rows([CLOCK, UNKNOWN])
+    assert gdpr == {"regulation": "GDPR", "article": "Art. 33", "state": "running",
+                    "deadline (UTC)": "2026-12-18T10:02:50.320Z", "time": "47 h 59 min left",
+                    "send to": "supervisory authority"}
+    assert (pdpl["article"], pdpl["deadline (UTC)"], pdpl["time"]) == ("not known yet", "", "no deadline known")
+
+
+def test_step_rows_give_minutes_who_why_and_duty():
+    assert step_rows([STEP]) == [{"within (min)": 10, "who": "IR duty officer", "why": "high incident",
+                                  "what they do": "Confirms it is a real incident"}]
+
+
+def test_client_reads_the_breach_route_and_checks_the_id():
+    seen = []
+    ciso = client(lambda r: seen.append((r.method, r.url.path)) or httpx.Response(200, json=BREACH))
+    assert ciso.breach("INC-EXR-20261215-001-01") == BREACH
+    assert seen == [("GET", "/internal/v1/incidents/INC-EXR-20261215-001-01/breach")]
+    with pytest.raises(GrcError, match="not a valid ID"):
+        ciso.breach("../risks")
+    assert len(seen) == 1                                                  # the bad ID sent nothing
+
+
+def breach_page(monkeypatch, data=BREACH) -> AppTest:
+    monkeypatch.setitem(FAKE, "breach", data)
+    app = open_ciso_page()
+    app.text_input(key="breach_incident").set_value("INC-1").run()
+    return app
+
+
+def test_page_says_when_the_breach_route_is_not_deployed(fake_grc):
+    app = open_ciso_page()
+    app.text_input(key="breach_incident").set_value("INC-1").run()
+    assert any("waiting for the breach-notice endpoint" in i.value for i in app.info)
+
+
+def test_page_shows_the_countdown_the_draft_notice_and_who_to_tell(fake_grc, monkeypatch):
+    app = breach_page(monkeypatch)
+    assert not app.exception and [t.label for t in app.tabs][-1] == "Breach notice"
+    assert any("47 h 59 min left" in i.value and "GDPR" in i.value for i in app.info)
+    assert any("EG-PDPL Art. 7: 47 h 59 min left" in i.value for i in app.info)
+    assert any("After the report (EG-PDPL): " in c.value and "three working days" in c.value for c in app.caption)
+    assert not any("After the report (GDPR)" in c.value for c in app.caption)
+    table = next(d.value for d in app.dataframe if "deadline (UTC)" in d.value.columns)
+    assert list(table["regulation"]) == ["GDPR", "EG-PDPL"]
+    labels = [e.label for e in app.expander if "draft, not sent" in e.label]
+    assert labels == ["Draft notice to the `supervisory authority` (draft, not sent)",
+                      "Draft notice to the `Personal Data Protection Center` (draft, not sent)"]
+    expander = next(e for e in app.expander if "supervisory authority" in e.label)
+    texts = [m.value for m in expander.markdown]
+    assert any("Art. 33(3)(a)" in t and "a person must fill this in" in t for t in texts)
+    assert not any("Art. 33(3)(d)" in t and "must fill" in t for t in texts)
+    who = next(d.value for d in app.dataframe if "within (min)" in d.value.columns)
+    assert list(who["who"]) == ["IR duty officer"]
+    captions = [c.value for c in app.caption]
+    assert any("Tier 1 asset" in c for c in captions) and any("sends a message" in c for c in captions)
+
+
+@pytest.mark.parametrize("state,shown", [("overdue", "error"), ("due_soon", "warning")])
+def test_late_clocks_are_loud(fake_grc, monkeypatch, state, shown):
+    late = CLOCK | {"state": state, "remaining_sec": -300 if state == "overdue" else 600}
+    app = breach_page(monkeypatch, BREACH | {"clocks": [late]})
+    text = "overdue by 0 h 5 min" if state == "overdue" else "0 h 10 min left"
+    assert any(text in e.value for e in getattr(app, shown))
+
+
+def test_a_clock_without_a_deadline_still_says_so(fake_grc, monkeypatch):
+    app = breach_page(monkeypatch, BREACH | {"clocks": [UNKNOWN]})
+    assert any("EG-XYZ" in i.value and "no deadline known" in i.value for i in app.info)
+    assert not app.caption or not any("After the report" in c.value for c in app.caption)
+
+
+def test_page_says_so_when_there_is_no_clock(fake_grc, monkeypatch):
+    app = breach_page(monkeypatch, BREACH | {"clocks": [], "notices": []})
+    assert any("No breach clock" in s.value for s in app.success)
+    assert not [e for e in app.expander if "draft, not sent" in e.label]
+
+
+def test_text_from_the_breach_answer_is_shown_as_text(fake_grc, monkeypatch):
+    hostile = BREACH["notices"][0]["sections"][0] | {"text": "see http://evil.example or boss@evil.example"}
+    app = breach_page(monkeypatch, BREACH | {"notices": [BREACH["notices"][0] | {"sections": [hostile]}]})
+    shown = [m.value for m in app.markdown if "evil.example" in m.value]
+    assert shown == ["`see http://evil.example or boss@evil.example`"]
+
+
+def test_the_console_client_and_the_real_grc_agree_on_the_breach_route(monkeypatch):
+    """No fake answers: the client against real GRC, after Blue sends an incident."""
+    import json
+
+    from grc.contracts import find_contracts_dir
+
+    monkeypatch.setenv("GRC_API_KEY", "console-key")
+    monkeypatch.setenv("RED_API_KEY", "red-key")
+    monkeypatch.setenv("BLUE_API_KEY", "blue-key")
+    api = TestClient(create_app())
+    c = GrcClient("http://grc", "console-key", "c.owner", "ciso")
+    monkeypatch.setattr(GrcClient, "call", lambda self, method, path, **kw: _forward(api, self, method, path, **kw))
+    envelope = json.loads((find_contracts_dir() / "examples" / "valid" / "envelope_incident.json").read_text("utf-8"))
+    assert api.post("/api/v1/incidents", json=envelope, headers={"X-TRIAD-Key": "blue-key"}).status_code == 202
+    data = c.breach(envelope["payload"]["incident_id"])
+    gdpr, pdpl = clock_rows(data["clocks"])
+    assert (gdpr["regulation"], gdpr["deadline (UTC)"]) == ("GDPR", "2026-12-18T10:02:50.320Z")
+    assert (pdpl["regulation"], pdpl["article"]) == ("EG-PDPL", "Art. 7")
+    assert pdpl["deadline (UTC)"] == gdpr["deadline (UTC)"]
+    assert [n["regulation"] for n in data["notices"]] == ["GDPR", "EG-PDPL"]
+    assert [s["who"] for s in step_rows(data["escalation"]["steps"])][0] == "IR duty officer"
 
 
 def test_the_aar_shows_the_note_about_an_automatic_block(fake_grc, monkeypatch):

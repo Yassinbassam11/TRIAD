@@ -1,0 +1,54 @@
+# Breach-notification rules for the countdown and the draft notice (A-08, SRS M12-03).
+# Owner: Ahmed (GRC). Read by services/grc/grc/breach.py.
+#
+# Only deadlines that are written in the law text are numbers here. If a regulation has no `hours`, the clock says
+# "deadline not known" and never shows a number (code path kept and tested).
+#
+# Sources:
+#   GDPR    Regulation (EU) 2016/679, Art. 33 (72 h) and Art. 33(3) for the notice contents.
+#   EG-PDPL Law No. 151 of 2020, Art. 7 (72 h to the Center; the six contents of the report). Read in an UNOFFICIAL
+#           English translation by Youssry Saleh & Partners, published by Legal 500 (page printed 2026-12-23), whose
+#           own disclaimer says it does not replace the official text. Art. 7 also says the Executive Regulations set
+#           the reporting procedure: they were not read. Confirm both with the instructor or a lawyer.
+#           The text itself is not copied here: clause numbers and short titles only (D-015 style).
+#
+# GRC assumptions (a person decides each one):
+#   - the clock starts at the incident's detected_at (Blue's detection time). The law counts from the moment the
+#     controller becomes aware of a breach, which can be later; starting at detection is the safe side.
+#   - an asset holds personal data when its data_categories share a value with personal_data_categories below.
+#   - "due soon" is the last due_soon_hours before the deadline.
+
+start_field: detected_at
+due_soon_hours: 12
+
+personal_data_categories: [customer_pii, location, identities, support_tickets]
+
+regulations:
+  - id: GDPR
+    name: EU General Data Protection Regulation
+    article: "Art. 33"          # clause number only: the text is not copied into the repo (D-015)
+    notice_contents: "Art. 33(3)"
+    recipient: supervisory authority
+    hours: 72
+    notice:                     # kind says how GRC fills the section; every other fact stays "[to fill in]"
+      - {clause: "(a)", title: Nature of the breach, kind: nature}
+      - {clause: "(b)", title: Contact point, kind: contact}
+      - {clause: "(c)", title: Likely consequences, kind: effects}
+      - {clause: "(d)", title: Measures taken or proposed, kind: measures}
+  - id: EG-PDPL
+    name: Egyptian Personal Data Protection Law
+    article: "Art. 7"
+    notice_contents: "Art. 7"
+    recipient: Personal Data Protection Center
+    hours: 72
+    follow_up: >-
+      Tell the data subject within three working days of the date of the report to the Center (Art. 7). The report
+      time and the working-day calendar are not tracked here. If the breach concerns national security, the report
+      must be made immediately (Art. 7).
+    notice:
+      - {clause: "(1)", title: "Nature, form and causes; volume of data and number of records", kind: nature}
+      - {clause: "(2)", title: Data protection officer details, kind: contact}
+      - {clause: "(3)", title: Likely effects, kind: effects}
+      - {clause: "(4)", title: Measures taken and proposed, kind: measures}
+      - {clause: "(5)", title: Documentation of the breach and the corrective measures, kind: documentation}
+      - {clause: "(6)", title: Documents or data the Center asks for, kind: requested}
