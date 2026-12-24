@@ -141,6 +141,8 @@ with aar_tab:
         try:
             aar = grc.aar(incident_id.strip())
             st.dataframe(aar_rows(aar), hide_index=True, width="stretch")
+            for note in aar.get("notes", []):
+                st.info(plain(note))
             st.caption(f"{plain(aar['asset_id'])} (tier {aar['tier']}) · {plain(aar['technique'])} · {aar['status']}, "
                        f"{aar['provenance']}: rules only, no model")
             for s in aar["suggestions"]:

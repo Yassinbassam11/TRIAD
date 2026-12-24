@@ -10,6 +10,47 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `GET /internal/v1/proof`, `POST /internal/v1/proof/requests` and `POST /internal/v1/proof/requests/{id}/decision` (console only, `grc/api/proof.py`, `grc/proof_approval.py`). A control test request (step 1) is proposed by a console user and approved or rejected by the CISO: not their own proposal, a rationale of 10 to 2000 characters, audited first. The proof status (step 2) is shown only for an approved request.
 - New **Control proof** tab on the CISO page: decide on requests (the console writes its own audit line first), propose a test, and read each approved request's proof steps with their evidence.
 - Limits: storage is in memory (lost on restart; Postgres follows in a separate PR), and Red cannot read an approval (the contracts are frozen, D-025), so a Red operator runs the test by hand. Whether "remediated" should wait for a proven control (D-026 option C) is not part of this change.
+### 2026-12-23 — feature — Linux and network logs of the O-02 lab runs for G-03 (O-02, O-03)
+
+- `tests/fixtures/lab_runs/logs/`: LNX-APP01 events of one attack and three benign Linux runs. The runner's clean-up after each run is cut off; EXR-20261220-LNX02 has no logs because the host's clock was about 16 minutes behind (README there).
+- 12 new attack runs of 23 December, four per scenario, with logs. Every scenario now has at least 5 completed attack runs. The README says why the dataset must be built per scenario.
+- OPNsense events of all five network runs. The detection rules were replayed on these logs: evidence in `docs/evidence/blue/2026-12-23_o03-rules-on-linux-and-network-logs_omar-laptop.md`.
+
+### 2026-12-24 — feature — Slow password-spraying run for the ML drift test (O-02)
+
+- `config.spray_delay` sets the gap between spray attempts (default 1 s). `config.slow-spray.example.yaml` uses 40 s so the run stays under WIN-SPRAY-001 (5 accounts in 120 s) and `variant: slow-spray`, which keeps it out of training and gives the unseen-attack case (411-X5).
+
+### 2026-12-23 — fix — The attack-runner resets the lab inside the run (O-02)
+
+- On Linux the reset uses the same sudo command as the attack. It ran after the end marker, also after benign runs, so it raised alerts that belonged to no run. Attack runs now reset before the end marker; benign runs change nothing and are not reset.
+
+### 2026-12-23 — fix — O-02 runner writes the run list in G-03's format
+
+- `runs.jsonl` lines now load in `services/ml/ml/runs.py` (Hamza's review of #161): `variant` is true/false, benign runs have no attacker or target, no `note`, and a failed run is `aborted`.
+- The runner waits 65 s between two attack stages, so each stage gets its own 60 s label window. An attack run is about one minute longer.
+
+### 2026-12-22 — feature — Policy gate service with the approval API (O-05, part 2)
+
+- New compose service `blue-gate` (`services/blue/blue/gate/api.py`, port 8000, no host port): Blue's services propose an action, the gate decides, stores it in `blue.decisions`, and sends automatic and approved actions to `blue-soar`. The approval queue and `POST /api/v1/approvals/{decision_id}` follow the examples the SOC page (O-08) was built on.
+- Proposing needs `BLUE_API_KEY`, approving needs `BLUE_CONSOLE_KEY` (new, same as in O-08) and the role `soc_analyst`. The audit entry is written before anything is sent. If blue-soar did not take the request, the decision stays in the queue; an unknown outcome is never sent again by itself.
+- `detect/README.md`: `blue.detections` gets a `severity` column (asked by Hamza for the SOC page).
+
+### 2026-12-24 — fix — After-action review ignores the timer of an automatic block (A-08)
+
+- Blue (Omar, #181): for an automatic block (`gate.decision: auto`) `mttr_sec` is the block's 30-minute timer, not a recovery. The after-action review used it as the repair time, so a timer read as "MTTR 30 min, met", and a long one as "missed" with a "review the recovery plan" suggestion. Now MTTR (against the RTO and every SLA) is "not yet" for such an incident, the AAR carries a `notes` entry that says why, and the CISO page shows it. MTTD and MTTC are still checked. Incidents with another gate decision, or without a gate (peers), keep their reported repair time.
+- Tests: 8 in `services/grc/tests/test_aar.py` and `test_api_aar.py`, 2 in `services/console/tests/test_ciso.py`; 10 deliberate breaks, all caught. Assumption to confirm with Blue: `gate.decision == "auto"` is the only way to tell a timer from a repair (Omar's wording).
+
+### 2026-12-23 — feat — Live risk: `monitoring` ends a containment (A-06, D-036)
+
+- A Blue incident with `residual_status: monitoring` (its containment was rolled back or expired) puts residual likelihood back up to inherent, but only where that incident was holding it down. A fix (`remediated`) or another incident's containment still holds. Inherent is never changed by Blue.
+- Before this, residual stayed lowered after an automatic block expired. Proposed as D-036 (one exception to "Blue never raises risk" in D-026); Blue should confirm what `monitoring` means.
+
+### 2026-12-24 — feature — Safeguards file for the optimizer, and its first results (G-07, 419-V5)
+
+- `data/horusmart/safeguards.yaml`: 14 safeguards for the 8 risks (one to three alternatives per risk), each with a cost in EGP and the likelihood after it. SYNTHETIC: every number is a team assumption and the file says so. Before this the optimizer stopped with "the safeguards file is missing".
+- `scripts/optimizer_evidence.py` writes `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` (four budgets, the reasons for 200,000 EGP, and a 28-budget sweep: the chosen set changes at 19 of them). A test fails when the committed file is out of date.
+- Tests: 25 in `services/grc/tests/test_safeguards_real.py`, including a brute-force check of the optimizer on the real file at 13 budgets; 9 deliberate breaks, all caught.
+
 ### 2026-12-24 — feature — BIA what-if scenario: both rules failing, with worked numbers (A-07, 419-V4)
 
 - `data/horusmart/scenarios/bia_what_if.yaml` (synthetic): five changes to three assets, each with a reason. AST-SHOP-WEB breaks rule 1 (270 > 240), AST-MOBILE-API breaks rule 2 (backup 120 > RPO 60), AST-DC01 breaks both (150 > 120 and 240 > 60). The real register is not changed (it still fails 0 of 8) and Red and Blue never see the scenario.
@@ -122,6 +163,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/integration/CONTRACTS.md`: `POST /api/v1/approvals/{decision_id}`'s summary row now lists `404` beside `200 · 403`, with a one-line note. `contracts/openapi.json` already had this 404 ("Unknown decision_id") since 2026-12-06 — this is a doc-only sync fix, no schema, code or behaviour change. Needs contract-change sign-off (D-025: CONTRACTS.md is frozen at 1.0.0) even though nothing changes in practice.
 
+### 2026-12-18 — fix — Kerberoasting target must be RC4-only (hardened KDC ignores the downgrade)
+
+- `lab/windows/02_dc_populate.ps1`, `lab/windows/README.md`: the CVE-2026-20833 hardening makes the KDC issue an AES ticket whenever the account has an AES key, even for an RC4-only request, so a `0x1C` (RC4+AES) account cannot be roasted to `0x17`. Verified against DC01 on 18 Dec: an RC4-only request to each `0x1C` svc account returned `0x12`. Fix: `svc_sql` set to `0x04` (RC4-only legacy account) -> roasts to `0x17` (the `WIN-KERB-001` signal); `svc_web`/`svc_backup` stay `0x1C` AES decoys (`0x12`). O-02 target setting. Live DC already changed; script now reproduces it. Flagged to Hamza (populate script) and Ganna (one 0x17 among 0x12 in the AD scenario labels).
+
 ### 2026-12-18 — decision — D-032 confirmed by Blue
 
 - `docs/DECISIONS.md`: Omar (Blue owner) confirmed all 4 of D-032's open points (team group chat, no objection or follow-up change on any). Status changed from "Blue confirmation pending" to "confirmed 2026-12-18".
@@ -195,6 +240,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-17 — docs — RAG section draft for the CNC 419 report (G-11, part 1)
 
 - `docs/reports/419/G-11_rag_section.md`: report text, results table, demo narration and defense Q&A for the knowledge base and retrieval. Numbers come from `docs/evidence/grc/`. G-11 stays In Progress (the 411 ML part and the video are not done).
+
+### 2026-12-16 — feature — Blue policy gate decisions and explanation object (O-05, part 1)
+
+- `blue/gate/policy.py`: `decide()` gives auto / approval / deny for one proposed action. The SOAR guard (never-block list, GRC protected assets, lab networks) runs first and always wins; no valid explanation = deny; only a self-expiring `block_ip` on a Tier 3/4 asset, from `GATE_AUTO_BLOCK_SOURCES`, with confidence >= `GATE_MIN_CONFIDENCE_BLOCK_IP` is automatic (SRS M07-02, M07-03). LLM triage is not an input.
+- `blue/gate/explanation.py`: builds and checks the incident `explanation` object (M06-03); a bare score is refused.
+- `blue/gate/README.md`: approval API for the console (O-08). The service and storage come in part 2.
 
 ### 2026-12-16 — feature — GRC standards knowledge base and retrieval (G-06)
 

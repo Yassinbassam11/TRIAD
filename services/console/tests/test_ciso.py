@@ -599,3 +599,25 @@ def _forward(api: TestClient, client: GrcClient, method: str, path: str, **kwarg
     if response.status_code >= 400:
         raise GrcError(f"GRC answered {response.status_code}: {response.json().get('detail')}", response.status_code)
     return response.json()
+
+
+def test_the_aar_shows_the_note_about_an_automatic_block(fake_grc, monkeypatch):
+    note = "MTTR is not measured: this was an automatic block, and Blue's mttr_sec (30.0 min) is the timer."
+    aar = {"incident_id": "INC-1", "asset_id": "AST-MOBILE-API", "tier": 2, "technique": "T1190", "status": "draft",
+           "provenance": "deterministic", "suggestions": [], "notes": [note], "checks": [
+               {"metric": "MTTR", "against": "RTO", "basis": "rto", "value_minutes": None, "target_minutes": 240,
+                "verdict": "not_yet"}]}
+    monkeypatch.setattr(GrcClient, "aar", lambda self, incident_id: aar)
+    app = open_ciso_page()
+    app.text_input[0].set_value("INC-1").run()
+    assert not app.exception
+    assert [i.value for i in app.info if "automatic block" in i.value] == [plain(note)]   # text, not Markdown
+
+
+def test_the_aar_shows_no_note_for_a_normal_incident(fake_grc, monkeypatch):
+    aar = {"incident_id": "INC-1", "asset_id": "AST-MOBILE-API", "tier": 2, "technique": "T1190", "status": "draft",
+           "provenance": "deterministic", "suggestions": [], "notes": [], "checks": []}
+    monkeypatch.setattr(GrcClient, "aar", lambda self, incident_id: aar)
+    app = open_ciso_page()
+    app.text_input[0].set_value("INC-1").run()
+    assert not app.exception and not any("automatic block" in i.value for i in app.info)
