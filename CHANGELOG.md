@@ -8,6 +8,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-24 — fix — GRC starts again in Docker (A-07)
 
 - `grc/bia/scenarios.py` looked for `data/horusmart/scenarios` four folders above itself. The image has fewer folders, so `grc-api` stopped at start with `IndexError: 4` on every new build of main. It now uses `find_contracts_dir()`, like the asset register. New test with the image's path.
+### 2026-12-24 — docs — Unseen-target test: DVWA against Red's existing generic engines (Y-13 ad hoc)
+
+- Added one new lab target, `dvwa` (`vulnerables/web-dvwa`, Docker Hub) in `docker-compose.yml`, profile `targets`, on `lab_targets` at `172.30.0.60` (free; already inside the allowlist's `172.30.0.0/24`, so `red/scope.py` needed no change). No host port is published: `lab_targets` is `internal: true`, and a container only on it cannot have a host-published port (Docker silently drops it) without also joining `targets_edge`, which would give DVWA an outbound route and weaken the "no internet access for targets" rule for a one-off demo target. Reachable instead at `172.30.0.60` from anything already on `lab_targets`, same as Red itself.
+- `docs/evidence/red/2026-12-24_unseen-target-dvwa.md`: classified every `services/red/red/domains/web/*.py` module as generic (`base_url`/`path` parameters, no target-specific API or auth needed: `clickjacking.py`, `cors.py`) or chain/target-specific (the rest — Juice Shop's REST API, crAPI's OpenAPI paths, or the HorusMart chatbot). Ran the two generic engines, unmodified, against DVWA: `clickjacking` verified a real finding (DVWA ships with no `X-Frame-Options`/`frame-ancestors`); `cors` ran correctly and correctly found nothing (DVWA sends no `Access-Control-Allow-Origin` on the page tested). Also ran `sqli_blind.run()` unmodified, as an example of a `base_url`-parameterized engine that is still *not* generic: it 404s against DVWA because its hard-coded login path/JSON body are Juice Shop's own API shape, not DVWA's real `POST /login.php` HTML form with a CSRF `user_token` — reported as a real failure, not patched around.
+- DVWA stays running in the lab (`profile: targets`) as a standing demo target but is not wired into `repeat_attacks.py` or the main attack chain.
 
 ### 2026-12-23 — feature — EBIOS Risk Manager, adapted CRAMM and adapted MEHARI: five ISRM methods (A-05)
 
