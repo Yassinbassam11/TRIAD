@@ -10,6 +10,30 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `scripts/demo_events.py`: copies `envelope_finding.json` and `envelope_incident.json` with every time moved so the incident was detected 5 minutes before the run (the examples are dated 2026-12-15, which made every breach clock read overdue), new event IDs, today's date in the run, finding and incident IDs, and `residual_status` `contained` (or `--status`). Both events are checked against the contract schemas. `--out DIR` writes the files; `--send URL` posts them with `RED_API_KEY` and `BLUE_API_KEY`, only to `localhost`, `127.0.0.1`, `::1` or `grc-api`.
 - `docs/grc/DEMO_419.md`: uses the script instead of hand-editing a copy, and lists what a first walk-through found (a typed URL resets the user, four tabs behind the scroll arrow, the incident ID is typed on each tab). The walk-through was plain Python with an in-memory audit log and no model; it was not on Docker and not timed.
 - Tests: 29 in `tests/test_demo_events.py`; 14 deliberate breaks, all caught.
+### 2026-12-24 — fix — CISO page polish from the demo walk-through (A-10, A-11)
+
+- One incident box at the top of the page now serves After-action review and Breach notice (it was typed again on each tab). The Trace tab offers a button that fills its run ID from that incident (`INC-EXR-20261223-001-01` gives `EXR-20261223-001`).
+- The 11 tabs wrap onto a second line instead of hiding four of them behind a scroll arrow (a small style rule; checked in a real browser).
+- After-action review shows `not measured` and `not yet` (with a one-line explanation) instead of `None` and `not_yet`. The columns are text, so the table keeps one type.
+- Tests: 10 new test functions (17 cases) in `services/console/tests/test_ciso.py`; 13 deliberate breaks, all caught. Looked at in a real browser: tab wrapping, the shared box on both tabs, the run button, and the new AAR words.
+
+### 2026-12-24 — feature — Conflict screen: GDPR and PDPL side by side, with a human decision (A-04, OQ-04, 419-C6)
+
+- `data/horusmart/conflict_candidates.yaml`: four **candidates** where the two laws read differently (report duty, telling the people affected, storing data abroad, erasure). Each has two article numbers and a one-line "why" in the team's own words; no law text (D-015). They were found by reading the official GDPR text against the **unofficial** PDPL translation, so they are candidates for a reviewer, not findings.
+- `GET /internal/v1/conflicts` (`grc/api/conflicts.py`, `grc/mapping/conflicts.py`): for each candidate, both sides with the checked quote, document, page and article taken from the uploaded regulations. The PDPL translation numbers its promulgation articles before the law's own, so each side has a `page_from` that skips them. A side says why it has no quote (not uploaded, still processing, failed, nothing kept from that article).
+- `POST /internal/v1/conflicts/{pair_id}/decision`: `conflict`, `no_conflict` or `unsure` with a reason of at least 10 characters. Only `ciso` and `admin`; refused (409) unless both sides have a quote. Every decision is kept, the newest counts, and a decision made before a regulation was uploaded again is marked stale. GRC never decides a conflict itself.
+- Console: a **Conflicts** tab (last): a table, then one card per candidate with the two citations in two columns and a decision box. The audit entry is written before the decision is sent.
+- Not done: decisions are in memory (lost on restart); the pairs are a short list read by people, not a detector, so "seeded conflict recall" (419-C6) is not measured; nothing was run with real extracted obligations, because the model run needs Ollama. The mapping note and report now say conflicts are decided on this tab.
+- Tests: 36 in `test_api_conflicts.py`, 12 in `test_ciso.py`. Deliberate breaks: 27 (all caught).
+
+### 2026-12-24 — feature — Control mapping of an uploaded regulation, on the CISO page (A-04, 419-V1)
+
+- The mapping code (links, checks, gap finder, report) was built in #88 and #89 but nothing ran it. Now `POST /internal/v1/regulations/{code}/mapping` starts a background run (one model call per obligation, through `triad_common.llm`, role `grc`, local model) on the checked obligations of an uploaded regulation, and `GET` gives the result as data (`grc/mapping/view.py`) plus the Markdown report. Console key plus user and role; only `ciso` and `admin` may start a run; a run that fails ends as `failed` with the reason.
+- Runs are kept in memory (`grc/mapping/registry.py`): a restart loses them. A Postgres version is not built. `stale` is true when the regulation was uploaded again after the run.
+- Console: the **Regulations** tab now has a mapping view that refreshes itself every 10 s while a run goes: totals per verdict, a table of obligations (law's clause and pages, verdict, controls, why not met) with a filter, a card per obligation (first 50) with each link's relation, rationale, both quotes and the other frameworks it also meets, refused proposals, asset and control gaps, and a Markdown download. Starting a run writes the audit entry first.
+- Limits, written on the page: every link is a draft (no human approval is built), and conflicts between regulations are not checked (needs a second regulation and the PDPL text). Not tested: the 10 s refresh in a real browser, and any run with a real model.
+
+### 2026-12-23 — feature — Breach-notification clock, draft notice and CSIRT escalation (A-08, SRS M12-03)
 ### 2026-12-23 — feature — Breach-notification clocks (GDPR and Egyptian PDPL), draft notices and CSIRT escalation (A-08, SRS M12-03)
 
 - `GET /internal/v1/incidents/{id}/breach` (`grc/api/breach.py`, console key plus user and role; Red and Blue keys get 403). It reads the newest stored version of the incident and works out, on every read: one clock per breach law in the asset's `applicable_standards` (`grc/breach.py`), draft notices, and the CSIRT steps (`grc/csirt.py`).

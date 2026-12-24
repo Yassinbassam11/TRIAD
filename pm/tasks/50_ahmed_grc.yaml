@@ -157,7 +157,7 @@
   acceptance:
   - Mapping report for the unseen regulation incl. >= 1 gap and 1 flagged conflict.
   issue: ''
-  pr: '88, 89'
+  pr: '88, 89, 189, 190'
   evidence: ''
 - id: A-05
   title: 'ISRM engine: 5 pluggable methods + STRIDE / single points of failure'
