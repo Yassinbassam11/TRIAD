@@ -39,3 +39,18 @@ def test_each_context_builder_produces_a_different_payload_for_the_same_token():
 def test_run_rejects_an_unknown_context():
     from red.domains.web.xss_callback import CONTEXT_BUILDERS
     assert set(CONTEXT_BUILDERS) == {"html_body", "html_attribute", "js_string"}
+
+
+# --- `path`/`param` parameters (2026-12-24, unseen-target follow-up): same idea as
+# ssrf_oob.py's `path`/`field_name`. No browser, no real network -- builders are pure.
+
+def test_build_search_body_uses_a_custom_path_and_param():
+    from red.domains.web.xss_callback import build_search_body
+    url, _ = build_search_body(BASE, LISTENER, "tabc123", path="/vulnerabilities/xss_r/", param="name")
+    assert url.startswith(BASE + "/vulnerabilities/xss_r/?name=")
+
+
+def test_build_search_body_without_path_param_arguments_still_uses_juice_shops_own_search():
+    from red.domains.web.xss_callback import SEARCH_PATH, build_search_body
+    url, _ = build_search_body(BASE, LISTENER, "tabc123")
+    assert url.startswith(BASE + SEARCH_PATH + "?q=")
