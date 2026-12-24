@@ -6,6 +6,8 @@ from red.planner.budget import PayloadDedup, RateLimiter, StepBudget
 from red.planner.planner import Planner
 from red.planner.session import SessionStore
 
+from triad_common.llm_usage import reset_run_tokens, run_tokens
+
 pytestmark = pytest.mark.unit
 
 RUN_ID = "EXR-20261215-001"
@@ -166,3 +168,26 @@ def test_http_tool_is_closed_after_each_step():
     planner = make_planner(llm, {"check_cors": action}, http_factory=factory)
     planner.step()
     assert made and made[0].closed is True
+
+
+# --- AI FinOps (2026-12-24, docs/evidence/red/2026-12-24_finops.md): the planner's one LLM
+# call must be labelled with its run_id, so triad_common.llm_usage can attribute metered
+# tokens to this run -- otherwise LLMClient still meters every attempt, just with no run_id.
+
+def test_ask_llm_runs_inside_an_llm_context_carrying_the_planner_run_id():
+    reset_run_tokens()
+    seen_during_call = []
+
+    class ContextCheckingLLM:
+        def complete_json(self, *, system, user, schema, data_class, role):
+            seen_during_call.append(run_tokens(role))  # None unless an llm_context is active
+            return type("Result", (), {"data": {"action": "check_cors", "target_id": "AST-HIGH", "reasoning": "r"}})()
+
+    action, _ = spy_action("check_cors", ["finding"])
+    planner = make_planner(ContextCheckingLLM(), {"check_cors": action})
+
+    assert run_tokens("planner") is None  # no context active outside the call
+    planner.step()
+    assert run_tokens("planner") is None  # the context does not leak past the call
+
+    assert seen_during_call == [(RUN_ID, 0)]  # active during the call, carrying this run's id
