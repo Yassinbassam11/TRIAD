@@ -54,3 +54,60 @@ def test_run_returns_a_finding_against_a_mock(guard):
         finding = sqli_blind.run(http, base_url="http://127.0.0.1:8080")
     assert finding is not None
     assert finding.candidate.cwe_id == "CWE-89"
+
+
+# --- `login` parameter (2026-12-24, unseen-target follow-up): same pattern as session.py's
+# `login=_juice_login`. A fake callable below replaces the request entirely, so these are not
+# real network calls -- `HttpTool` is only constructed to satisfy `run()`'s signature.
+
+def test_run_uses_the_login_parameter_instead_of_its_own_request(guard):
+    """A custom `login` is called for both the true and the false payload, with the exact
+    `(base_url, payload)` pair `run()` would otherwise have sent itself -- and its results,
+    not a real request, are what gets judged."""
+    calls = []
+
+    def fake_login(http: HttpTool, base_url: str, payload: str) -> HttpResult:
+        calls.append((base_url, payload))
+        if payload == sqli_blind.TRUE_PAYLOAD:
+            return result(200, TRUE_BODY)
+        return result(401, FALSE_BODY)
+
+    with HttpTool(RUN_ID, guard=guard) as http:
+        finding = sqli_blind.run(http, base_url="http://172.30.0.60", login=fake_login)
+
+    assert calls == [
+        ("http://172.30.0.60", sqli_blind.TRUE_PAYLOAD),
+        ("http://172.30.0.60", sqli_blind.FALSE_PAYLOAD),
+    ]
+    assert finding is not None
+    assert finding.candidate.cwe_id == "CWE-89"
+
+
+def test_run_with_a_login_that_sees_no_difference_rejects(guard):
+    """A `login` whose two responses look the same to the oracle's signal (`_has_auth_token`,
+    unchanged) must not verify -- proving the swap is purely how login happens, not whether a
+    finding is judged."""
+    def fake_login(http: HttpTool, base_url: str, payload: str) -> HttpResult:
+        return result(302, "same redirect either way")
+
+    with HttpTool(RUN_ID, guard=guard) as http:
+        finding = sqli_blind.run(http, base_url="http://172.30.0.60", login=fake_login)
+
+    assert finding is None
+
+
+def test_run_without_a_login_argument_still_uses_juice_shops_own_api(guard):
+    """Byte-for-byte unchanged default: with no `login` argument, `run()` still sends the
+    same JSON POST to Juice Shop's own login path it always did."""
+    requests_seen = []
+
+    def handle(request):
+        requests_seen.append((request.method, str(request.url), request.content.decode()))
+        return httpx.Response(401, json={"error": "Invalid email or password."})
+
+    with HttpTool(RUN_ID, guard=guard, inner=httpx.MockTransport(handle)) as http:
+        sqli_blind.run(http, base_url="http://127.0.0.1:8080")
+
+    assert requests_seen[0][0] == "POST"
+    assert requests_seen[0][1] == "http://127.0.0.1:8080/rest/user/login"
+    assert sqli_blind.TRUE_PAYLOAD in requests_seen[0][2]
