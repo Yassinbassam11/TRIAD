@@ -190,11 +190,13 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 | 1. User experience | `console` (role workspaces H-11, O-08, A-10) | grc, red, blue, all | ✅ service |
 | 2. Business services | `red-api` (planner, chain engine) | red, all | ✅ service |
 | 2. Business services | `grc-api` (mapping, ISRM, BIA, AAR, optimizer) | grc, all | ✅ service |
+| 2. Business services | `blue-console-api` (O-08, `services/blue/blue/console_api.py`) | blue, all | ✅ service, read-only; the SOC page reads it |
 | 2. Business services | `blue-api` (ingest, `/ingest/raw`) | blue, all | ✅ service |
 | 2. Business services | `blue-detector` (O-03), `blue-triage` (O-04) | blue, all | placeholder: Omar adds the service and Dockerfile |
 | 2. Business services | `blue-soar` (H-07, API in `docs/blue/SOAR_API.md`) | blue, all | ✅ service (#127); the gate (O-05) calls it |
 | 2. Business services | `blue-incidents` (O-06) | blue, all | placeholder: Omar |
 | 3. Identity, safety & governance | `blue-gate` (O-05, tiers, never-block list, approvals; API in `services/blue/blue/gate/README.md`) | blue, all | ✅ service (#121) |
+| 3. Identity, safety & governance | `blue-approval-relay`, `n8n` (H-13, optional approval form; `lab/n8n/README.md`) | n8n (not in `all`) | ✅ service |
 | 3. Identity, safety & governance | scope guard (Y-03), sign-off (A-08), AI register (A-09) | - | ✅ inside `red-api` and `grc-api` |
 | 4. Intelligence & assets | `llm` (local Ollama, D-005, H-14) | llm, all | ✅ service (GPU: `docker-compose.gpu.yml`) |
 | 4. Intelligence & assets | verifiers (Y-06..Y-08), RAG KB (G-06) | - | inside `red-api` and `grc-api` |
@@ -285,7 +287,7 @@ python scripts/preflight.py
 
 You should see:
 
-- `grc-api`, `blue-api`, `blue-soar`, `fluent-bit`, `console` healthy or started (`blue-normalizer` has no health
+- `grc-api`, `blue-api`, `blue-soar`, `blue-console-api`, `fluent-bit`, `console` healthy or started (`blue-normalizer` has no health
   check);
 - GRC: `{"status":"ok","assets":8,...}`; Blue: `{"status":"ok"}`;
 - `send_test_events.py`: events counted per source (OPNsense, Suricata, FortiGate, Windows);

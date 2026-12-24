@@ -21,6 +21,9 @@ from console.grc_client import (
     link_rows,
     obligation_rows,
     plain,
+    proof_queue,
+    proof_rows,
+    proof_step_rows,
     queue,
     risk_rows,
     trace_rows,
@@ -39,8 +42,9 @@ def show_error(error: GrcError, waiting_for: str) -> None:
         st.warning(plain(error))
 
 
-assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, reg_tab, optimizer_tab = st.tabs(
-    ["Assets and BIA", "Risk register", "Sign-off queue", "After-action review", "Trace", "Regulations", "Optimizer"])
+assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, proof_tab, reg_tab, optimizer_tab = st.tabs(
+    ["Assets and BIA", "Risk register", "Sign-off queue", "After-action review", "Trace", "Control proof",
+     "Regulations", "Optimizer"])
 
 with assets_tab:
     budget = st.radio("Recovery budget", ["low", "medium", "high"], index=1, horizontal=True)
@@ -159,6 +163,68 @@ with trace_tab:
                 st.dataframe(link_rows(graph), hide_index=True, width="stretch")
         except GrcError as error:
             show_error(error, "the trace endpoint (BONUS-3D)")
+
+with proof_tab:
+    try:
+        proof = grc.proof()
+    except GrcError as error:
+        show_error(error, "control proof (A-12 step 3)")
+        proof = None
+    if proof is not None:
+        groups = proof_queue(proof)
+        st.subheader(f"Tests waiting for your decision ({len(groups['to_decide'])})")
+        for r in groups["to_decide"]:
+            with st.form(f"proof-{r['request_id']}"):
+                st.markdown(f"**{r['request_id']}**: {plain(r['control_name'])} on {plain(r['asset_id'])}, proposed by "
+                            f"{plain(r['proposed_by'])}  \nRed will try: {plain(r['attempt'])}  \n"
+                            f"The control holds if: {plain(r['pass_when'])}")
+                rationale = st.text_area("Rationale (written to the audit log)", key=f"proof-why-{r['request_id']}")
+                approve, reject = st.columns(2)
+                decision = ("approve" if approve.form_submit_button("Approve test")
+                            else "reject" if reject.form_submit_button("Reject test") else None)
+            if decision and record("proof.test_decide", target=r["request_id"], reason=rationale,
+                                   details={"decision": decision, "control_id": r["control_id"],
+                                            "asset_id": r["asset_id"]}, source="console/grc"):
+                try:
+                    grc.decide_test(r["request_id"], decision == "approve", rationale)
+                    st.success(f"{r['request_id']}: {decision}d.")
+                except GrcError as error:  # GRC's rules: CISO only, not your own proposal, rationale length
+                    st.error(plain(error))
+
+        st.subheader(f"Propose a test ({len(groups['to_propose'])} possible)")
+        if groups["to_propose"]:
+            with st.form("proof-propose"):
+                choice = st.selectbox("Control and asset", [t["request_id"] for t in groups["to_propose"]])
+                sent = st.form_submit_button("Propose test")
+            if sent:
+                picked = next(t for t in groups["to_propose"] if t["request_id"] == choice)
+                if record("proof.test_propose", target=choice, details={"control_id": picked["control_id"],
+                                                                         "asset_id": picked["asset_id"]},
+                          source="console/grc"):
+                    try:
+                        grc.propose_test(picked["control_id"], picked["asset_id"])
+                        st.success(f"{choice} proposed. Another CISO must approve it before Red may run it.")
+                    except GrcError as error:
+                        st.error(plain(error))
+        for t in groups["blocked"]:
+            st.caption(f"{plain(t['request_id'])}: {plain(t['why_not'])}")
+
+        st.subheader("Control proof")
+        if proof["requests"]:
+            st.dataframe(proof_rows(proof["requests"]), hide_index=True, width="stretch")
+        else:
+            st.caption("No test requested yet.")
+        for r in proof["requests"]:
+            if r["proof"]:
+                with st.expander(f"{r['request_id']}: {r['proof']['reason']}"):
+                    if r["proof"]["steps"]:
+                        st.dataframe(proof_step_rows(r["proof"]), hide_index=True, width="stretch")
+                    else:
+                        st.caption("Approved. No matching Red finding or Blue result yet.")
+        st.caption("Approving is a record, not a command: Red's API has no way to read it (contracts are frozen, "
+                   "D-025). A Red operator runs the test in the lab; the result arrives as a normal finding, and the "
+                   "status is worked out from the stored Red and Blue events by rules only (no model). "
+                   "Proven by Blue's virtual patch means the attack is blocked at the WAF, not that the code is fixed.")
 
 with reg_tab:
     code = st.text_input("Regulation code", placeholder="GDPR")

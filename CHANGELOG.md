@@ -11,6 +11,25 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - **GRC assumptions, not from the guide** (the guide draws a grid and says the level is "deduced", with no rule): our 0-5 ratings map to four levels (impact 1-2 G1, 3 G2, 4 G3, 5 G4; likelihood the same way to V1-V4), score = G x V (1-16), level Low 1-4, Moderate 6-8, High 9-16. Written in the module and in the method's `source`.
 - **CRAMM and MEHARI are built as ADAPTED methods, not with their published scales** (`cramm_adapted`, `mehari_adapted`). CRAMM's scales sit in a commercial tool and manual, the free sources we found disagreed, and for MEHARI we found no free document with them (the ENISA inventory of 2006 describes both and gives none). Copying scales from memory would be a false citation, so each plug-in takes only the structure of the method and uses GRC's own scales, as the handout allows ("support or adapt", 419-P2). CRAMM, adapted: asset value (2 x the worst impact, 1-10) x likelihood, score up to 50, bands in thirds. MEHARI, adapted: impact level + likelihood level - 2 on four levels, kept between 1 and 4, Low to Very high. The module, the method's `source`, the scale text and the last step of every score say "adapted" and "not the published scales". This departs from the A-05 step wording ("each using its own published rating scales"); if the instructor requires the real scales, replace the one file.
 - Tests: 28 for EBIOS RM and 37 for the two adapted methods (every rating, every band, ties, N/A, the "adapted" labels), plus API tests; the existing tests that run every registered method pass with all five. Deliberate breaks: 20 on EBIOS RM, 19 caught (the miss, Low up to 5, changes nothing, because no product equals 5); 25 on the adapted methods, all caught.
+### 2026-12-23 — feat — Control test requests are kept in Postgres (A-12 step 3)
+
+- `grc/pg_proof_store.py`: with `GRC_DATABASE_URL` set, GRC keeps control test requests and the CISO's decisions in `grc.proof_requests` (created at start, like the treatment table), so they survive a restart. Without a database it still uses memory. Same methods as the memory store, so the API does not change.
+- One change per test request at a time: each change takes a transaction lock on the request ID first, so two people proposing the same test, or two CISOs deciding on it, at once run one after the other and the rule refuses the second. A database that is down gives 503, as for the other stores.
+- Tested without a database (row conversion, statements against the column list, statement order and rollback with a fake connection, wiring), and on 2026-12-23 against a throwaway `pgvector/pgvector:pg16` container set up with `lab/postgres-init`: the five integration tests (`GRC_DATABASE_URL`, role `grc_svc`) passed, and a full GRC start-up, propose, approve and restart through the API kept the approval. Without the lock, the two race tests fail there. Not run: the compose stack itself, or the other services together with it.
+
+### 2026-12-23 — feat — Control proof: CISO approval of control tests and a console tab (A-12 step 3)
+
+- `GET /internal/v1/proof`, `POST /internal/v1/proof/requests` and `POST /internal/v1/proof/requests/{id}/decision` (console only, `grc/api/proof.py`, `grc/proof_approval.py`). A control test request (step 1) is proposed by a console user and approved or rejected by the CISO: not their own proposal, a rationale of 10 to 2000 characters, audited first. The proof status (step 2) is shown only for an approved request.
+- New **Control proof** tab on the CISO page: decide on requests (the console writes its own audit line first), propose a test, and read each approved request's proof steps with their evidence.
+- Limits: storage is in memory without a database (lost on restart; with `GRC_DATABASE_URL` it is Postgres, see the entry below), and Red cannot read an approval (the contracts are frozen, D-025), so a Red operator runs the test by hand. Whether "remediated" should wait for a proven control (D-026 option C) is not part of this change.
+- Limits: storage is in memory (lost on restart; Postgres follows in a separate PR), and Red cannot read an approval (the contracts are frozen, D-025), so a Red operator runs the test by hand. Whether "remediated" should wait for a proven control (D-026 option C) is not part of this change.
+
+### 2026-12-24 — feature — Optional approval form in n8n (H-13, D-030)
+
+- New profile `n8n` (not in `all`): `n8n` with one flow (`lab/n8n/approval.json`) and `blue-approval-relay` (`services/blue/blue/approval_flow/relay.py`). A pending decision of the gate also gets a form; no answer in time means rejected.
+- n8n only carries messages: no gate key, no internet, no host port, telemetry off. The gate itself is unchanged.
+- `.env.example`: `N8N_RELAY_KEY`, `N8N_ENCRYPTION_KEY`, `APPROVAL_FORM_USER`, `APPROVAL_FORM_PASSWORD`, `APPROVAL_TIMEOUT_MINUTES`.
+
 ### 2026-12-23 — feature — Linux and network logs of the O-02 lab runs for G-03 (O-02, O-03)
 
 - `tests/fixtures/lab_runs/logs/`: LNX-APP01 events of one attack and three benign Linux runs. The runner's clean-up after each run is cut off; EXR-20261220-LNX02 has no logs because the host's clock was about 16 minutes behind (README there).
@@ -94,6 +113,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `services/blue/blue/soar/virtual_patch.py` and `scripts/lab/virtual_patch.py`: a verified SQL injection finding becomes one ModSecurity rule for exactly that method, path and field. The tool replays Red's PoC before and after, checks normal use and four variants of the attack, proves from the WAF log that this rule blocked it, and removes the patch if any check fails. Output includes the contract object `virtual_patch_validation`.
 - The lab proxy loads `lab/proxy/virtual-patches/*.conf`; the engine stays in DetectionOnly for all other traffic.
 - Red's blind SQL injection finding now carries the exact request bodies (`verified_poc.requests[].json`), because Blue could not replay the free-text note. No schema change.
+
+### 2026-12-22 — feature — SOC Analyst page: alerts, explanations, approval queue, containment log (O-08)
+
+- `services/console/console/views/soc_analyst.py`: the analyst sees why an action was proposed and the log lines behind it, then approves or rejects with a reason. The audit entry is written before the gate is asked; a refusal and a lost answer are told apart; a proposal without a valid explanation cannot be approved. After an approval the page says what happened on the device: green only when it is contained, not for a dry run, a refusal or an unknown result. Tested live with the real gate of #121 (O-05 part 2); the proposals were test data and the device was a pretend one.
+- The page shows the triage brief (O-04) next to each alert: the verdict and who wrote it in the table, the sentences with the events they cite under the alert, marked as AI advice that can be wrong. New read-only route `/internal/v1/triage` in `blue-console-api`.
+- New read-only service `blue-console-api` (`services/blue/blue/console_api.py`) for alerts, evidence events and the containment log, with its own key `BLUE_CONSOLE_KEY` (`make_env.py` generates it; add it to an existing `.env`).
 
 ### 2026-12-22 — feature — Admin page shows LLM token use and budgets per service (H-11, G-14)
 

@@ -56,7 +56,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-05](#o-05) | Explanation object + human approval gate | P0 | 🟦 In Progress | W3 | 6 h | O-04 | — |
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | P0 | ⬜ Not Started | W3-W4 | 6 h | O-05, A-02 | — |
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | P1 | 🟨 In Review | W4 | 4 h | Y-06, H-07 | — |
-| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | ⬜ Not Started | W4 | 5 h | O-05 | — |
+| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | 🟦 In Progress | W4 | 5 h | O-05 | — |
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | P1 | ⬜ Not Started | W4 | 3 h | O-04 | — |
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | P0 | ⬜ Not Started | W4-W5 | 10 h | O-06 | — |
 
@@ -69,7 +69,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ✅ Completed |
 | H-07 | SOAR containment adapters with rollback | Hamza | W3-W4 | review / help | 🟦 In Progress |
 | H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | 🟦 In Progress |
-| H-13 | n8n approval and alert flow (stretch, D-030) | Hamza | W4-W5 | review / help | ⬜ Not Started |
+| H-13 | n8n approval and alert flow (stretch, D-030) | Hamza | W4-W5 | review / help | 🟨 In Review |
 
 ### ⚠️ Teammates waiting for my work
 
@@ -488,9 +488,9 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Field | Value |
 |---|---|
 | Owner | **Omar** |
-| Support | — |
+| Support | Hamza |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 5 h |

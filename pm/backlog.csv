@@ -39,7 +39,7 @@ H-09,Reproducible setup guide + isolation check,Hamza,,P1,In Progress,M4,W4,INFR
 H-10,"CNC 411 report and video sections (lab, logs, SOAR)",Hamza,,P0,In Progress,M5,W4-W5,DOCS,6,H-07,priority:P0;module:docs;week:W4-W5
 H-11,"Shared console: role workspaces, audited action log, Red Operator and Admin pages",Hamza,Omar;Ahmed;Ganna,P1,In Progress,M4,W3-W4,UI,7,H-02;G-02,priority:P1;module:ui;week:W3-W4
 H-12,Review and confirm my rows in the team SRS (Gate 1),Hamza,,P0,Completed,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
-H-13,"n8n approval and alert flow (stretch, D-030)",Hamza,Omar,P2,Not Started,M5,W4-W5,BLUE,4,O-05;H-07,priority:P2;module:blue;week:W4-W5
+H-13,"n8n approval and alert flow (stretch, D-030)",Hamza,Omar,P2,In Review,M5,W4-W5,BLUE,4,O-05;H-07,priority:P2;module:blue;week:W4-W5
 H-14,Compose completeness and EVE-NG scope (D-031),Hamza,Ganna,P0,In Progress,M3,W2-W3,INFRA,2,H-02,priority:P0;module:infra;week:W2-W3
 O-01,Blue side of the contracts + incident format,Omar,,P0,Completed,M1,W1,INTEGRATION,2,,priority:P0;module:integration;week:W1
 O-02,"Three multi-stage attack scripts (network, Windows/AD, Linux)",Omar,,P0,In Progress,M3,W1-W3,BLUE,11,H-03,priority:P0;module:blue;week:W1-W3
@@ -48,7 +48,7 @@ O-04,LLM/RAG triage with evidence-ID check,Omar,,P0,Not Started,M3,W3,BLUE,8,O-0
 O-05,Explanation object + human approval gate,Omar,,P0,In Progress,M3,W3,BLUE,6,O-04,priority:P0;module:blue;week:W3
 O-06,"Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC",Omar,,P0,Not Started,M4,W3-W4,BLUE,6,O-05;A-02,priority:P0;module:blue;week:W3-W4
 O-07,Virtual patch tested by replaying Red's PoC,Omar,Hamza,P1,In Review,M4,W4,BLUE,4,Y-06;H-07,priority:P1;module:blue;week:W4
-O-08,"Blue console page: alerts, explanations, approval queue",Omar,,P0,Not Started,M4,W4,UI,5,O-05,priority:P0;module:ui;week:W4
+O-08,"Blue console page: alerts, explanations, approval queue",Omar,Hamza,P0,In Progress,M4,W4,UI,5,O-05,priority:P0;module:ui;week:W4
 O-09,Harden Blue's LLM against prompt injection in logs,Omar,,P1,Not Started,M4,W4,AI-ML,3,O-04,priority:P1;module:ai-ml;week:W4
 O-10,"CNC 411 report, video, README (lead, with Hamza and Ganna)",Omar,,P0,Not Started,M5,W4-W5,DOCS,10,O-06,priority:P0;module:docs;week:W4-W5
 O-11,"Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions",Omar,Yassin;Hamza;Ganna;Ahmed,P0,In Progress,M2,W1-W2,DOCS,5,Y-16;O-13;H-12;G-15;A-13,priority:P0;module:docs;week:W1-W2
