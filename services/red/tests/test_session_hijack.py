@@ -113,3 +113,47 @@ def test_out_of_scope_target_is_blocked(guard):
     app = FakeApp()
     with pytest.raises(ScopeViolation):
         _run(guard, app, base_url="http://example.com")
+
+
+# --- `auth_headers` parameter (2026-12-24, unseen-target follow-up): same idea as
+# `login`/`success_check` on sqli_blind.py. A fake transport only below, no real network call.
+
+def test_run_hijack_uses_a_custom_auth_headers(guard):
+    """A target whose session is a plain cookie, not a Bearer header, must still be judged
+    correctly once `auth_headers` is swapped for one that only sends that cookie."""
+    seen_cookies: list[str] = []
+    granted: dict[str, str] = {}
+
+    def app(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/login":
+            email = json.loads(request.content)["email"]
+            token = f"sess-{email}"
+            granted[token] = email
+            return httpx.Response(200, json={"token": token})
+        if request.url.path == "/me":
+            cookie = request.headers.get("cookie", "")
+            value = cookie.removeprefix("SESSIONID=").strip() if cookie.startswith("SESSIONID=") else ""
+            seen_cookies.append(value)
+            email = granted.get(value)
+            return httpx.Response(200, json={"email": email} if email else {})
+        return httpx.Response(404)
+
+    def cookie_only(token: str) -> dict[str, str]:
+        return {"Cookie": f"SESSIONID={token}"}
+
+    finding = _run(guard, app, auth_headers=cookie_only)
+
+    assert finding is not None
+    assert finding.candidate.cwe_id == "CWE-294"
+    assert seen_cookies[1] == ""  # the second client's baseline carried no cookie at all
+    assert seen_cookies[2] == f"sess-{EMAIL}"  # the replay carried exactly the captured value
+
+
+def test_run_hijack_without_auth_headers_argument_still_sends_bearer_and_cookie(guard):
+    """Byte-for-byte unchanged default: with no `auth_headers` argument, the replay still
+    carries both the Bearer header and the `token` cookie, same as before this parameter
+    existed."""
+    app = FakeApp()
+    finding = _run(guard, app)  # no auth_headers passed
+    assert finding is not None
+    assert app.seen_tokens[2] == f"jwt-{EMAIL}"  # the real FakeApp only ever reads the Bearer header
