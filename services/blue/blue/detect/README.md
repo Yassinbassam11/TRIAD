@@ -13,6 +13,7 @@ Owner: Omar. Status: **design, not built yet**. Written so G-12 (Purple run) can
 | `mitre_technique_id` | text | e.g. `T1110.003` |
 | `entity` | text | What the detection is about: attacker IP, else host |
 | `asset_id` | text, null | Victim asset from the GRC register |
+| `severity` | text | `low`, `medium`, `high` or `critical`, same values as the incident contract: rule severity weighted by the asset's tier (O-03) |
 | `confidence` | numeric | Rule's fixed confidence, or the ML score |
 | `evidence_event_ids` | text[] | `blue.events.event_id` values |
 | `first_event_at`, `last_event_at` | timestamptz | Time span of the evidence events |

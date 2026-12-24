@@ -53,7 +53,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | ⬜ Not Started | W2-W3 | 10 h | H-06 | — |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | ⬜ Not Started | W3 | 8 h | O-03, G-01 | — |
-| [O-05](#o-05) | Explanation object + human approval gate | P0 | ⬜ Not Started | W3 | 6 h | O-04 | — |
+| [O-05](#o-05) | Explanation object + human approval gate | P0 | 🟦 In Progress | W3 | 6 h | O-04 | — |
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | P0 | ⬜ Not Started | W3-W4 | 6 h | O-05, A-02 | — |
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | P1 | ⬜ Not Started | W4 | 4 h | Y-06, H-07 | — |
 | [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | ⬜ Not Started | W4 | 5 h | O-05 | — |
@@ -372,13 +372,13 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [O-04](../TASKS.md#o-04) |
 | Requirements | 411-X1, 411-X2, 411-G3, 411-Q-C, BONUS-6, M06-03, M07-02, M07-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / #121 |
 | Completion evidence | — |
 
 **Objective.** Explanation object + human approval gate
