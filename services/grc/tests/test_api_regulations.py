@@ -195,3 +195,36 @@ def test_the_file_is_parsed_outside_the_event_loop(monkeypatch):
     monkeypatch.setattr(regulations, "read_document", spy)
     assert upload(client()).status_code == 202
     assert where == ["worker thread"]
+
+
+class OneBadPartLLM:
+    """Fails (a cut-off answer) on the first clause, answers the rest."""
+
+    def __init__(self) -> None:
+        self.n = 0
+
+    def complete_json(self, **_: object) -> SimpleNamespace:
+        from triad_common.llm import LLMOutputError
+
+        self.n += 1
+        if self.n == 1:
+            raise LLMOutputError("answer too long, cut at max_tokens (possible repetition loop)", "", 2)
+        items = [{"quote": REAL, "obligation": "Restated rule.", "actor": "the shop"}]
+        return SimpleNamespace(model="fake-model", data={"obligations": items})
+
+
+@pytest.mark.unit
+def test_a_clause_the_model_cannot_answer_is_listed_as_skipped_and_the_run_is_still_done():
+    c = client(OneBadPartLLM)
+    assert upload(c).status_code == 202
+    body = c.get(f"{URL}/SHOP", headers=GRC).json()
+    assert body["status"] == "done" and body["reason"] is None
+    assert [(s["clause_id"], s["part"]) for s in body["skipped"]] == [("Article 1", 1)]
+    assert "repetition loop" in body["skipped"][0]["reason"]
+
+
+@pytest.mark.unit
+def test_a_normal_upload_lists_nothing_as_skipped():
+    c = client()
+    upload(c)
+    assert c.get(f"{URL}/SHOP", headers=GRC).json()["skipped"] == []

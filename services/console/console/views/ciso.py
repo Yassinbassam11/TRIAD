@@ -357,6 +357,10 @@ with reg_tab:
             st.dataframe(obligation_rows(regulation), hide_index=True, width="stretch")
             if regulation.get("rejected"):
                 st.caption(f"{len(regulation['rejected'])} model quotes refused: not found word for word in the law.")
+            if regulation.get("skipped"):
+                clauses = sorted({s["clause_id"] for s in regulation["skipped"]})
+                st.warning(f"{len(regulation['skipped'])} part(s) of the text were NOT read: the model gave no valid "
+                           f"answer. A person must read them: {plain(', '.join(clauses))}.")
         except GrcError as error:
             show_error(error, "regulation upload and obligations (#82)")
     if code:
