@@ -10,6 +10,39 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Blue (Omar, #181): for an automatic block (`gate.decision: auto`) `mttr_sec` is the block's 30-minute timer, not a recovery. The after-action review used it as the repair time, so a timer read as "MTTR 30 min, met", and a long one as "missed" with a "review the recovery plan" suggestion. Now MTTR (against the RTO and every SLA) is "not yet" for such an incident, the AAR carries a `notes` entry that says why, and the CISO page shows it. MTTD and MTTC are still checked. Incidents with another gate decision, or without a gate (peers), keep their reported repair time.
 - Tests: 8 in `services/grc/tests/test_aar.py` and `test_api_aar.py`, 2 in `services/console/tests/test_ciso.py`; 10 deliberate breaks, all caught. Assumption to confirm with Blue: `gate.decision == "auto"` is the only way to tell a timer from a repair (Omar's wording).
 
+### 2026-12-23 — feat — Live risk: `monitoring` ends a containment (A-06, D-036)
+
+- A Blue incident with `residual_status: monitoring` (its containment was rolled back or expired) puts residual likelihood back up to inherent, but only where that incident was holding it down. A fix (`remediated`) or another incident's containment still holds. Inherent is never changed by Blue.
+- Before this, residual stayed lowered after an automatic block expired. Proposed as D-036 (one exception to "Blue never raises risk" in D-026); Blue should confirm what `monitoring` means.
+
+### 2026-12-24 — feature — Safeguards file for the optimizer, and its first results (G-07, 419-V5)
+
+- `data/horusmart/safeguards.yaml`: 14 safeguards for the 8 risks (one to three alternatives per risk), each with a cost in EGP and the likelihood after it. SYNTHETIC: every number is a team assumption and the file says so. Before this the optimizer stopped with "the safeguards file is missing".
+- `scripts/optimizer_evidence.py` writes `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` (four budgets, the reasons for 200,000 EGP, and a 28-budget sweep: the chosen set changes at 19 of them). A test fails when the committed file is out of date.
+- Tests: 25 in `services/grc/tests/test_safeguards_real.py`, including a brute-force check of the optimizer on the real file at 13 budgets; 9 deliberate breaks, all caught.
+
+### 2026-12-24 — feature — BIA what-if scenario: both rules failing, with worked numbers (A-07, 419-V4)
+
+- `data/horusmart/scenarios/bia_what_if.yaml` (synthetic): five changes to three assets, each with a reason. AST-SHOP-WEB breaks rule 1 (270 > 240), AST-MOBILE-API breaks rule 2 (backup 120 > RPO 60), AST-DC01 breaks both (150 > 120 and 240 > 60). The real register is not changed (it still fails 0 of 8) and Red and Blue never see the scenario.
+- `grc/bia/scenarios.py`: loads the files and refuses a wrong one at start (unknown asset, not a BIA number, bad or unchanged value, no reason, a number changed twice, bad file name).
+- `GET /internal/v1/bia` takes an optional `scenario`; the answer lists the scenario, its changes and a `changed` list per asset (404 for an unknown name). The console's Assets and BIA tab has a Data switch (real register or what-if) with a warning, a table of changes and a `changed` column.
+- `scripts/bia_worked_numbers.py` writes `docs/evidence/grc/2026-12-24_bia-what-if_bia_what_if.md` (the arithmetic of both rules before and after, and what the CISO could do). A test fails when the committed file is out of date.
+- Tests: 29 in `services/grc/tests/test_bia_scenarios.py` and 5 in `services/console/tests/test_ciso.py`; 20 deliberate breaks, all caught.
+
+### 2026-12-24 — docs — CNC 411 ML section and ARP wording fix (G-05)
+
+- New `docs/blue/REPORT_411_GANNA.md`: ML section of the CNC 411 report, with the leak-free confusion matrices and limits. Evaluation evidence added in `docs/evidence/ml/`. ML stays offline evaluation only, not connected to containment.
+- `ml.evaluate` wording fix: T1557.002 windows are left out of the per-technique table only; they were never removed from the headline or scenario numbers. No number changed.
+
+### 2026-12-24 — docs — CNC 419 report draft text (A-11)
+
+- `docs/grc/REPORT_419_DRAFT.md`: the nine report sections written out (about 3,600 words). Each statement names its source and says whether it is on `main` or only in an open PR (#183 to #193). Results nobody has produced (real-model mapping run, gold-set score, optimizer sweep, screenshots) are `TODO(result)`; team facts are `TODO(team)`. Found while checking: the optimizer cannot run because `data/horusmart/safeguards.yaml` does not exist.
+
+### 2026-12-23 — docs — SRS and Business Canvas ready for the final review (O-11, O-12)
+
+- `docs/srs/SRS.md`: working review table and old task statuses removed (progress lives in `pm/PROGRESS.md`), cable link in A-05, dated updates on DEP-02, OQ-01 and OQ-02, tiers in M07-02 as agreed in A-01.
+- `docs/srs/BUSINESS_CANVAS.md`: block 6 has the measured tokens of one GRC document and the labelled API estimate (G-14). Blue triage and Red runs are still marked as not measured.
+
 ### 2026-12-20 — infra — Lab link built and tested (H-03, H-05, O-02)
 
 - Cable link EVE host ↔ services host built; L1, L3, L4, L6, L8 pass, L2 skipped, L5 and L7 open. Evidence in `docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md`. On Omar's laptop the cable uses the EVE VM's 4th NIC (`eth3`/`pnet3`/Cloud3), because Cloud1/Cloud2 already carry the attack-runner legs; `docs/lab/LAB_LINK.md` updated, with notes on the IPv4 binding coming back, markers counted as `opnsense`, and `sender` = Docker's gateway. O-02 run markers verified in `blue.raw_events` (6 of 6).
