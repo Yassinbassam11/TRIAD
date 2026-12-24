@@ -42,7 +42,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 78 h** · Completed: 15 h · Progress: ██░░░░░░░░ 19% · P2 stretch: 4 h
+**Planned effort (P0+P1): 78 h** · Completed: 22 h · Progress: ███░░░░░░░ 28% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -56,7 +56,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | P0 | 🟦 In Progress | W2-W3 | 2 h | H-02 | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | P0 | 🟦 In Progress | W3-W4 | 10 h | H-06 | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | ✅ Completed | W3 | 5 h | Y-02 | — |
-| [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | 🟦 In Progress | W3-W4 | 7 h | H-02, G-02 | — |
+| [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | ✅ Completed | W3-W4 | 7 h | H-02, G-02 | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟦 In Progress | W4 | 4 h | H-07 | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | 🟦 In Progress | W4-W5 | 6 h | H-07 | — |
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | P2 | 🟨 In Review | W4-W5 | 4 h | O-05, H-07 | — |
@@ -65,19 +65,17 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
-| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | 🟦 In Progress |
-| O-07 | Virtual patch tested by replaying Red's PoC | Omar | W4 | review / help | 🟨 In Review |
+| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | ✅ Completed |
+| O-07 | Virtual patch tested by replaying Red's PoC | Omar | W4 | review / help | ✅ Completed |
 | O-08 | Blue console page: alerts, explanations, approval queue | Omar | W4 | review / help | 🟦 In Progress |
 
 ### ⚠️ Teammates waiting for my work
 
-- **H-03** → blocks O-02 (Omar)
 - **H-06** → blocks O-03 (Omar), G-03 (Ganna)
-- **H-07** → blocks O-07 (Omar)
 
 ### What I am waiting for (dependencies owned by others)
 
-- H-13 needs **O-05** (Omar, In Progress)
+- Nothing.
 
 ## Task details
 
@@ -484,14 +482,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | Omar, Ahmed, Ganna |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | UI |
 | Estimated effort | 7 h |
 | Depends on | [H-02](../TASKS.md#h-02), [G-02](../TASKS.md#g-02) |
 | Requirements | M01-06, E04-01, E05-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #46 |
-| Completion evidence | — |
+| Completion evidence | Each role sees only its pages, append-only hash-chained log: docs/evidence/ui/2026-12-10_h11-console-audit-log_services-host.txt. Approve and reject write the audit row before the gate is asked, audit_verify() 0 broken links: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (PR #176, merged 2026-12-24). Risk sign-off writes risk.signoff first: services/console/console/views/ciso.py, services/console/tests/test_ciso.py. |
 
 **Objective.** Shared console: role workspaces, audited action log, Red Operator and Admin pages
 
@@ -605,7 +603,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [O-05](../TASKS.md#o-05), [H-07](../TASKS.md#h-07) |
 | Requirements | M07-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #198 |
-| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. Before Completed: PR merged after the gate (PR #121), and Omar can explain the flow. |
+| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow. |
 
 **Objective.** n8n approval and alert flow (stretch, D-030)
 

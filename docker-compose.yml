@@ -298,6 +298,25 @@ services:
     networks:
       lab_targets: { ipv4_address: 172.30.0.50 }
 
+  dvwa:                                    # Y-unseen: one-off "unseen target" demo for the CNC 418 defense only.
+    image: vulnerables/web-dvwa:latest     # NOT wired into repeat_attacks.py or the main attack chain.
+    profiles: [targets, all]
+    environment:
+      MYSQL_HOST: "127.0.0.1"              # DVWA's own image bundles MySQL and Apache in one container
+    # No `ports:` here on purpose. lab_targets is internal: true (NO internet access for targets, 418 §6) and
+    # Docker cannot publish a host port for a container that is only on an internal network (same reason the
+    # proxy also joins targets_edge). Putting DVWA on targets_edge too would have made the port work, but it
+    # would also have given this one vulnerable-by-design container an outbound route, which breaks that hard
+    # rule for the sake of my own convenience in reaching it from the host. It is reachable at 172.30.0.60 from
+    # inside the lab network (e.g. from red-api, which is already on lab_targets) -- see docs/evidence/red/
+    # 2026-12-24_unseen-target-dvwa.md for how the one-off test reached it without a published port.
+    healthcheck:                         # the image has no curl/wget: a bash /dev/tcp probe instead
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/80"]
+      interval: 10s
+      retries: 30
+    networks:
+      lab_targets: { ipv4_address: 172.30.0.60 }
+
   # --- crAPI: trimmed from OWASP/crAPI v1.1.6 deploy/docker/docker-compose.yml (without its chatbot).
   # Images are pinned by digest because most of them have no final version tag.
   # The passwords below are crAPI's public defaults inside an isolated lab, not secrets.

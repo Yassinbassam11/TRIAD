@@ -15,6 +15,7 @@ from pathlib import Path
 import yaml
 
 from grc.bia.validator import BIA_FIELDS, BiaInputError, check_asset, read_minutes
+from grc.contracts import find_contracts_dir
 
 NAME = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
 
@@ -32,7 +33,7 @@ class Scenario:
 
 
 def default_scenarios_dir() -> Path:
-    return Path(__file__).resolve().parents[4] / "data" / "horusmart" / "scenarios"
+    return find_contracts_dir().parent / "data" / "horusmart" / "scenarios"    # also right in the Docker image
 
 
 def build_scenario(name: str, spec: dict, register_assets: list[dict]) -> Scenario:

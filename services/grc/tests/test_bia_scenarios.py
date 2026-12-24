@@ -12,7 +12,13 @@ pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 from grc.api.app import create_app  # noqa: E402
 from grc.assets import default_register_path, load_register  # noqa: E402
-from grc.bia.scenarios import ScenarioError, build_scenario, load_scenarios, worked_numbers  # noqa: E402
+from grc.bia.scenarios import (  # noqa: E402
+    ScenarioError,
+    build_scenario,
+    default_scenarios_dir,
+    load_scenarios,
+    worked_numbers,
+)
 from grc.bia.validator import RULE_1, RULE_2, check_asset  # noqa: E402
 
 pytestmark = pytest.mark.unit
@@ -165,6 +171,11 @@ def test_red_and_blue_never_get_the_scenario(client):
     assert "scenario" not in body and "what-if" not in body.lower()
     real = {a["asset_id"]: a for a in load_register()["assets"]}
     assert real["AST-SHOP-WEB"]["wrt_minutes"] == 60                                 # the register itself is unchanged
+
+
+def test_the_scenario_folder_is_found_from_the_short_path_of_the_docker_image(monkeypatch):
+    monkeypatch.setattr("grc.bia.scenarios.__file__", "/app/grc/bia/scenarios.py")
+    assert (default_scenarios_dir() / "bia_what_if.yaml").is_file()
 
 
 def test_a_bad_scenario_file_stops_the_service_at_start(monkeypatch, tmp_path):

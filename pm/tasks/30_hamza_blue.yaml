@@ -382,7 +382,7 @@
   - Ahmed
   - Ganna
   priority: P1
-  status: In Progress
+  status: Completed
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -415,7 +415,7 @@
   - Switching role changes the visible pages; every approval and sign-off appears in the audit log.
   issue: ''
   pr: '#46'
-  evidence: ''
+  evidence: 'Each role sees only its pages, append-only hash-chained log: docs/evidence/ui/2026-12-10_h11-console-audit-log_services-host.txt. Approve and reject write the audit row before the gate is asked, audit_verify() 0 broken links: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (PR #176, merged 2026-12-24). Risk sign-off writes risk.signoff first: services/console/console/views/ciso.py, services/console/tests/test_ciso.py.'
 - id: H-12
   title: Review and confirm my rows in the team SRS (Gate 1)
   owner: Hamza
@@ -484,7 +484,7 @@
   - Hamza and Omar can explain the flow at the oral defense.
   issue: ''
   pr: '#198'
-  evidence: 'Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. Before Completed: PR merged after the gate (PR #121), and Omar can explain the flow.'
+  evidence: 'Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow.'
 - id: H-14
   title: Compose completeness and EVE-NG scope (D-031)
   owner: Hamza
