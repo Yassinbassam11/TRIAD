@@ -37,6 +37,7 @@ from console.grc_client import (
     proof_step_rows,
     queue,
     risk_rows,
+    run_of,
     step_rows,
     time_left,
     trace_rows,
@@ -54,6 +55,14 @@ def show_error(error: GrcError, waiting_for: str) -> None:
     else:
         st.warning(plain(error))
 
+
+# 11 tabs do not fit on one line: let them wrap onto a second line instead of hiding behind a scroll arrow.
+st.markdown("<style>[data-testid='stTabs'] [role='tablist']{flex-wrap:wrap;overflow:visible}</style>",
+            unsafe_allow_html=True)
+
+# One incident for the tabs that need one (After-action review, Breach notice), typed once.
+incident_id = st.text_input("Blue incident ID (used by After-action review and Breach notice)",
+                            placeholder="INC-EXR-20260101-001-01", key="incident_id").strip()
 
 (assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, proof_tab, drift_tab, reg_tab, optimizer_tab, breach_tab,
  conflict_tab) = (
@@ -151,13 +160,16 @@ with signoff_tab:
                       for t in groups["decided"]], hide_index=True, width="stretch")
 
 with aar_tab:
-    incident_id = st.text_input("Blue incident ID", placeholder="INC-...")
-    if incident_id:
+    if not incident_id:
+        st.caption("Type the Blue incident ID above.")
+    else:
         try:
-            aar = grc.aar(incident_id.strip())
+            aar = grc.aar(incident_id)
             st.dataframe(aar_rows(aar), hide_index=True, width="stretch")
             for note in aar.get("notes", []):
                 st.info(plain(note))
+            st.caption("not yet = the time cannot be measured yet (the incident is not recovered); "
+                       "not measured = no value.")
             st.caption(f"{plain(aar['asset_id'])} (tier {aar['tier']}) · {plain(aar['technique'])} · {aar['status']}, "
                        f"{aar['provenance']}: rules only, no model")
             for s in aar["suggestions"]:
@@ -166,10 +178,14 @@ with aar_tab:
             show_error(error, "the after-action review (#87)")
 
 with trace_tab:
-    run_id = st.text_input("Exercise run ID", placeholder="EXR-20261215-001", key="trace_run")
+    run_id = st.text_input("Exercise run ID", placeholder="EXR-20261215-001", key="trace_run").strip()
+    from_incident = run_of(incident_id)
+    if from_incident and from_incident != run_id:
+        st.button(f"Use the run of the incident above: {from_incident}", key="use_run",
+                  on_click=lambda: st.session_state.update(trace_run=from_incident))
     if run_id:
         try:
-            graph = grc.trace(run_id.strip())
+            graph = grc.trace(run_id)
             st.dataframe(trace_rows(graph), hide_index=True, width="stretch")
             st.caption("Concluded by: verified observation (Red proof), rule, AI conclusion (not checked) or human "
                        "decision, as each producer labelled it (BONUS-3D).")
@@ -386,9 +402,10 @@ def show_breach(incident_id: str) -> None:
 
 
 with breach_tab:
-    breach_incident = st.text_input("Blue incident ID", placeholder="INC-...", key="breach_incident")
-    if breach_incident:
-        show_breach(breach_incident.strip())
+    if incident_id:
+        show_breach(incident_id)
+    else:
+        st.caption("Type the Blue incident ID above.")
 
 
 def show_side(side: dict) -> None:

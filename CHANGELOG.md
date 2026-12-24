@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — fix — CISO page polish from the demo walk-through (A-10, A-11)
+
+- One incident box at the top of the page now serves After-action review and Breach notice (it was typed again on each tab). The Trace tab offers a button that fills its run ID from that incident (`INC-EXR-20261223-001-01` gives `EXR-20261223-001`).
+- The 11 tabs wrap onto a second line instead of hiding four of them behind a scroll arrow (a small style rule; checked in a real browser).
+- After-action review shows `not measured` and `not yet` (with a one-line explanation) instead of `None` and `not_yet`. The columns are text, so the table keeps one type.
+- Tests: 10 new test functions (17 cases) in `services/console/tests/test_ciso.py`; 13 deliberate breaks, all caught. Looked at in a real browser: tab wrapping, the shared box on both tabs, the run button, and the new AAR words.
+
 ### 2026-12-24 — feature — Conflict screen: GDPR and PDPL side by side, with a human decision (A-04, OQ-04, 419-C6)
 
 - `data/horusmart/conflict_candidates.yaml`: four **candidates** where the two laws read differently (report duty, telling the people affected, storing data abroad, erasure). Each has two article numbers and a one-line "why" in the team's own words; no law text (D-015). They were found by reading the official GDPR text against the **unofficial** PDPL translation, so they are candidates for a reviewer, not findings.

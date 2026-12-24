@@ -14,6 +14,7 @@ from console.grc_client import (
     VERDICTS,
     GrcClient,
     GrcError,
+    aar_rows,
     asset_gap_rows,
     bia_rows,
     clock_rows,
@@ -34,6 +35,7 @@ from console.grc_client import (
     proof_step_rows,
     queue,
     risk_rows,
+    run_of,
     segment,
     step_rows,
     time_left,
@@ -200,7 +202,7 @@ PROPOSED = {"risk_id": "RSK-SHOP-WEB-001", "state": "treatment_proposed", "treat
 
 # answers of endpoints from other PRs that a test may switch on
 FAKE = {"risks": None, "history": None, "trace": None, "proof": None, "drift": None, "breach": None,
-        "mapping": None, "conflicts": None}
+        "mapping": None, "conflicts": None, "aar": None}
 
 
 @pytest.fixture
@@ -222,6 +224,8 @@ def fake_grc(monkeypatch):
             if FAKE["trace"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
             return FAKE["trace"]
+        if path.endswith("/aar") and FAKE["aar"] is not None:  # else the real GRC answers (404: no such incident)
+            return FAKE["aar"]
         if path.endswith("/mapping") and method == "POST":
             return {"code": "GDPR", "status": "processing"}
         if path.endswith("/mapping"):  # 404 'no run yet' unless the test sets FAKE["mapping"]
@@ -791,13 +795,13 @@ def test_client_reads_the_breach_route_and_checks_the_id():
 def breach_page(monkeypatch, data=BREACH) -> AppTest:
     monkeypatch.setitem(FAKE, "breach", data)
     app = open_ciso_page()
-    app.text_input(key="breach_incident").set_value("INC-1").run()
+    app.text_input(key="incident_id").set_value("INC-1").run()
     return app
 
 
 def test_page_says_when_the_breach_route_is_not_deployed(fake_grc):
     app = open_ciso_page()
-    app.text_input(key="breach_incident").set_value("INC-1").run()
+    app.text_input(key="incident_id").set_value("INC-1").run()
     assert any("waiting for the breach-notice endpoint" in i.value for i in app.info)
 
 
@@ -1225,6 +1229,97 @@ def test_with_no_regulation_uploaded_every_candidate_is_undecided_and_blocked(fa
     app = conflict_page(monkeypatch, SCREEN | {"counts": counts, "pairs": [empty]})
     assert not app.exception and any("**1** undecided" in m.value for m in app.markdown)
     assert not [b for b in app.button if b.label == "Save decision"]
+
+
+# --- console polish: one incident box, plain words in the AAR, a run hint, wrapping tabs ---------------------------
+
+AAR = {"incident_id": "INC-EXR-20261223-001-01", "asset_id": "AST-MOBILE-API", "tier": 2, "technique": "T1190",
+       "status": "draft", "provenance": "rules", "suggestions": [], "checks": [
+           {"metric": "MTTD", "against": "tier target", "basis": "grc_target", "value_minutes": 0.8,
+            "target_minutes": 5, "verdict": "met"},
+           {"metric": "MTTR", "against": "RTO", "basis": "rto", "value_minutes": None, "target_minutes": 240,
+            "verdict": "not_yet"},
+           {"metric": "MTTC", "against": "tier target", "basis": "grc_target", "value_minutes": 12.5,
+            "target_minutes": 10, "verdict": "missed"}]}
+
+
+def test_aar_rows_use_plain_words_and_never_show_none_or_raw_codes():
+    rows = aar_rows(AAR)
+    assert [(r["value (min)"], r["target (min)"], r["verdict"]) for r in rows] == [
+        ("0.8", "5", "met"), ("not measured", "240", "not yet"), ("12.5", "10", "missed")]
+    assert "None" not in str(rows) and "not_yet" not in str(rows)
+
+
+def test_aar_columns_stay_one_type_so_the_table_does_not_turn_into_a_conversion_warning():
+    rows = aar_rows(AAR)
+    for column in ("value (min)", "target (min)", "verdict"):
+        assert {type(r[column]) for r in rows} == {str}
+
+
+def test_an_unknown_verdict_is_shown_as_it_came_not_hidden():
+    row = aar_rows({"checks": [{"metric": "M", "against": "a", "value_minutes": 1, "target_minutes": 2,
+                                "verdict": "odd"}]})[0]
+    assert row["verdict"] == "odd"
+
+
+@pytest.mark.parametrize("incident, run", [("INC-EXR-20261223-001-01", "EXR-20261223-001"),
+                                           ("  INC-EXR-20261223-LIVE-02 ", "EXR-20261223-LIVE"),
+                                           ("INC-1", None), ("", None), ("INC-EXR-20261223-001", None),
+                                           ("XINC-EXR-20261223-001-01", None), ("INC-EXR-2026-001-01", None),
+                                           ("INC-EXR-20261223-001-01-x", None)])
+def test_run_of_an_incident(incident, run):
+    assert run_of(incident) == run
+
+
+def test_the_aar_explains_what_not_yet_means(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "aar", AAR)
+    app = open_ciso_page()
+    app.text_input(key="incident_id").set_value("INC-EXR-20261223-001-01").run()
+    assert any("not yet = the time cannot be measured yet" in c.value for c in app.caption)
+
+
+def test_the_incident_is_typed_once_and_both_tabs_use_it(fake_grc, monkeypatch):
+    monkeypatch.setitem(FAKE, "aar", AAR)
+    monkeypatch.setitem(FAKE, "breach", BREACH)
+    app = open_ciso_page()
+    assert [t.key for t in app.text_input if "incident" in (t.label or "").lower()] == ["incident_id"]
+    assert sum("Type the Blue incident ID above" in c.value for c in app.caption) == 2     # AAR tab and Breach tab
+    app.text_input(key="incident_id").set_value("INC-EXR-20261223-001-01").run()
+    assert not app.exception
+    assert not any("Type the Blue incident ID above" in c.value for c in app.caption)
+    seen = [path for _, path, _ in fake_grc]
+    assert "/internal/v1/incidents/INC-EXR-20261223-001-01/aar" in seen
+    assert "/internal/v1/incidents/INC-EXR-20261223-001-01/breach" in seen
+    table = next(d.value for d in app.dataframe if "verdict" in d.value.columns)
+    assert list(table["verdict"]) == ["met", "not yet", "missed"]
+
+
+def test_no_incident_means_no_request_to_grc(fake_grc):
+    open_ciso_page()
+    assert not any("/incidents/" in path for _, path, _ in fake_grc)
+
+
+def test_the_trace_tab_offers_the_run_of_the_incident_and_one_click_fills_it(fake_grc):
+    app = open_ciso_page()
+    assert not [b for b in app.button if b.key == "use_run"]                              # nothing to offer yet
+    app.text_input(key="incident_id").set_value("INC-EXR-20261223-001-01").run()
+    button = next(b for b in app.button if b.key == "use_run")
+    assert button.label == "Use the run of the incident above: EXR-20261223-001"
+    button.click().run()
+    assert app.text_input(key="trace_run").value == "EXR-20261223-001"
+    assert not [b for b in app.button if b.key == "use_run"]                              # already filled: no offer
+
+
+def test_the_trace_tab_offers_nothing_for_an_id_that_has_no_run(fake_grc):
+    app = open_ciso_page()
+    app.text_input(key="incident_id").set_value("INC-1").run()
+    assert not [b for b in app.button if b.key == "use_run"]
+
+
+def test_the_tabs_wrap_instead_of_hiding_behind_a_scroll_arrow(fake_grc):
+    app = open_ciso_page()
+    assert any("flex-wrap:wrap" in m.value and "[role='tablist']" in m.value for m in app.markdown)
+    assert len(app.tabs) == 11
 
 
 def test_the_aar_shows_the_note_about_an_automatic_block(fake_grc, monkeypatch):
