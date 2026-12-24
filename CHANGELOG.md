@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — fix — GRC starts again in Docker (A-07)
+
+- `grc/bia/scenarios.py` looked for `data/horusmart/scenarios` four folders above itself. The image has fewer folders, so `grc-api` stopped at start with `IndexError: 4` on every new build of main. It now uses `find_contracts_dir()`, like the asset register. New test with the image's path.
+
 ### 2026-12-23 — feature — EBIOS Risk Manager, adapted CRAMM and adapted MEHARI: five ISRM methods (A-05)
 
 - `grc/risk/methods/ebios_rm.py`: severity G1 Minor to G4 Critical times likelihood V1 Rather unlikely to V4 Nearly certain, with the three acceptance classes (Low acceptable as is, Moderate tolerable under control, High unacceptable). The level names and classes are the ones printed in the ANSSI guide "EBIOS Risk Manager - The method" (English v1.0, 2019); the guide's scales are an example for a sample company, and GRC adopts them for HorusMart. Names only, no text copied (D-015). Chosen like the others: `GRC_RISK_METHOD=ebios_rm`, `?method=ebios_rm`, and the console method picker.
