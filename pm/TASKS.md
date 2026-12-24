@@ -43,8 +43,8 @@ Rules:
 | [Y-01](#y-01) | Kick-off, instructor questions, weekly sync | Yassin | — | P0 | ⬜ Not Started | W1-W5 | M5 | 6 h | — | — | — |
 | [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 3 h | — | — | PR #9 merged 2026-12-05 with all 5 CI checks green; CI also  |
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 6 h | — | — | PR #10 merged 2026-12-05, CI green on main (bda25d2). docs/e |
-| [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | Omar | P0 | 🟦 In Progress | W1-W2 | M2 | 12 h | H-02 | — | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4 |
-| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | — | P1 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | — |
+| [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | Omar | P0 | ✅ Completed | W1-W2 | M2 | 12 h | H-02 | — | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4 |
+| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | — | P1 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (see |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | H-07 | — | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-ho |
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | 🟦 In Progress | W2-W3 | M3 | 2 h | H-02 | — | PR #123: llm service, compose job in CI, clean-clone steps i |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
@@ -63,8 +63,8 @@ Rules:
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | ✅ Completed | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | Merged into main (PR #56). Reviewed and accepted by Yassin,  |
 | [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | Yassin | — | P2 | ✅ Completed | W4 | M4 | 4 h | Y-11 | — | Merged into main (PR #57). Reviewed and accepted by Yassin.  |
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | Yassin | — | P1 | ✅ Completed | W2-W3 | M3 | 4 h | Y-06, Y-07 | — | Merged into main (PR #55). Reviewed and accepted by Yassin.  |
-| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | Lab link to the services host built and tested with Omar (20 |
-| [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | 🟨 In Review | W2-W3 | M3 | 10 h | H-05, Y-02 | — | Parser tests pass for every source (96 passed, 23 Dec: test_ |
+| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | ✅ Completed | W2 | M2 | 6 h | H-03 | — | Lab link to the services host built and tested with Omar (20 |
+| [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | ✅ Completed | W2-W3 | M3 | 10 h | H-05, Y-02 | — | Parser tests pass for every source (96 passed, 23 Dec: test_ |
 | [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | Omar | P0 | 🟦 In Progress | W3-W4 | M4 | 10 h | H-06 | — | Adapters, guard, action log and rollback: unit tests in serv |
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | 🟨 In Review | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ✅ Completed | W1-W3 | M3 | 11 h | H-03 | — | Runner in lab/attack_runner, merged in PR #153. Lab-run data |
@@ -427,14 +427,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | Omar |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | INFRA |
 | Estimated effort | 12 h |
 | Depends on | [H-02](#h-02) |
 | Requirements | 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #23 |
-| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Lab link EVE host side (20 Dec, PR #162): 4th EVE NIC on Cloud3, OPT3 rules; L1, L3, L4, L6, L8 pass. Attack scripts: 27 O-02 runs of 18-23 Dec with logs of DC01, LNX-APP01 and OPNsense (PR #161). They run from Omar's laptop, so there is no Kali node (D-034). Still open: FortiGate node (H-04). |
+| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Lab link EVE host side (20 Dec, PR #162): 4th EVE NIC on Cloud3, OPT3 rules; L1, L3, L4, L6, L8 pass. Attack scripts: 27 O-02 runs of 18-23 Dec with logs of DC01, LNX-APP01 and OPNsense (PR #161). They run from Omar's laptop, so there is no Kali node (D-034). Acceptance met on 24 Dec: Omar ran the network, AD and Linux attacks (NET02, AD01, LNX01), logs from DC01, LNX-APP01 and OPNsense: docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md. The FortiGate node is task H-04. |
 
 **Objective.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 
@@ -475,7 +475,7 @@ Rules:
 | Depends on | [H-03](#h-03) |
 | Requirements | 411-G1, 411-R3, M05-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (seen by Omar, 24 Dec). Still open: its syslog in the pipeline and the block and rollback (acceptance step S2). |
 
 **Objective.** FortiGate-VM (Cisco ASAv only if hardware allows)
 
@@ -1223,14 +1223,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | Omar |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [H-03](#h-03) |
 | Requirements | 411-R1, 411-Q-A, M05-01, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #30 |
-| Completion evidence | Lab link to the services host built and tested with Omar (20 Dec, PR #162, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md): OPNsense syslog reaches /ingest/raw (L4), O-02 run markers in blue.raw_events. Still open: Fluent Bit agents on DC01 and LNX-APP01 (L5), L7. |
+| Completion evidence | Lab link to the services host built and tested with Omar (20 Dec, PR #162, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md): OPNsense syslog reaches /ingest/raw (L4), O-02 run markers in blue.raw_events. Acceptance met on 24 Dec: DC01, LNX-APP01 and OPNsense lines reach Postgres live, 95% within 7 s: docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md. L5, L7 and L9 PASS: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. Web proxy: docs/evidence/blue/2026-12-14_h05-h06-web-proxy-logs_services-host.md. FortiGate syslog is task H-04. |
 
 **Objective.** Log collection with Fluent Bit (Windows, Linux, firewalls)
 
@@ -1263,14 +1263,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-05](#h-05), [Y-02](#y-02) |
 | Requirements | 411-R1, 411-Q-A, 411-I1, M05-04, DEP-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #45 |
-| Completion evidence | Parser tests pass for every source (96 passed, 23 Dec: test_normalize_network_linux, _windows, _web, _cisco, _worker). asset_id and tier from GRC: docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt (357 of 359 events; the 2 without one had an address not in the example register). Web proxy: docs/evidence/blue/2026-12-14_h05-h06-web-proxy-logs_services-host.md. Before Completed: real lines of every lab device (acceptance step R1). Real OPNsense lines of 20 Dec and the WAF line of the shop home page: docs/evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md. 31,738 real lines of DC01, LNX-APP01 and OPNsense, each one valid event with asset and tier: docs/evidence/blue/2026-12-24_h06-real-lines-every-lab-host_services-host.md. |
+| Completion evidence | Parser tests pass for every source (96 passed, 23 Dec: test_normalize_network_linux, _windows, _web, _cisco, _worker). asset_id and tier from GRC: docs/evidence/blue/2026-12-09_h06-normalizer-worker_services-host.txt (357 of 359 events; the 2 without one had an address not in the example register). Web proxy: docs/evidence/blue/2026-12-14_h05-h06-web-proxy-logs_services-host.md. Live on 24 Dec: 56,273 events of DC01, LNX-APP01 and OPNsense, all with asset_id (docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md); R1 PASS with 0 dead letters. The live DC01 format needed a fix: docs/evidence/blue/2026-12-24_h06-live-dc01-records_services-host.md. FortiGate is tested on lines in the documented format, a real device comes with H-04. Real OPNsense lines of 20 Dec and the WAF line of the shop home page: docs/evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md. 31,738 real lines of DC01, LNX-APP01 and OPNsense, each one valid event with asset and tier: docs/evidence/blue/2026-12-24_h06-real-lines-every-lab-host_services-host.md. |
 
 **Objective.** Normalizer: one common schema + GRC asset enrichment
 
@@ -1309,7 +1309,7 @@ Rules:
 | Depends on | [H-06](#h-06) |
 | Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #36 |
-| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Before Completed: a real block and rollback on OPNsense and DC01 (acceptance steps S1-S5, next lab session). |
+| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. Before Completed: repeat S4, run S2. |
 
 **Objective.** SOAR containment adapters with rollback
 
@@ -2761,7 +2761,7 @@ Rules:
 | Depends on | [H-07](#h-07) |
 | Requirements | 411-R5, 411-V1, 411-V3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Before Completed: lab results, the video, and the merge into the team report (O-10). |
+| Completion evidence | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 Dec are in the report. Before Completed: S2 and S4 results, the video, and the merge into the team report (O-10). |
 
 **Objective.** CNC 411 report and video sections (lab, logs, SOAR)
 

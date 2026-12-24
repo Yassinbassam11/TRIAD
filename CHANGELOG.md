@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — fix — Lab session: live DC01 records, DC01 answers and the S4 rollback check (H-03, H-05, H-06, H-07)
+
+- `normalize/windows.py`, `linux.py`: the live records of the DC01 agent and `(systemd):` lines are read. Before, all live DC01 lines were dead letters.
+- `soar/hosts.py`: DC01 answers without progress text; a deleted iptables chain means "not isolated".
+- DC01 agent: `net.keepalive off`, because it reused connections the collector had closed and went silent.
+- Acceptance run in the lab: 14 PASS, 1 FAIL (S4, fixed, to be repeated), 1 SKIP (S2, FortiGate). Attack runs NET02, AD01 and LNX01, and a real automatic block in LNX02.
+- H-03, H-05 and H-06 to Completed, their acceptance lines are met. Evidence: `docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md`, `docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md`.
+
 ### 2026-12-24 — docs — Real lab lines, clean clone and video script (H-06, H-09, H-10, H-14)
 
 - 31,738 real lines of DC01, LNX-APP01 and OPNsense (O-02 runs, PR #161) give one valid event each. Evidence: `docs/evidence/blue/2026-12-24_h06-real-lines-every-lab-host_services-host.md`.

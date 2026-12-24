@@ -138,8 +138,10 @@ The Windows and Linux parsers were tested on real exports from DC01 (Omar, H-03)
 firewall parsers on lines written in each vendor's documented format. OPNsense lines from the lab already reach
 `blue.raw_events` over the cable (L4, 20 Dec). **31,738 real lines** of DC01, LNX-APP01 and OPNsense, from 27 O-02 runs,
 give one valid event each, all with the asset and its tier
-([evidence](../evidence/blue/2026-12-24_h06-real-lines-every-lab-host_services-host.md)). These are lines a parser had
-already accepted, so `TODO(result)`: the share of unknown lines, live in the next session (R1, 🔬).
+([evidence](../evidence/blue/2026-12-24_h06-real-lines-every-lab-host_services-host.md)). In the lab session
+of 24 Dec, 56,273 live events of the same three hosts all had their asset, and 95% reached Postgres within 7 s
+([evidence](../evidence/blue/2026-12-24_lab-attack-runs_services-host.md)). The first live DC01 lines were **not** readable: the agent sends another format than the export we had tested.
+We fixed the parser during the session; after that the acceptance run had 0 unknown lines (R1).
 
 ### 2.3 High-signal artifacts
 
@@ -157,8 +159,8 @@ We collect the events that the five handout techniques leave behind, not everyth
 
 ### 2.4 Endpoint performance and stealth coverage
 
-- **Agent cost:** `TODO(result)`: CPU and RAM of Fluent Bit on DC01 during an attack run (SRS M05-02,
-  `Get-Process fluent-bit`, 🔬).
+- **Agent cost:** Fluent Bit on DC01 used 0.1% CPU and 12 MB RAM (24 Dec, [evidence](../evidence/blue/2026-12-24_lab-acceptance_services-host.md)). Read this as the idle value;
+  `TODO(result)`: the same during an attack run (SRS M05-02, `Get-Process fluent-bit`, 🔬).
 - **Stealth coverage:** the agents read the OS logs. An attacker who stops the agent cannot change past events,
   because they are already stored on the services host. What the attacker does leave is a gap, and the gap itself is
   detected (H-08, ✅ #110):
@@ -173,8 +175,9 @@ We collect the events that the five handout techniques leave behind, not everyth
     counts as a detected attack.
   - Live test with two real Fluent Bit agents: stopping the DC01 agent gave `source_silent` for DC01 with asset
     AST-DC01 (tier 1); stopping both gave exactly one `pipeline_silent`
-    ([evidence](../evidence/blue/2026-12-15_h08-source-silence_services-host.md)). `TODO(result)`: the same with the
-    real 60 s / 3 min timing on DC01 (acceptance steps L7 and L9, 🔬).
+    ([evidence](../evidence/blue/2026-12-15_h08-source-silence_services-host.md)). The same passed in the
+    lab with the real 60 s / 3 min timing (24 Dec, L7 and L9): agent stopped on DC01 → `source_silent` DC01, cable out →
+    one `pipeline_silent`, and the line sent meanwhile arrived 23 s after reconnecting ([evidence](../evidence/blue/2026-12-24_lab-acceptance_services-host.md)).
   - Known limit: firewall syslog is UDP, so lines sent during a cable outage are lost; `pipeline_silent` makes that
     window visible instead of silent.
 
@@ -190,11 +193,11 @@ says *what* (`block_ip`); the adapter knows *how* on one device.
 
 | Action | Adapter | How | Status |
 |---|---|---|---|
-| `block_ip` | OPNsense | add the IP to alias `TRIAD_BLOCK` (REST API); a floating rule drops it | ✅ code, 🔬 |
+| `block_ip` | OPNsense | add the IP to alias `TRIAD_BLOCK` (REST API); a floating rule drops it | ✅ lab, 24 Dec |
 | `block_ip` | FortiGate | quarantine via REST API, expires by itself after the TTL | ✅ code, 🔬 |
 | `isolate_host` | OPNsense | alias `TRIAD_ISOLATE`: traffic only to/from lab-mgmt | ✅ code, 🔬 |
-| `disable_account` | Windows AD | WinRM to DC01: `Disable-ADAccount`, verify with `Get-ADUser` | ✅ code, 🔬 |
-| `isolate_host` | Linux | SSH to LNX-APP01: iptables chain `TRIAD_ISOLATE`, keeps loopback and lab-mgmt | ✅ code, 🔬 |
+| `disable_account` | Windows AD | WinRM to DC01: `Disable-ADAccount`, verify with `Get-ADUser` | ✅ lab, 24 Dec |
+| `isolate_host` | Linux | SSH to LNX-APP01: iptables chain `TRIAD_ISOLATE`, keeps loopback and lab-mgmt | isolates ✅, rollback check fixed, 🔬 repeat |
 
 Two firewall vendors and two operating systems share one interface and one runner, so adding a vendor means one new
 class and no change to the playbooks (411-R3).
@@ -272,22 +275,24 @@ The first run took 39.8 s to detect, because the forwarder had only just started
 
 ### 3.5 Results
 
-`TODO(result)`, all 🔬 in the next lab session (H-07 acceptance, one command: `scripts/lab/acceptance.py`, ✅ #109).
+Lab session of 24 Dec (H-07 acceptance, one command: `scripts/lab/acceptance.py`, ✅ #109): 14 PASS, 1 FAIL, 1 SKIP
+([evidence](../evidence/blue/2026-12-24_lab-acceptance_services-host.md)).
 The rehearsal on the local stack already shows the guard: `block_ip 10.10.20.10` with `--execute` was denied with
 nothing sent, and the four adapters produced their dry-run plans (DRY, not counted as results)
 ([evidence](../evidence/blue/2026-12-22_lab-acceptance-rehearsal_services-host.md)).
 
 | Test | Expected | Result |
 |---|---|---|
-| OPNsense `block_ip` 10.10.30.50 while the attack-runner pings | ping stops; rollback → ping back | |
-| FortiGate `block_ip` 10.10.30.50 (quarantine of the attack-runner, #94) | attack-runner cut off; rollback → back | |
-| AD `disable_account helpdesk01` | logon fails; rollback → works | |
-| Linux `isolate_host 10.10.20.30` | only lab-mgmt reaches it; rollback → normal | |
-| `block_ip 10.10.20.10` (DC01) with `--execute` | denied by the guard, nothing sent | denied, on the local stack (22 Dec); lab run 🔬 |
-| Time from approval to verified block | `TODO(result)` seconds | |
+| OPNsense `block_ip` 10.10.30.50 while the attack-runner pings | ping stops; rollback → ping back | PASS: verified on the device after 2.8 s, rollback works |
+| FortiGate `block_ip` 10.10.30.50 (quarantine of the attack-runner, #94) | attack-runner cut off; rollback → back | `TODO(result)`: not run yet, no API key (H-04) 🔬 |
+| AD `disable_account helpdesk01` | logon fails; rollback → works | PASS: verified after 5.8 s, rollback works |
+| Linux `isolate_host 10.10.20.30` | only lab-mgmt reaches it; rollback → normal | **FAIL**: isolated after 4.4 s, but the check after the rollback was wrong ([cause and fix](../evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md)); repeat 🔬 |
+| `block_ip 10.10.20.10` (DC01) with `--execute` | denied by the guard, nothing sent | PASS: denied by the guard, nothing sent |
+| Time from approval to verified block | `TODO(result)` seconds | automatic block: 0.7 s from the gate's decision, 6.9 s from the attack line (LNX02). `TODO(result)`: with a person's approval |
 
 Known limits:
 
-- Open connections are not killed after an OPNsense block yet; decided after the first lab test.
+- An OPNsense block stops new connections only. In the lab the attacker's open SSH session lived 98 s longer and changed
+  a cron file after the block ([evidence](../evidence/blue/2026-12-24_lab-attack-runs_services-host.md)). Killing open connections is not built.
 - An OPNsense line in the old BSD format has no zone or fraction, so its time is only right to the second and only if
   the firewall's clock is in UTC. The lab setting is RFC 5424.
