@@ -321,6 +321,7 @@ so the decision log is complete; the wording is copied from the plan and nothing
     - `/internal/v1/regulations`;
     - `/internal/v1/proof` (control tests, CISO approval and proof status, A-12 step 3).
     - `/internal/v1/drift` (controls put in doubt by a verified Red finding, A-06; read-only).
+    - `/internal/v1/incidents/{id}/breach` (breach-notification clock, draft notice, CSIRT steps, A-08; read-only).
   - They accept only the console's key, `GRC_API_KEY`; Red and Blue keys are refused. Routes that read or record a CISO decision (risks, treatments, sign-off) also need `X-TRIAD-User` / `X-TRIAD-Role`; BIA and AAR are read-only and need the key alone.
   - The contract guard test (`test_api_openapi.py`) fails if any GRC route under `/api/v1/` is missing from the contract. `/internal/v1/` routes are outside it.
   - **Anything another subsystem reads goes under `/api/v1/`**, through a `contract-change` PR. The one exception is the trace graph (#104): it was already listed in `CONTRACTS.md` section 2 as `GET /api/v1/trace/{exercise_run_id}`, so it stays there, but only the console may read it. Red and Blue get 403, because it holds the other side's findings and detections during a running exercise (Omar, Blue, and Yassin, Red; 2026-12-17).
