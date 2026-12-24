@@ -42,7 +42,7 @@ Limit: the agent's `TimeCreated` has whole seconds, so times of live Windows Sec
 | `opnsense` | 331 | from 17:18:42 | JSON copy of Suricata alerts ("eve syslog output"); the plain line of the alert was read. Switched off in OPNsense at about 19:31 local time |
 | `opnsense` | 17 | until 17:31:50 | Suricata's own messages at start and stop (13 notices, 4 warnings), read since the fix |
 
-| `linux_auth` | 1 | 17:55:42 | `(systemd):` line of SOAR's own SSH login, read since 19:57 |
+| `linux_auth` | 2 | 17:55 to 17:57 | `(systemd):` line of SOAR's own SSH login, read since 19:57 |
 
 ## The DC01 agent was silent from 17:32:12 to 17:49:54 UTC
 
