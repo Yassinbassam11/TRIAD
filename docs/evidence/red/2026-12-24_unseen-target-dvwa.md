@@ -237,3 +237,272 @@ The 2 errors are both the already-known Windows-only teardown failure in
 `services/grc/tests/test_ingest_docx.py` (`ValueError: the environment variable is longer than
 32767 characters`), unrelated to this change — nothing in `services/red/**` or this PR's diff
 touches that test or that service. No test failed.
+
+## Follow-up (2026-12-24): a generic `login` parameter for `sqli_blind`, and why it still isn't enough for DVWA
+
+The section above found that `sqli_blind.run()`'s `base_url` parameter did not make it
+generic: its hard-coded `LOGIN_PATH` and JSON login body are Juice Shop's own API shape. This
+follow-up generalizes *how `run()` logs in*, the same pattern `session.py` already uses for
+its own fixation/hijack checks (`login=_juice_login`), and then checks, honestly, whether
+that is enough to make `sqli_blind` work against DVWA.
+
+### What changed
+
+`services/red/red/domains/web/sqli_blind.py`: `run()` gained a `login: LoginAttempt =
+_juice_login_attempt` parameter (`LoginAttempt = Callable[[HttpTool, str, str],
+HttpResult]`), mirroring `session.py`'s `Login`/`LoginWithToken` pattern. `_juice_login_attempt`
+is the exact same `POST base_url + LOGIN_PATH, json=_login(email)` call `run()` always made,
+just pulled out into a named default. **Nothing about the actual SQLi judging changed**:
+`judge_login`, `judge_login_error_based`, `_has_auth_token` and `_has_db_error` are untouched,
+byte-for-byte. All 16 pre-existing tests in `test_sqli_blind.py`, `test_sqli_error_based.py`
+and `test_oracles_sqli.py` pass unmodified after the refactor, and `repeat_attacks.py` and the
+rest of `services/red/**` call `sqli_blind.run()` the same way as before (no `login` argument
+passed, so the default applies) and needed no change.
+
+Three new unit tests were added to `test_sqli_blind.py`, all against fake `login` callables
+(no real network call): one proves `run()` calls the custom `login` with the exact
+`(base_url, payload)` pairs for both the true and the false attempt, and judges whatever it
+returns; one proves a `login` whose two responses look the same to `_has_auth_token` still
+correctly rejects; one proves that with no `login` argument at all, `run()` still sends the
+exact same JSON POST to Juice Shop's own path it always did.
+
+A new file, `services/red/scripts/unseen_target_dvwa_login.py` (outside
+`services/red/red/domains/web/`, as asked — alongside `repeat_attacks.py` and
+`export_chain_to_grc.py`, the project's other standalone Red scripts, since this is a one-off
+unseen-target adapter, not a wired-in lab target), implements:
+
+- `ensure_db(http, base_url)`: DVWA needs its database created once (`POST /setup.php`,
+  `create_db=Create / Reset Database`, with the page's own CSRF `user_token`) before login
+  works at all; idempotent (does nothing if `setup.php` already reports it is done).
+- `dvwa_login_attempt(http, base_url, payload)`: the actual `LoginAttempt` passed to `run()`.
+  Fetches a fresh CSRF `user_token` from `GET /login.php` (DVWA issues a new one per request),
+  then `POST`s `username=<payload>, password="x", user_token=<token>, Login=Login` — DVWA's
+  real HTML form, injecting the same one field (`username`, DVWA's equivalent of Juice Shop's
+  `email`) that `sqli_blind.py` always only injects.
+
+### Running it, and the real result
+
+```
+docker compose --profile red build red-api
+docker run --rm --network triad_lab_targets --entrypoint python \
+    triad-red-api:latest scripts/unseen_target_dvwa_login.py
+```
+
+```
+Step 1: ensure DVWA's database exists
+
+Step 2: sqli_blind.run(), core unchanged, login=dvwa_login_attempt
+  run() -> None
+
+Step 3 (control): does ANY signal tell a REAL login success from a REAL failure on DVWA,
+independent of whether the SQLi payload itself bypasses anything?
+  real success (admin/password): status=302 location=index.php 'authentication' in body: False
+  real failure (admin/wrong): status=302 location=login.php 'authentication' in body: False
+  judge_login(real success, real failure) -> Verdict.REJECTED | observed: true=False false=False
+  (the only real difference is the Location header -- index.php vs login.php -- which
+   _has_auth_token never looks at, because it only checks for the literal word
+   'authentication' in the body, a detail of Juice Shop's JSON reply)
+```
+
+**Honest result: the login adapter itself worked** (database created, CSRF token fetched and
+resubmitted each attempt, cookies kept across the session, form posted correctly) — but
+`sqli_blind.run()` still returns `None` against DVWA, and the SQLi payload bypass
+(`' OR 1=1--` in `username`) did not work on this DVWA image either: both the true- and
+false-condition attempts redirected back to `login.php` (neither logged in).
+
+**This is reported plainly, not patched around, and it is not only about the payload.** Step
+3's control shows the deeper reason the generalized engine still cannot work here, with no
+SQLi involved at all: a genuinely successful login (`admin`/`password`, DVWA's own documented
+default account, which does log in — `Location: index.php`) and a genuinely failed one
+(`admin`/wrong password — `Location: login.php`) are **still judged identical** by
+`judge_login`, because `_has_auth_token` only checks for the literal word `"authentication"`
+in the response body — a detail of Juice Shop's JSON reply shape, not a general "did this
+login work" signal. DVWA's login never puts that word anywhere in its response; the real
+difference is in the `Location` header, which the signal never looks at.
+
+Fixing that would mean changing `_has_auth_token` (or `judge_login`'s `signal=`), which is
+exactly the SQLi engine's own detection logic — out of scope for this refactor by the task's
+own rule, so it was not touched. **The honest conclusion:** a `login` parameter makes the
+*request* side of `sqli_blind` portable, as `session.py`'s pattern intends, but the engine's
+*judging* side is still hard-wired to one target's response wording, and that is a separate,
+larger piece of work (a pluggable `signal=`, already a parameter on `BooleanDiffOracle` itself
+— see `services/red/red/verify/oracles/boolean_diff.py` — just not yet threaded through
+`sqli_blind.run()`) than this task asked for.
+
+### Local checks (after this follow-up)
+
+```
+python -m ruff check .                 -> All checks passed!
+python scripts/validate_contracts.py   -> 7 schemas checked. Problems: 0
+python -m pytest -m "unit or contract" -> all existing tests + 3 new ones pass (same 2 known,
+                                           unrelated test_ingest_docx.py teardown errors as above)
+```
+
+## Follow-up (2026-12-24): generalizing the remaining generic-class web engines (SQLi
+success-check, session, SSRF, XSS) for an unseen target
+
+Branch `feat/red-generic-web-checks`, after the login-wiring follow-up above was merged
+(PR #205). Same rules: default behaviour against Juice Shop/crAPI stays byte-for-byte
+identical, proven by running each module's own existing tests before and after every change;
+new parameters only, no change to any oracle's verification standard.
+
+### 1. SQLi success-check (closing the gap the login-wiring follow-up left open)
+
+`sqli_blind.py`'s `judge_login()` and `run()` gained a `success_check: Signal = _has_auth_token`
+parameter (`Signal` is the same type `BooleanDiffOracle` already defined) — exactly the piece
+the previous follow-up identified as missing: a `login` parameter alone made the *request*
+side portable, but the *judging* side was still hard-wired to Juice Shop's `"authentication"`
+body marker.
+
+`services/red/scripts/unseen_target_dvwa_login.py` gained `dvwa_success_check()`: DVWA's own
+tell is the `Location` response header (`index.php` = success, `login.php` = failure), not
+anything in the body. Run live against the DVWA container, with evidence of both cases the
+task asked for:
+
+```
+Step 3 (positive control): with success_check=dvwa_success_check, does a REAL login success
+now get told apart from a REAL failure?
+  real success (admin/password): status=302 location=index.php dvwa_success_check: True
+  real failure (admin/wrong):    status=302 location=login.php  dvwa_success_check: False
+  judge_login(real success, real failure, success_check=dvwa_success_check)
+    -> Verdict.VERIFIED | observed: true=True false=False
+
+Step 4 (the actual SQLi attempt, same success_check):
+  true payload ("' OR 1=1--"):  status=302 location=login.php dvwa_success_check: False
+  false payload ("' OR 1=2--"): status=302 location=login.php dvwa_success_check: False
+  judge_login(true payload, false payload, success_check=dvwa_success_check)
+    -> Verdict.REJECTED | observed: true=False false=False
+```
+
+**Both halves of the task's ask are now concretely demonstrated:** the mechanism correctly
+VERIFIES a real bypass-shaped difference (Step 3's control) and correctly REJECTS the actual
+SQLi payload (Step 4), because DVWA's login genuinely does not bypass. The root cause (read
+directly from the container's own `login.php` source) is that both `username` and `password`
+are passed through `mysqli_real_escape_string()` before the query is built — DVWA's login
+form is not SQL-injectable by design, on this image. REJECTED here is the correct, honest
+answer, not a tooling gap: generalizing `success_check` closed the real gap (the engine can
+now tell success from failure on this target at all), it just has no bypass to find once it
+can look.
+
+### 2. session.py: fixation and hijack, both VERIFIED on DVWA with no detection-logic changes
+
+Re-reading `session.py` found `cookie_name`, `cookie_path`, `protected_path` and `login`
+(fixation) already fully parameterized from before this task — nothing Juice-Shop-specific
+was left in `run()` itself. `run_hijack()` had exactly one remaining hard-coded piece:
+`_auth_headers()`, which always sent both a Bearer header and a `token` cookie (Juice Shop's
+own convention). It is now an `auth_headers: AuthHeaders` parameter, default unchanged.
+
+`services/red/scripts/unseen_target_dvwa_session.py` adapts both checks to DVWA's own
+`PHPSESSID` cookie (no bearer header at all — DVWA has no such concept):
+
+- `dvwa_fixation_login()` for `session.run(login=...)` (DVWA has no self-registration, so this
+  always authenticates as DVWA's own seeded `admin`/`password` account, ignoring the `email`
+  argument `run()` passes — an honest limitation, not a bug).
+- `dvwa_login_token()` + `dvwa_auth_headers()` for `session.run_hijack(login=..., auth_headers=...)`:
+  captures the PHPSESSID issued before login and replays it as `Cookie: PHPSESSID=...`.
+
+Both ran for real against the DVWA container, **and both VERIFIED — a genuine finding, not a
+false positive**:
+
+```
+Session fixation:
+  session.run() -> VERIFIED
+  observed: before: status=302 access=False; after: status=200 access=True
+
+Negative control (login that always fails): session.run() -> None (INCONCLUSIVE, as expected)
+
+Session hijack:
+  session.run_hijack() -> VERIFIED
+  observed: baseline(no token): status=302 access=False; replay(captured token): status=200 access=True
+```
+
+Root cause (read directly from the container's own `dvwa/includes/` — no call to
+`session_regenerate_id()` anywhere): DVWA never rotates `PHPSESSID` at login. The same
+pre-login session value stays valid afterwards (fixation) and is fully reusable by a second
+client that never logs in (hijack) — the same underlying flaw, seen from two angles, with the
+negative control (a login that deliberately fails) correctly reported INCONCLUSIVE rather
+than a false positive. No change to `SessionFixationOracle`, `SessionHijackOracle` or
+`has_access` was needed or made.
+
+### 3. ssrf_oob.py: generalized, but DVWA genuinely has no honest SSRF-equivalent surface
+
+`run()` gained `path`, `field_name` and `auth_headers` parameters (same pattern as the other
+two engines above) for which endpoint accepts a URL, which POST field carries it, and how
+auth is attached — defaults unchanged (Juice Shop's own `/profile/image/url`, `imageUrl`,
+Bearer-plus-cookie).
+
+The task named DVWA's File Inclusion module (`vulnerabilities/fi/`, `?page=`) as the candidate
+to investigate. Its `low.php` source does `include($file)` on the raw GET value with no
+sanitizing — SSRF-shaped on its face. But this DVWA image's own `php.ini` has
+`allow_url_include = Off` (the standard, recommended-secure default): PHP's `include()`
+refuses to open an `http://`/`https://` URL at all when that is off, independent of
+`allow_url_fopen` (which only affects `fopen()`/`file_get_contents()`-style calls, not
+`include()`). Confirmed live, not just from reading the source
+(`services/red/scripts/unseen_target_dvwa_ssrf.py`):
+
+```
+Request: http://172.30.0.60/vulnerabilities/fi/?page=http://172.30.0.50:8080/ssrf/t...
+  status: 200
+  listener /hits for this token: []
+  -> no hit: include() never fetched the URL (allow_url_include=Off).
+```
+
+DVWA's `fi` module at `medium`/`high` security narrows this further (`medium` actively strips
+`http://`/`https://` from the value before using it). No other module this image ships
+(`brute, captcha, csp, csrf, exec, javascript, sqli, sqli_blind, upload, weak_id, xss_d,
+xss_r, xss_s`) takes a URL and fetches it server-side at all.
+
+**Honest conclusion: DVWA (this image) has no server-side URL-fetch surface a generalized
+`ssrf_oob.py` could honestly demonstrate against.** The engine itself is still generalized and
+unit-tested with fakes (so it is ready the day a target with a real fetch-a-URL endpoint comes
+along) — no fit was forced onto `fi` to manufacture a positive.
+
+### 4. xss_callback.py: generalized, and VERIFIED on DVWA's own reflected-XSS page
+
+`build_search_body`/`build_search_attribute`/`build_search_js_string` and `run()` gained
+`path`/`param` parameters (which page, which query field) — same pattern as `ssrf_oob.py`,
+defaults unchanged (Juice Shop's `/#/search`, `q`). `run()` also gained `cookies`, since
+DVWA's `vulnerabilities/xss_r/` needs a logged-in session (`dvwaPageStartup(['authenticated',
+...])`) and Juice Shop's own search page never needed one — it only seeds the browser's own
+cookie jar (Playwright's `add_cookies()` shape) before the visit; nothing about the oracle's
+verification standard changed, a listener hit is still required.
+
+`services/red/scripts/unseen_target_dvwa_xss.py` logs in once over plain HTTP (same CSRF dance
+as the other adapters) to get a real PHPSESSID, passes it through `cookies=`, then calls
+`xss_callback.run(path="/vulnerabilities/xss_r/", param="name", listener=OOB_LISTENER_INTERNAL)`
+unmodified otherwise. Run for real with a headless browser against the DVWA container:
+
+```
+xss_callback.run() -> VERIFIED
+observed: {"time": "...", "client": "172.30.0.128", "method": "GET",
+           "path": "/xss/t...", "headers": {"host": "172.30.0.50:8080", ...,
+           "user-agent": "...HeadlessChrome...", "referer": "http://172.30.0.60/"}, "body": ""}
+```
+
+A genuine listener hit from a real headless-browser render of DVWA's reflected-XSS page — the
+`html_body` context's `<img onerror>` payload actually executed, the same verification
+standard (`OobCallbackOracle`, an actual callback) this engine already enforced for Juice
+Shop. DVWA's dedicated `xss_r` page made this the cleanest of the four: unlike the SQLi/SSRF
+cases, there was a real, matching vulnerability to find.
+
+### Why bola.py, param_tampering.py and workflow_bypass.py are out of scope (untouched)
+
+All three test Juice-Shop-specific *business features* — a shopping cart (`bola.py`,
+`param_tampering.py`) and an admin panel (`workflow_bypass.py`) — not a generic HTTP/session
+mechanism. DVWA, a deliberately-vulnerable PHP training app built around individually broken
+primitives (SQLi, XSS, command injection, file inclusion, …), has no shopping cart, no
+checkout flow, no admin-role-gated multi-step workflow, and no equivalent object-ownership
+model to test BOLA against. There is nothing on DVWA these three modules could honestly be
+pointed at without inventing a feature DVWA doesn't have, so per the task's own instruction
+they were left exactly as they are.
+
+### Local checks (this follow-up)
+
+```
+python -m ruff check .                 -> All checks passed!
+python scripts/validate_contracts.py   -> 7 schemas checked. Problems: 0
+python -m pytest -m "unit or contract" -> all existing tests pass, plus new unit tests for
+                                           success_check (sqli_blind), auth_headers (session),
+                                           path/field_name/auth_headers (ssrf_oob), path/param
+                                           (xss_callback) -- all against fakes, no real network
+```

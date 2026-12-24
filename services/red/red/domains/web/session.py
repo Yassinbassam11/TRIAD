@@ -11,6 +11,14 @@ Hijacking (`run_hijack`): a different question from fixation -- not "does the va
 login", but "once the victim HAS a live, valid session token, is it fully reusable by anyone
 who gets hold of it". The victim logs in normally and the token their own login issues is
 captured, then replayed from a second, independent client that performs no login of its own.
+
+Everything both checks need to point at another target was already a parameter before this
+note (`base_url`, `cookie_name`, `cookie_path`, `protected_path`, `login`) -- this is the
+pattern `sqli_blind.py`'s own `login`/`success_check` parameters copied (2026-12-24,
+docs/evidence/red/2026-12-24_unseen-target-dvwa.md's "unseen target" follow-up). The one piece
+of `run_hijack` that was still hard-coded to Juice Shop's own convention -- sending the
+captured token as BOTH a Bearer header and a cookie (`_auth_headers`) -- is now also a
+parameter, `auth_headers`, with that same behaviour as its unchanged default.
 """
 
 from collections.abc import Callable
@@ -31,6 +39,8 @@ PROTECTED_PATH = "/rest/user/whoami"
 Login = Callable[[HttpTool, str, str], bool]
 # Logs the account in and returns its live session token (e.g. the login JWT), or None.
 LoginWithToken = Callable[[HttpTool, str, str], str | None]
+# Builds the headers that carry a captured session token on a replayed request.
+AuthHeaders = Callable[[str], dict[str, str]]
 
 
 def _juice_login(http: HttpTool, base_url: str, email: str) -> bool:
@@ -122,12 +132,18 @@ def run(
 def run_hijack(
     new_http: Callable[[], HttpTool], *, base_url: str = JUICE_SHOP, protected_path: str = PROTECTED_PATH,
     login: LoginWithToken = _juice_login_token, email: str | None = None,
+    auth_headers: AuthHeaders = _auth_headers,
 ) -> VerifiedFinding | None:
     """`new_http` returns a new session with an empty cookie jar / no auth of its own.
 
     The victim logs in for real and the live token their own login issues is captured, then
     replayed from a second, independent client that never logs in -- only ever sending that
     exact captured value.
+
+    `auth_headers`, if given, replaces only how the captured token is carried on the replayed
+    request (e.g. a different cookie name, no bearer header at all) -- the default is Juice
+    Shop's own Bearer-plus-cookie convention, unchanged. `SessionHijackOracle` still does the
+    actual judging, on whatever `login` and `auth_headers` produce.
     """
     email = email or f"hijack-{new_token()}@horusmart.lab"
     base = base_url.rstrip("/")
@@ -142,13 +158,13 @@ def run_hijack(
         token = login(victim, base, email)
         if token is None:
             return inconclusive(f"login failed for {email}")
-        victim_result = victim.request("GET", protected, headers=_auth_headers(token))
+        victim_result = victim.request("GET", protected, headers=auth_headers(token))
         if not has_access(victim_result, email):
             return inconclusive("the victim's own freshly issued token did not grant access")
 
     with new_http() as attacker:  # never logs in; only ever holds the captured token
-        baseline = attacker.request("GET", protected)                             # no token at all
-        replay = attacker.request("GET", protected, headers=_auth_headers(token))  # captured token
+        baseline = attacker.request("GET", protected)                            # no token at all
+        replay = attacker.request("GET", protected, headers=auth_headers(token))  # captured token
 
     verdict, proof = SessionHijackOracle(
         baseline, replay, email,
