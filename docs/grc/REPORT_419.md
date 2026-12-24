@@ -2,6 +2,7 @@
 
 Draft by Ahmed (lead) with Ganna. Target: 8–10 page PDF, using the skeleton in [DELIVERABLES.md](../DELIVERABLES.md) §1.
 This file says **what each section will contain and where its facts come from**. It is not the report.
+The report text is drafted in [REPORT_419_DRAFT.md](REPORT_419_DRAFT.md) (2026-12-24); statuses below may be older than the draft's.
 
 Rules for filling it in:
 
@@ -51,13 +52,13 @@ Missing for this section: ISO 42001 and Egypt PDPL refs (no texts yet); the KB /
 | 419-P2 SPOF, STRIDE | SPOF: an asset others need with no recorded backup, most critical first. STRIDE: the LLM proposes threats per asset, a human decides | `grc/risk/spof.py`, `grc/risk/stride.py` | 🟡 #77 |
 | 419-P2 live updates | Verified finding → likelihood 5 (chain: every verified step); contained → estimate, remediated → 1, monitoring (containment ended) → back to inherent; ordered by when things happened (`verified_at` vs `contained_at`), not arrival. Rules proposed as D-026 and D-036 | `grc/risk/live.py`, `docs/DECISIONS.md` | 🟡 #100, #108 |
 | **419-P3** treatments | Mitigate / Transfer / Avoid / Accept, each needs a CISO sign-off; Accept needs a longer rationale | `grc/risk/treatment.py` | 🟡 #86 |
-| 419-P3 optimizer | Not built (G-07). Agreed on #75: ROI = risk points per EGP, ≤ 1 safeguard per risk | — | ❌ G-07 |
+| 419-P3 optimizer | Exact dynamic programming (D-033), ≤ 1 safeguard per risk, ROI = risk points per EGP (agreed on #75); runs on the synthetic safeguards file (14 safeguards, all costs team assumptions) | `grc/optimizer/`, `data/horusmart/safeguards.yaml` | 🟡 in review |
 | **419-P4** BIA | Rule 1 RTO + WRT ≤ MTD and rule 2 backup interval ≤ RPO, checked separately | `grc/bia/validator.py` | ✅ |
 | 419-P4 resumption sites | Cheapest site that meets the RTO; over budget → CISO decides | `grc/bia/sites.py` | ✅ |
 | 419-P4 SLA audit | Flags vague SLA clauses (no number, no remedy) | `grc/bia/sla_audit.py` | ✅ |
 | 419-P4 CSIRT escalation | No code found. `TODO(Ahmed)`: decide if a written procedure (SOP-INC) is enough | `docs/grc/POLICY_HIERARCHY.md` | ❌ |
 | 419-P4 breach notification | Countdown not built: needs the PDPL deadline (A-08.2) | — | ❌ blocked |
-| **419-A1** | BIA ✅; optimizer ❌ (see P3) | | |
+| **419-A1** | BIA ✅; optimizer 🟡 (see P3) | | |
 | **419-A2** HITL | No treatment without a CISO signature; nobody signs their own proposal; console and GRC both write the audit log | `treatment.py`, `console/views/ciso.py` | 🟡 #86, #92 |
 | **419-A3** AAR | Timeline, MTTD/MTTC vs tier targets, MTTR vs RTO and SLA, rule-based suggestions, status draft; false positive → no timing checks, only "tune the rule"; still open → no AAR yet (409) | `grc/aar.py` | 🟡 #87 |
 | **419-I1** | `GET /api/v1/assets/profile` with the handout fields | `grc/api/app.py` | ✅ |
@@ -91,11 +92,11 @@ must approve them before the report calls them decisions):
 |---|---|---|
 | Mapping on an unseen regulation: obligations kept / refused, links accepted / refused | real model run (419-V1) | ❌ needs Ganna's model + #82 merged |
 | Mapping gold-set evaluation | Ganna writes (DELIVERABLES §2) | ❌ |
-| BIA worked numbers for both rules | `docs/evidence/` | ❌ the real register has **no** violation today (0 of 8 assets), see open question 1 |
+| BIA worked numbers for both rules | `docs/evidence/grc/2026-12-24_bia-what-if_bia_what_if.md` | 🟡 in review: from a synthetic what-if (3 of 8 assets fail, each rule on its own and both together); the real register still fails 0 of 8, see open question 1 |
 | Risk method comparison on the same 8 scenarios | `GET /internal/v1/risks` with both methods | 🟡 can be produced after #93 merges |
 | Live update before / after | RSK-MOBILE-API-001: 16 → 20 after Red → 16 after Blue contained (test run, contract examples) | 🟡 #100; re-run live for the report |
 | Policy-to-Proof for CTL-ACC-03: failed → proven, with Red's and Blue's evidence files | `proof_status` on the contract examples (test run) | 🟡 #107; re-run live for the report |
-| Optimizer budget sweep | G-07 | ❌ |
+| Optimizer budget sweep | `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md`: 4 budgets and a 28-budget sweep; synthetic costs | 🟡 in review |
 
 ## 6. Screenshots (1 p): the handout's list
 
@@ -103,7 +104,7 @@ must approve them before the report calls them decisions):
 |---|---|---|
 | Standard upload | CISO page → Regulations tab | 🟡 #82, #92 |
 | Risk-register updates | CISO page → Risk register + "What changed and why" | 🟡 #92, #100 |
-| Optimizer | CISO page → Optimizer tab | ❌ G-07 |
+| Optimizer | CISO page → Optimizer tab | 🟡 needs a screenshot (the data file now exists) |
 | Cross-course JSON | Red finding / Blue incident envelopes (`contracts/examples/valid/`) | ✅ |
 | AAR | CISO page → After-action review tab | 🟡 #87, #92 |
 | Breach-notification draft | — | ❌ blocked on PDPL |
@@ -130,9 +131,11 @@ Table from `pm/PROGRESS.md`. AI disclosure: every PR has an "AI assistance" sect
 
 ## Open questions (for Ahmed and the team)
 
-1. **BIA demo data:** the real register has no BIA violation, but the report and video (419-V4) must show both rules
-   failing. Add two deliberately wrong assets, or show a "what-if" edit? Changing `assets.yaml` also changes what Red
-   and Blue receive.
+1. **BIA demo data (decided, please confirm):** the real register has no BIA violation, but the report and video
+   (419-V4) must show both rules failing. Instead of changing `assets.yaml` (Red and Blue read it), a synthetic what-if
+   copy (`data/horusmart/scenarios/bia_what_if.yaml`) changes three assets, each with a plain reason; the console shows
+   it behind a "what-if" switch with a warning, and Red and Blue never see it. The report must say it is a what-if, not
+   the register. If the team prefers wrong assets in the register, say so.
 2. **Optimizer owner:** DELIVERABLES says Hamza writes the optimizer section, the task list says G-07 (Ganna). Who?
 3. **Conflict (419-V2):** without the PDPL text, is any other genuine conflict acceptable (for example GDPR vs PCI
    retention)? Ask the instructor if needed.

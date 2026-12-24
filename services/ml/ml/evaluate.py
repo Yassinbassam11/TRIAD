@@ -22,7 +22,8 @@ from ml.drift import AUTO_ACTION_NOTE, BAND_HIGH, BAND_LOW, HIGH, blind_spot, bu
 
 DEFAULT_THRESHOLD = 0.5
 SMALL = 20                        # fewer windows than this: small sample warning
-NOT_MEASURABLE = {"T1557.002": "ARP spoofing has no events, so no feature: not measurable by ML, not a miss"}
+NOT_MEASURABLE = {"T1557.002": "ARP spoofing has no feature of its own; "
+                               "its windows are excluded from the per-technique table only"}
 REQUIRED = ("run_id", "scenario", "variant", "malicious", "technique", "label_reason", "score", "anomalous")
 THRESHOLDS = [n / 20 for n in range(21)]
 
@@ -214,7 +215,7 @@ def evaluate(rows: list[dict], out: Path, train_rows: list[dict] | None = None, 
         "Malicious normal windows only. `ip_windows` is the part labelled by attacker IP.", "",
         table(by_technique, ["technique", "windows", "runs", "ip_windows", "recall_supervised",
                              "recall_isolation_forest"], lambda r: warning(r["windows"])), "",
-        "Not measurable by ML (listed, not counted as misses):", "",
+        "Left out of the per-technique table:", "",
         *[f"- {name}: {NOT_MEASURABLE[name]}" for name in present], "",
         "## Recall per scenario", "",
         table(by_scenario, ["scenario", "windows", "runs", "ip_windows", "recall_supervised",

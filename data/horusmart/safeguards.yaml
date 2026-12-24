@@ -1,0 +1,41 @@
+# Safeguards for the budget optimizer (G-07, 419-P3). Owner: Ahmed (GRC). Read by grc/optimizer/loader.py.
+#
+# SYNTHETIC. Every cost and every "likelihood_after" below is a TEAM ASSUMPTION for the fictional company HorusMart.
+# They are not quotes from a supplier and not taken from a standard or the course. They exist so the optimizer has
+# something to choose from; the CISO may change any line, and the results change with it.
+#
+# cost_egp         whole Egyptian pounds, one time
+# likelihood_after likelihood (0-5, the scale of risks.yaml) of that risk once the safeguard is in place; impact is
+#                  not changed. Several safeguards for the same risk are ALTERNATIVES: the optimizer picks at most one.
+# control_id       the catalog control it carries out, only where the match is plain; left out otherwise.
+safeguards_version: 1
+safeguards:
+  # RSK-SHOP-WEB-001: SQL injection in product search (likelihood 4 now)
+  - {safeguard_id: SG-01, name: Parameterised queries in product search and a review of that code, risk_id: RSK-SHOP-WEB-001, cost_egp: 80000, likelihood_after: 2, control_id: CTL-DEV-01}
+  - {safeguard_id: SG-02, name: Tune the WAF rules against SQL injection (a stop-gap, the code stays as it is), risk_id: RSK-SHOP-WEB-001, cost_egp: 35000, likelihood_after: 3, control_id: CTL-NET-02}
+  - {safeguard_id: SG-03, name: Move all database access to one reviewed data layer and test every query, risk_id: RSK-SHOP-WEB-001, cost_egp: 240000, likelihood_after: 1, control_id: CTL-DEV-02}
+
+  # RSK-MOBILE-API-001: broken object-level authorization (likelihood 4 now)
+  - {safeguard_id: SG-04, name: Owner check on the five most used API endpoints, risk_id: RSK-MOBILE-API-001, cost_egp: 50000, likelihood_after: 3, control_id: CTL-ACC-03}
+  - {safeguard_id: SG-05, name: One authorization layer for every API endpoint, with a test per endpoint, risk_id: RSK-MOBILE-API-001, cost_egp: 180000, likelihood_after: 1, control_id: CTL-ACC-03}
+
+  # RSK-ASSIST-LLM-001: prompt injection in the support chatbot (likelihood 3 now)
+  - {safeguard_id: SG-06, name: Keep user text and retrieved documents in separate prompt parts and filter the input, risk_id: RSK-ASSIST-LLM-001, cost_egp: 45000, likelihood_after: 2}
+  - {safeguard_id: SG-07, name: Retrieve only documents the user may read, and filter the answer before it is shown, risk_id: RSK-ASSIST-LLM-001, cost_egp: 150000, likelihood_after: 1}
+
+  # RSK-WAF-PROXY-001: request flood stops the reverse proxy (likelihood 2 now)
+  - {safeguard_id: SG-08, name: Rate limit per client address on the reverse proxy, risk_id: RSK-WAF-PROXY-001, cost_egp: 40000, likelihood_after: 1, control_id: CTL-NET-02}
+
+  # RSK-DC01-001: Kerberoasting of a service account (likelihood 3 now)
+  - {safeguard_id: SG-09, name: Long random passwords for service accounts (managed accounts), risk_id: RSK-DC01-001, cost_egp: 70000, likelihood_after: 1}
+  - {safeguard_id: SG-10, name: Alert on unusual service-ticket requests, risk_id: RSK-DC01-001, cost_egp: 35000, likelihood_after: 2, control_id: CTL-LOG-02}
+
+  # RSK-LNX-APP01-001: SSH password guessing (likelihood 3 now)
+  - {safeguard_id: SG-11, name: SSH key login only, password login off, risk_id: RSK-LNX-APP01-001, cost_egp: 20000, likelihood_after: 1, control_id: CTL-ACC-01}
+  - {safeguard_id: SG-12, name: Lock out an address after repeated failed SSH logins, risk_id: RSK-LNX-APP01-001, cost_egp: 8000, likelihood_after: 2}
+
+  # RSK-FW-OPNSENSE-001: unapproved firewall rule change (likelihood 2 now)
+  - {safeguard_id: SG-13, name: Approval step for rule changes and one account per administrator, risk_id: RSK-FW-OPNSENSE-001, cost_egp: 55000, likelihood_after: 1, control_id: CTL-DEV-03}
+
+  # RSK-FW-FORTIGATE-001: admin actions cannot be traced (likelihood 2 now)
+  - {safeguard_id: SG-14, name: Send the edge firewall logs to the SIEM, risk_id: RSK-FW-FORTIGATE-001, cost_egp: 30000, likelihood_after: 1, control_id: CTL-LOG-01}
