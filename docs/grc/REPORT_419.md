@@ -47,7 +47,7 @@ Missing for this section: ISO 42001 and Egypt PDPL refs (no texts yet); the KB /
 | **419-C3** rationale | Each link needs a rationale and two exact quotes (law and control), ≥ 3 words | `links.py` | 🟡 #88 |
 | **419-C4** traceability | SOP → control → standard → policy → clauses works; control → test → evidence for one control (A-12); requirement → risk link not built | `policies.py` `trace()`, `grc/proof.py` | 🟡 #91, #107; ❌ A-04 step 6 |
 | **419-C5** gaps | Control meets one framework but not another; assets missing a framework | `grc/mapping/gaps.py` | 🟡 #89 |
-| **419-C6** conflicts | Not built: needs the official PDPL text to compare with GDPR (OQ-04) | — | ❌ blocked |
+| **419-C6** conflicts | Conflicts tab: four candidates (GDPR against the PDPL translation) with both quotes, page and article side by side and a human decision. A candidate list read by people, not a detector; recall is not measured | `grc/mapping/conflicts.py`, `data/horusmart/conflict_candidates.yaml` | 🟡 in review |
 | **419-P2** ISRM plug-ins | ISO 27005 + NIST 800-30 matrix (Lec. 3 slides 15–17) and OCTAVE Allegro, chosen in config; EBIOS RM with the ANSSI scales G1–G4 × V1–V4; CRAMM and MEHARI as ADAPTED methods (their structure with GRC's own scales, labelled so, because no free published scales were found; see CHANGELOG 2026-12-23). All in review | `grc/risk/methods/` | 🟡 #75, #78 |
 | 419-P2 SPOF, STRIDE | SPOF: an asset others need with no recorded backup, most critical first. STRIDE: the LLM proposes threats per asset, a human decides | `grc/risk/spof.py`, `grc/risk/stride.py` | 🟡 #77 |
 | 419-P2 live updates | Verified finding → likelihood 5 (chain: every verified step); contained → estimate, remediated → 1, monitoring (containment ended) → back to inherent; ordered by when things happened (`verified_at` vs `contained_at`), not arrival. Rules proposed as D-026 and D-036 | `grc/risk/live.py`, `docs/DECISIONS.md` | 🟡 #100, #108 |
@@ -108,7 +108,7 @@ must approve them before the report calls them decisions):
 | Cross-course JSON | Red finding / Blue incident envelopes (`contracts/examples/valid/`) | ✅ |
 | AAR | CISO page → After-action review tab | 🟡 #87, #92 |
 | Breach-notification draft + countdown | CISO page → Breach notice tab (GDPR and PDPL; PDPL from an unofficial translation) | 🟡 in review |
-| **≥ 1 flagged framework conflict (419-V2)** | — | ❌ blocked on PDPL: **the report fails 419-V2 without it** |
+| **≥ 1 flagged framework conflict (419-V2)** | Needs a **reviewer to mark one candidate "a real conflict"** with a reason, after a real extraction of GDPR and the PDPL translation, and a screenshot | 🟡 candidates ready; **no human decision and no screenshot yet** |
 | Traced run (bonus) | CISO page → Trace tab | 🟡 #92, #105 |
 
 ## 7. Deployment and user guide (0.5 p)
@@ -137,8 +137,7 @@ Table from `pm/PROGRESS.md`. AI disclosure: every PR has an "AI assistance" sect
    it behind a "what-if" switch with a warning, and Red and Blue never see it. The report must say it is a what-if, not
    the register. If the team prefers wrong assets in the register, say so.
 2. **Optimizer owner:** DELIVERABLES says Hamza writes the optimizer section, the task list says G-07 (Ganna). Who?
-3. **Conflict (419-V2):** without the PDPL text, is any other genuine conflict acceptable (for example GDPR vs PCI
-   retention)? Ask the instructor if needed.
+3. **Conflict (419-V2):** the PDPL text is an unofficial translation and its Executive Regulations were not read. Does the instructor accept a conflict decided on that translation, or must it be checked against the official text?
 4. Do the 8–10 pages include references and appendices? (Already open in [REQUIREMENTS.md](../REQUIREMENTS.md).)
 5. **D-026 (#108):** does the team approve the live risk rules as built (option B), and do we want option C
    ("remediated" lowers residual only once A-12 shows the control proven)? The report must describe whichever is chosen.

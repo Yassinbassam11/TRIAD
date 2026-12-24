@@ -11,6 +11,7 @@ import os
 import streamlit as st
 from console.context import record, require
 from console.grc_client import (
+    CONFLICT_DECISIONS,
     TREATMENTS,
     VERDICTS,
     GrcClient,
@@ -19,6 +20,7 @@ from console.grc_client import (
     asset_gap_rows,
     bia_rows,
     clock_rows,
+    conflict_rows,
     control_gap_rows,
     decisions_needed,
     doubt_rows,
@@ -28,6 +30,7 @@ from console.grc_client import (
     mapped_link_rows,
     mapping_rows,
     obligation_rows,
+    pages,
     plain,
     proof_queue,
     proof_rows,
@@ -52,9 +55,10 @@ def show_error(error: GrcError, waiting_for: str) -> None:
         st.warning(plain(error))
 
 
-assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, proof_tab, drift_tab, reg_tab, optimizer_tab, breach_tab = (
+(assets_tab, risk_tab, signoff_tab, aar_tab, trace_tab, proof_tab, drift_tab, reg_tab, optimizer_tab, breach_tab,
+ conflict_tab) = (
     st.tabs(["Assets and BIA", "Risk register", "Sign-off queue", "After-action review", "Trace", "Control proof",
-             "Compliance drift", "Regulations", "Optimizer", "Breach notice"]))
+             "Compliance drift", "Regulations", "Optimizer", "Breach notice", "Conflicts"]))
 
 with assets_tab:
     budget = st.radio("Recovery budget", ["low", "medium", "high"], index=1, horizontal=True)
@@ -385,3 +389,58 @@ with breach_tab:
     breach_incident = st.text_input("Blue incident ID", placeholder="INC-...", key="breach_incident")
     if breach_incident:
         show_breach(breach_incident.strip())
+
+
+def show_side(side: dict) -> None:
+    """One regulation of a candidate pair: document, article, pages and the checked quotes."""
+    st.markdown(f"**{plain(side['regulation'])} · {plain(side['article'])}**")
+    st.caption(f"Document: {plain(side['document'] or 'not uploaded')}")
+    if side["status"] != "ok":
+        st.warning(plain(side["note"]))
+    for obligation in side["obligations"]:
+        st.markdown(f"> {plain(obligation['quote'])}")
+        st.caption(f"{plain(obligation['clause_id'])}, {pages(obligation['page_start'], obligation['page_end'])}, "
+                   f"{plain(obligation['obligation_id'])}")
+
+
+with conflict_tab:
+    try:
+        screen = grc.conflicts()
+    except GrcError as error:
+        show_error(error, "the conflict screen (A-04, OQ-04)")
+        screen = None
+    if screen:
+        st.caption(plain(screen["note"]))
+        counts = screen["counts"]
+        st.markdown(f"**{counts['conflict']}** marked a real conflict · **{counts['no_conflict']}** not a conflict · "
+                    f"**{counts['unsure']}** not sure · **{counts['undecided']}** undecided")
+        st.dataframe(conflict_rows(screen), hide_index=True, width="stretch")
+        for pair in screen["pairs"]:
+            with st.expander(f"{pair['pair_id']}: {plain(pair['topic'])}"):
+                st.markdown(f"Why it was flagged: {plain(pair['why'])}")
+                left, right = st.columns(2)
+                with left:
+                    show_side(pair["sides"][0])
+                with right:
+                    show_side(pair["sides"][1])
+                current_decision = pair["decision"]
+                if current_decision:
+                    st.info(f"Decision: {CONFLICT_DECISIONS[current_decision['decision']]} by "
+                            f"{plain(current_decision['decided_by'])} at {plain(current_decision['decided_at'])}. "
+                            f"Reason: {plain(current_decision['reason'])}"
+                            + (" This was decided before a regulation was uploaded again: read it again."
+                               if current_decision["stale"] else ""))
+                if not pair["ready"]:
+                    st.caption("A decision needs both quotes.")
+                    continue
+                choice = st.selectbox("Your decision", list(CONFLICT_DECISIONS), format_func=CONFLICT_DECISIONS.get,
+                                      key=f"cf-choice-{pair['pair_id']}")
+                reason = st.text_area("Reason (at least 10 characters)", key=f"cf-reason-{pair['pair_id']}")
+                if st.button("Save decision", key=f"cf-save-{pair['pair_id']}"):
+                    if record("conflict.decide", target=pair["pair_id"], source="console/grc",
+                              reason=f"{choice}: {reason.strip()}"):
+                        try:
+                            grc.decide_conflict(pair["pair_id"], choice, reason)
+                            st.success("Saved. Reload the tab to see it.")
+                        except GrcError as error:
+                            st.error(plain(error))

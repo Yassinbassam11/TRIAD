@@ -133,7 +133,7 @@ def test_gap_tables_and_the_honest_notes_are_in_the_answer():
     body = run_it(build())
     assert body["asset_gaps"] and {"asset_id", "framework", "reason"} <= set(body["asset_gaps"][0])
     assert body["control_gaps"] and {"control_id", "cites", "missing"} <= set(body["control_gaps"][0])
-    assert "not checked yet" in body["conflicts"] and "human decision" in body["note"]
+    assert "Conflicts tab" in body["conflicts"] and "human decision" in body["note"]
 
 
 def test_the_starter_comes_from_the_signed_in_user():

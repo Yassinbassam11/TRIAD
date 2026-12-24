@@ -108,6 +108,13 @@ class GrcClient:
     def mapping(self, code: str) -> dict:
         return self.call("GET", f"/internal/v1/regulations/{segment(code)}/mapping")
 
+    def conflicts(self) -> dict:
+        return self.call("GET", "/internal/v1/conflicts")
+
+    def decide_conflict(self, pair_id: str, decision: str, reason: str) -> dict:
+        return self.call("POST", f"/internal/v1/conflicts/{segment(pair_id)}/decision",
+                         json={"decision": decision, "reason": reason})
+
     def proof(self) -> dict:
         return self.call("GET", "/internal/v1/proof")
 
@@ -223,6 +230,21 @@ def mapping_rows(obligations: list[dict], verdict: str | None = None) -> list[di
              "verdict": VERDICTS[o["verdict"]], "controls": ", ".join(k["control_id"] for k in o["links"]),
              "why not met": " | ".join(o["reasons"])}
             for o in obligations if verdict in (None, o["verdict"])]
+
+
+CONFLICT_DECISIONS = {"conflict": "A real conflict", "no_conflict": "Not a conflict", "unsure": "Not sure yet"}
+
+
+def conflict_rows(screen: dict) -> list[dict]:
+    rows = []
+    for pair in screen["pairs"]:
+        decision = pair["decision"]
+        rows.append({"candidate": pair["pair_id"], "question": pair["topic"],
+                     "sides": " vs ".join(f"{s['regulation']} {s['article']}" for s in pair["sides"]),
+                     "quotes ready": "yes" if pair["ready"] else "no",
+                     "reviewer decision": "undecided" if decision is None else
+                     CONFLICT_DECISIONS[decision["decision"]] + (" (old upload)" if decision["stale"] else "")})
+    return rows
 
 
 def mapped_link_rows(links: list[dict]) -> list[dict]:
