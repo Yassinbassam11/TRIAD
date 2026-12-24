@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — feature — Optional approval form in n8n (H-13, D-030)
+
+- New profile `n8n` (not in `all`): `n8n` with one flow (`lab/n8n/approval.json`) and `blue-approval-relay` (`services/blue/blue/approval_flow/relay.py`). A pending decision of the gate also gets a form; no answer in time means rejected.
+- n8n only carries messages: no gate key, no internet, no host port, telemetry off. The gate itself is unchanged.
+- `.env.example`: `N8N_RELAY_KEY`, `N8N_ENCRYPTION_KEY`, `APPROVAL_FORM_USER`, `APPROVAL_FORM_PASSWORD`, `APPROVAL_TIMEOUT_MINUTES`.
+
 ### 2026-12-23 — feature — Linux and network logs of the O-02 lab runs for G-03 (O-02, O-03)
 
 - `tests/fixtures/lab_runs/logs/`: LNX-APP01 events of one attack and three benign Linux runs. The runner's clean-up after each run is cut off; EXR-20261220-LNX02 has no logs because the host's clock was about 16 minutes behind (README there).

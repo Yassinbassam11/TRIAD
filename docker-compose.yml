@@ -517,7 +517,58 @@ services:
     ports: ["${PLATFORM_BIND_IP:-127.0.0.1}:8013:8000"]
     networks: [platform]
 
+  # ---------------------------------------------------------------- optional: approval form in n8n (H-13, D-030)
+  # Not in the profile "all": docker compose --profile blue --profile n8n up -d. See lab/n8n/README.md.
+  blue-approval-relay:                    # gate queue -> n8n, and the answer back; holds the gate's key, n8n does not
+    <<: *service-common
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
+    profiles: [n8n]
+    networks: [platform, workflow]
+    command: ["uvicorn", "--factory", "blue.approval_flow.relay:app_from_env", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      n8n: { condition: service_healthy }
+    ports: ["127.0.0.1:8095:8000"]        # the list of open forms, and the forms themselves
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      retries: 5
+
+  n8n:
+    image: n8nio/n8n:3.7.5@sha256:ffdb8e7579dc895a636f2454beddc52d2fdb96877b5469f89bc5d0d95b955f67
+    profiles: [n8n]
+    restart: unless-stopped
+    networks: [workflow]                  # internal: it reaches only the relay, not the internet and not the gate
+    entrypoint: ["tini", "--", "sh", "/flow/start.sh"]
+    environment:                          # no env_file: n8n gets these values only, not the whole .env
+      N8N_RELAY_KEY: ${N8N_RELAY_KEY:-}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-}
+      N8N_ENV_FEAT_ENCRYPTION_KEY_ROTATION: "false"    # one fixed key: the import runs before the first start
+      APPROVAL_FORM_USER: ${APPROVAL_FORM_USER:-s.analyst}
+      APPROVAL_FORM_PASSWORD: ${APPROVAL_FORM_PASSWORD:-}
+      N8N_WEBHOOK_URL: http://127.0.0.1:8095/          # forms open through the relay; n8n has no host port
+      N8N_DISABLE_UI: "true"                           # the flow comes from git; no editor, so no owner account
+      N8N_PUBLIC_API_DISABLED: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"                 # telemetry off
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_COMMUNITY_PACKAGES_ENABLED: "false"
+    volumes:
+      - ./lab/n8n:/flow:ro
+      - n8n-data:/home/node/.n8n          # keeps open forms over a restart
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5678/healthz/readiness"]
+      interval: 10s
+      retries: 12
+      start_period: 60s
+
 networks:
+  workflow:                               # n8n <-> relay only (H-13)
+    driver: bridge
+    internal: true        # NO internet access for n8n
+    ipam:
+      config: [{ subnet: 172.28.0.0/24 }]
   platform:
     driver: bridge
     ipam:
@@ -542,5 +593,6 @@ volumes:
   crapi-pg:
   crapi-mongo:
   ollama-models:
+  n8n-data:                               # encrypted credentials and open forms of the n8n flow (H-13)
   llm-usage:                              # LLM usage records, one JSON-lines file per service (G-14)
   llm-models:                             # platform models (llm service), unless OLLAMA_MODELS_DIR is set

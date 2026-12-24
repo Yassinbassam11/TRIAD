@@ -59,7 +59,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | 🟦 In Progress | W3-W4 | 7 h | H-02, G-02 | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟦 In Progress | W4 | 4 h | H-07 | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | 🟦 In Progress | W4-W5 | 6 h | H-07 | — |
-| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | P2 | ⬜ Not Started | W4-W5 | 4 h | O-05, H-07 | — |
+| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | P2 | 🟨 In Review | W4-W5 | 4 h | O-05, H-07 | — |
 
 ### Tasks where I support someone else
 
@@ -598,14 +598,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | Omar |
 | Priority | P2 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [O-05](../TASKS.md#o-05), [H-07](../TASKS.md#h-07) |
 | Requirements | M07-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #198 |
+| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. Before Completed: PR merged after the gate (PR #121), and Omar can explain the flow. |
 
 **Objective.** n8n approval and alert flow (stretch, D-030)
 
