@@ -128,3 +128,85 @@ def test_schema_rejects_bad_llm_output(bad, problem):
 
     errors = [e.message for e in Draft202012Validator(OBLIGATIONS_SCHEMA).iter_errors({"obligations": [bad]})]
     assert any(problem in e for e in errors)
+
+
+# --- a part the model cannot answer is skipped and listed; a broken model still stops the run ------------------------
+
+from grc.ingest.obligations import Skipped  # noqa: E402
+
+from triad_common.llm import LLMOutputError, LLMPolicyError, LLMTimeoutError  # noqa: E402
+
+ART6 = Clause("Article 6", None, 5, 5, "The shop shall answer a data request within 30 days of receiving it.")
+LONG = Clause("Article 7", None, 6, 7, "\n\n".join(f"Paragraph {i}. " + "The shop shall log access. " * 100
+                                                  for i in range(1, 7)))
+
+
+class FlakyLLM:
+    """Answers like FakeLLM, but raises the given error on the calls whose (1-based) numbers are in `fail_on`."""
+
+    def __init__(self, fail_on: set[int], error: Exception, *answers: list[dict]):
+        self.fail_on, self.error, self.answers, self.n = fail_on, error, list(answers), 0
+
+    def complete_json(self, **_: Any) -> FakeResult:
+        self.n += 1
+        if self.n in self.fail_on:
+            raise self.error
+        return FakeResult({"obligations": self.answers.pop(0) if self.answers else []})
+
+
+def cut_off() -> LLMOutputError:
+    return LLMOutputError("answer too long, cut at max_tokens (possible repetition loop)", "", 2)
+
+
+@pytest.mark.unit
+def test_a_clause_the_model_cannot_answer_is_skipped_and_the_rest_is_kept():
+    llm = FlakyLLM({1}, cut_off(), [ob("The shop shall answer a data request within 30 days")])
+    result = extract([ART5, ART6], "SHOP", llm)
+    assert [o.clause_id for o in result.obligations] == ["Article 6"]
+    [skip] = result.skipped
+    assert (skip.clause_id, skip.part, skip.chars) == ("Article 5", 1, len(ART5.text))
+    assert "repetition loop" in skip.reason and llm.n == 2          # the next clause was still asked
+
+
+@pytest.mark.unit
+def test_only_the_failing_part_of_a_long_clause_is_skipped_and_its_number_is_kept():
+    pieces = parts(LONG.text)
+    assert len(pieces) >= 3                                        # the clause really is sent in parts
+    llm = FlakyLLM({2}, cut_off(), [], [ob("The shop shall log access.")])
+    result = extract([LONG], "SHOP", llm)
+    assert [(s.clause_id, s.part) for s in result.skipped] == [("Article 7", 2)]
+    assert result.skipped[0].chars == len(pieces[1]) and len(result.obligations) == 1
+
+
+@pytest.mark.unit
+def test_a_timeout_is_skipped_too_because_it_is_a_kind_of_bad_answer():
+    llm = FlakyLLM({1}, LLMTimeoutError("no answer in time", "", 2))
+    assert [s.clause_id for s in extract([ART5, ART6], "SHOP", llm).skipped] == ["Article 5"]
+
+
+@pytest.mark.unit
+def test_if_every_part_fails_the_run_fails_with_the_models_error():
+    error = cut_off()
+    with pytest.raises(LLMOutputError) as raised:
+        extract([ART5, ART6], "SHOP", FlakyLLM({1, 2}, error))
+    assert raised.value is error
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("error", [ConnectionError("model server not reachable"), LLMPolicyError("host not allowed")])
+def test_an_error_that_is_not_a_bad_answer_stops_the_run_at_once(error):
+    llm = FlakyLLM({1}, error)
+    with pytest.raises(type(error)):
+        extract([ART5, ART6], "SHOP", llm)
+    assert llm.n == 1                                              # nothing after it was asked
+
+
+@pytest.mark.unit
+def test_a_normal_run_skips_nothing():
+    assert extract([ART5], "SHOP", FakeLLM([ob("The shop shall not store the card's security code")])).skipped == []
+
+
+@pytest.mark.unit
+def test_skipped_is_a_plain_record_of_the_unread_text():
+    assert Skipped("Article 5", 1, 10, "why").__dict__ == {"clause_id": "Article 5", "part": 1, "chars": 10,
+                                                           "reason": "why"}

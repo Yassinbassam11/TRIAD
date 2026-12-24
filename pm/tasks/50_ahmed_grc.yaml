@@ -157,7 +157,7 @@
   acceptance:
   - Mapping report for the unseen regulation incl. >= 1 gap and 1 flagged conflict.
   issue: ''
-  pr: '88, 89'
+  pr: '88, 89, 189, 190'
   evidence: ''
 - id: A-05
   title: 'ISRM engine: 5 pluggable methods + STRIDE / single points of failure'
@@ -193,7 +193,7 @@
   acceptance:
   - Same asset scored by all five methods; switching method is a config change.
   issue: ''
-  pr: ''
+  pr: '186'
   evidence: ''
 - id: A-06
   title: Live risk updates from Red findings and Blue incidents
@@ -231,7 +231,7 @@
   acceptance:
   - Dashboard shows a risk change after a Red finding and after Blue containment.
   issue: ''
-  pr: '100, 101, 108'
+  pr: '100, 101, 108, 183, 187'
   evidence: ''
 - id: A-07
   title: BIA validator, recovery strategy, SLA audit
@@ -266,7 +266,7 @@
   acceptance:
   - Tests for pass and fail cases of both rules.
   issue: ''
-  pr: '42'
+  pr: '42, 193'
   evidence: 'PR #42 merged 2026-12-10 (2469e11). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both
     rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems;
     pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests).'
@@ -311,7 +311,7 @@
   acceptance:
   - Accept without sign-off is refused; an AAR is generated after an incident.
   issue: ''
-  pr: '86, 87'
+  pr: '86, 87, 188'
   evidence: ''
 - id: A-09
   title: Policy hierarchy + AI model governance register
@@ -415,7 +415,7 @@
   acceptance:
   - All members reviewed; PDF within page limit.
   issue: ''
-  pr: '103'
+  pr: '103, 191, 194'
   evidence: ''
 - id: A-12
   title: Policy-to-Proof loop (stretch)
@@ -443,7 +443,7 @@
   acceptance:
   - One control shows test + evidence.
   issue: ''
-  pr: '107'
+  pr: '107, 184, 185'
   evidence: ''
 - id: A-13
   title: Review and confirm my rows in the team SRS (Gate 1)

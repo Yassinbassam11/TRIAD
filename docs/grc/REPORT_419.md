@@ -2,6 +2,7 @@
 
 Draft by Ahmed (lead) with Ganna. Target: 8–10 page PDF, using the skeleton in [DELIVERABLES.md](../DELIVERABLES.md) §1.
 This file says **what each section will contain and where its facts come from**. It is not the report.
+The report text is drafted in [REPORT_419_DRAFT.md](REPORT_419_DRAFT.md) (2026-12-24); statuses below may be older than the draft's.
 
 Rules for filling it in:
 
@@ -41,23 +42,23 @@ Missing for this section: ISO 42001 and Egypt PDPL refs (no texts yet); the KB /
 | 419-P1 policy hierarchy | Policy → 13 standards → 27 SOPs generated from the catalog, traceable to clauses | `grc/governance/policies.py`, `docs/grc/POLICY_HIERARCHY.md` | 🟡 #91 |
 | 419-P1 AI governance | Register of 6 AI systems with oversight, limits and drift check vs `.env` | `grc/governance/ai_register.py` | 🟡 #90 |
 | 419-P1 pre-loaded standards | ISO 27001, NIST, PCI, GDPR by clause ID | `controls.yaml` | 🟡 #88; ❌ ISO 42001, PDPL |
-| **419-C1** relation types | equivalent / overlapping / partially_overlapping / framework-specific, as the handout names them | `grc/mapping/links.py` | 🟡 #88 |
+| **419-C1** relation types | equivalent / overlapping / partially_overlapping / framework-specific, as the handout names them; shown per link on the **Regulations** tab (mapping view) | `grc/mapping/links.py`, `grc/mapping/view.py` | 🟡 #88 |
 | **419-C2** many-to-many | One obligation → up to 5 controls; one control → many obligations | `links.py`, `propose.py` | 🟡 #88, #89 |
 | **419-C3** rationale | Each link needs a rationale and two exact quotes (law and control), ≥ 3 words | `links.py` | 🟡 #88 |
 | **419-C4** traceability | SOP → control → standard → policy → clauses works; control → test → evidence for one control (A-12); requirement → risk link not built | `policies.py` `trace()`, `grc/proof.py` | 🟡 #91, #107; ❌ A-04 step 6 |
 | **419-C5** gaps | Control meets one framework but not another; assets missing a framework | `grc/mapping/gaps.py` | 🟡 #89 |
-| **419-C6** conflicts | Not built: needs the official PDPL text to compare with GDPR (OQ-04) | — | ❌ blocked |
-| **419-P2** ISRM plug-ins | ISO 27005 + NIST 800-30 matrix (Lec. 3 slides 15–17) and OCTAVE Allegro, chosen in config | `grc/risk/methods/` | 🟡 #75, #78 |
+| **419-C6** conflicts | Conflicts tab: four candidates (GDPR against the PDPL translation) with both quotes, page and article side by side and a human decision. A candidate list read by people, not a detector; recall is not measured | `grc/mapping/conflicts.py`, `data/horusmart/conflict_candidates.yaml` | 🟡 in review |
+| **419-P2** ISRM plug-ins | ISO 27005 + NIST 800-30 matrix (Lec. 3 slides 15–17) and OCTAVE Allegro, chosen in config; EBIOS RM with the ANSSI scales G1–G4 × V1–V4; CRAMM and MEHARI as ADAPTED methods (their structure with GRC's own scales, labelled so, because no free published scales were found; see CHANGELOG 2026-12-23). All in review | `grc/risk/methods/` | 🟡 #75, #78 |
 | 419-P2 SPOF, STRIDE | SPOF: an asset others need with no recorded backup, most critical first. STRIDE: the LLM proposes threats per asset, a human decides | `grc/risk/spof.py`, `grc/risk/stride.py` | 🟡 #77 |
-| 419-P2 live updates | Verified finding → likelihood 5 (chain: every verified step); contained → estimate, remediated → 1; ordered by when things happened (`verified_at` vs `contained_at`), not arrival. Rules proposed as D-026 | `grc/risk/live.py`, `docs/DECISIONS.md` | 🟡 #100, #108 |
+| 419-P2 live updates | Verified finding → likelihood 5 (chain: every verified step); contained → estimate, remediated → 1, monitoring (containment ended) → back to inherent; ordered by when things happened (`verified_at` vs `contained_at`), not arrival. Rules proposed as D-026 and D-036 | `grc/risk/live.py`, `docs/DECISIONS.md` | 🟡 #100, #108 |
 | **419-P3** treatments | Mitigate / Transfer / Avoid / Accept, each needs a CISO sign-off; Accept needs a longer rationale | `grc/risk/treatment.py` | 🟡 #86 |
-| 419-P3 optimizer | Not built (G-07). Agreed on #75: ROI = risk points per EGP, ≤ 1 safeguard per risk | — | ❌ G-07 |
+| 419-P3 optimizer | Exact dynamic programming (D-033), ≤ 1 safeguard per risk, ROI = risk points per EGP (agreed on #75); runs on the synthetic safeguards file (14 safeguards, all costs team assumptions) | `grc/optimizer/`, `data/horusmart/safeguards.yaml` | 🟡 in review |
 | **419-P4** BIA | Rule 1 RTO + WRT ≤ MTD and rule 2 backup interval ≤ RPO, checked separately | `grc/bia/validator.py` | ✅ |
 | 419-P4 resumption sites | Cheapest site that meets the RTO; over budget → CISO decides | `grc/bia/sites.py` | ✅ |
 | 419-P4 SLA audit | Flags vague SLA clauses (no number, no remedy) | `grc/bia/sla_audit.py` | ✅ |
-| 419-P4 CSIRT escalation | No code found. `TODO(Ahmed)`: decide if a written procedure (SOP-INC) is enough | `docs/grc/POLICY_HIERARCHY.md` | ❌ |
-| 419-P4 breach notification | Countdown not built: needs the PDPL deadline (A-08.2) | — | ❌ blocked |
-| **419-A1** | BIA ✅; optimizer ❌ (see P3) | | |
+| 419-P4 CSIRT escalation | Roles (L7) and minutes per severity, Tier 1 and personal-data rules; minutes are GRC estimates | `grc/csirt.py`, `data/horusmart/csirt.yaml` | 🟡 in review |
+| 419-P4 breach notification | GDPR (Art. 33) and Egyptian PDPL (Art. 7) 72 h countdowns from detection, live on the **Breach notice** tab, with a draft notice for each. PDPL read in an **unofficial translation**; its Executive Regulations were not read (A-08.2) | `grc/breach.py`, `data/horusmart/breach_rules.yaml` | 🟡 in review |
+| **419-A1** | BIA ✅; optimizer 🟡 (see P3) | | |
 | **419-A2** HITL | No treatment without a CISO signature; nobody signs their own proposal; console and GRC both write the audit log | `treatment.py`, `console/views/ciso.py` | 🟡 #86, #92 |
 | **419-A3** AAR | Timeline, MTTD/MTTC vs tier targets, MTTR vs RTO and SLA, rule-based suggestions, status draft; false positive → no timing checks, only "tune the rule"; still open → no AAR yet (409) | `grc/aar.py` | 🟡 #87 |
 | **419-I1** | `GET /api/v1/assets/profile` with the handout fields | `grc/api/app.py` | ✅ |
@@ -71,8 +72,8 @@ Beyond the handout labels (bonus and team aims):
 | Item | Our answer (one line) | Code / data | Status |
 |---|---|---|---|
 | **BONUS-3D** traced run | `GET /api/v1/trace/{exercise_run_id}`: asset → finding → detection → incident → containment → risk update → CISO decision; each node keeps who concluded it (verified / rule / AI / human) | `grc/trace.py`, `contracts/schemas/trace.schema.json`, console Trace tab | 🟡 #104 (contract-change), #105, #92 |
-| **PROPOSAL-A5** Policy-to-Proof (A-12) | CTL-ACC-03 on AST-MOBILE-API: proposed test → Red's BOLA verified (failed) → Blue's replay of the PoC blocked (proven), each step with evidence | `grc/proof.py`, `data/horusmart/control_tests.yaml` | 🟡 #107 steps 1–2; ❌ approval + console (step 3, needs #86, #100) |
-| Compliance drift (M09-03) | A verified finding flags the implemented / partial controls on the attacked asset and the clauses in doubt | `grc/mapping/drift.py` | 🟡 #101 |
+| **PROPOSAL-A5** Policy-to-Proof (A-12) | CTL-ACC-03 on AST-MOBILE-API: proposed test → Red's BOLA verified (failed) → Blue's replay of the PoC blocked (proven), each step with evidence | `grc/proof.py`, `data/horusmart/control_tests.yaml` | 🟡 #107 steps 1–2; step 3 (CISO approval, console Control proof tab) in review, kept in Postgres (`grc.proof_requests`, run on a throwaway database 2026-12-23, not yet in the full compose stack) or in memory without one; ❌ Red cannot read the approval (frozen contract), a Red operator runs the test by hand |
+| Compliance drift (M09-03) | A verified finding flags the implemented / partial controls on the attacked asset and the clauses in doubt | `grc/mapping/drift.py`; `GET /internal/v1/drift` and the CISO **Compliance drift** tab (in review) | 🟡 #101 |
 
 Also needed here: 3–4 ADRs for GATE-3. Written in [DECISIONS.md](../DECISIONS.md), all **Proposed** in #108 (the team
 must approve them before the report calls them decisions):
@@ -83,18 +84,19 @@ must approve them before the report calls them decisions):
 | D-027 | LLM quote kept only if found word for word; no similarity | 419-P1, 419-C3, 419-G2 |
 | D-028 | Stored events are the record; live risk rebuilt by replay | 419-P2, 419-A3, BONUS-3D |
 | D-029 | Console-only endpoints under `/internal/v1/`, outside the frozen contract | 419-A2, 419-I1–I3 |
+| D-036 | `monitoring` ends a containment: residual goes back to inherent (one exception to D-026) | 419-P2 |
 
 ## 5. Results and evaluation (2 p)
 
 | Result | Source | Status |
 |---|---|---|
-| Mapping on an unseen regulation: obligations kept / refused, links accepted / refused | real model run (419-V1) | ❌ needs Ganna's model + #82 merged |
+| Mapping on an unseen regulation: obligations kept / refused, links accepted / refused | real model run (419-V1); the page and API are built (`POST /internal/v1/regulations/{code}/mapping`), tested with a fake model only | ❌ needs Ganna's model + #82 merged |
 | Mapping gold-set evaluation | Ganna writes (DELIVERABLES §2) | ❌ |
-| BIA worked numbers for both rules | `docs/evidence/` | ❌ the real register has **no** violation today (0 of 8 assets), see open question 1 |
+| BIA worked numbers for both rules | `docs/evidence/grc/2026-12-24_bia-what-if_bia_what_if.md` | 🟡 in review: from a synthetic what-if (3 of 8 assets fail, each rule on its own and both together); the real register still fails 0 of 8, see open question 1 |
 | Risk method comparison on the same 8 scenarios | `GET /internal/v1/risks` with both methods | 🟡 can be produced after #93 merges |
 | Live update before / after | RSK-MOBILE-API-001: 16 → 20 after Red → 16 after Blue contained (test run, contract examples) | 🟡 #100; re-run live for the report |
 | Policy-to-Proof for CTL-ACC-03: failed → proven, with Red's and Blue's evidence files | `proof_status` on the contract examples (test run) | 🟡 #107; re-run live for the report |
-| Optimizer budget sweep | G-07 | ❌ |
+| Optimizer budget sweep | `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md`: 4 budgets and a 28-budget sweep; synthetic costs | 🟡 in review |
 
 ## 6. Screenshots (1 p): the handout's list
 
@@ -102,11 +104,11 @@ must approve them before the report calls them decisions):
 |---|---|---|
 | Standard upload | CISO page → Regulations tab | 🟡 #82, #92 |
 | Risk-register updates | CISO page → Risk register + "What changed and why" | 🟡 #92, #100 |
-| Optimizer | CISO page → Optimizer tab | ❌ G-07 |
+| Optimizer | CISO page → Optimizer tab | 🟡 needs a screenshot (the data file now exists) |
 | Cross-course JSON | Red finding / Blue incident envelopes (`contracts/examples/valid/`) | ✅ |
 | AAR | CISO page → After-action review tab | 🟡 #87, #92 |
-| Breach-notification draft | — | ❌ blocked on PDPL |
-| **≥ 1 flagged framework conflict (419-V2)** | — | ❌ blocked on PDPL: **the report fails 419-V2 without it** |
+| Breach-notification draft + countdown | CISO page → Breach notice tab (GDPR and PDPL; PDPL from an unofficial translation) | 🟡 in review |
+| **≥ 1 flagged framework conflict (419-V2)** | Needs a **reviewer to mark one candidate "a real conflict"** with a reason, after a real extraction of GDPR and the PDPL translation, and a screenshot | 🟡 candidates ready; **no human decision and no screenshot yet** |
 | Traced run (bonus) | CISO page → Trace tab | 🟡 #92, #105 |
 
 ## 7. Deployment and user guide (0.5 p)
@@ -129,12 +131,13 @@ Table from `pm/PROGRESS.md`. AI disclosure: every PR has an "AI assistance" sect
 
 ## Open questions (for Ahmed and the team)
 
-1. **BIA demo data:** the real register has no BIA violation, but the report and video (419-V4) must show both rules
-   failing. Add two deliberately wrong assets, or show a "what-if" edit? Changing `assets.yaml` also changes what Red
-   and Blue receive.
+1. **BIA demo data (decided, please confirm):** the real register has no BIA violation, but the report and video
+   (419-V4) must show both rules failing. Instead of changing `assets.yaml` (Red and Blue read it), a synthetic what-if
+   copy (`data/horusmart/scenarios/bia_what_if.yaml`) changes three assets, each with a plain reason; the console shows
+   it behind a "what-if" switch with a warning, and Red and Blue never see it. The report must say it is a what-if, not
+   the register. If the team prefers wrong assets in the register, say so.
 2. **Optimizer owner:** DELIVERABLES says Hamza writes the optimizer section, the task list says G-07 (Ganna). Who?
-3. **Conflict (419-V2):** without the PDPL text, is any other genuine conflict acceptable (for example GDPR vs PCI
-   retention)? Ask the instructor if needed.
+3. **Conflict (419-V2):** the PDPL text is an unofficial translation and its Executive Regulations were not read. Does the instructor accept a conflict decided on that translation, or must it be checked against the official text?
 4. Do the 8–10 pages include references and appendices? (Already open in [REQUIREMENTS.md](../REQUIREMENTS.md).)
 5. **D-026 (#108):** does the team approve the live risk rules as built (option B), and do we want option C
    ("remediated" lowers residual only once A-12 shows the control proven)? The report must describe whichever is chosen.

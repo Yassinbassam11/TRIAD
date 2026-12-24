@@ -49,7 +49,7 @@ Rules:
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | 🟦 In Progress | W2-W3 | M3 | 2 h | H-02 | — | — |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
-| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | 🟦 In Progress | W3 | M3 | 5 h | Y-02 | — | — |
+| [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | ✅ Completed | W3 | M3 | 5 h | Y-02 | — | Acceptance tests pass (40 passed, 21 Dec): services/blue/tes |
 | [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ✅ Completed | W1 | M1 | 2 h | — | — | PR #14 merged 2026-12-06 (approved by Yassin). Incident sche |
 | [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | — | — | PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC |
 | [Y-03](#y-03) | Scope guard: hard-coded target allowlist + run ID tag | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | docs/evidence/red/2026-12-10_y03-scope-blocked_EXR-20261210- |
@@ -63,16 +63,16 @@ Rules:
 | [Y-11](#y-11) | Multi-step attack chain across 2+ domains; practise on an unseen target | Yassin | — | P0 | ✅ Completed | W3-W4 | M4 | 6 h | Y-07, Y-08, Y-09 | — | Merged into main (PR #56). Reviewed and accepted by Yassin,  |
 | [Y-12](#y-12) | WAF / rate-limit adaptation (stretch) | Yassin | — | P2 | ✅ Completed | W4 | M4 | 4 h | Y-11 | — | Merged into main (PR #57). Reviewed and accepted by Yassin.  |
 | [Y-15](#y-15) | Red SRS check: close gaps in M02-M04 (XSS contexts, error-based SQLi, blind checks, mobile traffic, debug endpoints) | Yassin | — | P1 | ✅ Completed | W2-W3 | M3 | 4 h | Y-06, Y-07 | — | Merged into main (PR #55). Reviewed and accepted by Yassin.  |
-| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | — |
+| [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | Lab link to the services host built and tested with Omar (20 |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | H-05, Y-02 | — | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | Omar | P0 | 🟦 In Progress | W3-W4 | M4 | 10 h | H-06 | — | — |
-| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | ⬜ Not Started | W4-W5 | M5 | 4 h | O-05, H-07 | — | — |
-| [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ⬜ Not Started | W1-W3 | M3 | 11 h | H-03 | — | — |
-| [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | H-06 | — | Rules, matcher, blue-detector service and replay check built |
-| [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | ⬜ Not Started | W3 | M3 | 8 h | O-03, G-01 | — | — |
-| [O-05](#o-05) | Explanation object + human approval gate | Omar | — | P0 | 🟦 In Progress | W3 | M3 | 6 h | O-04 | — | — |
-| [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | ⬜ Not Started | W3-W4 | M4 | 6 h | O-05, A-02 | — | — |
-| [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | Y-06, H-07 | — | — |
+| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | 🟨 In Review | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
+| [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ✅ Completed | W1-W3 | M3 | 11 h | H-03 | — | Runner in lab/attack_runner, merged in PR #153. Lab-run data |
+| [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | 🟨 In Review | W2-W3 | M3 | 10 h | H-06 | — | Detection engine, 11 rules and run stamping built in PR #179 |
+| [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | 🟨 In Review | W3 | M3 | 8 h | O-03, G-01 | — | LLM triage briefs with evidence-ID/IP/technique checks and a |
+| [O-05](#o-05) | Explanation object + human approval gate | Omar | — | P0 | ✅ Completed | W3 | M3 | 6 h | O-04 | — | Policy gate merged in PR #121: services/blue/blue/gate/ (pol |
+| [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | 🟨 In Review | W3-W4 | M4 | 6 h | O-05, A-02 | — | Incident manager (grouping, MTTD/MTTC/MTTR, GRC reporting, L |
+| [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | Hamza | P1 | ✅ Completed | W4 | M4 | 4 h | Y-06, H-07 | — | Virtual patch merged in PR #177 (built with Hamza, support): |
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | Ahmed | — | P0 | ✅ Completed | W1 | M1 | 5 h | — | — | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-02, A-01 | — | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | 🟦 In Progress | W2 | M2 | 8 h | A-02 | — | — |
@@ -96,8 +96,8 @@ Rules:
 | [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | ✅ Completed | W3 | M3 | 3 h | G-02, A-02, H-14 | — | PR #83 merged to main (merge commit 988bb6e). docs/evidence/ |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
 | [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | G-12 | — | — |
-| [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | 🟦 In Progress | W3-W4 | M4 | 7 h | H-02, G-02 | — | — |
-| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | — | P0 | ⬜ Not Started | W4 | M4 | 5 h | O-05 | — | — |
+| [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | ✅ Completed | W3-W4 | M4 | 7 h | H-02, G-02 | — | Each role sees only its pages, append-only hash-chained log: |
+| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | Hamza | P0 | 🟦 In Progress | W4 | M4 | 5 h | O-05 | — | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | A-08 | — | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ⬜ Not Started | W5 | M5 | 5 h | G-05, G-07 | — | — |
@@ -105,8 +105,8 @@ Rules:
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | 🟦 In Progress | W4-W5 | M5 | 6 h | H-07 | — | — |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | Hamza | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #26 merged 2026-12-08 (CI lint, contracts, pm-check, secr |
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | O-06 | — | — |
-| [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | Yassin, Hamza, Ganna, Ahmed | P0 | 🟦 In Progress | W1-W2 | M2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — | Review status table, data-flow diagram (docs/srs/dataflow.do |
-| [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | Ganna, Ahmed | P0 | 🟦 In Progress | W1-W2 | M2 | 3 h | — | — | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec) |
+| [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | Yassin, Hamza, Ganna, Ahmed | P0 | ✅ Completed | W1-W2 | M2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — | Final team SRS merged in PR #192: docs/srs/SRS.md. All owner |
+| [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | Ganna, Ahmed | P0 | ✅ Completed | W1-W2 | M2 | 3 h | — | — | Business Model Canvas merged in PR #192: docs/srs/BUSINESS_C |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | Omar | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #37 merged 2026-12-10 (approved by Ahmed and Yassin): M01 |
 | [Y-13](#y-13) | CNC 418 report (8-10 p), video (3-5 min), README | Yassin | — | P0 | ⬜ Not Started | W4-W5 | M5 | 11 h | Y-11 | — | — |
 | [Y-14](#y-14) | Rehearsals, defense prep and final submission (lead) | Yassin | — | P0 | ⬜ Not Started | W5 | M5 | 4 h | Y-13, O-10, A-11 | — | — |
@@ -434,7 +434,7 @@ Rules:
 | Depends on | [H-02](#h-02) |
 | Requirements | 411-R1, 411-R4, 411-G1, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #23 |
-| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Still open: Kali node, FortiGate node (H-04). |
+| Completion evidence | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Lab link EVE host side (20 Dec, PR #162): 4th EVE NIC on Cloud3, OPT3 rules; L1, L3, L4, L6, L8 pass. Still open: Kali node, FortiGate node (H-04). |
 
 **Objective.** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali
 
@@ -659,14 +659,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | INTEGRATION |
 | Estimated effort | 5 h |
 | Depends on | [Y-02](#y-02) |
 | Requirements | BONUS-3C, BONUS-8, 411-I3, E08-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #45 |
-| Completion evidence | — |
+| Completion evidence | Acceptance tests pass (40 passed, 21 Dec): services/blue/tests/test_reliable_delivery.py (test_duplicate_line_is_stored_once, test_malformed_raw_lines_go_to_dead_letter, test_event_failing_the_schema_goes_to_dead_letter_with_the_event, test_late_events_keep_their_own_time, test_grc_down_uses_cached_profile_and_marks_stale), test_normalize_worker.py (GRC down, refused key, no profiles) and test_silence.py. Live: docs/evidence/blue/2026-12-09_h08-reliable-delivery_services-host.txt (712 raw rows, 353 duplicates, dead letters, Postgres restart), docs/evidence/blue/2026-12-15_h08-source-silence_services-host.md, docs/evidence/int/G-09_fault_injection_report.md (duplicate, malformed and late cases in a full run). PRs #34, #45, #110. |
 
 **Objective.** Reliable delivery: retries, duplicates, bad events, GRC down
 
@@ -1230,7 +1230,7 @@ Rules:
 | Depends on | [H-03](#h-03) |
 | Requirements | 411-R1, 411-Q-A, M05-01, M05-02, M05-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #30 |
-| Completion evidence | — |
+| Completion evidence | Lab link to the services host built and tested with Omar (20 Dec, PR #162, docs/evidence/lab/H-03/2026-12-20_lab-link_omar-laptop.md): OPNsense syslog reaches /ingest/raw (L4), O-02 run markers in blue.raw_events. Still open: Fluent Bit agents on DC01 and LNX-APP01 (L5), L7. |
 
 **Objective.** Log collection with Fluent Bit (Windows, Linux, firewalls)
 
@@ -1344,14 +1344,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | Omar |
 | Priority | P2 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [O-05](#o-05), [H-07](#h-07) |
 | Requirements | M07-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #198 |
+| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow. |
 
 **Objective.** n8n approval and alert flow (stretch, D-030)
 
@@ -1386,14 +1386,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M3 / W1-W3 |
 | Module | BLUE |
 | Estimated effort | 11 h |
 | Depends on | [H-03](#h-03) |
 | Requirements | 411-R4, 411-Q-D, 411-V1, M06-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #153 |
+| Completion evidence | Runner in lab/attack_runner, merged in PR #153. Lab-run dataset (28 runs: 12 attack of 23 Dec plus earlier, 9 benign, all three scenarios with logs) merged in PR #161 (tests/fixtures/lab_runs/). Detection replay on real logs in docs/evidence/blue/2026-12-23_o03-rules-on-linux-and-network-logs_omar-laptop.md. Run markers 6/6. 5+ attack runs per scenario and benign runs delivered. |
 
 **Objective.** Three multi-stage attack scripts (network, Windows/AD, Linux)
 
@@ -1427,14 +1427,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-06](#h-06) |
 | Requirements | 411-R2, 411-I1, 411-Q-B, M06-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | Rules, matcher, blue-detector service and replay check built (22 Dec), tested on synthetic logs that follow the O-02 runner and on the real benign DC01 export (0 alerts). Windows rules checked on real O-02 runs (22 Dec, docs/evidence/blue/2026-12-22_o03-rules-on-dc01-logs_omar-laptop.md): spraying 3 of 3, Kerberoasting in the one run with an RC4 ticket, 0 alerts in 3 benign AD runs. Still to do: the Linux and network rules on real runs. |
+| GitHub issue / PR | — / #179 |
+| Completion evidence | Detection engine, 11 rules and run stamping built in PR #179 (open): services/blue/blue/detect/. Replayed on real DC01, Linux and OPNsense logs (docs/evidence/blue/). Awaiting merge. |
 
 **Objective.** Detection rules mapped to ATT&CK, severity weighted by GRC criticality
 
@@ -1467,14 +1467,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | BLUE |
 | Estimated effort | 8 h |
 | Depends on | [O-03](#o-03), [G-01](#g-01) |
 | Requirements | 411-R2, 411-X1, BONUS-5, M06-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #180 |
+| Completion evidence | LLM triage briefs with evidence-ID/IP/technique checks and a code-written fallback, built in PR #180 (open): services/blue/blue/triage/. Includes the O-09 prompt-injection hardening. Awaiting merge. |
 
 **Objective.** LLM/RAG triage with evidence-ID check
 
@@ -1507,14 +1507,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [O-04](#o-04) |
 | Requirements | 411-X1, 411-X2, 411-G3, 411-Q-C, BONUS-6, M06-03, M07-02, M07-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #121 |
-| Completion evidence | — |
+| Completion evidence | Policy gate merged in PR #121: services/blue/blue/gate/ (policy.decide(), explanation, store, api approval endpoints, soar_client), README with the approval API, and tests/test_gate.py + test_gate_api.py. Never-block list enforced in the gate and re-checked in blue/soar/base.py. Unit and contract tests pass; live lab acceptance is the H-07 session. |
 
 **Objective.** Explanation object + human approval gate
 
@@ -1548,14 +1548,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [O-05](#o-05), [A-02](#a-02) |
 | Requirements | 411-I2, 411-I3, 411-V4, 419-I3, M01-05, M07-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #181 |
+| Completion evidence | Incident manager (grouping, MTTD/MTTC/MTTR, GRC reporting, LIVE incidents) built in PR #181 (open): services/blue/blue/incidents/. Awaiting merge. |
 
 **Objective.** Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC
 
@@ -1586,16 +1586,16 @@ Rules:
 | Field | Value |
 |---|---|
 | Owner | **Omar** |
-| Support | — |
+| Support | Hamza |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [Y-06](#y-06), [H-07](#h-07) |
 | Requirements | 411-I2, M07-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #177 |
+| Completion evidence | Virtual patch merged in PR #177 (built with Hamza, support): services/blue/blue/soar/virtual_patch.py, scripts/lab/virtual_patch.py, tests/test_virtual_patch.py. Before/after evidence on Juice Shop: docs/evidence/blue/2026-12-22_o07-virtual-patch_services-host.md and VP-FND-EXR-20261222-O07B-001.json. |
 
 **Objective.** Virtual patch tested by replaying Red's PoC
 
@@ -1753,7 +1753,7 @@ Rules:
 | Estimated effort | 10 h |
 | Depends on | [A-03](#a-03), [G-06](#g-06) |
 | Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 88, 89 |
+| GitHub issue / PR | — / 88, 89, 189, 190 |
 | Completion evidence | — |
 
 **Objective.** Cross-framework mapping, gaps and conflicts
@@ -1793,7 +1793,7 @@ Rules:
 | Estimated effort | 11 h |
 | Depends on | [A-01](#a-01) |
 | Requirements | 419-P2, 419-V3, M10-01, M10-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
+| GitHub issue / PR | — / 186 |
 | Completion evidence | — |
 
 **Objective.** ISRM engine: 5 pluggable methods + STRIDE / single points of failure
@@ -1832,7 +1832,7 @@ Rules:
 | Estimated effort | 5 h |
 | Depends on | [A-05](#a-05), [Y-10](#y-10), [O-06](#o-06) |
 | Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B, M10-03, M10-04, M09-03 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 100, 101, 108 |
+| GitHub issue / PR | — / 100, 101, 108, 183, 187 |
 | Completion evidence | — |
 
 **Objective.** Live risk updates from Red findings and Blue incidents
@@ -1870,7 +1870,7 @@ Rules:
 | Estimated effort | 5 h |
 | Depends on | [A-01](#a-01) |
 | Requirements | 419-P4, 419-A1, 419-V4, M12-01, M12-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 42 |
+| GitHub issue / PR | — / 42, 193 |
 | Completion evidence | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in services/grc/tests/test_bia_*.py cover pass and fail for both rules. Re-run 2026-12-10 on branch head f37379e after merging main: ruff clean; contracts 6 schemas, 0 problems; pytest -m "unit or contract": 392 passed, 2 skipped; CI green (lint, contracts, pm-check, secrets, tests). |
 
 **Objective.** BIA validator, recovery strategy, SLA audit
@@ -1909,7 +1909,7 @@ Rules:
 | Estimated effort | 6 h |
 | Depends on | [A-05](#a-05) |
 | Requirements | 419-P3, 419-P4, 419-A2, 419-A3, 419-G2, M11-01, M11-03, M12-03, M12-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 86, 87 |
+| GitHub issue / PR | — / 86, 87, 188 |
 | Completion evidence | — |
 
 **Objective.** CISO sign-off, after-action review, breach-notification timeline
@@ -1990,7 +1990,7 @@ Rules:
 | Estimated effort | 3 h |
 | Depends on | [A-06](#a-06) |
 | Requirements | PROPOSAL-A5 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 107 |
+| GitHub issue / PR | — / 107, 184, 185 |
 | Completion evidence | — |
 
 **Objective.** Policy-to-Proof loop (stretch)
@@ -2521,14 +2521,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | Omar, Ahmed, Ganna |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | UI |
 | Estimated effort | 7 h |
 | Depends on | [H-02](#h-02), [G-02](#g-02) |
 | Requirements | M01-06, E04-01, E05-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #46 |
-| Completion evidence | — |
+| Completion evidence | Each role sees only its pages, append-only hash-chained log: docs/evidence/ui/2026-12-10_h11-console-audit-log_services-host.txt. Approve and reject write the audit row before the gate is asked, audit_verify() 0 broken links: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (PR #176, merged 2026-12-24). Risk sign-off writes risk.signoff first: services/console/console/views/ciso.py, services/console/tests/test_ciso.py. |
 
 **Objective.** Shared console: role workspaces, audited action log, Red Operator and Admin pages
 
@@ -2560,9 +2560,9 @@ Rules:
 | Field | Value |
 |---|---|
 | Owner | **Omar** |
-| Support | — |
+| Support | Hamza |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 5 h |
@@ -2607,7 +2607,7 @@ Rules:
 | Estimated effort | 10 h |
 | Depends on | [A-08](#a-08) |
 | Requirements | 419-R5, 419-V1, 419-V2, 419-V3, 419-V4, 419-V5, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 103 |
+| GitHub issue / PR | — / 103, 191, 194 |
 | Completion evidence | — |
 
 **Objective.** CNC 419 report, video, README (lead, with Ganna)
@@ -2868,14 +2868,14 @@ Rules:
 | Owner | **Omar** |
 | Support | Yassin, Hamza, Ganna, Ahmed |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | DOCS |
 | Estimated effort | 5 h |
 | Depends on | [Y-16](#y-16), [O-13](#o-13), [H-12](#h-12), [G-15](#g-15), [A-13](#a-13) |
 | Requirements | SRS-DOC, GATE-1, DEP-01, DEP-02, OQ-01, OQ-02, OQ-03, OQ-04, ASM-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / #39 |
-| Completion evidence | Review status table, data-flow diagram (docs/srs/dataflow.dot/.svg), A-05 and Gate 1 risk added to docs/srs/SRS.md (9 Dec). Trial PDF export works (pandoc + wkhtmltopdf). Waiting for G-15, A-13 and the Y-02 freeze. |
+| GitHub issue / PR | — / #192 |
+| Completion evidence | Final team SRS merged in PR #192: docs/srs/SRS.md. All owner reviews Completed (Y-16, O-13, H-12, G-15, A-13). PDF export landscape with dataflow.png. |
 
 **Objective.** Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions
 
@@ -2909,14 +2909,14 @@ Rules:
 | Owner | **Omar** |
 | Support | Ganna, Ahmed |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | DOCS |
 | Estimated effort | 3 h |
 | Depends on | None |
 | Requirements | CANVAS-1, GATE-1, OQ-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / #38 |
-| Completion evidence | Draft of all 8 blocks in docs/srs/BUSINESS_CANVAS.md (9 Dec). Waiting for Ahmed (blocks 2, 8) and Ganna (token counts for block 6). |
+| GitHub issue / PR | — / #192 |
+| Completion evidence | Business Model Canvas merged in PR #192: docs/srs/BUSINESS_CANVAS.md, all 8 blocks. Blocks 2 and 8 confirmed by Ahmed; block 6 has the measured G-14 tokens for one GRC document plus a labelled hosted-API estimate. Blue-triage and Red-run tokens marked as not measured. |
 
 **Objective.** Business Model Canvas (one page) with AI FinOps costs for Gate 1
 

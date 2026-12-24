@@ -3,7 +3,7 @@ is not part of CONTRACTS.md. The /internal/ prefix makes that visible and keeps 
 (tests/test_api_openapi.py checks every /api/v1/ path). Documented in services/grc/README.md.
 
     POST /internal/v1/regulations          multipart: file=<PDF or DOCX>, code=<e.g. GDPR>   -> 202 processing
-    GET  /internal/v1/regulations/{code}   -> status, obligations (with page citations), rejected quotes
+    GET  /internal/v1/regulations/{code}   -> status, obligations (with page citations), rejected quotes, skipped text
 
 Reading and splitting run at once, so a bad file is refused immediately. Obligation extraction calls the LLM once
 per clause part (minutes for a long law), so it runs in the background after the 202 reply.

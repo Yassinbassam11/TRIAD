@@ -67,18 +67,21 @@ foreach ($s in $staff) {
 }
 
 # --- Kerberoasting targets ------------------------------------------------
-# Since the 2026 Kerberos hardening (CVE-2026-20833, KB5073381) a DC issues AES-only tickets for accounts
-# WITHOUT an explicit msDS-SupportedEncryptionTypes. We set it explicitly to 0x1C = RC4 + AES128 + AES256:
-#   - normal Windows clients still get AES tickets (0x12)  -> clean benign baseline
-#   - an attack tool that asks for RC4 only gets RC4 (0x17) -> the downgrade is the detection signal
-# svc_sql has a weak (crackable) password; svc_web / svc_backup are realistic decoys with strong passwords,
-# so a real Kerberoasting run requests several SPNs, as it would in a company.
+# Since the 2026 Kerberos hardening (CVE-2026-20833, KB5073381) the KDC issues an AES ticket whenever the
+# account has an AES key, even if the tool requests RC4 only -- the classic RC4 downgrade no longer works
+# against an AES-capable account (verified against this DC on 18 Dec: an RC4-only request to a 0x1C account
+# still returned 0x12). So the Kerberoasting target must be a genuine legacy account with NO AES key:
+#   - svc_sql     msDS-SupportedEncryptionTypes = 0x04 (RC4 only) -> roasting it yields RC4 (0x17), the
+#                 WIN-KERB-001 detection signal; a realistic "legacy service still allows RC4".
+#   - svc_web / svc_backup = 0x1C (RC4+AES) decoys -> roasting them yields AES (0x12), a benign-looking
+#                 baseline, so a real multi-SPN roast mixes one 0x17 among 0x12s, as in a real company.
+# svc_sql also has a weak (crackable) password; the decoys have strong passwords.
 $svcPwd = Read-Host -AsSecureString 'WEAK wordlist password for svc_sql (the crackable Kerberoasting target)'
 $decoyPwd = Read-Host -AsSecureString 'STRONG password for decoy service accounts svc_web and svc_backup'
 $spnAccounts = @(
-  @{Sam='svc_sql';    Spn='MSSQLSvc/lnx-app01.horusmart.lab:1433'; Pwd=$svcPwd;   Desc='TRIAD Kerberoasting target - weak password on purpose'},
-  @{Sam='svc_web';    Spn='HTTP/shop.horusmart.lab';               Pwd=$decoyPwd; Desc='TRIAD service account (strong password)'},
-  @{Sam='svc_backup'; Spn='CIFS/backup01.horusmart.lab';           Pwd=$decoyPwd; Desc='TRIAD service account (strong password)'}
+  @{Sam='svc_sql';    Spn='MSSQLSvc/lnx-app01.horusmart.lab:1433'; Pwd=$svcPwd;   Enc=0x04; Desc='TRIAD Kerberoasting target - weak password, RC4-only legacy account'},
+  @{Sam='svc_web';    Spn='HTTP/shop.horusmart.lab';               Pwd=$decoyPwd; Enc=0x1C; Desc='TRIAD service account (strong password, AES decoy)'},
+  @{Sam='svc_backup'; Spn='CIFS/backup01.horusmart.lab';           Pwd=$decoyPwd; Enc=0x1C; Desc='TRIAD service account (strong password, AES decoy)'}
 )
 foreach ($a in $spnAccounts) {
   New-LabUser -Sam $a.Sam -Given $a.Sam -Sur 'Service' -Ou "OU=ServiceAccounts,$root" -Password $a.Pwd -Desc $a.Desc
@@ -86,7 +89,7 @@ foreach ($a in $spnAccounts) {
   if ($u.ServicePrincipalNames -notcontains $a.Spn) {      # re-run safe: AD rejects adding an existing value
     Set-ADUser -Identity $a.Sam -ServicePrincipalNames @{Add=$a.Spn}
   }
-  Set-ADUser -Identity $a.Sam -Replace @{'msDS-SupportedEncryptionTypes'=0x1C}
+  Set-ADUser -Identity $a.Sam -Replace @{'msDS-SupportedEncryptionTypes'=$a.Enc}
 }
 
 # --- Spraying target -------------------------------------------------------

@@ -40,7 +40,8 @@ def render(regulation: str, obligations: list[ObligationLike], mapping: MappingS
     counts = Counter(c.verdict for c in gaps.coverage)
     lines = [f"# Mapping report: {regulation}", "",
              "Status: **draft**. Links were proposed by the model and passed the deterministic checks; each one "
-             "still needs a human decision. Conflicts between regulations are not checked yet.", "",
+             "still needs a human decision. Conflicts between regulations are"
+             " decided by a person on the Conflicts tab, not here.", "",
              f"Obligations: {len(obligations)}. " + ", ".join(f"{v.replace('_', ' ')}: {counts[v]}" for v in VERDICTS)
              + f". Links accepted: {len(mapping.links)}. Proposals refused: {len(mapping.rejected)}.", "",
              "## Obligations", ""]
