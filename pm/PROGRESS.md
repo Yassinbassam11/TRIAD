@@ -58,19 +58,19 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): ███████░░░░░░░░░░░░░ 36%**  
-Completed effort: 143 h of 402 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): ███████░░░░░░░░░░░░░ 37%**  
+Completed effort: 147 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 31 | 27 | 7 | 0 | 11 |
+| 76 | 32 | 27 | 6 | 0 | 11 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 74 h | 28 h | ████░░░░░░ 38% | 13 | 6 | 1 | 4 | 0 | 0 h |
+| [Omar Sameh](team/Omar.md) | 74 h | 32 h | ████░░░░░░ 43% | 13 | 7 | 1 | 3 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 8 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 15 h | ██░░░░░░░░ 19% | 14 | 4 | 9 | 1 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 11 h | █░░░░░░░░░ 14% | 13 | 3 | 9 | 1 | 0 | 3 h |
@@ -85,7 +85,7 @@ Completed effort: 143 h of 402 h.
 | INFRA | 6 | 33 h | 9 h | ███░░░░░░░ 27% |
 | INTEGRATION | 5 | 20 h | 15 h | ████████░░ 75% |
 | RED | 10 | 69 h | 69 h | ██████████ 100% |
-| BLUE | 9 | 71 h | 17 h | ██░░░░░░░░ 24% |
+| BLUE | 9 | 71 h | 21 h | ███░░░░░░░ 30% |
 | GRC | 11 | 73 h | 10 h | █░░░░░░░░░ 14% |
 | AI-ML | 5 | 31 h | 7 h | ██░░░░░░░░ 23% |
 | QA | 4 | 19 h | 3 h | ██░░░░░░░░ 16% |
@@ -100,7 +100,7 @@ Completed effort: 143 h of 402 h.
 | M1 — Foundations ready (end W1) | 10 | 39 h | 39 h | ██████████ 100% |
 | M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 31 h | ████░░░░░░ 40% |
 | M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 67 h | █████░░░░░ 48% |
-| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 6 h | █░░░░░░░░░ 6% |
+| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 10 h | █░░░░░░░░░ 11% |
 | M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 0 h | ░░░░░░░░░░ 0% |
 
 ## Progress per phase
@@ -110,7 +110,7 @@ Completed effort: 143 h of 402 h.
 | W1 Foundations | 23 | 97 h | 71 h | ███████░░░ 73% |
 | W2 Core engines 1 | 13 | 101 h | 35 h | ███░░░░░░░ 35% |
 | W3 Core engines 2 | 16 | 102 h | 37 h | ████░░░░░░ 36% |
-| W4 Integration + evaluation | 17 | 93 h | 0 h | ░░░░░░░░░░ 0% |
+| W4 Integration + evaluation | 17 | 93 h | 4 h | ░░░░░░░░░░ 4% |
 | W5 Finish + defend | 3 | 9 h | 0 h | ░░░░░░░░░░ 0% |
 
 ## 🟥 Blocked tasks
@@ -127,7 +127,6 @@ Completed effort: 143 h of 402 h.
 | G-06 GRC: standards knowledge base + RAG retrieval (licence- | Ganna | 🟨 In Review | W2 | A-04 (Ahmed) |
 | A-04 Cross-framework mapping, gaps and conflicts | Ahmed | 🟦 In Progress | W2-W3 | G-08 (Ganna) |
 | O-06 Incident manager: correlate Red run, MTTD/MTTC/MTTR, se | Omar | 🟨 In Review | W3-W4 | G-12 (Ganna), A-06 (Ahmed) |
-| H-07 SOAR containment adapters with rollback | Hamza | 🟦 In Progress | W3-W4 | O-07 (Omar) |
 | A-05 ISRM engine: 5 pluggable methods + STRIDE / single poin | Ahmed | 🟦 In Progress | W3 | G-07 (Ganna) |
 | A-06 Live risk updates from Red findings and Blue incidents | Ahmed | 🟦 In Progress | W3-W4 | G-12 (Ganna) |
 | O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
@@ -146,7 +145,6 @@ Completed effort: 143 h of 402 h.
 - 🟨 **O-03** Detection rules mapped to ATT&CK, severity weighted by GRC criticality — Omar — In Review
 - 🟨 **O-04** LLM/RAG triage with evidence-ID check — Omar — In Review
 - 🟨 **O-06** Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC — Omar — In Review
-- 🟨 **O-07** Virtual patch tested by replaying Red's PoC — Omar — In Review
 - 🟦 **O-08** Blue console page: alerts, explanations, approval queue — Omar — In Progress
 - 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
 - 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Hamza — In Progress

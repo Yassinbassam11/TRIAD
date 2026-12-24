@@ -72,7 +72,7 @@ Rules:
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | 🟨 In Review | W3 | M3 | 8 h | O-03, G-01 | — | LLM triage briefs with evidence-ID/IP/technique checks and a |
 | [O-05](#o-05) | Explanation object + human approval gate | Omar | — | P0 | ✅ Completed | W3 | M3 | 6 h | O-04 | — | Policy gate merged in PR #121: services/blue/blue/gate/ (pol |
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | 🟨 In Review | W3-W4 | M4 | 6 h | O-05, A-02 | — | Incident manager (grouping, MTTD/MTTC/MTTR, GRC reporting, L |
-| [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | Hamza | P1 | 🟨 In Review | W4 | M4 | 4 h | Y-06, H-07 | — | docs/evidence/blue/2026-12-22_o07-virtual-patch_services-hos |
+| [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | Hamza | P1 | ✅ Completed | W4 | M4 | 4 h | Y-06, H-07 | — | Virtual patch merged in PR #177 (built with Hamza, support): |
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | Ahmed | — | P0 | ✅ Completed | W1 | M1 | 5 h | — | — | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-02, A-01 | — | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | 🟦 In Progress | W2 | M2 | 8 h | A-02 | — | — |
@@ -1588,14 +1588,14 @@ Rules:
 | Owner | **Omar** |
 | Support | Hamza |
 | Priority | P1 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [Y-06](#y-06), [H-07](#h-07) |
 | Requirements | 411-I2, M07-04 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/blue/2026-12-22_o07-virtual-patch_services-host.md |
+| GitHub issue / PR | — / #177 |
+| Completion evidence | Virtual patch merged in PR #177 (built with Hamza, support): services/blue/blue/soar/virtual_patch.py, scripts/lab/virtual_patch.py, tests/test_virtual_patch.py. Before/after evidence on Juice Shop: docs/evidence/blue/2026-12-22_o07-virtual-patch_services-host.md and VP-FND-EXR-20261222-O07B-001.json. |
 
 **Objective.** Virtual patch tested by replaying Red's PoC
 
