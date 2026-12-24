@@ -10,6 +10,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `GET /internal/v1/proof`, `POST /internal/v1/proof/requests` and `POST /internal/v1/proof/requests/{id}/decision` (console only, `grc/api/proof.py`, `grc/proof_approval.py`). A control test request (step 1) is proposed by a console user and approved or rejected by the CISO: not their own proposal, a rationale of 10 to 2000 characters, audited first. The proof status (step 2) is shown only for an approved request.
 - New **Control proof** tab on the CISO page: decide on requests (the console writes its own audit line first), propose a test, and read each approved request's proof steps with their evidence.
 - Limits: storage is in memory (lost on restart; Postgres follows in a separate PR), and Red cannot read an approval (the contracts are frozen, D-025), so a Red operator runs the test by hand. Whether "remediated" should wait for a proven control (D-026 option C) is not part of this change.
+
+### 2026-12-24 — feature — Optional approval form in n8n (H-13, D-030)
+
+- New profile `n8n` (not in `all`): `n8n` with one flow (`lab/n8n/approval.json`) and `blue-approval-relay` (`services/blue/blue/approval_flow/relay.py`). A pending decision of the gate also gets a form; no answer in time means rejected.
+- n8n only carries messages: no gate key, no internet, no host port, telemetry off. The gate itself is unchanged.
+- `.env.example`: `N8N_RELAY_KEY`, `N8N_ENCRYPTION_KEY`, `APPROVAL_FORM_USER`, `APPROVAL_FORM_PASSWORD`, `APPROVAL_TIMEOUT_MINUTES`.
+
 ### 2026-12-23 — feature — Linux and network logs of the O-02 lab runs for G-03 (O-02, O-03)
 
 - `tests/fixtures/lab_runs/logs/`: LNX-APP01 events of one attack and three benign Linux runs. The runner's clean-up after each run is cut off; EXR-20261220-LNX02 has no logs because the host's clock was about 16 minutes behind (README there).
@@ -80,6 +87,25 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-23 — decision — D-035 (Proposed): owner merges PRs locally while GitHub Actions is unavailable
 
 - `docs/DECISIONS.md`: GitHub Actions has been blocked (Actions budget $0) since 2026-12-18, so CI cannot run on any PR. Yassin, repo owner and team lead, temporarily disabled main's "Do not allow bypassing the above settings" and merges PRs himself with `gh pr merge --merge --admin`, only after running ci.yml's own checks locally (lint, contracts, pm-check, tests, secrets). D-035 status is Proposed, not Accepted.
+
+### 2026-12-22 — fix — Lab acceptance run reads the silence alarms (H-07, H-08)
+
+- `scripts/lab/acceptance.py`: L7 and L9 would have failed in the lab even with a correct monitor, because an empty last column was lost when reading Postgres. Found by running the real monitor with short limits.
+- `--rehearse` sends its test lines to the address in `PLATFORM_BIND_IP`, not always to 127.0.0.1.
+- `docs/lab/ACCEPTANCE_RUN.md`: how to rehearse without the cable; attack-runner instead of Kali (D-034).
+- Lab runbook, found by rehearsing on the real services host: ports that Windows reserves after a restart, an empty `known_hosts` before the session (without it `blue-soar` does not start), and `ssh-keyscan` output written as ASCII instead of PowerShell's UTF-16.
+
+### 2026-12-22 — feature — Virtual patch from a Red finding, proven by replaying its PoC (O-07)
+
+- `services/blue/blue/soar/virtual_patch.py` and `scripts/lab/virtual_patch.py`: a verified SQL injection finding becomes one ModSecurity rule for exactly that method, path and field. The tool replays Red's PoC before and after, checks normal use and four variants of the attack, proves from the WAF log that this rule blocked it, and removes the patch if any check fails. Output includes the contract object `virtual_patch_validation`.
+- The lab proxy loads `lab/proxy/virtual-patches/*.conf`; the engine stays in DetectionOnly for all other traffic.
+- Red's blind SQL injection finding now carries the exact request bodies (`verified_poc.requests[].json`), because Blue could not replay the free-text note. No schema change.
+
+### 2026-12-22 — feature — SOC Analyst page: alerts, explanations, approval queue, containment log (O-08)
+
+- `services/console/console/views/soc_analyst.py`: the analyst sees why an action was proposed and the log lines behind it, then approves or rejects with a reason. The audit entry is written before the gate is asked; a refusal and a lost answer are told apart; a proposal without a valid explanation cannot be approved. After an approval the page says what happened on the device: green only when it is contained, not for a dry run, a refusal or an unknown result. Tested live with the real gate of #121 (O-05 part 2); the proposals were test data and the device was a pretend one.
+- The page shows the triage brief (O-04) next to each alert: the verdict and who wrote it in the table, the sentences with the events they cite under the alert, marked as AI advice that can be wrong. New read-only route `/internal/v1/triage` in `blue-console-api`.
+- New read-only service `blue-console-api` (`services/blue/blue/console_api.py`) for alerts, evidence events and the containment log, with its own key `BLUE_CONSOLE_KEY` (`make_env.py` generates it; add it to an existing `.env`).
 
 ### 2026-12-22 — feature — Admin page shows LLM token use and budgets per service (H-11, G-14)
 

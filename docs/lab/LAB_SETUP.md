@@ -190,11 +190,13 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 | 1. User experience | `console` (role workspaces H-11, O-08, A-10) | grc, red, blue, all | ✅ service |
 | 2. Business services | `red-api` (planner, chain engine) | red, all | ✅ service |
 | 2. Business services | `grc-api` (mapping, ISRM, BIA, AAR, optimizer) | grc, all | ✅ service |
+| 2. Business services | `blue-console-api` (O-08, `services/blue/blue/console_api.py`) | blue, all | ✅ service, read-only; the SOC page reads it |
 | 2. Business services | `blue-api` (ingest, `/ingest/raw`) | blue, all | ✅ service |
 | 2. Business services | `blue-detector` (O-03), `blue-triage` (O-04) | blue, all | placeholder: Omar adds the service and Dockerfile |
 | 2. Business services | `blue-soar` (H-07, API in `docs/blue/SOAR_API.md`) | blue, all | ✅ service (#127); the gate (O-05) calls it |
 | 2. Business services | `blue-incidents` (O-06) | blue, all | placeholder: Omar |
 | 3. Identity, safety & governance | `blue-gate` (O-05, tiers, never-block list, approvals; API in `services/blue/blue/gate/README.md`) | blue, all | ✅ service (#121) |
+| 3. Identity, safety & governance | `blue-approval-relay`, `n8n` (H-13, optional approval form; `lab/n8n/README.md`) | n8n (not in `all`) | ✅ service |
 | 3. Identity, safety & governance | scope guard (Y-03), sign-off (A-08), AI register (A-09) | - | ✅ inside `red-api` and `grc-api` |
 | 4. Intelligence & assets | `llm` (local Ollama, D-005, H-14) | llm, all | ✅ service (GPU: `docker-compose.gpu.yml`) |
 | 4. Intelligence & assets | verifiers (Y-06..Y-08), RAG KB (G-06) | - | inside `red-api` and `grc-api` |
@@ -253,7 +255,7 @@ python scripts/lab/make_env.py --console-port 8650
 
 - The first command lists ports Windows keeps for itself. If `8501` is inside one of the ranges (it often is, for
   example `8431-8530`), give the console another free port with `--console-port`; otherwise leave the option out.
-  Also check that 5432, 8003, 8090, 5514, 5515, 5516 and 11435 are not inside a range.
+  Also check that 5432, 8002, 8003, 8090, 5514, 5515, 5516 and 11435 are not inside a range.
 - `make_env.py` copies `.env.example` to `.env` and replaces every `change-me` with a random value (the same value in
   a password and in its `*_DATABASE_URL`), and fills `RED_API_KEY`, `BLUE_API_KEY`, `GRC_API_KEY` and `SOAR_API_KEY`
   (four different values). It prints only the names.
@@ -285,7 +287,7 @@ python scripts/preflight.py
 
 You should see:
 
-- `grc-api`, `blue-api`, `blue-soar`, `fluent-bit`, `console` healthy or started (`blue-normalizer` has no health
+- `grc-api`, `blue-api`, `blue-soar`, `blue-console-api`, `fluent-bit`, `console` healthy or started (`blue-normalizer` has no health
   check);
 - GRC: `{"status":"ok","assets":8,...}`; Blue: `{"status":"ok"}`;
 - `send_test_events.py`: events counted per source (OPNsense, Suricata, FortiGate, Windows);
@@ -356,6 +358,7 @@ Save the output (screenshot or text) in `docs/evidence/lab/` with the date in th
 | Symptom | Cause | Fix |
 |---|---|---|
 | `bind: An attempt was made to access a socket in a way forbidden by its access permissions` on 8501 | Windows reserves a port range that includes 8501 | `CONSOLE_PORT` to a free port (10.3) |
+| The same message on 8002, 8003, 8080-8090 or another fixed port, often only after a restart | `netsh interface ipv4 show dynamicport tcp` starts at 1024 instead of 49152, so Windows reserves blocks among our ports, others at every restart | PowerShell as administrator: `netsh interface ipv4 set dynamicport tcp start=49152 num=16384`, restart Windows, check the ranges again |
 | `RED_DB_PASSWORD ... is empty` and Postgres exits on first start | `.env` without the service passwords | `make_env.py`, or fill them, then `docker compose --profile base down -v` |
 | Services get `password authentication failed` after `.env` was changed | init scripts ran only on the first start, with the old passwords | `docker compose --profile all down -v` (deletes data), then start again |
 | Blue normalizer log: `GRC rejected our X-TRIAD-Key (401): check BLUE_API_KEY` | `BLUE_API_KEY` differs between the Blue and GRC hosts | same key on both hosts (10.3) |

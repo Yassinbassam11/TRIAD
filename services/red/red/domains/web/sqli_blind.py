@@ -46,6 +46,10 @@ _DB_ERROR_MARKERS = (
 )
 
 
+def _login(email: str) -> dict[str, str]:
+    return {"email": email, "password": "x"}
+
+
 def _has_auth_token(result: HttpResult) -> object:
     """Login signal: a 200 that mentions an authentication token vs anything else."""
     return result.status == 200 and "authentication" in result.text.lower()
@@ -69,8 +73,9 @@ def judge_login(
     verdict, proof = BooleanDiffOracle(
         true_result, false_result, signal=_has_auth_token,
         requests=[
-            {"method": "POST", "path": LOGIN_PATH, "note": f"email={TRUE_PAYLOAD}"},
-            {"method": "POST", "path": LOGIN_PATH, "note": f"email={FALSE_PAYLOAD}"},
+            # "json" is the exact body, so Blue can replay the PoC against a virtual patch (O-07).
+            {"method": "POST", "path": LOGIN_PATH, "note": f"email={TRUE_PAYLOAD}", "json": _login(TRUE_PAYLOAD)},
+            {"method": "POST", "path": LOGIN_PATH, "note": f"email={FALSE_PAYLOAD}", "json": _login(FALSE_PAYLOAD)},
         ],
     ).judge()
     if verdict is Verdict.VERIFIED and timing is not None:
@@ -117,8 +122,8 @@ def run(
     default sampler is wired in for Juice Shop specifically.
     """
     url = base_url.rstrip("/") + LOGIN_PATH
-    true_result = http.request("POST", url, json={"email": TRUE_PAYLOAD, "password": "x"})
-    false_result = http.request("POST", url, json={"email": FALSE_PAYLOAD, "password": "x"})
+    true_result = http.request("POST", url, json=_login(TRUE_PAYLOAD))
+    false_result = http.request("POST", url, json=_login(FALSE_PAYLOAD))
     boolean_verdict, _ = judge_login(true_result, false_result)
     timing = timing_sampler() if timing_sampler is not None and boolean_verdict is Verdict.VERIFIED else None
     verdict, proof = judge_login(true_result, false_result, timing=timing)

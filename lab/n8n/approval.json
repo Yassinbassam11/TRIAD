@@ -1,0 +1,167 @@
+{
+  "id": "triadApproval001",
+  "name": "TRIAD approval request",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Approval request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "triad-approval",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "triad-approval",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "triadRelayKey001",
+          "name": "TRIAD relay key"
+        }
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Return the form link",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ form_url: $execution.resumeFormUrl }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Wait for the analyst",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "webhookId": "triad-approval-form",
+      "parameters": {
+        "resume": "form",
+        "incomingAuthentication": "basicAuth",
+        "formTitle": "={{ 'Approval ' + $json.body.decision_id }}",
+        "formDescription": "={{ $json.body.action }} on {{ $json.body.target }} (asset {{ $json.body.asset }}, tier {{ $json.body.tier }})<br>Why: {{ $json.body.reason }}<br>Rule {{ $json.body.rule }}, confidence {{ $json.body.confidence }}: {{ $json.body.summary }}<br>Incident {{ $json.body.incident }}. No answer in {{ $json.body.timeout_minutes }} minutes means: rejected.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Answer",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "approve"
+                  },
+                  {
+                    "option": "reject"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Comment",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": "={{ $json.body.timeout_minutes }}",
+        "resumeUnit": "minutes",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "triadFormLogin01",
+          "name": "TRIAD analyst"
+        }
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Send the answer to Blue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://blue-approval-relay:8000/internal/v1/answers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ decision_id: $('Approval request').item.json.body.decision_id, answer: $json.Answer || 'timeout', comment: $json.Comment || '' }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "triadRelayKey001",
+          "name": "TRIAD relay key"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Approval request": {
+      "main": [
+        [
+          {
+            "node": "Return the form link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return the form link": {
+      "main": [
+        [
+          {
+            "node": "Wait for the analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for the analyst": {
+      "main": [
+        [
+          {
+            "node": "Send the answer to Blue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
