@@ -1342,3 +1342,32 @@ def test_the_aar_shows_no_note_for_a_normal_incident(fake_grc, monkeypatch):
     app = open_ciso_page()
     app.text_input[0].set_value("INC-1").run()
     assert not app.exception and not any("automatic block" in i.value for i in app.info)
+
+
+def regulation_box(app):
+    return next(t for t in app.text_input if t.label == "Regulation code")
+
+
+def regulation_answer(skipped: list[dict]) -> dict:
+    return {"code": "GDPR", "filename": "gdpr.pdf", "pages": 88, "clause_count": 126, "status": "done", "reason": None,
+            "obligations": [], "rejected": [], "skipped": skipped}
+
+
+def test_the_regulation_tab_warns_that_some_text_was_not_read(fake_grc, monkeypatch):
+    skipped = [{"clause_id": "Article 28", "part": 1, "chars": 6000, "reason": "cut at max_tokens"},
+               {"clause_id": "Article 28", "part": 2, "chars": 900, "reason": "cut at max_tokens"},
+               {"clause_id": "Article 44", "part": 1, "chars": 700, "reason": "cut at max_tokens"}]
+    monkeypatch.setattr(GrcClient, "regulation", lambda self, code: regulation_answer(skipped))
+    app = open_ciso_page()
+    regulation_box(app).set_value("GDPR").run()
+    assert not app.exception
+    assert [w.value for w in app.warning if "NOT read" in w.value] == [
+        "3 part(s) of the text were NOT read: the model gave no valid answer. A person must read them: "
+        + plain("Article 28, Article 44") + "."]
+
+
+def test_the_regulation_tab_shows_no_warning_when_nothing_was_skipped(fake_grc, monkeypatch):
+    monkeypatch.setattr(GrcClient, "regulation", lambda self, code: regulation_answer([]))
+    app = open_ciso_page()
+    regulation_box(app).set_value("GDPR").run()
+    assert not app.exception and not [w for w in app.warning if "NOT read" in w.value]

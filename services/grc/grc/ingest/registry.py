@@ -33,6 +33,7 @@ class RegulationRecord:
         body = {k: v for k, v in asdict(self).items() if k != "extraction"}
         body["obligations"] = [asdict(o) for o in self.extraction.obligations]
         body["rejected"] = [asdict(r) for r in self.extraction.rejected]
+        body["skipped"] = [asdict(s) for s in self.extraction.skipped]
         return body
 
 

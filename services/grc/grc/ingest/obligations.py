@@ -8,6 +8,11 @@ is the LLM inventing a rule.
 "Word for word" ignores typography only: spacing and line breaks, soft hyphens, a word split over a line end after
 a hyphen ("decision-<newline>making"), and curly vs straight quote marks. Words and letter case must match.
 
+A part the model cannot answer in the right form (invalid JSON, or an answer cut at the length limit because the model
+looped) is SKIPPED, not fatal: it goes in `Extraction.skipped` with its clause and the reason, so the analyst sees
+which text was not read. If every part fails, or the model cannot be reached at all, the run fails as before: that is
+a broken model, not one bad clause.
+
 Data class "lab" (local model only, D-005): an upload may be an internal policy, not a public law.
 """
 from __future__ import annotations
@@ -79,10 +84,19 @@ class Rejected:
     reason: str
 
 
+@dataclass(frozen=True)
+class Skipped:
+    clause_id: str
+    part: int          # 1-based part of the clause (long clauses are sent in parts)
+    chars: int         # size of the text that was not read
+    reason: str
+
+
 @dataclass
 class Extraction:
     obligations: list[Obligation] = field(default_factory=list)
     rejected: list[Rejected] = field(default_factory=list)
+    skipped: list[Skipped] = field(default_factory=list)   # text the model could not answer: NOT read
 
 
 def normalize(text: str) -> str:
@@ -113,19 +127,37 @@ def parts(text: str, limit: int = MAX_CHARS) -> list[str]:
     return pieces
 
 
+def bad_output(error: Exception) -> bool:
+    """True if the model answered but not in the required form (LLMOutputError, also a timeout). Imported here so the
+    module loads without the openai package; a connection or policy error is not this and stops the run."""
+    from triad_common.llm import LLMOutputError
+
+    return isinstance(error, LLMOutputError)
+
+
 def extract(clauses: list[Clause], regulation: str, llm: LLMLike) -> Extraction:
     """Ask the LLM for obligations clause by clause; keep only those whose quote is in the text it was given."""
     if not REGULATION_CODE.match(regulation):
         raise ValueError(f"regulation code must be 2-12 capital letters or digits, got {regulation!r}")
     result = Extraction()
     seen: set[tuple[str, str]] = set()
+    answered, last_error = 0, None
     for clause in clauses:
-        for text in parts(clause.text):
+        for number, text in enumerate(parts(clause.text), start=1):
             if len(text.strip()) < MIN_QUOTE:
                 continue  # a title only (e.g. "Chapter II / Principles"): nothing to extract
-            answer = llm.complete_json(system=SYSTEM_PROMPT,
-                                       user=json.dumps({"clause": clause.clause_id, "text": text}),
-                                       schema=OBLIGATIONS_SCHEMA, data_class="lab", role="grc")
+            try:
+                answer = llm.complete_json(system=SYSTEM_PROMPT,
+                                           user=json.dumps({"clause": clause.clause_id, "text": text}),
+                                           schema=OBLIGATIONS_SCHEMA, data_class="lab", role="grc")
+            except Exception as error:  # noqa: BLE001 - only a bad answer is skipped, anything else is re-raised
+                if not bad_output(error):
+                    raise
+                last_error = error
+                result.skipped.append(Skipped(clause.clause_id, number, len(text), str(error)))
+                log.warning("clause skipped: %s part %d not read: %s", clause.clause_id, number, error)
+                continue
+            answered += 1
             for item in answer.data["obligations"]:
                 quote = item["quote"].strip()
                 key = (clause.clause_id, normalize(quote))
@@ -140,6 +172,8 @@ def extract(clauses: list[Clause], regulation: str, llm: LLMLike) -> Extraction:
                 result.obligations.append(Obligation(
                     f"OBL-{regulation}-{number:04d}", regulation, clause.clause_id, clause.page_start,
                     clause.page_end, quote, item["obligation"].strip(), item["actor"].strip(), f"llm:{answer.model}"))
-    log.info("%s: %d obligation(s) kept, %d rejected by the quote check", regulation, len(result.obligations),
-             len(result.rejected))
+    if result.skipped and not answered:
+        raise last_error  # no part was answered: the model is not working, so this is not "some bad clauses"
+    log.info("%s: %d obligation(s) kept, %d rejected by the quote check, %d part(s) skipped", regulation,
+             len(result.obligations), len(result.rejected), len(result.skipped))
     return result

@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
+
+- First real run (local `qwen3.5:4b`, GDPR, 126 clauses): after about 28 minutes one clause was cut at the 512-token limit twice (a repetition loop) and the whole extraction failed with 20 clauses done. Now a part whose answer is not valid (`LLMOutputError`, also a timeout) is skipped and recorded in `Extraction.skipped` (clause, part number, size, reason), returned as `skipped` by `GET /internal/v1/regulations/{code}`, and shown as a warning on the CISO Regulations tab: a person must read that text. If every part fails, or the error is not a bad answer (connection, policy), the run still fails.
+- Tests: 7 in `test_ingest_obligations.py`, 2 in `test_api_regulations.py`, 2 in `test_ciso.py`; 11 deliberate breaks, all caught. Known gap: the Postgres store does not keep `skipped` (it needs a new table); after a restart with Postgres the list is empty. The GDPR run itself has NOT been repeated with this change.
+
 ### 2026-12-24 — feature — Fresh demo events and a corrected demo script (A-11)
 
 - `scripts/demo_events.py`: copies `envelope_finding.json` and `envelope_incident.json` with every time moved so the incident was detected 5 minutes before the run (the examples are dated 2026-12-15, which made every breach clock read overdue), new event IDs, today's date in the run, finding and incident IDs, and `residual_status` `contained` (or `--status`). Both events are checked against the contract schemas. `--out DIR` writes the files; `--send URL` posts them with `RED_API_KEY` and `BLUE_API_KEY`, only to `localhost`, `127.0.0.1`, `::1` or `grc-api`.
