@@ -697,8 +697,8 @@ def test_the_console_client_and_the_real_grc_agree_on_the_drift_route(monkeypatc
     assert doubt_rows(data["clauses_in_doubt"])
 
 
-def test_the_aar_shows_the_note_about_an_automatic_block(fake_grc, monkeypatch):
-    note = "MTTR is not measured: this was an automatic block, and Blue's mttr_sec (30.0 min) is the timer."
+def test_the_aar_shows_the_note_about_an_ip_block(fake_grc, monkeypatch):
+    note = "MTTR is not measured: the attack was contained with an IP block (30.0 min)."
     aar = {"incident_id": "INC-1", "asset_id": "AST-MOBILE-API", "tier": 2, "technique": "T1190", "status": "draft",
            "provenance": "deterministic", "suggestions": [], "notes": [note], "checks": [
                {"metric": "MTTR", "against": "RTO", "basis": "rto", "value_minutes": None, "target_minutes": 240,
@@ -707,7 +707,7 @@ def test_the_aar_shows_the_note_about_an_automatic_block(fake_grc, monkeypatch):
     app = open_ciso_page()
     app.text_input[0].set_value("INC-1").run()
     assert not app.exception
-    assert [i.value for i in app.info if "automatic block" in i.value] == [plain(note)]   # text, not Markdown
+    assert [i.value for i in app.info if "IP block" in i.value] == [plain(note)]   # text, not Markdown
 
 
 def test_the_aar_shows_no_note_for_a_normal_incident(fake_grc, monkeypatch):
@@ -716,4 +716,4 @@ def test_the_aar_shows_no_note_for_a_normal_incident(fake_grc, monkeypatch):
     monkeypatch.setattr(GrcClient, "aar", lambda self, incident_id: aar)
     app = open_ciso_page()
     app.text_input[0].set_value("INC-1").run()
-    assert not app.exception and not any("automatic block" in i.value for i in app.info)
+    assert not app.exception and not any("IP block" in i.value for i in app.info)

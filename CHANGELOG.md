@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — fix — After-action review ignores the end of every IP block, not only automatic ones (A-08)
+
+- Blue's gate gives every `block_ip` the 30-minute timer, also a block that a person approved (`gate/policy.py`, `to_action`). The rule of #199 looked at `gate.decision: auto`, so an approved block still read as "MTTR 30 min, met". The rule now looks at `containment_action: block_ip`. This also fixes the opposite case: after a failed automatic block, a virtual patch keeps its real MTTR.
+- Known limit: when an analyst ends a block early, that time is not used either, because the incident does not say why the block ended. MTTD and MTTC are still checked. Tests in `services/grc/tests/test_aar.py`, `test_api_aar.py` and `services/console/tests/test_ciso.py`.
+
 ### 2026-12-24 — feature — Generalize Red's SQLi/session/SSRF/XSS checks for unseen targets (unseen-target follow-up)
 
 - `services/red/red/domains/web/sqli_blind.py`: `judge_login()` and `run()` gain `success_check: Signal = _has_auth_token` (closing the gap the previous follow-up left: a `login` parameter alone made the request portable, not the judging). DVWA adapter `dvwa_success_check()` added to `services/red/scripts/unseen_target_dvwa_login.py` (reads the `Location` header). Run for real against DVWA: a genuine success/failure control VERIFIES, the actual SQLi payload correctly REJECTS (DVWA's own `login.php` escapes both fields with `mysqli_real_escape_string()` — confirmed from the container's source — so there is no bypass to find).

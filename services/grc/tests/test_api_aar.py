@@ -103,15 +103,15 @@ def test_open_incident_is_409_not_ready(client):
 
 
 @pytest.mark.unit
-def test_console_gets_a_note_and_no_repair_time_for_an_automatic_block(client):
-    auto = update("7d3c1b52-0a4e-4f6d-9c1a-5b8e2f4a6d10", "2026-12-15T13:30:00.000Z", residual_status="contained",
-                  status="contained",
-                  mttr_sec=1800, gate={"decision": "auto", "reason": "tier 3 asset: auto block"})
-    post(client, auto)
+def test_console_gets_a_note_and_no_repair_time_for_an_approved_block(client):
+    blocked = update("7d3c1b52-0a4e-4f6d-9c1a-5b8e2f4a6d10", "2026-12-15T13:30:00.000Z", residual_status="contained",
+                     status="contained", containment_action="block_ip",
+                     mttr_sec=1800, gate={"decision": "approval", "reason": "tier 2 asset: a person approves"})
+    post(client, blocked)
     body = client.get(AAR_URL, headers=CONSOLE).json()
     assert {v for k, v in verdicts(body).items() if k.startswith("MTTR")} == {"not_yet"}
     assert all(c["value_minutes"] is None for c in body["checks"] if c["metric"] == "MTTR")
-    assert len(body["notes"]) == 1 and "automatic block" in body["notes"][0]
+    assert len(body["notes"]) == 1 and "IP block" in body["notes"][0]
 
 
 @pytest.mark.unit
