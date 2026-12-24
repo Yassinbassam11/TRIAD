@@ -29,6 +29,7 @@ from grc.api.regulations import default_llm, regulations_router
 from grc.api.risks import risks_router
 from grc.api.treatments import treatments_router
 from grc.assets import load_register, profile_response
+from grc.bia.scenarios import load_scenarios as load_bia_scenarios
 from grc.breach import load_rules
 from grc.csirt import load_matrix
 from grc.ingest.registry import MemoryRegulationStore
@@ -173,7 +174,8 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     slas = load_slas()
     app.include_router(aar_router(store, register, load_targets(), slas))
     app.include_router(breach_router(store, register, load_rules(), load_matrix()))  # A-08 M12-03: clock, notice, CSIRT
-    app.include_router(bia_router(register, slas))  # A-10 CISO console: BIA, sites, SLA audit
+    # A-10 CISO console: BIA, sites, SLA audit; A-07 what-if scenarios (a bad scenario file stops the service)
+    app.include_router(bia_router(register, slas, load_bia_scenarios(register)))
     app.state.auditor = auditor or MemoryAuditor()
     scenarios = load_scenarios(register=register)
     live = app.state.live = LiveRisk(scenarios)  # A-06: inherent / residual risk from Red and Blue events

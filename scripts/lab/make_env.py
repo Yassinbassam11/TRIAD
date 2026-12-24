@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDER = re.compile(r"change-me[a-z0-9-]*")
 # Empty in .env.example but required by the APIs. The same values must be used on every laptop (section 10.3).
-GENERATED_KEYS = ("RED_API_KEY", "BLUE_API_KEY", "GRC_API_KEY", "SOAR_API_KEY")
+GENERATED_KEYS = ("RED_API_KEY", "BLUE_API_KEY", "GRC_API_KEY", "SOAR_API_KEY", "BLUE_CONSOLE_KEY")
 
 
 def new_secret() -> str:
