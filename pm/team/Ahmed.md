@@ -60,10 +60,10 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
-| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | 🟦 In Progress |
-| O-12 | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | W1-W2 | review / help | 🟦 In Progress |
+| O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | ✅ Completed |
+| O-12 | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | W1-W2 | review / help | ✅ Completed |
 | G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ✅ Completed |
-| H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | 🟦 In Progress |
+| H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | ✅ Completed |
 
 ### ⚠️ Teammates waiting for my work
 
@@ -76,7 +76,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 ### What I am waiting for (dependencies owned by others)
 
 - A-04 needs **G-06** (Ganna, In Review)
-- A-06 needs **O-06** (Omar, Not Started)
+- A-06 needs **O-06** (Omar, In Review)
 
 ## Task details
 
