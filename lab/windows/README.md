@@ -54,7 +54,7 @@ The DC has no internet, so the files go in as a small data CD:
 |---|---|---|---|
 | 1 | DC VM | `.\01_dc_prepare.ps1 -Stage Network` | IP 10.10.20.10, UTC, renamed DC01, reboot |
 | 2 | DC01 | `.\01_dc_prepare.ps1 -Stage Promote` | AD DS + DNS, forest `horusmart.lab`, reboot |
-| 3 | DC01 (as HORUSMART\Administrator) | `.\02_dc_populate.ps1` | OUs, 10 staff, 3 SPN accounts (`svc_sql` weak + 2 strong decoys, RC4+AES), `helpdesk01`, `da_admin` |
+| 3 | DC01 (as HORUSMART\Administrator) | `.\02_dc_populate.ps1` | OUs, 10 staff, 3 SPN accounts (`svc_sql` weak + RC4-only, 2 strong AES decoys), `helpdesk01`, `da_admin` |
 | 4 | DC01 | `.\03_dc_audit_gpo.ps1` | GPO `TRIAD-Audit` (cmd line in 4688, force subcategories, 256 MB log) + auditpol on DC |
 | 5 | DC01 | GPMC, Part C below | Advanced audit subcategories inside the GPO (reaches WS01) |
 | 6 | Client VM | `.\05_client_join.ps1` | IP 10.10.20.21, UTC, renamed WS01, joined, reboot |
@@ -105,7 +105,7 @@ Save the `06_verify.ps1` output and the GPMC screenshot under `docs/evidence/lab
 
 - **No WS01 (low disk):** skip steps 6 and the WS01 parts of 7–10. Do the `06_verify.ps1` client actions from Kali instead (one failed domain logon and one service-ticket request), which is what the O-02 Windows scenario does anyway. Run `06_verify.ps1` on DC01 as usual.
 - **Lockout policy:** keep the domain lockout threshold at 0, or the spraying scenario (O-02) locks out staff and pollutes the dataset. `02` prints the current value.
-- **RC4 (2026 change):** after the CVE-2026-20833 hardening, DCs issue AES-only tickets to accounts without an explicit `msDS-SupportedEncryptionTypes`. The script sets `0x1C` (RC4 + AES) on the three SPN accounts: normal clients get AES (`0x12`), an attack tool that asks for RC4 gets `0x17`. That downgrade is what `WIN-KERB-001` detects. State this in the 411 report as "a legacy service still allows RC4", which is a realistic misconfiguration.
+- **RC4 (2026 change):** after the CVE-2026-20833 hardening the KDC issues an AES ticket whenever the account has an AES key, **even when the tool requests RC4 only** -- the classic RC4 downgrade no longer works against an AES-capable account (confirmed against this DC on 18 Dec: an RC4-only request to a `0x1C` account still returned `0x12`). So the Kerberoasting target is a genuine **legacy RC4-only account**: the script sets `svc_sql` to `0x04` (RC4 only), so roasting it yields `0x17` -- the signal `WIN-KERB-001` detects -- while `svc_web`/`svc_backup` stay `0x1C` and roast to `0x12` (AES decoys). State this in the 411 report as "a legacy service still allows RC4", a realistic misconfiguration; the AES decoys mean a real multi-SPN roast mixes one `0x17` among `0x12`s.
 - **Non-English Windows:** `auditpol` subcategory names are localized. Install the English (US) edition, or switch to the GUID form.
 - **Rejected password in 02:** if the domain rejects a password (7+ characters, 3 of upper/lower/digit/symbol, no part of the account name), `02` removes the half-created account and stops. Choose a valid password and run it again; existing users are skipped and keep their passwords.
 - **No WS01, client actions on DC01 itself:** this works for `06_verify.ps1` (failed logon shows as 4771 only, no 4625/4776). For an NTLM failed-logon sample, use Kali in O-02.
