@@ -95,6 +95,62 @@ BIA = {"budget": "medium", "slas": [], "assets": [
      "site": {"site": "hot", "within_budget": True, "reason": "ok"}}]}
 
 
+def test_bia_rows_name_the_numbers_a_what_if_changed_and_keep_them_numbers():
+    data = {"assets": [{"asset_id": "AST-A", "criticality_tier": 1, "mtd_minutes": 100, "rto_minutes": 40,
+                        "wrt_minutes": 70, "rpo_minutes": 30, "backup_interval_minutes": 30, "changed": ["wrt_minutes"],
+                        "violations": [{"message": "x"}], "site": None}]}
+    (row,) = bia_rows(data)
+    assert (row["MTD"], row["RTO"], row["WRT"], row["RPO"], row["backup every"]) == (100, 40, 70, 30, 30)
+    assert row["changed"] == "WRT"
+    assert bia_rows({"assets": [{**data["assets"][0], "changed": []}]})[0]["changed"] == ""    # no scenario: empty
+
+
+def test_client_sends_the_scenario_only_when_one_is_chosen(monkeypatch):
+    sent = []
+    monkeypatch.setattr(GrcClient, "call", lambda self, method, path, **kw: sent.append(kw.get("params")))
+    client = GrcClient("http://grc", "k", "c.owner", "ciso")
+    client.bia("medium")
+    client.bia("high", "bia_what_if")
+    assert sent == [{"budget": "medium"}, {"budget": "high", "scenario": "bia_what_if"}]
+
+
+def choose_data(app, label: str) -> None:
+    next(s for s in app.selectbox if s.key == "bia_scenario").set_value(label).run()
+
+
+def test_page_offers_the_what_if_and_starts_on_the_real_register(fake_grc):
+    app = open_ciso_page()
+    box = next(s for s in app.selectbox if s.key == "bia_scenario")
+    assert box.value == "real register" and list(box.options) == ["real register", "what-if: bia_what_if (synthetic)"]
+    assert not any("WHAT-IF" in w.value for w in app.warning)
+
+
+def test_page_shows_the_what_if_with_a_warning_the_changes_and_the_violations(fake_grc):
+    app = open_ciso_page()
+    choose_data(app, "bia_what_if")
+    assert not app.exception
+    assert any("WHAT-IF, not the register" in w.value and "Red and Blue never see this" in w.value for w in app.warning)
+    changes, table = app.dataframe[0].value, app.dataframe[1].value
+    assert len(changes) == 5 and set(changes["asset"]) == {"AST-SHOP-WEB", "AST-MOBILE-API", "AST-DC01"}
+    rows = {r["asset"]: r for _, r in table.iterrows()}
+    assert rows["AST-SHOP-WEB"]["WRT"] == 150 and rows["AST-SHOP-WEB"]["changed"] == "WRT"
+    assert "= 270 > MTD 240" in rows["AST-SHOP-WEB"]["BIA rules"]
+    assert "backup every 120 min > RPO 60" in rows["AST-MOBILE-API"]["BIA rules"]
+    assert rows["AST-DC01"]["changed"] == "RTO, WRT, backup every"
+    dc01 = rows["AST-DC01"]["BIA rules"]
+    assert "= 150 > MTD 120" in dc01 and "backup every 240 min > RPO 60" in dc01
+    assert rows["AST-WAF-PROXY"]["BIA rules"] == "ok" and rows["AST-WAF-PROXY"]["changed"] == ""
+    assert sum("backup every" in w.value or "RTO" in w.value for w in app.warning) >= 4          # the CISO's list
+
+
+def test_switching_back_to_the_real_register_removes_the_what_if(fake_grc):
+    app = open_ciso_page()
+    choose_data(app, "bia_what_if")
+    choose_data(app, "real register")
+    assert not any("WHAT-IF" in w.value for w in app.warning)
+    assert (app.dataframe[0].value["BIA rules"] == "ok").all()
+
+
 def test_bia_rows_and_the_decisions_the_ciso_must_make():
     rows = bia_rows(BIA)
     assert [(r["asset"], r["BIA rules"], r["site"]) for r in rows] == [("AST-A", "ok", "mirrored"),
@@ -543,3 +599,25 @@ def _forward(api: TestClient, client: GrcClient, method: str, path: str, **kwarg
     if response.status_code >= 400:
         raise GrcError(f"GRC answered {response.status_code}: {response.json().get('detail')}", response.status_code)
     return response.json()
+
+
+def test_the_aar_shows_the_note_about_an_automatic_block(fake_grc, monkeypatch):
+    note = "MTTR is not measured: this was an automatic block, and Blue's mttr_sec (30.0 min) is the timer."
+    aar = {"incident_id": "INC-1", "asset_id": "AST-MOBILE-API", "tier": 2, "technique": "T1190", "status": "draft",
+           "provenance": "deterministic", "suggestions": [], "notes": [note], "checks": [
+               {"metric": "MTTR", "against": "RTO", "basis": "rto", "value_minutes": None, "target_minutes": 240,
+                "verdict": "not_yet"}]}
+    monkeypatch.setattr(GrcClient, "aar", lambda self, incident_id: aar)
+    app = open_ciso_page()
+    app.text_input[0].set_value("INC-1").run()
+    assert not app.exception
+    assert [i.value for i in app.info if "automatic block" in i.value] == [plain(note)]   # text, not Markdown
+
+
+def test_the_aar_shows_no_note_for_a_normal_incident(fake_grc, monkeypatch):
+    aar = {"incident_id": "INC-1", "asset_id": "AST-MOBILE-API", "tier": 2, "technique": "T1190", "status": "draft",
+           "provenance": "deterministic", "suggestions": [], "notes": [], "checks": []}
+    monkeypatch.setattr(GrcClient, "aar", lambda self, incident_id: aar)
+    app = open_ciso_page()
+    app.text_input[0].set_value("INC-1").run()
+    assert not app.exception and not any("automatic block" in i.value for i in app.info)
