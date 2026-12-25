@@ -1,6 +1,11 @@
 # Blind check of the ML model on eight new attack runs (G-05)
 
-Made on 25 December 2026 in a cloud workspace. **Ganna (owner of the models) has not checked it yet.**
+Made on 25 December 2026 with Claude (Anthropic) in its cloud workspace. **Ganna (owner of the models) checked that the
+numbers in the report match this note. She did not run the scoring again herself.**
+
+**Data:** the exported events of these runs were uploaded to that workspace, so lab telemetry left the lab for this check. It
+is synthetic: the company and its users are invented. D-005 (Proposed) says that lab telemetry goes to the local model, so
+this is an exception to it. The running system still uses only the local model.
 
 - **Model:** trained as in [the SHAP note](2026-12-25_shap_samples.md) (train runs of 18 to 23 December, `min_samples_leaf=2`,
   threshold 0.5). Nothing was retrained or tuned.

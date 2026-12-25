@@ -80,7 +80,7 @@ Logs & Fluent Bit, Sysmon, auditd & One light agent for every host\\
 Services & Python 3.12, FastAPI, Pydantic v2, PostgreSQL 16, Docker Compose & Simple services with checked input\\
 Detection & Own engine for a subset of Sigma YAML & Readable rules that work for any vendor\\
 ML & scikit-learn (HistGradientBoosting, Isolation Forest), SHAP & Suits small tables of numbers and can be explained\\
-LLM & Ollama with \texttt{qwen3.5:4b} & Local, so no log leaves the lab\\
+LLM & Ollama with \texttt{qwen3.5:4b} & The running system sends no log to an outside AI service\\
 Containment & OPNsense API, WinRM, SSH, ModSecurity & One adapter per device type\\
 Console & Streamlit & Alerts, explanations and approvals in one page\\\bottomrule
 \end{tabularx}\caption{Main tools and the reason for each.}\end{table}
@@ -295,5 +295,5 @@ Yassin & Red agent and the findings that Blue receives; shared contracts\\
 Ahmed & GRC platform: asset register, incident API, after-action report\\\bottomrule
 \end{tabularx}\caption{Who built what. \todo{each member confirms their row}}\end{table}
 
-\textbf{AI assistance.} We used Claude (Anthropic) to help write code, tests, documentation and this report, to plan the lab sessions, and to score the new runs in section 4.4. The team ran the lab sessions, and the results here come from saved run evidence. \todo{all members confirm this statement and that they can explain their own code}
+\textbf{AI assistance.} We used Claude (Anthropic) to help write code, tests, documentation and this report, to plan the lab sessions, and to score the new runs in section 4.4. For this help, logs and outputs of our lab were processed in a Claude cloud workspace. They come from our synthetic company, with invented users. The system itself uses only the local model. The team ran the lab sessions, and the results here come from saved run evidence. \todo{all members confirm this statement and that they can explain their own code}
 \end{document}
