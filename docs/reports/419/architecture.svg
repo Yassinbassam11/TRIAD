@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" font-family="Segoe UI, Arial" font-size="12.5">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
+<rect x="0" y="0" width="760" height="500" fill="#fff"/>
+<g fill="#f4f4f4" stroke="#333">
+<rect x="10" y="12" width="170" height="52" rx="6"/><rect x="580" y="12" width="170" height="52" rx="6"/>
+<rect x="10" y="92" width="740" height="398" rx="8" fill="#fbfbfb"/>
+</g>
+<g fill="#fff" stroke="#333">
+<rect x="28" y="124" width="160" height="44" rx="5"/><rect x="216" y="124" width="180" height="44" rx="5"/><rect x="424" y="124" width="140" height="44" rx="5"/><rect x="592" y="124" width="140" height="44" rx="5"/>
+<rect x="28" y="208" width="200" height="44" rx="5"/><rect x="262" y="208" width="200" height="44" rx="5"/><rect x="496" y="208" width="236" height="44" rx="5"/>
+<rect x="28" y="304" width="220" height="44" rx="5"/><rect x="284" y="304" width="200" height="44" rx="5"/><rect x="520" y="304" width="212" height="44" rx="5"/>
+<rect x="28" y="388" width="220" height="44" rx="5"/><rect x="284" y="388" width="200" height="44" rx="5"/><rect x="520" y="388" width="212" height="44" rx="5"/>
+</g>
+<g text-anchor="middle" fill="#111">
+<text x="95" y="34" font-weight="600">Red agent (CNC 418)</text><text x="95" y="52">verified findings</text>
+<text x="665" y="34" font-weight="600">Blue pipeline (CNC 411)</text><text x="665" y="52">incidents</text>
+<text x="380" y="34">asset profiles go to Red and Blue</text>
+<text x="380" y="110" font-weight="700">GRC platform (CNC 419): the AI proposes, code and people decide</text>
+<text x="108" y="143">Upload a law</text><text x="108" y="159">(PDF or DOCX)</text>
+<text x="306" y="143">Model reads obligations;</text><text x="306" y="159">code checks each quote</text>
+<text x="494" y="143">Model proposes</text><text x="494" y="159">control links</text>
+<text x="662" y="143">Code checks;</text><text x="662" y="159">CISO reviews</text>
+<text x="128" y="227">Assets and business</text><text x="128" y="243">impact (two BIA rules)</text>
+<text x="362" y="227">Risk engine: 5 methods,</text><text x="362" y="243">live update rules</text>
+<text x="614" y="227">Conflicts: a person reads both</text><text x="614" y="243">quotes and decides</text>
+<text x="138" y="323">Budget optimizer</text><text x="138" y="339">(dynamic programming)</text>
+<text x="384" y="323">Treatment with</text><text x="384" y="339">CISO sign-off, audit log</text>
+<text x="626" y="323">After-action review and</text><text x="626" y="339">breach-notice clocks</text>
+<text x="138" y="407">Policy, standards, SOPs;</text><text x="138" y="423">AI register; knowledge base</text>
+<text x="384" y="407">Control proof and</text><text x="384" y="423">compliance drift</text>
+<text x="626" y="407">CISO console (Streamlit)</text><text x="626" y="423">and the traced run</text>
+<text x="380" y="470">One FastAPI service, PostgreSQL schema grc, local model through Ollama</text>
+</g>
+<g stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#a)">
+<path d="M188 146H214"/><path d="M396 146H422"/><path d="M564 146H590"/>
+<path d="M228 230H260"/><path d="M95 64V80H330V206"/><path d="M665 64V80H410V206"/>
+<path d="M300 252L170 302"/><path d="M362 252V302"/><path d="M430 252L590 302"/>
+</g>
+</svg>

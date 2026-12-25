@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — CNC 419 report as a PDF (A-11)
+
+- `docs/reports/419/`: the report in Markdown, its diagram, a small build script and the PDF.
+
 ### 2026-12-25 — feat — Upload a law from the Regulations tab (A-10)
 
 - The console sends the PDF to GRC, after an audit entry. Replacing an uploaded regulation needs a tick.
