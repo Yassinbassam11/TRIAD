@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 25 Dec 2026, 23:17 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 25 Dec 2026, 23:20 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -90,13 +90,13 @@ The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certifica
 - Script: `triad-work\scripts\build_411_video.py` (draft; `--final` makes `Team_TRIAD_CNC411_Demo.mp4`). Order and text are from Omar's message. Length 4:40.
 - Ready: all of Hamza's shots, the result slides and the text (`evidence-local\video_2026-12-25\VOICE_OVER.md`).
 - Missing: Omar's clips (`omar\1-network, 2-ad, 3-linux, 3-ping`) and 8 voice files (`voice\part1 ... part8`).
-- Local branch `docs/411-lab-25dec-evidence` (worktree wt-h10, 2 commits, tests pass, not pushed yet): evidence note for LNX05, AD04, P1. Omar's report PR #239 needs it.
+- Local branch `docs/411-lab-25dec-evidence` (worktree wt-h10): PR #243, open, tests pass: evidence note for LNX05, AD04, P1. Omar's report PR #239 needs it.
 - B3 was run again at 20:56 UTC and refused (ACT-98060d0c24a0).
 
 ### Tasks (decided by Hamza, 25 Dec night)
 - H-13 completed (flow explained to Omar). H-07 completed for OPNsense, AD and Linux. H-04 with the FortiGate step S2 moved to Omar; S2 is still not run.
 - H-09 and H-14: only the clean start by another member is left. Yassin is the best choice (Omar's laptop cannot run Docker). `red-api` ends with exit 1 there: known, see REPORT_418 section 8.
-- H-10: final video tonight. The task changes are the third local commit on `docs/411-lab-25dec-evidence`, not pushed yet.
+- H-10: final video tonight. The task changes are in PR #243; Yassin merges it.
 
 ### Result of 25 Dec (checked in the database)
 - Runs (UTC): AD01 17:45, AD02 17:48, NET01 17:57, AD03 18:07, AD04 18:12, LNX05 19:51 (no end marker: the block cut the runner off, as in LNX02).
