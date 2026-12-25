@@ -18,7 +18,7 @@ All real runs used `qwen3.5:4b` through Ollama on one team laptop. No data left 
 | GDPR obligation extraction | 179 | 39 | 117,319 | 35,150 |
 | GDPR control mapping | 201 | 13 | 297,679 | 74,769 |
 | PDPL obligation extraction | 61 | 6 | 20,479 | 7,452 |
-| STRIDE, 8 assets | 8 | not recorded here | 1,242 | 3,180 |
+| STRIDE, 8 assets | 8 | 0 | 1,242 | 3,180 |
 
 A cut-off answer is retried; a text part is skipped when its tries fail. Sources:
 `docs/evidence/grc/2026-12-25_real-model-runs_gdpr-pdpl.md` [PR #223] and
@@ -109,7 +109,7 @@ curl http://127.0.0.1:8003/api/v1/trace/EXR-20261215-001 -H "X-TRIAD-Key: $GRC_A
 
 - **One bad answer must not lose a long run.** The first real GDPR extraction stopped after about 28 minutes because one
   answer was cut at the length limit twice. Now the part is skipped and listed for a person.
-- **A high "met" count was a warning.** The first mapping said 159 of 188 obligations were met. Most relied on the general
+- **A high "met" count was a warning.** The first mapping said 159 of 188 obligations were met. 143 of the 159 linked to the general
   security policy, and some were duties of public bodies. Two fixed rules bring it to 58 [PR #215].
 - **A field name is not its meaning.** Blue's automatic block has a timer, and GRC read its end as repair time. A teammate
   noticed it in review [PR #209].
