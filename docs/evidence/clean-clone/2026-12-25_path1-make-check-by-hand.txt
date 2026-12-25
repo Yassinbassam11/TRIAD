@@ -1,0 +1,47 @@
+# extra: the recipe of `make check` by hand, in the same fresh venv
+
+$ ruff check .
+All checks passed!
+[exit 0]
+
+$ python scripts/validate_contracts.py | tail -1
+7 schemas checked. Problems: 0
+[exit 0]
+
+$ python scripts/pm/generate.py --check | tail -2
+PM files are up to date.
+[exit 0]
+
+$ pytest -m "unit or contract" -q -p no:cacheprovider 2>&1 | grep -E "^ERROR |^E .*ModuleNotFound|passed|failed|Interrupted" | cut -c1-160 | head -30
+E   ModuleNotFoundError: No module named 'cryptography'
+E   ModuleNotFoundError: No module named 'openai'
+E   ModuleNotFoundError: No module named 'fastapi'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'fastapi'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'fastapi'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'streamlit'
+E   ModuleNotFoundError: No module named 'fastapi'
+E   ModuleNotFoundError: No module named 'streamlit'
+E   ModuleNotFoundError: No module named 'psycopg'
+E   ModuleNotFoundError: No module named 'openai'
+E   ModuleNotFoundError: No module named 'openai'
+E   ModuleNotFoundError: No module named 'pydantic'
+E   ModuleNotFoundError: No module named 'numpy'
+E   ModuleNotFoundError: No module named 'numpy'
+E   ModuleNotFoundError: No module named 'numpy'
+E   ModuleNotFoundError: No module named 'numpy'
+E   ModuleNotFoundError: No module named 'openai'
+E   ModuleNotFoundError: No module named 'pydantic'
+E   ModuleNotFoundError: No module named 'psycopg'
+[exit 0]
+last line of that pytest run: 31 skipped, 25 deselected, 33 errors in 3.45s

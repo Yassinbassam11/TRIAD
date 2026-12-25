@@ -192,9 +192,10 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 | 2. Business services | `grc-api` (mapping, ISRM, BIA, AAR, optimizer) | grc, all | ✅ service |
 | 2. Business services | `blue-console-api` (O-08, `services/blue/blue/console_api.py`) | blue, all | ✅ service, read-only; the SOC page reads it |
 | 2. Business services | `blue-api` (ingest, `/ingest/raw`) | blue, all | ✅ service |
-| 2. Business services | `blue-detector` (O-03), `blue-triage` (O-04) | blue, all | placeholder: Omar adds the service and Dockerfile |
+| 2. Business services | `blue-detector` (O-03, rules in `services/blue/blue/detect/rules/`) | blue, all | ✅ service |
+| 2. Business services | `blue-triage` (O-04, needs the `llm` service or a native Ollama; without it, briefs are written by code) | blue, all | ✅ service |
 | 2. Business services | `blue-soar` (H-07, API in `docs/blue/SOAR_API.md`) | blue, all | ✅ service (#127); the gate (O-05) calls it |
-| 2. Business services | `blue-incidents` (O-06) | blue, all | placeholder: Omar |
+| 2. Business services | `blue-incidents` (O-06; host port 8002 for Red's findings) | blue, all | ✅ service |
 | 3. Identity, safety & governance | `blue-gate` (O-05, tiers, never-block list, approvals; API in `services/blue/blue/gate/README.md`) | blue, all | ✅ service (#121) |
 | 3. Identity, safety & governance | `blue-approval-relay`, `n8n` (H-13, optional approval form; `lab/n8n/README.md`) | n8n (not in `all`) | ✅ service |
 | 3. Identity, safety & governance | scope guard (Y-03), sign-off (A-08), AI register (A-09) | - | ✅ inside `red-api` and `grc-api` |

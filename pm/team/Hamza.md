@@ -408,7 +408,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-06](../TASKS.md#h-06) |
 | Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #36 |
-| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. Before Completed: repeat S4, run S2. |
+| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. S4 repeated on 25 Dec: PASS, docs/evidence/blue/2026-12-25_h07-s4-repeat_services-host.md. Before Completed: S2 (FortiGate), not run. |
 
 **Objective.** SOAR containment adapters with rollback
 

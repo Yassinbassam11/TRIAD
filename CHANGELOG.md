@@ -11,7 +11,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Live Sysmon fields are read by position, not from the message text: a line break in a command could forge another field, such as the user (found by Ahmed in the review of PR #211).
 - `soar/hosts.py`: DC01 answers without progress text; a deleted iptables chain means "not isolated".
 - DC01 agent: `net.keepalive off`, because it reused connections the collector had closed and went silent.
-- Acceptance run in the lab: 14 PASS, 1 FAIL (S4, fixed, to be repeated), 1 SKIP (S2, FortiGate). Attack runs NET02, AD01 and LNX01, and a real automatic block in LNX02.
+- Acceptance run in the lab: 14 PASS, 1 FAIL (S4, fixed; PASS when repeated on 25 Dec), 1 SKIP (S2, FortiGate). Attack runs NET02, AD01 and LNX01, and a real automatic block in LNX02.
 - H-03, H-05 and H-06 to Completed, their acceptance lines are met. Evidence: `docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md`, `docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md`.
 
 ### 2026-12-24 — docs — Real lab lines, clean clone and video script (H-06, H-09, H-10, H-14)
@@ -34,6 +34,31 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Report section 1.2, the figure in `docs/ARCHITECTURE.md` section 7 and `LAB_SETUP.md` section 9 now say that the ML models are evaluated offline and are not in the live pipeline (found by Ganna).
 - `docs/DEFENSE_QA.md`: Hamza's 3 assigned answers and 12 questions on infrastructure, logs, containment and the console.
 - Evidence of the web run of 22 Dec (`docs/evidence/blue/2026-12-22_web-run_services-host.md`); H-06 and H-11 to In Review, H-14 evidence added.
+### 2026-12-22 — feature — Incident manager: Red's findings in, incidents to GRC (O-06)
+
+- New compose service `blue-incidents` (`services/blue/blue/incidents/`): groups detections per run and asset, proposes their actions to the gate, follows approval and containment, computes MTTD / MTTC / MTTR and sends `incident.opened` / `incident.updated` to GRC. An unsent event keeps its ID across retries and restarts.
+- After a review by Ahmed (#181): a virtual patch that was rolled back or removed no longer sends `poc_blocked: true` to GRC; `DELETE /internal/v1/virtual-patches/{finding_id}` reports a removal; an incident stays `contained` while a virtual patch still holds, also after the IP block expired.
+- Incidents outside a run now go to GRC as `EXR-<YYYYMMDD>-LIVE` (UTC date), agreed by Yassin (Red) and Ahmed (GRC). Rule in `docs/integration/CONVENTIONS.md` section 1. No contract change.
+- `POST /api/v1/findings` on Blue now exists (host port 8002, moved from `blue-api`, where nothing listened). Inside compose the address is `http://blue-incidents:8000`: **change `BLUE_BASE_URL` in an existing `.env`**.
+- New rule `WEB-WAF-001`, so a web attack by Red becomes an incident linked to its finding. A detection takes the run ID from its evidence when Red's header is there.
+- A virtual patch made before the alert now gives an empty `mttc_sec`, not 0 (found by Hamza with the O-07 evidence file). GRC would have counted the 0 as a met target.
+
+### 2026-12-22 — feature — LLM triage with an evidence-ID check (O-04)
+
+- `services/blue/blue/triage/` and compose service `blue-triage`: the local model writes a 5-8 line brief per detection from the alert, its evidence events, the asset's tier and owner, and retrieved ATT&CK notes (own words, `notes.yml`). Stored in `blue.triage`.
+- Code rejects a brief that cites an event that does not exist, or that names an IP address or technique that is not in the input. After a second failed try, or without a model, code writes the brief from the same facts (`deterministic`). The gate never reads the verdict.
+- `python -m blue.triage.check_model` tries the real model on five made-up alerts, two with a hidden instruction (O-09). First real run by Hamza (`qwen3.5:4b`): 4 of 5, the same in 3 runs; an instruction in a sudo command made it answer "likely_benign". The model can no longer give that verdict. The new version still needs a real run.
+
+### 2026-12-22 — feature — Detection rules mapped to ATT&CK (O-03)
+
+- `services/blue/blue/detect/`: 10 Sigma-style rules in YAML (`rules/`), a small matcher (`engine.py`) and the compose service `blue-detector`, which writes `blue.detections`. Covers password spraying, Kerberoasting, sudo and cron abuse, ARP spoofing and DNS tunnelling, two chains (spraying then Kerberoasting; ARP spoofing then DNS tunnelling) and the H-08 silence events. Severity is weighted by the asset's tier.
+- Rules cannot read `labels` or `raw_log`, so they never know that an exercise is running (DEP-02). The run ID is stamped afterwards from the run markers.
+- `python -m blue.detect.replay` checks exported events against `runs.jsonl`. Tested on synthetic logs and, for the Windows rules, on real DC01 logs of 3 attack and 3 benign AD runs (evidence in `docs/evidence/blue/`). Linux and network rules: not yet on real runs.
+
+### 2026-12-25 — docs — Clean-clone run of main: failed (H-09, H-14)
+
+- New `docs/evidence/clean-clone/`: `grc-api` crash-loops in Docker, the full-stack run was stopped before completion, and the setup guides miss steps.
+
 ### 2026-12-25 — feat — Saudi data transfer conflict candidate (A-04)
 
 - A fifth conflict candidate, GDPR Art. 45 against Saudi PDPL Art. 29 on sending data abroad, for a person to decide (A-04).

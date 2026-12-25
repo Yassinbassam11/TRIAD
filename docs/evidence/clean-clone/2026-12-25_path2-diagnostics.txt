@@ -1,0 +1,41 @@
+# captured after stopping path 2 (diagnostics, not part of the guide)
+$ docker compose ps -a
+assist-llm Up 25 minutes (healthy)
+blue-api Up 25 minutes (healthy)
+blue-console-api Up 25 minutes (healthy)
+blue-gate Up 25 minutes (healthy)
+blue-normalizer Up 25 minutes
+blue-soar Up 25 minutes (healthy)
+console Up 25 minutes (healthy)
+crapi-community Up 24 minutes (healthy)
+crapi-gateway Up 25 minutes (healthy)
+crapi-identity Up 25 minutes (healthy)
+crapi-web Up 24 minutes (healthy)
+crapi-workshop Up 24 minutes (healthy)
+dvwa Up 25 minutes (healthy)
+fluent-bit Up 25 minutes
+grc-api Restarting (1) 56 seconds ago
+juice-shop Up 25 minutes (healthy)
+llm Up 25 minutes (healthy)
+mailhog Up 25 minutes (healthy)
+mongodb Up 25 minutes (healthy)
+ollama Up 25 minutes (healthy)
+oob-listener Up 25 minutes (healthy)
+postgres Up 25 minutes (healthy)
+postgresdb Up 25 minutes (healthy)
+proxy Up 24 minutes (healthy)
+proxy-forwarder Up 25 minutes
+red-api Exited (1) 25 minutes ago
+$ docker compose logs red-api | tail -6
+red-api-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^
+red-api-1  |   File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+red-api-1  |     self.gen.throw(value)
+red-api-1  |   File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+red-api-1  |     raise mapped_exc(message) from exc
+red-api-1  | httpx.ConnectError: [Errno 111] Connection refused
+$ docker compose logs grc-api | tail -3
+grc-api-1  |   File "/usr/local/lib/python3.12/pathlib.py", line 282, in __getitem__
+grc-api-1  |     raise IndexError(idx)
+grc-api-1  | IndexError: 4
+$ docker compose exec llm ollama list
+NAME    ID    SIZE    MODIFIED

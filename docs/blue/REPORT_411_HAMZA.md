@@ -194,10 +194,10 @@ says *what* (`block_ip`); the adapter knows *how* on one device.
 | Action | Adapter | How | Status |
 |---|---|---|---|
 | `block_ip` | OPNsense | add the IP to alias `TRIAD_BLOCK` (REST API); a floating rule drops it | ✅ lab, 24 Dec |
-| `block_ip` | FortiGate | quarantine via REST API, expires by itself after the TTL | ✅ code, 🔬 |
+| `block_ip` | FortiGate | quarantine via REST API, expires by itself after the TTL | ✅ code, not run on the device |
 | `isolate_host` | OPNsense | alias `TRIAD_ISOLATE`: traffic only to/from lab-mgmt | ✅ code, 🔬 |
 | `disable_account` | Windows AD | WinRM to DC01: `Disable-ADAccount`, verify with `Get-ADUser` | ✅ lab, 24 Dec |
-| `isolate_host` | Linux | SSH to LNX-APP01: iptables chain `TRIAD_ISOLATE`, keeps loopback and lab-mgmt | isolates ✅, rollback check fixed, 🔬 repeat |
+| `isolate_host` | Linux | SSH to LNX-APP01: iptables chain `TRIAD_ISOLATE`, keeps loopback and lab-mgmt | ✅ in the lab (25 Dec) |
 
 Two firewall vendors and two operating systems share one interface and one runner, so adding a vendor means one new
 class and no change to the playbooks (411-R3).
@@ -284,9 +284,9 @@ nothing sent, and the four adapters produced their dry-run plans (DRY, not count
 | Test | Expected | Result |
 |---|---|---|
 | OPNsense `block_ip` 10.10.30.50 while the attack-runner pings | ping stops; rollback → ping back | PASS: verified on the device after 2.8 s, rollback works |
-| FortiGate `block_ip` 10.10.30.50 (quarantine of the attack-runner, #94) | attack-runner cut off; rollback → back | `TODO(result)`: not run yet, no API key (H-04) 🔬 |
+| FortiGate `block_ip` 10.10.30.50 (quarantine of the attack-runner, #94) | attack-runner cut off; rollback → back | SKIP: not run on the device, no API key (H-04) |
 | AD `disable_account helpdesk01` | logon fails; rollback → works | PASS: verified after 5.8 s, rollback works |
-| Linux `isolate_host 10.10.20.30` | only lab-mgmt reaches it; rollback → normal | **FAIL**: isolated after 4.4 s, but the check after the rollback was wrong ([cause and fix](../evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md)); repeat 🔬 |
+| Linux `isolate_host 10.10.20.30` | only lab-mgmt reaches it; rollback → normal | 24 Dec **FAIL**: isolated after 4.4 s, but the check after the rollback was wrong ([cause and fix](../evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md)). 25 Dec **PASS** with the fix: verified after 2.6 s, rollback works ([evidence](../evidence/blue/2026-12-25_h07-s4-repeat_services-host.md)) |
 | `block_ip 10.10.20.10` (DC01) with `--execute` | denied by the guard, nothing sent | PASS: denied by the guard, nothing sent |
 | Time from approval to verified block | `TODO(result)` seconds | automatic block: 0.7 s from the gate's decision, 6.9 s from the attack line (LNX02). `TODO(result)`: with a person's approval |
 
