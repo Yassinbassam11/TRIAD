@@ -30,7 +30,7 @@ code { font-family: Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhe
 pre { background: #f2f2f2; padding: 5pt 7pt; font-size: 8.4pt; line-height: 1.3; white-space: pre-wrap;
       break-inside: avoid; }
 figure { margin: 5pt 0 8pt; break-inside: avoid; text-align: center; }
-figure img { max-width: 100%; max-height: 80mm; border: 1px solid #bbb; }
+figure img { max-width: 100%; max-height: 66mm; border: 1px solid #bbb; }
 figure.wide img { border: 0; max-height: 100mm; }
 figcaption { font-size: 8.8pt; color: #333; margin-top: 2pt; }
 """
