@@ -1,6 +1,9 @@
 # services/red — CNC 418 Red Agent
 
-Owner: Yassin (core) · Omar (LLM/ML, API/business-logic, web verifier modules). Tasks: Y-01…Y-16, T-03…T-05.
+Owner: Yassin. Tasks: Y-01…Y-16, T-03…T-05.
+
+Omar did not write any Red module. Omar's work is in CNC 411 (the Blue pipeline); see section 9 of
+`docs/red/REPORT_418.md`.
 
 ## What this is
 

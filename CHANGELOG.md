@@ -9,6 +9,15 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `services/red/scripts/demo_menu.py` runs the existing Red checks one by one or all together and shows each oracle verdict. No new attack logic. `docs/red/DEMO_MENU.md`, `test_demo_menu.py`.
 
+### 2026-12-25 — docs — CNC 418 report: team roster, division of work, AI statement, red-api Docker result (Y-13)
+
+- `docs/red/REPORT_418.md` sections 1, 8 and 9. The `red-api` image builds but the container cannot run the chain: `docs/evidence/red/2026-12-25_red-api-docker-run.md`.
+
+### 2026-12-25 — fix — grc-api starts in Docker again (A-04)
+
+- `grc/mapping/conflicts.py` found `conflict_candidates.yaml` by counting folders up from its own file. In the image that raised `IndexError` and the service restarted forever. It now uses the same data folder as the other GRC loaders.
+- Test: `test_container_layout.py` creates the app from a copy of the image's folder layout. It fails without the fix.
+
 ### 2026-12-22 — feature — Incident manager: Red's findings in, incidents to GRC (O-06)
 
 - New compose service `blue-incidents` (`services/blue/blue/incidents/`): groups detections per run and asset, proposes their actions to the gate, follows approval and containment, computes MTTD / MTTC / MTTR and sends `incident.opened` / `incident.updated` to GRC. An unsent event keeps its ID across retries and restarts.
