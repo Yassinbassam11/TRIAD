@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 25 Dec 2026, 19:31 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 25 Dec 2026, 22:54 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -21,7 +21,7 @@
 Others: OPNsense 10.10.99.1, DC01 10.10.20.10.
 
 ## Current goal
-S4 passed on 25 Dec. Now: record the 411 video with Omar, both Wi-Fi off. FortiGate and S2 are dropped (S2 stays SKIP). The defense is on Tuesday and needs both laptops (Omar).
+S4 passed on 25 Dec. The 411 clips were recorded on 25 Dec, except steps B3 and B4. PR #211 is merged. Now: record B3 and B4, voice-over, cut the video, finish the report. FortiGate and S2 are dropped (S2 stays SKIP). The defense is on Tuesday and needs both laptops (Omar).
 
 ## Done
 - Lab session of 24 Dec: attack runs NET02, AD01, LNX01 (dry run) and LNX02 (real automatic block).
@@ -85,6 +85,16 @@ Follow `docs/lab/LAB_TOPOLOGY.md` section 5 and `lab/fortigate/README.md`. Maxim
 | 7 | Hamza PS | `set_execute.ps1 -On`, then `accept.ps1 -Only S2,R1`, then `set_execute.ps1 -Off` (full form as in B) | S2 PASS and R1 PASS |
 
 The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certificates`. The copy on the USB stick is old.
+
+### Result of 25 Dec (checked in the database)
+- Runs (UTC): AD01 17:45, AD02 17:48, NET01 17:57, AD03 18:07, AD04 18:12, LNX05 19:51 (no end marker: the block cut the runner off, as in LNX02).
+- LNX05: automatic block of 10.10.30.50, MTTD 6.1 s, MTTC 3.7 s. AD04: disable helpdesk01 approved by a person (ACT-4f143dbd62fc).
+- P1: 0.3% CPU, 13 MB RAM, during AD04. The other P1 file of that day (typed "cls") is not a result.
+- AD01 and AD02: blocks of 10.10.30.50 were approved too; both rolled back. The old NET01 block of 24 Dec was approved at 19:25 and failed (OPNsense refused the connection), nothing was changed.
+- Clean: no active block, both OPNsense lists empty, helpdesk01 enabled, execute = false.
+- MTTC of the AD incidents (30 min to 2.4 h) is the waiting time of the recording. Do not use it as a result.
+- Saved: `evidence-local\video_2026-12-25` (9 clips, 6 pictures, run list, incident JSON) and `evidence-local\2026-12-25_final\triad.dump` (20,751,622 bytes).
+- Keep the lab as it is for the live demo: no clean-up of keys, clock or WinRM settings yet.
 
 ### D. Video (both Wi-Fi off)
 Full sheet on Hamza's laptop: `E:\hatabaProjects\triad-work\lab-day\video.html`. The SOC page already runs the video version.
