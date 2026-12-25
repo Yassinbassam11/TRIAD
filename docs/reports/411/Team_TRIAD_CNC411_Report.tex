@@ -168,7 +168,7 @@ LNX02, 23 Dec, 20:53 & Sudo abuse & \textbf{0.33, missed} & successful logons: 1
 \textbf{Decision.} The ML models are used for offline evaluation only. No score starts or approves an action. In the live pipeline each alert carries a rule explanation: rule ID, one-line reason, evidence event IDs, and confidence shown separately.
 
 \subsection{Check on new runs, and data shift}
-We scored eight attack runs from 24 and 25 December that were not used for training or for choosing any setting. Nothing was retrained. These runs use the same attack scripts, so they are new data, not a new kind of attack.
+We scored eight attack runs from 24 and 25 December that were not used for training or for choosing any setting. Nothing was retrained. These runs use the same attack scripts, so they are new data, not a new kind of attack. The model owner repeated the scoring on her own laptop with the same script and got the same result.
 
 \begin{table}[H]\centering\small\begin{tabular}{@{}lcc@{}}\toprule
 \textbf{Input (leak-free windows)} & \textbf{Found} & \textbf{Recall}\\\midrule
@@ -208,7 +208,7 @@ S2 & FortiGate blocks 10.10.30.50 & Not run\\
 S3 & AD disables \texttt{helpdesk01}, then rollback & PASS, verified in 5.8 s\\
 S4 & Linux isolates LNX-APP01, then rollback & FAIL; repeated 25 Dec: PASS, 2.6 s\\
 S5 & Block DC01 & PASS: denied, nothing sent\\\bottomrule
-\end{tabularx}\caption{Containment tests. The whole acceptance run gave 14 PASS, 1 FAIL and 1 SKIP. In S4 the isolation worked (4.4 s), but the check after the rollback read a correct answer as an error. The code was fixed, and the repeat on 25 December passed, with the rollback confirmed on the server.}\end{table}
+\end{tabularx}\caption{Containment tests. The whole acceptance run gave 14 PASS, 1 FAIL and 1 SKIP. In S4 the isolation worked (4.4 s), but the check after the rollback read a correct answer as an error. The code was fixed, and the repeat on 25 December (Wi-Fi on) passed, with the rollback confirmed on the server.}\end{table}
 
 \textbf{Automatic block during an attack run (LNX02).} Sudo abuse happened at 20:27:18.9 UTC. The alert came after 4.4 s and the block was verified on OPNsense \textbf{6.9 s} after the attack line. In a second run on 25 December (LNX05) the alert came 6.1 s and the verified block 9.8 s after the run started.
 
@@ -223,7 +223,7 @@ S5 & Block DC01 & PASS: denied, nothing sent\\\bottomrule
 When Red proves a SQL injection, a tool writes one ModSecurity rule for that page and parameter, then replays Red's own attack. Before the patch the attack logged in (HTTP 200). After it the attack was refused (403), and normal logins still worked. The code is not fixed, so the incident is ``contained'', not ``remediated''. An analyst runs this tool by hand; the gate does not handle it yet.
 
 \section{Attack simulation and reporting to GRC (\S4-D)}
-\textbf{Three multi-stage attacks} run with one command each: AD (spraying, then Kerberoasting), Linux (sudo abuse, then cron) and network (ARP spoofing, then DNS tunnelling). The attack targets are limited in code to the lab networks. Every run sends a start and an end marker, which are used only to measure time.
+\textbf{Three multi-stage attacks} run with one command each: AD (spraying, then Kerberoasting), Linux (sudo abuse, then cron) and network (ARP spoofing, then DNS tunnelling). The attack targets are limited in code to the lab networks. Every run sends a start and an end marker, which are used only to measure time. If the attacker is blocked during the run, the end marker does not arrive (LNX02 and LNX05).
 
 \textbf{What an attacker could still do.} Spraying fewer than 5 accounts in 120 s, Kerberoasting with AES tickets, or slow DNS tunnelling would not fire our rules.
 

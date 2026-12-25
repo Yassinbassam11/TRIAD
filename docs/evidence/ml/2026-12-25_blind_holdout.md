@@ -1,7 +1,8 @@
 # Blind check of the ML model on eight new attack runs (G-05)
 
-Made on 25 December 2026 with Claude (Anthropic) in its cloud workspace. **Ganna (owner of the models) checked that the
-numbers in the report match this note. She did not run the scoring again herself.**
+Made on 25 December 2026 with Claude (Anthropic) in its cloud workspace. **Checked by Ganna (owner of the models) on
+26 December:** she ran the scoring again on her laptop, with the same script, the same events and her own G-05 model, and got
+the same result in every window. Her output: [2026-12-26_blind_holdout_ganna-output.txt](2026-12-26_blind_holdout_ganna-output.txt).
 
 **Data:** the exported events of these runs were uploaded to that workspace, so lab telemetry left the lab for this check. It
 is synthetic: the company and its users are invented. D-005 (Proposed) says that lab telemetry goes to the local model, so
