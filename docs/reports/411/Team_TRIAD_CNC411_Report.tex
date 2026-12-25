@@ -1,0 +1,284 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype}
+\usepackage{booktabs,tabularx,array,xcolor,graphicx,enumitem,titlesec,fancyhdr,listings,caption,float}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[hidelinks]{hyperref}\emergencystretch=2em
+\definecolor{ink}{HTML}{14324F}\definecolor{line}{HTML}{8FA3B5}\definecolor{soft}{HTML}{EEF2F6}\definecolor{warn}{HTML}{B3261E}
+\newcommand{\todo}[1]{\textcolor{warn}{\textbf{[TODO: #1]}}}
+\newcommand{\shot}[2]{\begin{figure}[H]\centering\fcolorbox{warn}{white}{\parbox[c][2.2cm][c]{0.92\linewidth}{\centering\textcolor{warn}{\textbf{SCREENSHOT TO ADD:} #1}}}\caption{#2}\end{figure}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{5pt}\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\setlist{nosep,leftmargin=1.4em}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\captionsetup{font=small,labelfont=bf,skip=4pt}\renewcommand{\arraystretch}{1.12}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\pagestyle{fancy}\fancyhf{}\lhead{\small TRIAD: CNC 411 Blue Team}\rhead{\small December 2026}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,backgroundcolor=\color{soft},frame=single,rulecolor=\color{line},columns=fullflexible,aboveskip=4pt,belowskip=4pt,showstringspaces=false}
+\begin{document}
+\begin{center}
+{\small Egypt-Japan University of Science and Technology (E-JUST)}\\[4pt]
+{\LARGE\bfseries\color{ink} TRIAD: AI-Assisted Detection and Response}\\[4pt]
+{\large CNC 411, Blue Team Report}\\[2pt]
+{\small Instructor: Dr.\ Muhammad Hataba \quad|\quad December 2026}
+\end{center}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Member} & \textbf{ID} & \textbf{Role}\\\midrule
+Omar Sameh Dorgham & 320230044 & Blue: detection, triage, policy gate, incidents (report lead)\\
+Hamza Ahmed & 320230173 & Blue: log collection, normalizer, containment\\
+Ganna Mokhtar & 320230197 & AI/ML: dataset, models, evaluation\\
+Yassin Bassam & 320230141 & Red (CNC 418), team leader\\
+Ahmed Mohammed & 320230157 & GRC (CNC 419)\\\bottomrule
+\end{tabular}\end{center}
+
+\section{Overview and architecture}
+TRIAD connects a Red agent, a Blue pipeline and a GRC platform. The Blue pipeline collects logs from firewalls, Windows and Linux, turns them into one event format, detects multi-stage attacks, explains each alert, contains the attack with safety checks, and reports the incident to GRC. One rule guides the design: \textbf{the AI proposes, deterministic code decides.}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\footnotesize,node distance=5mm and 8mm,
+ b/.style={draw=ink,fill=soft,rounded corners=2pt,align=center,minimum height=10mm,text width=22mm},
+ p/.style={b,fill=white,draw=line},a/.style={-{Stealth[length=2mm]},ink,thick}]
+\node[p](src){Log sources\\(firewall, hosts)};
+\node[b,right=of src](ing){Collect\\Fluent Bit};
+\node[b,right=of ing](nor){Normalize and\\enrich};
+\node[b,right=of nor](det){11 Sigma-style\\rules};
+\node[b,right=of det](tri){LLM/RAG\\triage brief};
+\node[b,below=12mm of det](gate){Policy gate};
+\node[b,left=of gate](soar){Containment\\(SOAR)};
+\node[p,right=of gate](hum){Analyst\\approval};
+\node[b,left=of soar](inc){Incidents\\and times};
+\node[p,left=of inc](grc){GRC (CNC 419)};
+\node[p,below=8mm of inc](red){Red findings\\(CNC 418)};
+\node[p,below=8mm of gate](ml){ML models\\(offline only)};
+\draw[a](src)--(ing);\draw[a](ing)--(nor);\draw[a](nor)--(det);\draw[a](det)--(tri);
+\draw[a](det)--(gate);\draw[a](gate)--node[above]{auto}(soar);\draw[a](gate)--(hum);
+\draw[a](hum.south)|-([yshift=-3mm]soar.south)--(soar.south);
+\draw[a](soar)--(inc);\draw[a](inc)--(grc);\draw[a](red)--(inc);
+\draw[a](tri.south)--node[right,align=left]{advice}(hum.north);
+\draw[a](grc.north)|-([yshift=4mm]inc.north)-|node[pos=0.25,above]{asset tiers}(nor.south);
+\end{tikzpicture}
+\caption{The Blue pipeline and its links to Red and GRC. The LLM brief goes only to the analyst, never to the gate. The ML models are not connected to the live pipeline.}
+\end{figure}
+
+\textbf{Where it runs.} EVE-NG on one laptop holds only the network and the victims: OPNsense with Suricata, a Windows Server domain controller (DC01) and an Ubuntu server (LNX-APP01). All other services are containers in one \texttt{docker-compose.yml} on a second laptop. One network cable extends the management network between them. Following Dr.\ Hataba's answer of 17 December there is no Kali VM: the attack scripts run from the host. AD and Linux attacks come from 10.10.30.50 and pass the firewall; only the network attack uses a second address inside the internal segment, because ARP works only there.
+
+\begin{table}[H]\centering\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Segment} & \textbf{Network} & \textbf{Hosts}\\\midrule
+Internal & 10.10.20.0/24 & DC01 (Tier 1), LNX-APP01 (Tier 3)\\
+Attacker & 10.10.30.0/24 & attack-runner 10.10.30.50\\
+DMZ & 10.10.10.0/24 & web proxy with ModSecurity\\
+Management & 10.10.99.0/24 & OPNsense, services host 10.10.99.10\\\bottomrule
+\end{tabular}\caption{Lab network. The tier comes from the GRC asset register: Tier 1 is the most critical.}\end{table}
+
+\textbf{Isolation.} \texttt{preflight.py -{}-exercise} checks the lab before each official run. On 24 December it gave 26 passed, 0 failed and 1 skipped, with a clock offset of 0.12 s to DC01. Wi-Fi was off on both laptops during all official attack runs.
+
+\section{Tools, models and frameworks}
+\begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule
+\textbf{Area} & \textbf{Tool} & \textbf{Why}\\\midrule
+Lab & EVE-NG CE 6.2, OPNsense 26.7, Suricata, Windows Server 2022, Ubuntu 24.04 & Real network and victim logs from two operating systems\\
+Logs & Fluent Bit, Sysmon, auditd & One light agent for every host\\
+Services & Python 3.12, FastAPI, Pydantic v2, PostgreSQL 16, Docker Compose & Simple services with checked input\\
+Detection & Own engine for a subset of Sigma YAML & Readable rules that work for any vendor\\
+ML & scikit-learn (HistGradientBoosting, Isolation Forest), SHAP & Suits small tables of numbers and can be explained\\
+LLM & Ollama with \texttt{qwen3.5:4b} & Local, so no log leaves the lab\\
+Containment & OPNsense API, WinRM, SSH, ModSecurity & One adapter per device type\\
+Console & Streamlit & Alerts, explanations and approvals in one page\\\bottomrule
+\end{tabularx}\caption{Main tools and the reason for each.}\end{table}
+
+\textbf{FortiGate.} The parser and the containment adapter are written and unit-tested. The FortiGate VM was licensed (version 7.4.14) but was not connected to the lab path, so \textbf{no FortiGate result is claimed} (step S2 was not run). The Cisco ASA parser was tested only on simulated lines.
+
+\section{Log collection and one schema (\S4-A)}
+\textbf{One vocabulary.} Every parser returns the same \texttt{normalized\_event}. An OPNsense \texttt{block} and a FortiGate \texttt{deny} both become \texttt{deny}; a Windows 4625 and an SSH ``Failed password'' both become \texttt{logon\_failure}. One rule therefore works for all vendors. The original line is always kept. A line that no parser knows goes to a dead-letter table with the reason, so nothing is lost silently.
+
+\begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}llY@{}}\toprule
+\textbf{Technique} & \textbf{Scenario} & \textbf{High-signal artifact}\\\midrule
+T1110.003 Password spraying & AD & Event 4625: many users, one source\\
+T1558.003 Kerberoasting & AD & Event 4769 with RC4 encryption (0x17)\\
+T1548.003 Sudo abuse & Linux & sudo line and auditd key \texttt{privesc}\\
+T1053.003 Cron persistence & Linux & auditd key \texttt{cron}\\
+T1557.002 ARP spoofing & Network & OPNsense kernel message: an IP moved to another MAC\\
+T1071.004 DNS tunnelling & Network & Unbound query log: many long names\\\bottomrule
+\end{tabularx}\caption{What each attack leaves behind and what we collect.}\end{table}
+
+\textbf{Results, 24 December.} In the live session, 56,273 events from DC01, LNX-APP01 and OPNsense all received their GRC asset and tier. For each source, 95\% of events reached the database within 6.8 s. Before the session our Windows parser knew only the exported format, so the first live lines could not be read. We fixed it during the session; after 18:00 UTC there were no more dead letters.
+
+\textbf{Agent cost.} Fluent Bit on DC01 used 0.1\% CPU and 12 MB RAM when idle. \todo{P1 value during an attack run}
+
+\textbf{A silent agent is also a signal.} Agents send a heartbeat every 60 s. When the agent on DC01 was stopped for 4 minutes, the system raised \texttt{source\_silent} (T1562.006). When the cable was removed, it raised one \texttt{pipeline\_silent} event instead of one alert per host, and the line written during the outage arrived 23 s after the cable was back.
+
+\section{Detection, triage and explainability (\S4-B)}
+\subsection{Rules in the live pipeline}
+Rules catch known behaviour and name the exact events behind each alert. Each rule has a fixed confidence and an ATT\&CK technique, and severity is raised by the asset's tier. The rules cannot read exercise labels or run IDs, so they never know that a test is running.
+
+\begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}llYll@{}}\toprule
+\textbf{Rule} & \textbf{Conf.} & \textbf{Fires on} & \textbf{Logs}\textsuperscript{a} & \textbf{Live}\textsuperscript{b}\\\midrule
+WIN-SPRAY-001 & 0.85 & 5+ accounts fail from one address in 120 s & 7 of 7 & 9.3 s\\
+WIN-KERB-001 & 0.85 & service ticket with RC4 & 5 of 7\textsuperscript{c} & 2.8 s\\
+LNX-SUDO-001 & 0.90 & allowed sudo command starts a root shell & 5 of 5 & 4.4 s\\
+LNX-CRON-001 & 0.80 & cron job changed by a non-root user & 5 of 5 & 4.6 s\\
+NET-ARP-001 & 0.70 & an IP moves to another network card & 6 of 6 & 1.8 s\\
+NET-DNS-001 & 0.85 & 15+ long DNS names in 60 s & 6 of 6 & 7.5 s\\\bottomrule
+\end{tabularx}
+\caption{Rule results. (a) Attack runs detected when recorded logs of 18--23 December were replayed. (b) Seconds from the rule's first event to the alert in the live lab, 24 December. (c) The two misses had AES tickets, recorded before the lab account was set to RC4. Two chain rules join the AD stages and the network stages into one alert.}\end{table}
+
+The nine benign runs gave no alert. Outside the runs there was one real false alarm: an administrator who set up the backup script raised LNX-CRON-001. These numbers come from repeats of the same scripts and the rules were written for these attacks, so they are \textbf{not} the precision and recall of the system.
+
+\subsection{Machine learning: confusion matrix}
+\textbf{Data.} The dataset has 60-second windows with 20 numeric features (logons, DNS, network, Kerberos, processes). The split is by run, so windows of one run are never in both train and test. Training uses 355 windows (35 malicious) and testing uses 171 windows from 10 runs. The main result is \textbf{leak-free}: 10 windows whose label and features share the same source are left out, which leaves 161 windows, 14 of them malicious.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lcc@{}}\toprule
+\textbf{Gradient boosting (main)} & Predicted attack & Predicted benign\\\midrule
+Actual attack & \textbf{TP = 10} & FN = 4\\
+Actual benign & FP = 0 & \textbf{TN = 147}\\\bottomrule
+\end{tabular}\hfill
+\begin{tabular}{@{}lcc@{}}\toprule
+\textbf{Isolation Forest} & Pred.\ attack & Pred.\ benign\\\midrule
+Actual attack & TP = 8 & FN = 6\\
+Actual benign & FP = 39 & TN = 108\\\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{tabular}{@{}lcccc@{}}\toprule
+\textbf{Model} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Accuracy}\\\midrule
+Gradient boosting, \texttt{min\_samples\_leaf=2} & 1.000 & 0.714 & 0.833 & 0.975\\
+Gradient boosting, default (20) & 0.185 & 0.357 & 0.244 & 0.807\\
+Isolation Forest & 0.170 & 0.571 & 0.262 & 0.720\\
+Always ``benign'' (baseline) & -- & 0.000 & -- & 0.913\\\bottomrule
+\end{tabular}
+\caption{Leak-free test results (161 windows, 14 malicious).}\end{table}
+
+\textbf{How to read it.} Accuracy misleads here, because a model that detects nothing scores 0.913. We therefore report precision and recall. \textbf{This is not a blind test:} we saw the results of the default setting first. We then chose the value 2 by cross-validation on the training runs only.
+
+\textbf{Threshold trade-off.} At the fixed threshold 0.5 there are no false alarms and 4 misses. At 0.3 the model finds all 14 attack windows but also raises 44 false alarms. We keep 0.5 and did not tune it on the test set.
+
+\subsection{Explanation samples (XAI)}
+Each model result carries its top SHAP features. The values are in log-odds: a positive value pushes towards ``attack''.
+
+\begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}Ylc>{\raggedright\arraybackslash}p{6.9cm}@{}}\toprule
+\textbf{Test window} & \textbf{Truth} & \textbf{Score} & \textbf{Top features: value (SHAP)}\\\midrule
+AD02, 23 Dec, 20:55 & Spraying & 1.00 & failed logons: 23 (+17.8); successful logons: 0 ($-$1.5)\\
+AD02, 23 Dec, 20:57 & Kerberoasting & 1.00 & Kerberos tickets: 4 (+6.8); successful logons: 1 (+4.4)\\
+NET01, 23 Dec, 20:52 & DNS tunnel & 1.00 & DNS queries: 132 (+14.2); ports contacted: 0 (+2.5)\\
+LNX02, 23 Dec, 20:53 & Sudo abuse & \textbf{0.33, missed} & successful logons: 1 (+3.3); ports contacted: 0 (+2.7)\\\bottomrule
+\end{tabularx}\caption{SHAP samples from the test set: three correct alerts and one miss.}\end{table}
+
+\textbf{The miss explains the model's limit.} In all four missed windows the attacker's address made only one normal SSH logon. Benign windows show the same features and get the same score (0.33), so these features cannot separate them. The Linux rules do catch both stages, because they read the sudo and cron events themselves.
+
+\textbf{Decision.} The ML models are used for offline evaluation only. No score starts or approves an action. In the live pipeline each alert carries a rule explanation: rule ID, one-line reason, evidence event IDs, and confidence shown separately.
+
+\subsection{Concept drift}
+\todo{slow-spray result: one attempt every 40 s stays under the 5-accounts rule. If not run, write: ``An unseen variant was not tested. The code for the variant and for the drift measure (PSI) exists, but we have no result.''}
+
+\subsection{LLM/RAG triage and AI safety}
+For each alert the local model writes a short brief from the alert, its events, the asset's tier and our own ATT\&CK notes. Code then checks that every cited event, IP address and technique exists in the input. If the check fails twice, code writes the brief instead.
+
+\textbf{Test on the real model: 4 of 5 cases passed.} An attacker can hide text in a log line. In the failed case the verdict stayed ``needs review'', but the brief repeated the planted words ``approved test'' as a possible harmless reason. The model therefore does \textbf{not} fully resist hidden text. The damage is limited by design: it can only answer ``likely attack'' or ``needs review'', and it cannot approve, block or close anything.
+
+\textbf{False positives and self-inflicted outages.} An alert below 0.80 confidence, or on a Tier 1 or 2 asset, never causes an automatic action. A never-block list in code (gateways, DC01, web proxy) is checked first by both the gate and the containment service.
+
+\clearpage\section{Containment and human approval (\S4-C)}
+\subsection{Policy gate}
+\begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}Yl@{}}\toprule
+\textbf{Check, in this order} & \textbf{Result}\\\midrule
+Target is on the never-block list & Deny\\
+No valid explanation & Deny\\
+Tier 1--2 or unknown asset, old GRC data, any action except \texttt{block\_ip}, source outside 10.10.30.0/24, or confidence below 0.80 & Analyst approval\\
+\texttt{block\_ip} for 30 minutes, protecting a Tier 3--4 asset & Automatic\\\bottomrule
+\end{tabularx}\caption{The gate is plain code. The LLM is not an input.}\end{table}
+
+The analyst sees the explanation next to Approve and Reject. The approval is written to an append-only audit log \textbf{before} anything runs. If that write fails, nothing is sent. A device changes only if the request says \texttt{execute} \textbf{and} the service itself is switched to execute mode. After each change the service checks the device, and every block can be rolled back.
+
+\subsection{Results in the lab}
+\begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}lYl@{}}\toprule
+\textbf{Step} & \textbf{Test} & \textbf{Result, 24 December}\\\midrule
+S1 & OPNsense blocks 10.10.30.50, then rollback & PASS, verified in 2.8 s\\
+S2 & FortiGate blocks 10.10.30.50 & Not run\\
+S3 & AD disables \texttt{helpdesk01}, then rollback & PASS, verified in 5.8 s\\
+S4 & Linux isolates LNX-APP01, then rollback & FAIL on 24 Dec. \todo{25 Dec repeat}\\
+S5 & Block DC01 & PASS: denied, nothing sent\\\bottomrule
+\end{tabularx}\caption{Containment tests. The whole acceptance run gave 14 PASS, 1 FAIL and 1 SKIP. In S4 the isolation worked (4.4 s), but the check after the rollback read a correct answer as an error. The code was fixed after the session.}\end{table}
+
+\textbf{Automatic block in a real attack (run LNX02).} Sudo abuse happened at 20:27:18.9 UTC. The alert came after 4.4 s and the block was verified on OPNsense \textbf{6.9 s} after the attack line.
+
+\textbf{Limit found.} OPNsense stops new connections but keeps open ones. The attacker's SSH session stayed open for 98 s after the block and changed a cron file. The next step would be to close the open connections of a blocked address.
+
+\shot{SOC page with an alert, its explanation and the AI brief}{An alert with its explanation.}
+\shot{approval page for DC01, or the containment log (\texttt{demo\_411.ps1 -Step B4})}{Human approval and the containment log.}
+
+\subsection{Virtual patch from a Red finding}
+When Red proves a SQL injection, a tool writes one ModSecurity rule for that page and parameter, then replays Red's own attack. Before the patch the attack logged in (HTTP 200). After it the attack was refused (403), and normal logins still worked. The code is not fixed, so the incident is ``contained'', not ``remediated''. An analyst runs this tool by hand; the gate does not handle it yet.
+
+\section{Attack simulation and reporting to GRC (\S4-D)}
+\textbf{Three multi-stage attacks} run with one command each: AD (spraying, then Kerberoasting), Linux (sudo abuse, then cron) and network (ARP spoofing, then DNS tunnelling). The attack targets are limited in code to the lab networks. Every run sends a start and an end marker, which are used only to measure time.
+
+\textbf{What an attacker could still do.} Spraying fewer than 5 accounts in 120 s, Kerberoasting with AES tickets, or slow DNS tunnelling would not fire our rules.
+
+\textbf{Incident export.} The incident service joins the alerts of one run and asset, follows the approval and containment, and sends one record to GRC. Each message has a fixed event ID, so a retry is never counted twice. This is part of a real record from run WEB02, which linked Red's finding, the alert and the patch:
+\begin{lstlisting}
+{ "incident_id": "INC-EXR-20261222-WEB02-01",  "status": "contained",
+  "target_asset": "AST-SHOP-WEB",              "severity": "critical",
+  "mitre_technique_id": "T1190",               "mttd_sec": 1.423,  "mttc_sec": 7.79,  "mttr_sec": null,
+  "explanation": { "rule_id": "WEB-WAF-001", "provenance": "deterministic",
+                   "evidence_event_ids": ["EVT-4c2d4dccc5469e02dbcb"] },
+  "related_finding_ids": ["FND-EXR-20261222-WEB02-001"] }
+\end{lstlisting}
+A script started this patch, so 7.79 s is not a human response time. An automatic block ends after 30 minutes, so its MTTR shows how long the block lasted, not how fast a person repaired the service.
+
+\shot{the incident arriving in the GRC console}{The same incident received by GRC (CNC 419).}
+
+\section{Architecture decisions}
+\begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}YY@{}}\toprule
+\textbf{Decision} & \textbf{Why} & \textbf{Cost}\\\midrule
+\textbf{ADR 1.} Sigma-style YAML rules in our own engine (D-016) & Vendor-neutral, and the rule is also the explanation & We support only part of Sigma\\
+\textbf{ADR 2.} PostgreSQL and plain REST instead of Redis streams (D-022) & Fewer parts to run and explain; retry, duplicate check and dead-letter table are enough for a lab & Not built for very high log volume\\
+\textbf{ADR 3.} EVE-NG only for network and victims, everything else in Compose (D-031) & Required by the course, and one command starts all services & Needs two laptops and a cable\\
+\textbf{ADR 4.} Attacks run from the host, no Kali VM (D-034) & Instructor's decision; traffic keeps the attacker address and passes the firewall & Needs a host-only adapter and Npcap on Windows\\\bottomrule
+\end{tabularx}\caption{Four main decisions. The full log is \texttt{docs/DECISIONS.md}.}\end{table}
+
+\section{AI FinOps}
+\begin{table}[H]\centering\small\begin{tabular}{@{}lr@{}}\toprule
+\textbf{Triage check, \texttt{qwen3.5:4b}, 25 December} & \textbf{Value}\\\midrule
+Model calls (4 of them returned no answer) & 9\\
+Tokens, prompt / output & 6,027 / 1,466\\
+Time per brief (first call 83.6 s) & 5--10 s\\
+Real cost of the local model & no API fee\\
+Same tokens at a hosted model's list price & \$0.0055\\\bottomrule
+\end{tabular}\caption{LLM use for five test briefs. The hosted price is an estimate from the Gemini 3.5 Flash-Lite price list of 16 December. \todo{Ganna: add usage.jsonl as evidence}}\end{table}
+The cost stays low because rules do the detection and the LLM is called only once per alert, with a token limit. If the model is slow or down, code writes the brief and detection continues.
+
+\section{Deployment guide}
+\begin{lstlisting}
+git clone https://github.com/Yassinbassam11/TRIAD.git && cd TRIAD
+cp .env.example .env                              # fill in keys and passwords by hand
+docker compose --profile grc --profile blue up -d --wait
+python scripts/preflight.py                       # isolation check
+# console: http://127.0.0.1:8501
+# one attack, from lab/attack_runner on the attack host:
+python -m attack_runner --config config.yaml run --scenario ad --kind attack
+# waiting approvals (inside the Compose network):
+GET http://blue-gate:8000/api/v1/approvals?status=pending
+\end{lstlisting}
+Important settings: \texttt{PLATFORM\_BIND\_IP}, \texttt{INGEST\_TOKEN}, \texttt{BLUE\_API\_KEY}, \texttt{SOAR\_API\_KEY}, \texttt{LLM\_BASE\_URL}, and \texttt{SOAR\_ALLOW\_EXECUTE}, which stays \texttt{false} except during a containment test. The lab build is described in \texttt{docs/lab/LAB\_SETUP.md}.
+
+\section{Limitations}
+\begin{itemize}
+\item The test set is small (14 leak-free attack windows), so one window changes recall by about 7 points.
+\item Attack runs repeat the same scripts, so results may be lower for new attacks.
+\item A block does not close connections that are already open.
+\item FortiGate and Cisco were not tested on a device in the lab path.
+\item The LLM can still repeat text that an attacker plants in a log.
+\end{itemize}
+
+\section{Division of work and AI assistance}
+\begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+\textbf{Member} & \textbf{Work for CNC 411}\\\midrule
+Omar & Attack-runner, detection rules, LLM triage, policy gate, incidents and GRC export; lab build (EVE-NG, DC01, OPNsense, LNX-APP01); report lead\\
+Hamza & Log collection, normalizer, containment service and adapters, reliable delivery, SOC page, virtual patch, Compose services\\
+Ganna & Dataset and labels, ML models, evaluation, LLM client and token metering\\
+Yassin & Red agent and the findings that Blue receives; shared contracts\\
+Ahmed & GRC platform: asset register, incident API, after-action report\\\bottomrule
+\end{tabularx}\caption{Who built what. \todo{each member confirms their row}}\end{table}
+
+\textbf{AI assistance.} We used Claude (Anthropic) to help write code, tests, documentation and this report. The team ran the lab sessions, and the results here come from saved run evidence. \todo{all members confirm this statement and that they can explain their own code}
+\end{document}

@@ -58,7 +58,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | P1 | ✅ Completed | W4 | 4 h | Y-06, H-07 | — |
 | [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | 🟦 In Progress | W4 | 5 h | O-05 | — |
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | P1 | ⬜ Not Started | W4 | 3 h | O-04 | — |
-| [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | P0 | ⬜ Not Started | W4-W5 | 10 h | O-06 | — |
+| [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | P0 | 🟦 In Progress | W4-W5 | 10 h | O-06 | — |
 
 ### Tasks where I support someone else
 
@@ -558,7 +558,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 10 h |

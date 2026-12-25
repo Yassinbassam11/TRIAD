@@ -104,7 +104,7 @@ Rules:
 | [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | Ganna | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #80 merged to main (merge commit 47da026). In docs/srs/SR |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | 🟦 In Progress | W4-W5 | M5 | 6 h | H-07 | — | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | Hamza | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #26 merged 2026-12-08 (CI lint, contracts, pm-check, secr |
-| [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | ⬜ Not Started | W4-W5 | M5 | 10 h | O-06 | — | — |
+| [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | O-06 | — | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | Yassin, Hamza, Ganna, Ahmed | P0 | ✅ Completed | W1-W2 | M2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — | Final team SRS merged in PR #192: docs/srs/SRS.md. All owner |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | Ganna, Ahmed | P0 | ✅ Completed | W1-W2 | M2 | 3 h | — | — | Business Model Canvas merged in PR #192: docs/srs/BUSINESS_C |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | Omar | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #37 merged 2026-12-10 (approved by Ahmed and Yassin): M01 |
@@ -2829,7 +2829,7 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 10 h |

@@ -63,14 +63,14 @@ Completed effort: 190 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 37 | 18 | 10 | 0 | 11 |
+| 76 | 37 | 19 | 10 | 0 | 10 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 74 h | 32 h | ████░░░░░░ 43% | 13 | 7 | 1 | 3 | 0 | 0 h |
+| [Omar Sameh](team/Omar.md) | 74 h | 32 h | ████░░░░░░ 43% | 13 | 7 | 2 | 3 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 8 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 50 h | ██████░░░░ 64% | 14 | 8 | 5 | 1 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 19 h | ██░░░░░░░░ 24% | 13 | 4 | 4 | 5 | 0 | 3 h |
@@ -127,7 +127,7 @@ Completed effort: 190 h of 402 h.
 | O-06 Incident manager: correlate Red run, MTTD/MTTC/MTTR, se | Omar | 🟨 In Review | W3-W4 | G-12 (Ganna), A-06 (Ahmed) |
 | A-05 ISRM engine: 5 pluggable methods + STRIDE / single poin | Ahmed | 🟨 In Review | W3 | G-07 (Ganna) |
 | A-06 Live risk updates from Red findings and Blue incidents | Ahmed | 🟨 In Review | W3-W4 | G-12 (Ganna) |
-| O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | ⬜ Not Started | W4-W5 | Y-14 (Yassin) |
+| O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | 🟦 In Progress | W4-W5 | Y-14 (Yassin) |
 | G-12 Purple Team scenario runner: one command GRC -> Red ->  | Ganna | 🟦 In Progress | W4 | T-03 (Yassin) |
 | A-11 CNC 419 report, video, README (lead, with Ganna) | Ahmed | 🟦 In Progress | W4-W5 | Y-14 (Yassin) |
 
@@ -144,6 +144,7 @@ Completed effort: 190 h of 402 h.
 - 🟨 **O-04** LLM/RAG triage with evidence-ID check — Omar — In Review
 - 🟨 **O-06** Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC — Omar — In Review
 - 🟦 **O-08** Blue console page: alerts, explanations, approval queue — Omar — In Progress
+- 🟦 **O-10** CNC 411 report, video, README (lead, with Hamza and Ganna) — Omar — In Progress
 - 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Hamza — In Progress
 - 🟦 **H-07** SOAR containment adapters with rollback — Hamza — In Progress
 - 🟦 **H-09** Reproducible setup guide + isolation check — Hamza — In Progress

@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — Combined CNC 411 report, first draft (O-10)
+
+- `docs/reports/411/Team_TRIAD_CNC411_Report.tex` and `.pdf`: the parts of Omar, Hamza (H-10) and Ganna (G-05) in one report of 8 pages. Red text marks what is still missing.
+- `docs/evidence/ml/2026-12-25_shap_samples.md`: SHAP samples from the test set (three alerts, one miss). The published G-05 numbers were reproduced first.
 ### 2026-12-25 — docs — 419 report draft, STRIDE model card and GRC diagram brought up to date (A-11)
 
 - The open-TODO text is folded into `REPORT_419_DRAFT.md` and its separate file is removed.
