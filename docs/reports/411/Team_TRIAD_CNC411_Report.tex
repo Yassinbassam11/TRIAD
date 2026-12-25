@@ -102,7 +102,7 @@ T1071.004 DNS tunnelling & Network & Unbound query log: many long names\\\bottom
 
 \textbf{Results, 24 December.} In the live session, 56,273 events from DC01, LNX-APP01 and OPNsense all received their GRC asset and tier. For each source, 95\% of events reached the database within 6.8 s. Before the session our Windows parser knew only the exported format, so the first live lines could not be read. We fixed it during the session; after 18:00 UTC there were no more dead letters.
 
-\textbf{Agent cost.} Fluent Bit on DC01 used 0.1\% CPU and 12 MB RAM when idle. \todo{P1 value during an attack run}
+\textbf{Agent cost.} Fluent Bit on DC01 used 0.1\% CPU and 12 MB RAM when idle. During an AD attack run on 25 December it used 0.3\% CPU and 13 MB, measured over 60 s.
 
 \textbf{A silent agent is also a signal.} Agents send a heartbeat every 60 s. When the agent on DC01 was stopped for 4 minutes, the system raised \texttt{source\_silent} (T1562.006). When the cable was removed, it raised one \texttt{pipeline\_silent} event instead of one alert per host, and the line written during the outage arrived 23 s after the cable was back.
 
@@ -195,11 +195,11 @@ The analyst sees the explanation next to Approve and Reject. The approval is wri
 S1 & OPNsense blocks 10.10.30.50, then rollback & PASS, verified in 2.8 s\\
 S2 & FortiGate blocks 10.10.30.50 & Not run\\
 S3 & AD disables \texttt{helpdesk01}, then rollback & PASS, verified in 5.8 s\\
-S4 & Linux isolates LNX-APP01, then rollback & FAIL on 24 Dec. \todo{25 Dec repeat}\\
+S4 & Linux isolates LNX-APP01, then rollback & FAIL; repeated 25 Dec: PASS, 2.6 s\\
 S5 & Block DC01 & PASS: denied, nothing sent\\\bottomrule
-\end{tabularx}\caption{Containment tests. The whole acceptance run gave 14 PASS, 1 FAIL and 1 SKIP. In S4 the isolation worked (4.4 s), but the check after the rollback read a correct answer as an error. The code was fixed after the session.}\end{table}
+\end{tabularx}\caption{Containment tests. The whole acceptance run gave 14 PASS, 1 FAIL and 1 SKIP. In S4 the isolation worked (4.4 s), but the check after the rollback read a correct answer as an error. The code was fixed, and the repeat on 25 December passed, with the rollback confirmed on the server.}\end{table}
 
-\textbf{Automatic block in a real attack (run LNX02).} Sudo abuse happened at 20:27:18.9 UTC. The alert came after 4.4 s and the block was verified on OPNsense \textbf{6.9 s} after the attack line.
+\textbf{Automatic block in a real attack (run LNX02).} Sudo abuse happened at 20:27:18.9 UTC. The alert came after 4.4 s and the block was verified on OPNsense \textbf{6.9 s} after the attack line. In a second run on 25 December (LNX05) the alert came 6.1 s and the verified block 9.8 s after the run started.
 
 \textbf{Limit found.} OPNsense stops new connections but keeps open ones. The attacker's SSH session stayed open for 98 s after the block and changed a cron file. The next step would be to close the open connections of a blocked address.
 
@@ -225,7 +225,7 @@ When Red proves a SQL injection, a tool writes one ModSecurity rule for that pag
 \end{lstlisting}
 A script started this patch, so 7.79 s is not a human response time. An automatic block ends after 30 minutes, so its MTTR shows how long the block lasted, not how fast a person repaired the service.
 
-\shot{the incident arriving in the GRC console}{The same incident received by GRC (CNC 419).}
+\begin{figure}[H]\centering\includegraphics[width=0.86\linewidth]{fig-grc-trace-LNX05.png}\caption{Run LNX05 (25 December) in the GRC console: the asset, the detection, the incident and the automatic block, each with its time.}\end{figure}
 
 \section{Architecture decisions}
 \begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}YY@{}}\toprule
@@ -267,6 +267,7 @@ Important settings: \texttt{PLATFORM\_BIND\_IP}, \texttt{INGEST\_TOKEN}, \texttt
 \item Attack runs repeat the same scripts, so results may be lower for new attacks.
 \item A block does not close connections that are already open.
 \item FortiGate and Cisco were not tested on a device in the lab path.
+\item Containment needs the link between the two laptops. On 25 December it dropped twice: logs arrived late, and a block could not be sent. The console reported that block as failed, not as done.
 \item The LLM can still repeat text that an attacker plants in a log.
 \end{itemize}
 
