@@ -58,7 +58,8 @@ Settings:
    leaves the domain (for example DNS tunnelling) is logged on OPNsense.
 4. **Time:** NTP server DC01 (10.10.20.10), iburst. DC01 must announce itself as a reliable source
    (`lab/windows/01_dc_prepare.ps1`), or ntpd shows it as "Not Considered".
-5. **Remote logging:** System → Settings → Logging → Remote: 10.10.99.10 UDP 5514,
+5. **Remote logging:** System → Settings → Logging → Remote: 10.10.99.10 UDP 5514, **RFC5424 ticked** (full date,
+   zone and fraction; on 20 Dec it was not ticked),
    applications `filter` (filterlog), `suricata`, `resolver` (unbound) and `kernel`. Unbound is added so the
    DNS query log reaches the pipeline (DNS tunnelling rule, O-03); `kernel` carries the ARP warning
    `arp: <ip> moved from <mac> to <mac>`, the ARP spoofing signal (T1557.002, H-06). Used from H-05.

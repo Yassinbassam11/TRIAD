@@ -11,7 +11,8 @@ from datetime import datetime, timezone
 
 from blue.normalize.event import clean, ip_or_none, make_event, parse_time
 
-SYSLOG_LINE = re.compile(r"^(?P<ts>\d{4}-\d{2}-\d{2}T\S+) (?P<host>\S+) (?P<prog>[\w./-]+)(?:\[\d+\])?: (?P<msg>.*)$")
+SYSLOG_LINE = re.compile(
+    r"^(?P<ts>\d{4}-\d{2}-\d{2}T\S+) (?P<host>\S+) (?P<prog>[\w./@()-]+)(?:\[\d+\])?: (?P<msg>.*)$")
 AUTH_PATTERNS = [   # (regex, action, mitre_hint)
     (re.compile(r"Failed password for (?:invalid user )?(?P<user>\S+) from (?P<ip>\S+) port (?P<port>\d+)"),
      "logon_failure", "T1110"),

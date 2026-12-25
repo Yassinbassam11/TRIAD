@@ -58,12 +58,12 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): ████████░░░░░░░░░░░░ 40%**  
-Completed effort: 162 h of 402 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): █████████░░░░░░░░░░░ 47%**  
+Completed effort: 190 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 34 | 23 | 8 | 0 | 11 |
+| 76 | 37 | 20 | 8 | 0 | 11 |
 
 ## Progress per team member
 
@@ -72,7 +72,7 @@ Completed effort: 162 h of 402 h.
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 74 h | 32 h | ████░░░░░░ 43% | 13 | 7 | 1 | 3 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 8 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 78 h | 22 h | ███░░░░░░░ 28% | 14 | 5 | 8 | 1 | 0 | 4 h |
+| [Hamza Ahmed](team/Hamza.md) | 78 h | 50 h | ██████░░░░ 64% | 14 | 8 | 5 | 1 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 19 h | ██░░░░░░░░ 24% | 13 | 4 | 6 | 3 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
@@ -82,10 +82,10 @@ Completed effort: 162 h of 402 h.
 | Module | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
 | PM | 5 | 6 h | 0 h | ░░░░░░░░░░ 0% |
-| INFRA | 6 | 33 h | 9 h | ███░░░░░░░ 27% |
+| INFRA | 6 | 33 h | 21 h | ██████░░░░ 64% |
 | INTEGRATION | 5 | 20 h | 15 h | ████████░░ 75% |
 | RED | 10 | 69 h | 69 h | ██████████ 100% |
-| BLUE | 9 | 71 h | 21 h | ███░░░░░░░ 30% |
+| BLUE | 9 | 71 h | 37 h | █████░░░░░ 52% |
 | GRC | 11 | 73 h | 18 h | ██░░░░░░░░ 25% |
 | AI-ML | 5 | 31 h | 7 h | ██░░░░░░░░ 23% |
 | QA | 4 | 19 h | 3 h | ██░░░░░░░░ 16% |
@@ -98,8 +98,8 @@ Completed effort: 162 h of 402 h.
 |---|---|---|---|---|
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
 | M1 — Foundations ready (end W1) | 10 | 39 h | 39 h | ██████████ 100% |
-| M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 39 h | █████░░░░░ 51% |
-| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 67 h | █████░░░░░ 48% |
+| M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 57 h | ███████░░░ 74% |
+| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 77 h | ██████░░░░ 55% |
 | M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 17 h | ██░░░░░░░░ 18% |
 | M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 0 h | ░░░░░░░░░░ 0% |
 
@@ -107,8 +107,8 @@ Completed effort: 162 h of 402 h.
 
 | Phase | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
-| W1 Foundations | 23 | 97 h | 79 h | ████████░░ 81% |
-| W2 Core engines 1 | 13 | 101 h | 35 h | ███░░░░░░░ 35% |
+| W1 Foundations | 23 | 97 h | 91 h | █████████░ 94% |
+| W2 Core engines 1 | 13 | 101 h | 51 h | █████░░░░░ 50% |
 | W3 Core engines 2 | 16 | 102 h | 44 h | ████░░░░░░ 43% |
 | W4 Integration + evaluation | 17 | 93 h | 4 h | ░░░░░░░░░░ 4% |
 | W5 Finish + defend | 3 | 9 h | 0 h | ░░░░░░░░░░ 0% |
@@ -121,7 +121,6 @@ Completed effort: 162 h of 402 h.
 
 | Task | Owner | Status | Week | Blocks (other owners) |
 |---|---|---|---|---|
-| H-06 Normalizer: one common schema + GRC asset enrichment | Hamza | 🟦 In Progress | W2-W3 | O-03 (Omar), G-03 (Ganna) |
 | O-03 Detection rules mapped to ATT&CK, severity weighted by  | Omar | 🟨 In Review | W2-W3 | G-05 (Ganna) |
 | G-06 GRC: standards knowledge base + RAG retrieval (licence- | Ganna | 🟨 In Review | W2 | A-04 (Ahmed) |
 | A-04 Cross-framework mapping, gaps and conflicts | Ahmed | 🟦 In Progress | W2-W3 | G-08 (Ganna) |
@@ -145,10 +144,7 @@ Completed effort: 162 h of 402 h.
 - 🟨 **O-04** LLM/RAG triage with evidence-ID check — Omar — In Review
 - 🟨 **O-06** Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC — Omar — In Review
 - 🟦 **O-08** Blue console page: alerts, explanations, approval queue — Omar — In Progress
-- 🟦 **H-03** Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali — Hamza — In Progress
 - 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Hamza — In Progress
-- 🟦 **H-05** Log collection with Fluent Bit (Windows, Linux, firewalls) — Hamza — In Progress
-- 🟦 **H-06** Normalizer: one common schema + GRC asset enrichment — Hamza — In Progress
 - 🟦 **H-07** SOAR containment adapters with rollback — Hamza — In Progress
 - 🟦 **H-09** Reproducible setup guide + isolation check — Hamza — In Progress
 - 🟦 **H-10** CNC 411 report and video sections (lab, logs, SOAR) — Hamza — In Progress

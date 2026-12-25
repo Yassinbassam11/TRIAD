@@ -1,7 +1,7 @@
 # ACCEPTANCE_RUN.md: one command for the cable meeting (H-03, H-05, H-07, H-08)
 
 `scripts/lab/acceptance.py` runs every lab test we need for the report in one go and writes the evidence file. It
-fills the `TODO(result)` items of `docs/blue/REPORT_411_HAMZA.md` (sections 2.2, 2.4 and 3.4).
+fills the `TODO(result)` items of `docs/blue/REPORT_411_HAMZA.md` (sections 2.2, 2.4 and 3.5).
 
 ## Before the meeting
 
@@ -31,7 +31,7 @@ docstrings of `services/blue/blue/soar/firewall.py` and `hosts.py`). Without the
 | API user, key and secret | OPNsense: System > Access > Users | only "Diagnostics: PF Table IP addresses" (the adapter calls nothing but `alias_util`) | S1 |
 | Lab web certificate for 10.10.99.1 (`scripts/lab/make_lab_certs.py` on the services host) | OPNsense: System > Trust > Certificates > import, then System > Settings > Administration > SSL certificate | the CA key is never saved, so the lab CA signs nothing else; `SOAR_CA_BUNDLE` holds only the CA certificate | S1 |
 | REST API admin and token, trusted host 10.10.99.10 only | FortiGate | may change user quarantine only | S2 |
-| WinRM on (default on Server 2022) and a SOAR account | DC01 | member of "Account Operators" (can disable normal users, not admins) and "Remote Management Users"; never Domain Admin | S3 |
+| WinRM on (default on Server 2022) and a SOAR account | DC01 | member of "Account Operators" (can disable normal users, not admins) and "Remote Management Users"; never Domain Admin. The groups are not enough: SOAR opens a WinRM command shell, so give this account Read and Execute in the WinRM RootSDDL (save the old value first), or it gets "Access is denied" | S3 |
 | User `triad-soar` with Hamza's **public** key | LNX-APP01 | one sudoers line: `triad-soar ALL=(root) NOPASSWD: /usr/sbin/iptables` | S4 |
 | Fluent Bit agents with the 60 s heartbeat (#110) | DC01, LNX-APP01 | install steps in `lab/collectors/README.md`; Omar installs them, Hamza checks with L5 | L5, L7, L9, P1 |
 | `helpdesk01` exists and its password is known | DC01 | normal domain user | S3 |

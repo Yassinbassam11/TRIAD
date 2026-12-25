@@ -247,6 +247,7 @@ services:
     environment:
       MODSEC_RULE_ENGINE: DetectionOnly   # a virtual patch (O-07) blocks only what it matches
       MODSEC_AUDIT_LOG: /var/log/modsecurity/audit/modsec.json
+      MODSEC_AUDIT_LOG_PARTS: ABIJDFHZ   # the image's default without E: no response bodies (binary, not used by Blue)
     volumes:
       - ./lab/proxy/nginx/triad.conf:/etc/nginx/templates/conf.d/default.conf.template:ro
       - proxy-logs:/var/log/modsecurity/audit   # this directory is writable by the image's nginx user

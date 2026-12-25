@@ -37,8 +37,9 @@ class FakeLnx:
 
     host = LNX
 
-    def __init__(self, sudo_ok=True):
+    def __init__(self, sudo_ok=True, not_isolated=2):       # 2 = what LNX-APP01 answers once the chain is deleted
         self.isolated, self.sudo_ok, self.commands = False, sudo_ok, []
+        self.not_isolated = not_isolated
 
     def run(self, command):
         self.commands.append(command)
@@ -49,7 +50,7 @@ class FakeLnx:
         elif "-D INPUT -j TRIAD_ISOLATE" in command:
             self.isolated = False
         elif command.startswith("sudo -n /usr/sbin/iptables -C INPUT"):
-            return (0 if self.isolated else 1), ""
+            return (0 if self.isolated else self.not_isolated), ""
         return 0, ""
 
 
@@ -104,6 +105,25 @@ def test_isolate_host_then_release():
     assert f"-s {MGMT} -j RETURN" in script and f"-d {MGMT} -j RETURN" in script       # we keep SSH and logs
     assert script.index(f"-s {MGMT}") < script.index("-j DROP")
     assert undo(action, adapter, MemoryLog()).status == "rolled_back" and not lnx.isolated
+
+
+@pytest.mark.parametrize("status", [1, 2])
+def test_missing_rule_or_deleted_chain_means_not_isolated(status):
+    """S4, 24 Dec: rollback deleted the chain, `iptables -C` answered 2, and SOAR logged rollback_failed."""
+    adapter, action, log = LinuxIsolateAdapter(FakeLnx(not_isolated=status)), isolate(), MemoryLog()
+    assert adapter.verify(action) is False
+    adapter.execute(action)
+    assert adapter.verify(action) is True
+    assert undo(action, adapter, log).status == "rolled_back"
+    assert log.rows[-1][1:3] == ("rollback", "rolled_back")
+
+
+@pytest.mark.parametrize("status", [3, 4, 127, 255])
+def test_other_iptables_errors_are_still_errors(status):
+    adapter, log = LinuxIsolateAdapter(FakeLnx(not_isolated=status)), MemoryLog()
+    with pytest.raises(AdapterError):
+        adapter.verify(isolate())
+    assert undo(isolate(), adapter, log).status == "rollback_failed"
 
 
 def test_linux_adapter_only_isolates_its_own_host():
@@ -165,3 +185,19 @@ def test_ssh_uses_the_given_known_hosts_file_and_still_refuses_unknown_keys(tmp_
 def test_ssh_with_a_missing_known_hosts_file_fails_at_start(tmp_path):
     with pytest.raises(OSError):
         SshRunner("10.10.20.30", "triad-soar", "key", str(tmp_path / "missing"))
+
+
+def test_winrm_asks_for_no_progress_messages(monkeypatch):
+    """DC01, 24 Dec: progress text on stderr made the answer "False\\r\\n#< CLIXML...", so S3's verify failed."""
+    import winrm
+
+    class Session:
+        def __init__(self, *_, **__):
+            pass
+
+        def run_ps(self, script):
+            noise = b"" if script.startswith("$ProgressPreference='SilentlyContinue'; ") else b"#< CLIXML"
+            return winrm.Response((b"False\r\n", noise, 0))
+
+    monkeypatch.setattr(winrm, "Session", Session)
+    assert WinrmRunner("10.10.20.10", "u", "p").run("(Get-ADUser -Identity 'helpdesk01').Enabled") == (0, "False")

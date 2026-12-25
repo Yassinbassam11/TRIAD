@@ -84,6 +84,15 @@ def test_below_crs_threshold_is_ignored_not_dead_lettered():
     assert [modsec(i) for i in (0, 1, 2)] == [IGNORED, IGNORED, IGNORED]
 
 
+def test_raw_control_character_in_the_line_does_not_lose_the_attack():
+    """ModSecurity left byte 0x03 of a gzip response body unescaped (22 Dec), so the line was not strict JSON."""
+    data = json.loads(MODSEC[3])
+    data["transaction"]["response"]["body"] = "BINARY"
+    line = json.dumps(data).replace("BINARY", "7\x03#")
+    assert "\x03" in line
+    assert valid(parse_web_proxy({"log": line}, "modsec"))["action"] == "waf_alert"
+
+
 def changed(i: int, **fields) -> str:
     """A fixture transaction with some top-level transaction fields changed (response code, is_interrupted)."""
     data = json.loads(MODSEC[i])

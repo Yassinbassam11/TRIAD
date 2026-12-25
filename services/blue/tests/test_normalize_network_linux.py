@@ -106,6 +106,43 @@ def test_unknown_lines_are_not_guessed(source, key, line):
     assert normalize(source, "x", {key: line}) is None
 
 
+# Real OPNsense lines of 20 Dec: the RFC5424 box was not ticked, so it sent the old BSD format.
+BSD_HEAD = "<134>Dec 20 21:12:06 OPNsense.internal "
+
+
+def bsd(text: str, collected_at: str = "2026-12-20T21:12:05.934256Z") -> dict:
+    return normalize("opnsense", "syslog", {"message": text, "collected_at": collected_at})
+
+
+def test_opnsense_bsd_format_is_read():
+    e = bsd(BSD_HEAD + "filterlog[65905]: 9,,,02f4bab031b57d1e30553ce08e0ec131,vtnet4,match,block,in,4,0x0,,128,354,0,"
+                       "none,17,udp,328,0.0.0.0,255.255.255.255,68,67,308")
+    assert (e["host_id"], e["action"], e["dst_ip"], e["dst_port"]) == ("OPNSENSE", "deny", "255.255.255.255", 67)
+    assert e["timestamp_utc"] == "2026-12-20T21:12:06.000Z"
+    query = bsd("<30>Dec 20 21:29:44 OPNsense.internal unbound[11988]: [11988:0] info: 10.10.20.50 "
+                "0000.krjesqkeebwgcyramv4gm2lmeb2gk43u.cdn-sync.horusmart.lab. TXT IN")
+    assert (query["action"], query["src_ip"], query["event_code"]) == ("dns_query", "10.10.20.50", "TXT")
+    arp = bsd("<6>Dec  9 21:29:44 OPNsense.internal kernel: arp: 10.10.20.30 moved from 00:50:00:00:05:00 to "
+              "00:50:00:00:09:00 on vtnet1")
+    assert (arp["action"], arp["timestamp_utc"]) == ("arp_change", "2026-12-09T21:29:44.000Z")
+
+
+@pytest.mark.parametrize(("stamp", "collected_at", "expected"), [
+    ("Dec 31 23:59:59", "2027-01-01T00:00:01.000Z", "2026-12-31T23:59:59.000Z"),     # arrived after midnight
+    ("Jan  1 00:00:01", "2026-12-31T23:59:59.000Z", "2027-01-01T00:00:01.000Z"),     # its clock is 2 s ahead
+    ("Feb 29 10:00:00", "2028-02-29T10:00:01.000Z", "2028-02-29T10:00:00.000Z"),
+])
+def test_bsd_year_comes_from_the_arrival_time(stamp, collected_at, expected):
+    line = f"<30>{stamp} OPNsense.internal unbound[1]: [1:0] info: service stopped (unbound 1.26.3)."
+    assert bsd(line, collected_at)["timestamp_utc"] == expected
+
+
+def test_suricata_notice_is_not_an_alert_and_not_a_dead_letter():
+    e = bsd("<173>Dec 20 21:42:22 OPNsense.internal suricata[65890]: [100101] <Notice> -- Signal Received.  "
+            "Stopping engine.")
+    assert (e["source"], e["process"], e.get("action")) == ("opnsense", "suricata", None)
+
+
 # The O-02 runner frame (lab/attack_runner: syslog_packet + marker_line), as sent on 20 Dec (EXR-20261220-NET01).
 MARKER = "<133>1 2026-12-20T21:28:35.400Z attack-runner triad-runner - - - triad_run start EXR-20261220-NET01 {when}"
 
@@ -156,3 +193,11 @@ def test_other_kernel_lines_are_not_arp_signals():
     line = "<6>1 2026-12-20T21:29:01.512Z opnsense.horusmart.lab kernel - - - vtnet1: link state changed to UP"
     e = normalize("opnsense", "syslog", {"message": line})
     assert e["action"] is None and e["mitre_hint"] is None and e["process"] == "kernel"
+
+
+def test_systemd_user_session_line_is_read():
+    """Real line of LNX-APP01, 24 Dec: written each time SOAR logs in over SSH. The program name has brackets."""
+    e = run("linux_auth", "lnx-app01", "log",
+            "2026-12-24T17:55:38.017116+00:00 lnx-app01 (systemd): pam_unix(systemd-user:session): session opened "
+            "for user triad-soar(uid=1002) by triad-soar(uid=0)")
+    assert (e["process"], e["action"], e["host_id"]) == ("(systemd)", None, "LNX-APP01")
