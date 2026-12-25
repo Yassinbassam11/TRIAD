@@ -102,6 +102,11 @@ class GrcClient:
     def regulation(self, code: str) -> dict:
         return self.call("GET", f"/internal/v1/regulations/{segment(code)}")
 
+    def upload_regulation(self, code: str, filename: str, data: bytes) -> dict:
+        """GRC reads the PDF before it answers, so this call may take longer than the others."""
+        return self.call("POST", "/internal/v1/regulations", data={"code": segment(code)},
+                         files={"file": (filename, data, "application/pdf")}, timeout=60)
+
     def start_mapping(self, code: str) -> dict:
         return self.call("POST", f"/internal/v1/regulations/{segment(code)}/mapping")
 

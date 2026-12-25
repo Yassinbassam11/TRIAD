@@ -4,6 +4,7 @@ For the page, GrcClient.call is replaced by a fake GRC: real GRC answers for the
 canned answers for endpoints from other pull requests. No database: the console audit log is offline.
 """
 
+import io
 import json
 from pathlib import Path
 
@@ -1683,3 +1684,65 @@ def test_a_decided_threat_has_no_buttons_and_a_failed_run_says_why(fake_grc, mon
     app, _ = stride_page(monkeypatch, fake_grc, threats("failed", "accepted", "LLMOutputError: cut off"))
     assert not [b for b in app.button if b.label in ("Accept threat", "Reject threat")]
     assert any("cut off" in w.value for w in app.warning)
+
+
+def test_upload_sends_the_code_and_the_pdf():
+    sent = []
+
+    def grc(request):
+        sent.append((request.method, request.url.path, request.headers["content-type"], request.read()))
+        return httpx.Response(202, json={"pages": 1, "clause_count": 2})
+
+    c = client(grc)
+    assert c.upload_regulation("SAPDPL", "law.pdf", b"%PDF-1.7 text")["clause_count"] == 2
+    method, path, content_type, body = sent[0]
+    assert (method, path) == ("POST", "/internal/v1/regulations") and content_type.startswith("multipart/form-data")
+    assert b"SAPDPL" in body and b'filename="law.pdf"' in body and b"%PDF-1.7 text" in body
+    with pytest.raises(GrcError):
+        c.upload_regulation("../risks", "law.pdf", b"x")
+
+
+def upload_page(monkeypatch, fake_grc, exists: bool):
+    """The page with a PDF already chosen (AppTest cannot drive a file uploader itself)."""
+    import streamlit
+
+    pdf = io.BytesIO(b"%PDF-1.7 text")
+    pdf.name = "law.pdf"
+    monkeypatch.setattr(streamlit, "file_uploader", lambda *a, **k: pdf)
+    real, sent = grc_client.GrcClient.call, []
+
+    def call(self, method, path, **kwargs):
+        if not path.startswith("/internal/v1/regulations"):
+            return real(self, method, path, **kwargs)
+        if method == "POST":
+            sent.append((path, kwargs.get("data")))
+            return {"pages": 16, "clause_count": 43}
+        if path.endswith("/mapping") or not (exists or sent):
+            raise GrcError("GRC answered 404: no regulation", 404)
+        return {"code": "SAPDPL", "filename": "law.pdf", "status": "done", "obligations": []}
+
+    monkeypatch.setattr(grc_client.GrcClient, "call", call)
+    written = []
+    monkeypatch.setattr("console.context.record", lambda action, **kw: written.append((action, kw)) or True)
+    app = open_ciso_page()
+    app.text_input(key="upload_code").input("SAPDPL")
+    app.run()
+    return app, sent, written
+
+
+def test_upload_is_audited_then_sent_and_shown(fake_grc, monkeypatch):
+    app, sent, written = upload_page(monkeypatch, fake_grc, exists=False)
+    app.button(key="upload_send").click()
+    app.run()
+    assert not app.exception
+    assert written[-1][0] == "regulation.upload" and written[-1][1]["target"] == "SAPDPL"
+    assert sent == [("/internal/v1/regulations", {"code": "SAPDPL"})]
+    assert app.text_input(key="reg_code").value == "SAPDPL" and any("43 clauses" in s.value for s in app.success)
+
+
+def test_replacing_an_uploaded_regulation_needs_a_tick(fake_grc, monkeypatch):
+    app, sent, _ = upload_page(monkeypatch, fake_grc, exists=True)
+    assert app.button(key="upload_send").disabled and not sent
+    app.checkbox(key="upload-replace-SAPDPL").check()
+    app.run()
+    assert not app.button(key="upload_send").disabled
