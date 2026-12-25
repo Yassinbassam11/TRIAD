@@ -112,7 +112,7 @@
   evidence: 'Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4x PASS, fixtures in tests/fixtures/windows/, clean-baseline copy saved; docs/evidence/infra/2026-12-06_h03-eve-dc01_omar-laptop.md, docs/evidence/lab/H-03/2026-12-07_dc01-scripts_omar-laptop.md. Omar (support, about 19 h by 16 Dec, estimate): EVE-NG host on his laptop and DC01 (6-7 Dec, PR #23, #27); loaded the OPNsense, Ubuntu, Kali, FortiGate and Windows images, built OPNsense + Suricata and LNX-APP01 (14 Dec, PR #96). Lab link EVE host side (20 Dec, PR #162): 4th EVE NIC on Cloud3, OPT3 rules; L1, L3, L4, L6, L8 pass. Attack scripts: 27 O-02 runs of 18-23 Dec with logs of DC01, LNX-APP01 and OPNsense (PR #161). They run from Omar''s laptop, so there is no Kali node (D-034). Acceptance met on 24 Dec: Omar ran the network, AD and Linux attacks (NET02, AD01, LNX01), logs from DC01, LNX-APP01 and OPNsense: docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md. The FortiGate node is task H-04.'
 - id: H-04
   title: FortiGate-VM (Cisco ASAv only if hardware allows)
-  owner: Hamza
+  owner: Omar
   support: []
   priority: P1
   status: In Progress
@@ -142,7 +142,7 @@
   - Logs from 2+ vendors (OPNsense + FortiGate) reach the normalizer.
   issue: ''
   pr: ''
-  evidence: 'FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (seen by Omar, 24 Dec). Still open: its syslog in the pipeline and the block and rollback (acceptance step S2).'
+  evidence: 'FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (seen by Omar, 24 Dec). Omar took this task over on 25 Dec, with the FortiGate part of H-07: its syslog in the pipeline and the block and rollback (acceptance step S2). Parser and adapter code are ready and unit-tested (Hamza). Not run on the device yet.'
 - id: H-05
   title: Log collection with Fluent Bit (Windows, Linux, firewalls)
   owner: Hamza
@@ -227,7 +227,7 @@
   support:
   - Omar
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -264,7 +264,7 @@
   - Each adapter blocks and then rolls back in the lab; never-block list is respected.
   issue: ''
   pr: '#36'
-  evidence: 'Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. S4 repeated on 25 Dec: PASS, docs/evidence/blue/2026-12-25_h07-s4-repeat_services-host.md. Before Completed: S2 (FortiGate), not run.'
+  evidence: 'Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. S4 repeated on 25 Dec: PASS, docs/evidence/blue/2026-12-25_h07-s4-repeat_services-host.md. The FortiGate adapter is unit-tested only: S2 was not run and moved to H-04 (Omar) on 25 Dec. Completed for OPNsense, AD and Linux.'
 - id: H-08
   title: 'Reliable delivery: retries, duplicates, bad events, GRC down'
   owner: Hamza
@@ -449,7 +449,7 @@
   support:
   - Omar
   priority: P2
-  status: In Review
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M5
   week: W4-W5
@@ -479,7 +479,7 @@
   - Hamza and Omar can explain the flow at the oral defense.
   issue: ''
   pr: '#198'
-  evidence: 'Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow.'
+  evidence: 'Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Hamza explained the flow to Omar on 25 Dec (told by Hamza).'
 - id: H-14
   title: Compose completeness and EVE-NG scope (D-031)
   owner: Hamza
