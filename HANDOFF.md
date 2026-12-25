@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 00:43 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 01:01 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -98,7 +98,7 @@ The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certifica
 - Video voice: Arabic with English terms, text in `VOICE_OVER_AR.md`. The final build now measures the sound of each part.
 - PRs #239 and #243 are merged. The final 411 report is draft PR #249 (new AI statement about the Claude cloud workspace): Hamza answers "confirmed" in the group before 07:30.
 - Yassin did the clean start (project `triadclean`): preflight 40 passed, 0 failed, 2 skipped; every container healthy, `red-api` exited 1 (known). Next: save the output as evidence, then H-09 and H-14 can be Completed (small PR, ask Hamza first).
-- Video: the 8 clips have Omar's changes (English captions, GRC tiers, S4, MTTD/MTTC/MTTR, ML offline). Next: Hamza records with `scripts\record_voice.ps1 1` ... `8`, then `build_411_video.py --final`, then send it to Yassin before 02:00.
+- Video: built with Hamza's voice, `edit\Team_TRIAD_CNC411_Demo.mp4`, 3:53, 1920x1080, 11 MB; every shot checked. Hamza listens once, then sends it to Yassin. To replace one part: `record_voice.ps1 N`, `cut_voice.py`, `build_411_video.py --final`. After that: fill the video TODO in DEMO_411_HAMZA.md.
 - H-07 completed for OPNsense, AD and Linux. H-04 stays shared by Hamza and Omar; the team dropped S2 (not run). H-13 stays In Review until Omar can explain the flow (Omar asked for both on PR #243).
 - H-09 and H-14: only the clean start by another member is left. Yassin is the best choice (Omar's laptop cannot run Docker). `red-api` ends with exit 1 there: known, see REPORT_418 section 8.
 - H-10: final video tonight. The task changes are in PR #243; Yassin merges it.
