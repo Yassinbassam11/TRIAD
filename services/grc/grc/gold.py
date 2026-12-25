@@ -4,7 +4,9 @@
     python -m grc.gold check               check the file; say how many pairs are still unlabelled
     python -m grc.gold check --complete    also fail unless all pairs are labelled with rationale and labelled_by
 
-No model is used. This module never writes a label: the labels are written by hand (see data/grc/gold_mappings.yaml).
+No model is used. This module never writes a label: the labels are
+drafted by Claude and individually reviewed and confirmed by Ganna
+(see data/grc/gold_mappings.yaml).
 """
 from __future__ import annotations
 

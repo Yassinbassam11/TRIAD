@@ -1,6 +1,6 @@
-# G-08 gold set for the mapping quality check (SRS M09-02). SYNTHETIC. Labels are written BY HAND by Ganna.
+# G-08 gold set for the mapping quality check (SRS M09-02). SYNTHETIC. The labels were drafted by Claude.
 #
-# The labels were written by Ganna by hand (reviewed; first draft by Claude) and are kept apart from Ahmed's mapping
+# These are labels drafted by Claude and individually reviewed and confirmed by Ganna. They are kept apart from Ahmed's mapping
 # engine (A-04), so the set can measure it without circularity.
 # requirement_ref = clause_id in data/standards/*.yaml; control_id = control_id in data/horusmart/controls.yaml.
 # No clause text is copied here (D-015). To read a pair:   python -m grc.gold show GM-01

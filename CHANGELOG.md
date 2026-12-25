@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feature — Score the mapping engine on the gold set (G-08 part 2)
+
+- New `python -m grc.gold_score --out <file.md>`: runs the unchanged mapping engine on the 20 gold pairs with the GRC model and writes a table (link found, type correct, refused proposals, errors counted apart; conflict detection not measured). Labels never reach the model. Tests use a fake model. First real run (qwen3.5:4b): expected link accepted 10/15, type correct 2/10, no-mapping correct 3/4 (docs/evidence/grc/2026-12-25_gold_score.md).
+
 ### 2026-12-24 — fix — Lab session: live DC01 records, DC01 answers and the S4 rollback check (H-03, H-05, H-06, H-07)
 
 - `normalize/windows.py`, `linux.py`: the live records of the DC01 agent and `(systemd):` lines are read. Before, all live DC01 lines were dead letters.
@@ -497,12 +501,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ### 2026-12-17 — feature — Gold set labels written (G-08 part 1b)
 
-- `data/grc/gold_mappings.yaml`: all 20 pairs labelled by hand by Ganna (type or no mapping, rationale, labelled_by "reviewed; first draft by Claude"). GM-01 conflict candidate removed; GM-02 is the one conflict pair (GDPR Art. 44 vs PDPL Art. 14).
+- `data/grc/gold_mappings.yaml`: all 20 pairs have labels drafted by Claude and individually reviewed and confirmed by Ganna (type or no mapping, rationale, labelled_by "reviewed; first draft by Claude"). GM-01 conflict candidate removed; GM-02 is the one conflict pair (GDPR Art. 44 vs PDPL Art. 14).
 - Counts: equivalent 3, overlapping 6, partial 6, framework-specific 1, no mapping 4. Part 2 (scorer for the A-04 engine) is not done.
 
 ### 2026-12-17 — feature — Gold set skeleton for the mapping quality check (G-08 part 1)
 
-- `data/grc/gold_mappings.yaml`: 20 requirement -> control pairs (GM-01..GM-20) with empty label fields; the labels are written by hand by Ganna.
+- `data/grc/gold_mappings.yaml`: 20 requirement -> control pairs (GM-01..GM-20) with empty label fields, later filled with labels drafted by Claude and individually reviewed and confirmed by Ganna.
 - `grc.gold`: `show GM-01` prints both sides of a pair; `check` validates the file; `check --complete` fails until all 20 are labelled.
 - The 20 pairs include 2 set up as GDPR vs PDPL conflicts and 4 expected to have no mapping. Part 2 (measuring Ahmed's engine) is not done.
 
