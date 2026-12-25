@@ -159,8 +159,8 @@ We collect the events that the five handout techniques leave behind, not everyth
 
 ### 2.4 Endpoint performance and stealth coverage
 
-- **Agent cost:** Fluent Bit on DC01 used 0.1% CPU and 12 MB RAM (24 Dec, [evidence](../evidence/blue/2026-12-24_lab-acceptance_services-host.md)). Read this as the idle value;
-  `TODO(result)`: the same during an attack run (SRS M05-02, `Get-Process fluent-bit`, 🔬).
+- **Agent cost:** Fluent Bit on DC01 used 0.1% CPU and 12 MB RAM (24 Dec, [evidence](../evidence/blue/2026-12-24_lab-acceptance_services-host.md)). That is the idle value.
+  During an AD attack run it used **0.3% CPU and 13 MB** over 60 s (25 Dec, run AD04, [evidence](../evidence/blue/2026-12-25_lab-runs-video_services-host.md)).
 - **Stealth coverage:** the agents read the OS logs. An attacker who stops the agent cannot change past events,
   because they are already stored on the services host. What the attacker does leave is a gap, and the gap itself is
   detected (H-08, ✅ #110):
@@ -288,7 +288,7 @@ nothing sent, and the four adapters produced their dry-run plans (DRY, not count
 | AD `disable_account helpdesk01` | logon fails; rollback → works | PASS: verified after 5.8 s, rollback works |
 | Linux `isolate_host 10.10.20.30` | only lab-mgmt reaches it; rollback → normal | 24 Dec **FAIL**: isolated after 4.4 s, but the check after the rollback was wrong ([cause and fix](../evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md)). 25 Dec **PASS** with the fix: verified after 2.6 s, rollback works ([evidence](../evidence/blue/2026-12-25_h07-s4-repeat_services-host.md)) |
 | `block_ip 10.10.20.10` (DC01) with `--execute` | denied by the guard, nothing sent | PASS: denied by the guard, nothing sent |
-| Time from approval to verified block | `TODO(result)` seconds | automatic block: 0.7 s from the gate's decision, 6.9 s from the attack line (LNX02). `TODO(result)`: with a person's approval |
+| Time from decision to verified action | seconds | automatic block: 0.7 s from the gate's decision, 6.9 s from the attack line (LNX02). With a person's approval: 5.6 s to disable an account on DC01 (AD04, [evidence](../evidence/blue/2026-12-25_lab-runs-video_services-host.md)) |
 
 Known limits:
 

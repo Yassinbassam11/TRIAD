@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — Lab session of 25 December: evidence for the CNC 411 report (H-10, H-07)
+
+- Six attack runs, the automatic block of LNX05, a person's approval in AD04, Fluent Bit cost during an attack, the refused block of DC01 and two outages of the link, with UTC times.
+
 ### 2026-12-25 — feat — Upload a law from the Regulations tab (A-10)
 
 - The console sends the PDF to GRC, after an audit entry. Replacing an uploaded regulation needs a tick.
