@@ -34,7 +34,7 @@ One principle runs through everything: **the AI proposes, deterministic code dec
 | Item | What we use | Why |
 |---|---|---|
 | Service | Python 3.12, FastAPI, Pydantic v2 | Typed input at every border; the contracts are JSON Schemas |
-| Database | PostgreSQL 16 with pgvector, schema `grc` | One instance for all three parts (D-004); vectors for the knowledge base |
+| Database | PostgreSQL 16, schema `grc` | One instance for all three parts (D-004). The knowledge-base vectors are kept in numpy files, not in pgvector |
 | Console | Streamlit | One page per role, quick to build and test (D-014) |
 | Language model | `qwen3.5:4b` through Ollama, role `grc` | No company data leaves the machine (D-005); used only to propose |
 | Embeddings | `nomic-embed-text` (the default in `.env.example`), compared with a `qwen3` embedding model | See the retrieval results in section 4 |
@@ -64,7 +64,7 @@ With the real local model: GDPR gave 188 obligations kept, 22 refused and 14 tex
 
 **Policy hierarchy.** One policy, 13 standards (one per domain) and 27 SOPs, generated from the control catalog so every line traces back to clauses (`grc/governance/policies.py`). The GRC lead, acting as CISO of the synthetic company, approved version 0.1 on 2026-12-25.
 
-**AI governance.** A register of 7 AI systems with oversight, limits and a drift check against `.env` (`data/grc/ai_register.yaml`, `grc/governance/ai_register.py`).
+**AI governance.** A register of 7 AI systems with oversight, limits and a drift check against `.env` (`data/grc/ai_register.yaml`, `grc/governance/ai_register.py`). AI model cards: docs/model_cards/
 
 **Knowledge base.** Clauses of the pre-loaded standards are indexed for retrieval. Text of ISO 27001, ISO 42001 and PCI DSS is accepted only as our own summary, which the code enforces (`grc/kb/models.py`). The base holds 335 clauses (GDPR 121, Egyptian PDPL 116 with separate Arabic rows, NIST 800-53 30, NIST 800-30 27, ISO 27001 20, PCI DSS 12, ISO 42001 9). The team proposes a `qwen3` embedding model (D-006, not yet approved; the code default stays `nomic-embed-text`): on the 4 Arabic questions of the first set it found 4 in the top 5 and nomic none, while on the 10 English ones nomic did better (10 against 8).
 
@@ -277,7 +277,7 @@ The figures cover the **whole team project**, from `pm/PROGRESS.md` on 26 Decemb
 |---|---|---|---|
 | Yassin Bassam | Red agent, shared contracts | 14 / 21 | 74 h / 95 h |
 | Omar Sameh | Attack runner, lab run data, detection rules, triage, incident manager, policy gate and virtual patch | 10 / 13 | 56 h / 74 h |
-| Ganna Mokhtar | ML pipeline, LLM client, GRC knowledge base and optimizer, mocks | 4 / 15 | 15 h / 77 h |
+| Ganna Mokhtar | ML pipeline, LLM client, GRC knowledge base and optimizer, mocks | 11 / 15 | 54 h / 77 h |
 | Hamza Ahmed | Log normalizers and SOAR, collectors, Docker Compose, console | 9 / 14 | 60 h / 78 h |
 | Ahmed Mohammed | GRC platform and GRC console pages | 4 / 13 | 19 h / 78 h |
 
