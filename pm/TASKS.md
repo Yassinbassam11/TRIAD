@@ -1794,7 +1794,7 @@ Rules:
 | Depends on | [A-01](#a-01) |
 | Requirements | 419-P2, 419-V3, M10-01, M10-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 186, 224 |
-| Completion evidence | Five methods on the same 8 scenarios, chosen by configuration (docs/evidence/grc/2026-12-25_risk-methods_comparison.md); 39 STRIDE proposals reviewed, 36 accepted and 3 rejected (2026-12-25_stride-review.md). Open: CRAMM and MEHARI are GRC adaptations, not the published scales; 17-39 were a confirmed recommendation. |
+| Completion evidence | Five methods on the same 8 scenarios, chosen by configuration (docs/evidence/grc/2026-12-25_risk-methods_comparison.md); 39 STRIDE proposals reviewed, 36 accepted and 3 rejected (2026-12-25_stride-review.md). Open: CRAMM and MEHARI are GRC adaptations, not the published scales; 17-39 were a confirmed recommendation. The 3 single points of failure were accepted (same file). |
 
 **Objective.** ISRM engine: 5 pluggable methods + STRIDE / single points of failure
 
@@ -1953,7 +1953,7 @@ Rules:
 | Depends on | [A-03](#a-03) |
 | Requirements | 419-P1, M08-03, M08-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 90, 91 |
-| Completion evidence | Policy hierarchy (docs/grc/POLICY_HIERARCHY.md, up to date) and AI register (data/grc/ai_register.yaml, 7 entries with all required fields, no drift); 39 tests passed on main 9a7a555; both in REPORT_419_DRAFT.md. Open: the policy is a draft, not yet read and approved by a person. |
+| Completion evidence | Policy hierarchy (docs/grc/POLICY_HIERARCHY.md, up to date) and AI register (data/grc/ai_register.yaml, 7 entries with all required fields, no drift); 39 tests passed on main 9a7a555; both in REPORT_419_DRAFT.md. Version 0.1 approved by Ahmed (acting CISO) on 2026-12-25. |
 
 **Objective.** Policy hierarchy + AI model governance register
 

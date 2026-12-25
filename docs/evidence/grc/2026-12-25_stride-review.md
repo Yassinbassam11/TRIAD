@@ -25,3 +25,16 @@ The proposals are the ones in `2026-12-25_stride_real-model-run.md`, numbered in
 - Claude's observation, not a reviewer decision: no proposal for AST-ASSIST-LLM names prompt injection, so it is missing.
 - Many accepted threats are general and would fit most assets. Number 19 was kept although its reason is doubtful.
 - This is not an accuracy measure of the model.
+
+## Single points of failure
+
+From `grc/risk/spof.py` on `data/horusmart/assets.yaml` (fixed rules, no model). **All three accepted by Ahmed** on
+Claude's recommendation.
+
+| Asset | These also stop |
+|---|---|
+| AST-WAF-PROXY | AST-SHOP-WEB, AST-MOBILE-API, AST-ASSIST-LLM |
+| AST-FW-OPNSENSE | AST-DC01, AST-LNX-APP01 |
+| AST-DC01 | AST-LNX-APP01 |
+
+The register records no backups or spares, so every asset that another needs is listed.

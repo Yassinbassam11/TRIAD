@@ -5,14 +5,14 @@
 # control catalog (controls.yaml):
 #   Executive Policy (POL-ISMS-01)  ->  one Control Standard per domain (STD-ACC ...)  ->  one SOP per control
 # A domain is the middle part of a control ID: CTL-ACC-01 belongs to domain ACC.
-# Everything stays a draft until the CISO approves it (approval fields below are empty on purpose).
+# Everything stays a draft until the CISO approves it (empty approval fields mean draft).
 
 policy_id: POL-ISMS-01
 title: HorusMart Information Security Policy
 version: "0.1"
 owner: CISO
-approved_by: ""
-approved_on: ""
+approved_by: "Ahmed Mohammed (acting CISO)"
+approved_on: "2026-12-25"
 review_every_months: 12
 purpose: >-
   HorusMart protects its customers' data, its card payments and its online services so that customers can trust
