@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feature — Mapping runs and link reviews survive a restart (A-04)
+
+- `grc/mapping/pg_registry.py`: with `GRC_DATABASE_URL` set, GRC keeps the newest mapping run per regulation in `grc.mapping_runs` and every CISO decision in `grc.link_decisions` (both created at start). Two decisions at once are saved one after the other. A run cut off by a restart ends as `failed`.
+- CISO page: "Map again" needs a tick when it would drop review decisions. Old decisions stay in the database, but the new run does not use them.
+- Tested on a real Postgres 16 with the project's roles: the saved GDPR run (546 links) came back the same after a restart. Conflict decisions and the list of skipped text parts are still not kept.
+
 ### 2026-12-25 — feature — The CISO approves or rejects each mapping link (A-04)
 
 - New `grc/mapping/review.py` and `POST /internal/v1/regulations/{code}/mapping/decisions`: only the CISO, one link at a time, with a written reason to reject. A rejected link stays visible but no longer counts, and the verdicts, totals and report are worked out again. Each decision is audited first; an older run or a regulation uploaded again is refused (409).

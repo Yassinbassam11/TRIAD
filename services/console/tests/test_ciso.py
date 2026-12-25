@@ -1189,6 +1189,23 @@ def test_decided_links_show_who_decided_and_an_empty_list_says_so(fake_grc, monk
     assert any("No link here." in i.value for i in app.info)
 
 
+def test_map_again_needs_a_tick_when_it_would_lose_reviews(fake_grc, monkeypatch):
+    monkeypatch.setattr("console.context.record", lambda action, **kw: True)
+    app = mapping_page(monkeypatch, REVIEW)
+    assert app.button(key="map-GDPR").disabled
+    box = app.checkbox(key="map-sure-GDPR")
+    assert box.label == "Start again and lose 1 review decision(s)"
+    box.check().run()
+    assert not app.button(key="map-GDPR").disabled
+    app.button(key="map-GDPR").click().run()
+    assert ("POST", "/internal/v1/regulations/GDPR/mapping", None) in fake_grc
+
+
+def test_map_again_needs_no_tick_before_the_first_review(fake_grc, monkeypatch):
+    app = mapping_page(monkeypatch, MAPPING)
+    assert not app.button(key="map-GDPR").disabled and not [c for c in app.checkbox if c.key == "map-sure-GDPR"]
+
+
 def test_the_console_client_and_the_real_grc_agree_on_the_decision_route(monkeypatch):
     """No fake answers: map one obligation with a fake model, reject its link, and see the verdict change."""
     from types import SimpleNamespace

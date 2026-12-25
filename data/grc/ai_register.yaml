@@ -102,7 +102,7 @@ entries:
       gdpr: Public regulation text and synthetic data only; no personal data is processed.
       eg_pdpl: Public regulation text and synthetic data only. Article-level check waits for the official text.
     open_issues:
-      - Links are counted before the CISO has reviewed them, and the reviews are lost when the service restarts.
+      - Links are counted before the CISO has reviewed them.
       - "Weak on the 20-pair gold set (G-08, PR #213): 10 of 15 expected links found, relation type right for 2 of those 10."
       - The full GDPR run (2026-12-25) skipped 14 text parts, which a person must read, and nobody has reviewed its links.
     model_cards: [docs/model_cards/grc_obligation_extraction.md, docs/model_cards/grc_control_mapping.md]

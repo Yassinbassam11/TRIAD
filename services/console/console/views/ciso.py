@@ -348,7 +348,9 @@ def show_mapping(code: str) -> None:
             show_error(error, "the mapping endpoint (A-04)")
             return
         run = None  # a normal state: nobody has started a run for this regulation yet
-    if st.button("Map to controls" if run is None else "Map again", key=f"map-{code}"):
+    decided = run["totals"]["approved"] + run["totals"]["rejected"] if run and run["status"] == "done" else 0
+    sure = not decided or st.checkbox(f"Start again and lose {decided} review decision(s)", key=f"map-sure-{code}")
+    if st.button("Map to controls" if run is None else "Map again", key=f"map-{code}", disabled=not sure):
         if record("mapping.start", target=code, source="console/grc",
                   reason="Map the checked obligations to the control catalog (the model proposes, rules check)"):
             try:
