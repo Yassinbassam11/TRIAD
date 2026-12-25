@@ -1,5 +1,7 @@
 # CNC 419 report: draft text (A-11)
 
+**The final report is [docs/reports/419/](../reports/419/Team_TRIAD_CNC419_Report.pdf); this draft is kept as history.**
+
 Draft by Ahmed (GRC lead), 2026-12-24. This is the report **text**; the plan for it is [REPORT_419.md](REPORT_419.md).
 Target: 8–10 page PDF, sections as in [DELIVERABLES.md](../DELIVERABLES.md) §1.
 
@@ -273,7 +275,7 @@ Only results that exist are listed; everything else is a gap, not a number.
 | Breach clocks | Clocks read "running" with about 72 h left when the incident is recent; stale examples read "overdue". Screenshot: `docs/evidence/ui/2026-12-25_a08-breach-clocks_local.png` | `scripts/demo_events.py` [main] |
 | Mapping quality against the gold set | `qwen3.5:4b`, 20 synthetic pairs, labels drafted by Claude and reviewed by Ganna. Expected link found: 10 of 15 (the other 5 were proposed but refused by the exact-quote check). Relation type correct: 2 of the 10 found. No link where none is expected: 3 of 4. Framework-specific: 0 of 1. Conflicts: not measured. A small sample; the test sends the whole clause, while the product sends one extracted sentence | `docs/evidence/grc/2026-12-25_gold_score.md` [main] |
 | Mapping of GDPR with a real model | GDPR, local `qwen3.5:4b`, 24–25 December 2026. Obligations: 188 kept, 22 refused, 14 text parts skipped (a person must read them). Links: 546 accepted, 135 refused. Verdicts with the two rules above: 58 met, 44 partly met, 2 not reviewed, 84 not applicable. **No link has been reviewed by a person**, so "met" is a proposal, not compliance. The splitter was written with GDPR in view, so this is not a held-out test | `docs/evidence/grc/2026-12-25_real-model-runs_gdpr-pdpl.md` |
-| Mapping of an unseen law with a real model | Saudi PDPL: 71 obligations; 193 links kept, 57 refused; 55 met, 16 partly met, 0 not met. No link reviewed. "Met" is probably too generous: one general security policy control took 46 of the 193 links | `docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md` |
+| Mapping of an unseen law with a real model | Saudi PDPL: 71 obligations; 193 links kept, 57 refused; 45 met, 26 partly met, 0 not met with the current verdict rules. No link reviewed. "Met" is probably too generous: one general security policy control took 46 of the 193 links | `docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md` |
 | Optimizer budget sweep | 4 budgets and a 28-budget sweep on **synthetic** costs; the optimizer matches brute force on the real file at 13 budgets | `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` [main] |
 | Risk methods compared on the same 8 scenarios | SHOP-WEB SQL injection is top (or tied top) in 4 of 5; OCTAVE Allegro, which ignores likelihood, puts the domain controller first. CRAMM and MEHARI are GRC adaptations | `docs/evidence/grc/2026-12-25_risk-methods_comparison.md` |
 | Automated tests | GRC and console on `main` (commit `9a7a555`): 1,426 passed, 15 skipped. On the same day the `grc` Docker profile started healthy. Red and Blue tests were not part of this run; GitHub Actions is blocked (D-035) | local run, 2026-12-25 |
