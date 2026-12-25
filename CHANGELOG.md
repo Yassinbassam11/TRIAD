@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — chore — Ganna's task statuses checked against main
+
+- Completed with evidence: G-05, G-06, G-07, G-08, G-11, G-14. Not completed, with what is missing: G-03, G-04, G-09, G-10 (now In Progress), G-12.
+
 ### 2026-12-25 — plan — O-03, O-04 and O-06 completed
 
 - Detection rules, LLM triage and the incident manager are merged (#179, #180, #181). Their evidence and known limits are in `pm/tasks/20_omar_blue.yaml`. O-09 stays open.
