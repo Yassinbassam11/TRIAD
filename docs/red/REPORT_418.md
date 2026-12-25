@@ -329,13 +329,13 @@ progress or in review counts as zero. "Code on `main`" is from the authors in th
 
 | Member | Code on `main` (git history) | Tasks completed / owned | Effort completed / planned | Progress | Share of completed effort |
 |---|---|---|---|---|---|
-| Yassin Bassam | Red agent (`services/red`), shared contracts | 14 / 21 | 74 h / 95 h | 78% | 45.7% |
-| Omar Sameh | Attack runner (`lab/attack_runner`), lab run data, detection rules, LLM triage, incident manager, policy gate and virtual patch (`services/blue`), Windows lab scripts | 7 / 13 | 32 h / 74 h | 43% | 19.8% |
-| Ganna Mokhtar | ML pipeline (`services/ml`), LLM client (`libs/triad_common`), GRC knowledge base and optimizer, mocks | 4 / 15 | 15 h / 77 h | 19% | 9.3% |
-| Hamza Ahmed | Log normalizers and SOAR (`services/blue`), log collectors, Docker Compose, console | 5 / 14 | 22 h / 78 h | 28% | 13.6% |
-| Ahmed Mohammed | GRC platform (`services/grc`), GRC console pages | 4 / 13 | 19 h / 78 h | 24% | 11.7% |
+| Yassin Bassam | Red agent (`services/red`), shared contracts | 14 / 21 | 74 h / 95 h | 78% | 38.9% |
+| Omar Sameh | Attack runner (`lab/attack_runner`), lab run data, detection rules, LLM triage, incident manager, policy gate and virtual patch (`services/blue`), Windows lab scripts | 7 / 13 | 32 h / 74 h | 43% | 16.8% |
+| Ganna Mokhtar | ML pipeline (`services/ml`), LLM client (`libs/triad_common`), GRC knowledge base and optimizer, mocks | 4 / 15 | 15 h / 77 h | 19% | 7.9% |
+| Hamza Ahmed | Log normalizers and SOAR (`services/blue`), log collectors, Docker Compose, console | 8 / 14 | 50 h / 78 h | 64% | 26.3% |
+| Ahmed Mohammed | GRC platform (`services/grc`), GRC console pages | 4 / 13 | 19 h / 78 h | 24% | 10.0% |
 
-Shares are rounded, so they add to 100.1%.
+Shares are rounded, so they add to 99.9%.
 
 **Supporting work for Red.** Hamza: the Compose base and isolation (H-02), the setup guide (H-09), fixes to the Red
 image and LLM usage log, and one change in the blind SQL injection module. Ganna: local LLM serving and model
@@ -348,6 +348,6 @@ under `services/red`. Omar's work is in CNC 411, on `main`: the attack runner, t
 lab build (with Hamza). The tasks for #179 to #181 (O-03, O-04, O-06) are still `In Review`, so the table does not
 count them yet.
 
-**AI assistance.** AI assistance (Claude Code, Claude Opus/Sonnet) was used throughout for code scaffolding, test writing, evidence documentation and this report. The repository owner decided the merges to main. Review varied: some pull requests were reviewed by another member, including GitHub approvals and change requests, while others had only their author's and AI-assisted checks, including 19 that Claude Code merged on 25 December at the owner's instruction. Every team member can explain and defend the code attributed to them in section 9's table, including the lines an AI model drafted.
+**AI assistance.** AI assistance (Claude Code, Claude Opus/Sonnet) was used throughout for code scaffolding, test writing, evidence documentation and this report. The repository owner decided the merges to main. Review varied: some pull requests were reviewed by another member, including GitHub approvals and change requests, while others had only their author's and AI-assisted checks, including 25 that Claude Code merged on 25 December at the owner's instruction. Every team member can explain and defend the code attributed to them in section 9's table, including the lines an AI model drafted.
 
 The planner LLM in the product is a local Ollama model and gets only lab data.
