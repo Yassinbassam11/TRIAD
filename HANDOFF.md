@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 25 Dec 2026, 01:40 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 25 Dec 2026, 16:54 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -21,7 +21,7 @@
 Others: OPNsense 10.10.99.1, DC01 10.10.20.10.
 
 ## Current goal
-Repeat S4 (Linux isolation), then connect the FortiGate and run S2, then record the video.
+One meeting: repeat S4 (Linux isolation), connect the FortiGate, run S2, then record the video. The defense is on Tuesday and needs both laptops (Omar).
 
 ## Done
 - Lab session of 24 Dec: attack runs NET02, AD01, LNX01 (dry run) and LNX02 (real automatic block).
@@ -35,11 +35,13 @@ Repeat S4 (Linux isolation), then connect the FortiGate and run S2, then record 
 1. **S4:** stays FAIL until it passes in the lab.
 2. **FortiGate (H-04):** cabling, syslog, API key, then **S2**.
 3. **Video (H-10).** Keep the approval requests of the AD01 run open for it. Do not approve them before.
-4. **P1:** Fluent Bit CPU and RAM on DC01 *during an attack*. We only have the idle value (0.1% CPU, 12 MB).
+4. **P1:** Fluent Bit CPU and RAM on DC01, measured *during* the AD run for the video. We only have the idle value (0.1% CPU, 12 MB).
 5. **H-09 and H-14:** another member follows the clean-clone steps in `README.md` and sends the output.
 6. **Clean-up at the end** (see below).
 
-Open question to Omar: may Hamza's Wi-Fi stay on for S4 and S2, because they are not attacks? The rule is Wi-Fi off during exercises.
+## Wi-Fi rule (Omar)
+- **On** (Hamza's laptop): S4, FortiGate and S2. This is written in the evidence.
+- **Off** (both laptops): `preflight.py --exercise` and every attack run, so also the AD run for the video.
 
 ## Next commands
 
@@ -64,11 +66,14 @@ Open question to Omar: may Hamza's Wi-Fi stay on for S4 and S2, because they are
 | 5 | LNX-APP01 | `sudo iptables -S` again, photo for the evidence | no `TRIAD_ISOLATE` |
 
 ### C. FortiGate and S2
+**Omar prepares this alone before the meeting.** Omar tests the virtual wire and the policies first, before moving any cable in EVE. If the trial licence refuses them: fallback, log only.
+Omar also sends 10 to 20 log lines from the FortiGate CLI. They have no syslog header, so the real syslog is still checked in the meeting. Claude on Hamza's laptop tests them with `check_fortigate_lines.py`; it already reads made-up lines in that form.
+
 Follow `docs/lab/LAB_TOPOLOGY.md` section 5 and `lab/fortigate/README.md`. Maximum one hour. If it does not work: log only, and say so in the report.
 
 | # | Machine | Do | Good result |
 |---|---|---|---|
-| 1 | Omar | stop OPNsense and FortiGate, re-link as in section 5, start both | attack-runner still pings 10.10.30.1 |
+| 1 | Omar | stop OPNsense and FortiGate, re-link as in section 5, start both | attack-runner pings 10.10.20.30 and the runner's `check` passes. Do not use 10.10.30.1: it never answers a ping |
 | 2 | FortiGate | paste `1-base.cli`, `2-wire.cli`, `3-soar-api.cli` from `lab/fortigate/` | no error lines |
 | 3 | FortiGate | `diagnose log test` | |
 | 4 | Hamza PS | `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\check_fortigate.ps1` | `GOOD`, all lines read |
@@ -78,12 +83,26 @@ Follow `docs/lab/LAB_TOPOLOGY.md` section 5 and `lab/fortigate/README.md`. Maxim
 
 The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certificates`. The copy on the USB stick is old.
 
-### D. See what is happening (read-only, any time)
+### D. Video, after S2
+Script and words: `docs/blue/DEMO_411_HAMZA.md` (branch `docs/411-report-results`).
+
+| # | Machine | Do | Good result |
+|---|---|---|---|
+| 1 | Hamza PS | `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\start_video.ps1` | green `READY (video version...)` |
+| 2 | both | Wi-Fi off, VPN off | |
+| 3 | Hamza PS, in `E:\hatabaProjects\TRIAD` | `.\.venv\Scripts\python.exe scripts\preflight.py --exercise` | `0 failed`, then Hamza says GO |
+| 4 | Omar | AD run with a new run ID (AD02); measure Fluent Bit on DC01 while it runs (P1) | both markers, WIN-SPRAY-001, WIN-KERB-001 |
+| 5 | Hamza PS | `set_execute.ps1 -On` (full form as in B), only for the containment part. Every Approve is real now | `execute = true` |
+| 6 | Hamza PS | one step at a time: `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\demo_video.ps1 -Step A2`, then A3, A4, B1, B3, B4, B4-Rollback | |
+| 7 | Hamza PS | `undo_blocks.ps1`, then `set_execute.ps1 -Off`, then `start_video.ps1 -Back` | no active block, `execute = false` |
+| 8 | both | watch the whole recording before taking the cable out | |
+
+### E. See what is happening (read-only, any time)
 Hamza PS:
 `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\lab_status.ps1`
 Add `-Minutes 10` for a shorter time. `dead` must be 0.
 
-### E. Clean-up, only after S4 and S2 are finished
+### F. Clean-up, only after S4, S2 and the video are finished
 
 | # | Machine | Do |
 |---|---|---|
@@ -106,6 +125,7 @@ Before Omar shuts anything down: Hamza goes online and writes "check" in the lap
 | `STOP: Docker is not running` | Docker Desktop is closed | open it, wait, run again |
 | `STOP: the cable is not connected` | Ethernet is down | check the cable and Omar's laptop |
 | `STOP: Windows holds port(s)` | Windows reserved them | Hamza PS admin: `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\free_ports_admin.ps1` |
+| no answer to `ping 10.10.30.1` | OPNsense has no rule for it (Omar) | normal. Use `ping 10.10.20.30` |
 | preflight says 8.8.8.8 is reachable | Wi-Fi is on | normal while Wi-Fi is on; it must be 0 failed before an exercise |
 | DC01 "Access is denied" for SOAR | its account needs Read and Execute in the WinRM RootSDDL | done on 24 Dec, do not restore the old value |
 | a new `.env` value has no effect | `restart` does not read `.env` again | run `check_soar_keys.ps1`, it recreates `blue-soar` |
