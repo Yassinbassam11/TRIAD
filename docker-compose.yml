@@ -119,6 +119,17 @@ services:
       blue-api: { condition: service_healthy }   # blue-api creates blue.raw_events
     healthcheck: { disable: true }
 
+  blue-detector:                          # O-03, D-031: blue.events -> rules -> blue.detections
+    <<: *service-common
+    build:
+      context: ./services/blue
+      additional_contexts: { libs: ./libs, contracts: ./contracts }
+    profiles: [blue, all]
+    command: ["python", "-m", "blue.detect.worker"]
+    depends_on:
+      blue-api: { condition: service_healthy }
+    healthcheck: { disable: true }
+
   blue-gate:                              # O-05, D-031: policy gate and approval API (services/blue/blue/gate/README.md)
     <<: *service-common
     build:
