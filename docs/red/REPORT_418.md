@@ -348,6 +348,6 @@ under `services/red`. Omar's work is in CNC 411, on `main`: the attack runner, t
 lab build (with Hamza). The tasks for #179 to #181 (O-03, O-04, O-06) are still `In Review`, so the table does not
 count them yet.
 
-**AI assistance.** AI assistance (Claude Code, Claude Opus/Sonnet) was used throughout for code scaffolding, test writing, evidence documentation and this report. The repository owner decided the merges to main. Review varied: some pull requests were reviewed by another member, including GitHub approvals and change requests, while others had only their author's and AI-assisted checks, including 24 that Claude Code merged on 25 December at the owner's instruction. Every team member can explain and defend the code attributed to them in section 9's table, including the lines an AI model drafted.
+**AI assistance.** AI assistance (Claude Code, Claude Opus/Sonnet) was used throughout for code scaffolding, test writing, evidence documentation and this report. The repository owner decided the merges to main. Review varied: some pull requests were reviewed by another member, including GitHub approvals and change requests, while others had only their author's and AI-assisted checks, including 25 that Claude Code merged on 25 December at the owner's instruction. Every team member can explain and defend the code attributed to them in section 9's table, including the lines an AI model drafted.
 
 The planner LLM in the product is a local Ollama model and gets only lab data.
