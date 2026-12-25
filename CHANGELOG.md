@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — fix — grc-api starts in Docker again (A-04)
+
+- `grc/mapping/conflicts.py` found `conflict_candidates.yaml` by counting folders up from its own file. In the image that raised `IndexError` and the service restarted forever. It now uses the same data folder as the other GRC loaders.
+- Test: `test_container_layout.py` creates the app from a copy of the image's folder layout. It fails without the fix.
+
 ### 2026-12-25 — feat — Saudi data transfer conflict candidate (A-04)
 
 - A fifth conflict candidate, GDPR Art. 45 against Saudi PDPL Art. 29 on sending data abroad, for a person to decide (A-04).
