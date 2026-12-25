@@ -96,7 +96,7 @@ def main() -> None:
         source = Path(temp) / "report.html"
         source.write_text(page, encoding="utf-8")
         target = HERE / f"{NAME}.pdf"
-        subprocess.run([browser,  # noqa: S603 - the browser path is typed by the person running this "--headless", "--disable-gpu", "--no-pdf-header-footer",
+        subprocess.run([browser,  # noqa: S603 - the browser path is typed by the person running this "--headless=new", "--disable-gpu", "--no-first-run", "--no-pdf-header-footer",
                         f"--user-data-dir={temp}/profile", f"--print-to-pdf={target}", source.as_uri()],
                        check=True, timeout=180)
     print(f"wrote {target}")
