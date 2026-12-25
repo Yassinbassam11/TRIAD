@@ -318,7 +318,7 @@
   owner: Ahmed
   support: []
   priority: P1
-  status: In Progress
+  status: In Review
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -345,7 +345,7 @@
   - Both outputs in the repo and the 419 report.
   issue: ''
   pr: '90, 91'
-  evidence: ''
+  evidence: 'Policy hierarchy (docs/grc/POLICY_HIERARCHY.md, up to date) and AI register (data/grc/ai_register.yaml, 7 entries with all required fields, no drift); 39 tests passed on main 9a7a555; both in REPORT_419_DRAFT.md. Open: the policy is a draft, not yet read and approved by a person.'
 - id: A-10
   title: GRC dashboard (Streamlit)
   owner: Ahmed

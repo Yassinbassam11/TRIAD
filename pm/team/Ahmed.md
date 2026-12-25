@@ -51,7 +51,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | P0 | 🟨 In Review | W3-W4 | 5 h | A-05, Y-10, O-06 | — |
 | [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | ✅ Completed | W3 | 5 h | A-01 | — |
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | 🟨 In Review | W4 | 6 h | A-05 | — |
-| [A-09](#a-09) | Policy hierarchy + AI model governance register | P1 | 🟦 In Progress | W4 | 4 h | A-03 | — |
+| [A-09](#a-09) | Policy hierarchy + AI model governance register | P1 | 🟨 In Review | W4 | 4 h | A-03 | — |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | P0 | 🟦 In Progress | W4 | 5 h | A-04, A-05 | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | P0 | 🟦 In Progress | W4-W5 | 10 h | A-08 | — |
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | P2 | 🟦 In Progress | W5 | 3 h | A-06 | — |
@@ -446,14 +446,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | GRC |
 | Estimated effort | 4 h |
 | Depends on | [A-03](../TASKS.md#a-03) |
 | Requirements | 419-P1, M08-03, M08-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 90, 91 |
-| Completion evidence | — |
+| Completion evidence | Policy hierarchy (docs/grc/POLICY_HIERARCHY.md, up to date) and AI register (data/grc/ai_register.yaml, 7 entries with all required fields, no drift); 39 tests passed on main 9a7a555; both in REPORT_419_DRAFT.md. Open: the policy is a draft, not yet read and approved by a person. |
 
 **Objective.** Policy hierarchy + AI model governance register
 
