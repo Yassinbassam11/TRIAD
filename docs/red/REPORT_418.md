@@ -340,9 +340,12 @@ Shares are rounded, so they add to 100.1%.
 **Supporting work for Red.** Hamza: the Compose base and isolation (H-02), the setup guide (H-09), fixes to the Red
 image and LLM usage log, and one change in the blind SQL injection module. Ganna: local LLM serving and model
 benchmark (G-01), the shared LLM client and the mock peers (G-02). Ahmed: the GRC API that receives the findings, and
-shared contracts. Omar: the git history of `main` shows no Omar commit under `services/red`. The Red README lists
-Omar for the LLM/ML, API/business-logic and web verifier modules; that was the plan, and the history does not support
-it.
+shared contracts.
+
+**Omar.** Omar did not write any Red module, and has confirmed this: the git history of `main` shows no Omar commit
+under `services/red`. Omar's work is in CNC 411. On `main`: the attack runner, the policy and human approval gate, the
+virtual patch and the lab build (with Hamza). Still in open pull requests on 25 December: the detection rules (#179),
+LLM triage (#180), and the incident manager with its GRC export (#181).
 
 **AI assistance.** AI assistance (Claude Code, Claude Opus/Sonnet) was used throughout for code scaffolding, test writing, evidence documentation and this report. The repository owner decided the merges to main. Review varied: some pull requests were reviewed by another member, including GitHub approvals and change requests, while others had only their author's and AI-assisted checks, including 16 that Claude Code merged on 25 December at the owner's instruction. Every team member can explain and defend the code attributed to them in section 9's table, including the lines an AI model drafted.
 
