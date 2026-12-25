@@ -329,13 +329,13 @@ progress or in review counts as zero. "Code on `main`" is from the authors in th
 
 | Member | Code on `main` (git history) | Tasks completed / owned | Effort completed / planned | Progress | Share of completed effort |
 |---|---|---|---|---|---|
-| Yassin Bassam | Red agent (`services/red`), shared contracts | 14 / 21 | 74 h / 95 h | 78% | 45.7% |
-| Omar Sameh | Attack runner (`lab/attack_runner`), lab run data, detection rules, LLM triage, incident manager, policy gate and virtual patch (`services/blue`), Windows lab scripts | 7 / 13 | 32 h / 74 h | 43% | 19.8% |
-| Ganna Mokhtar | ML pipeline (`services/ml`), LLM client (`libs/triad_common`), GRC knowledge base and optimizer, mocks | 4 / 15 | 15 h / 77 h | 19% | 9.3% |
-| Hamza Ahmed | Log normalizers and SOAR (`services/blue`), log collectors, Docker Compose, console | 5 / 14 | 22 h / 78 h | 28% | 13.6% |
-| Ahmed Mohammed | GRC platform (`services/grc`), GRC console pages | 4 / 13 | 19 h / 78 h | 24% | 11.7% |
+| Yassin Bassam | Red agent (`services/red`), shared contracts | 14 / 21 | 74 h / 95 h | 78% | 38.9% |
+| Omar Sameh | Attack runner (`lab/attack_runner`), lab run data, detection rules, LLM triage, incident manager, policy gate and virtual patch (`services/blue`), Windows lab scripts | 7 / 13 | 32 h / 74 h | 43% | 16.8% |
+| Ganna Mokhtar | ML pipeline (`services/ml`), LLM client (`libs/triad_common`), GRC knowledge base and optimizer, mocks | 4 / 15 | 15 h / 77 h | 19% | 7.9% |
+| Hamza Ahmed | Log normalizers and SOAR (`services/blue`), log collectors, Docker Compose, console | 8 / 14 | 50 h / 78 h | 64% | 26.3% |
+| Ahmed Mohammed | GRC platform (`services/grc`), GRC console pages | 4 / 13 | 19 h / 78 h | 24% | 10.0% |
 
-Shares are rounded, so they add to 100.1%.
+Shares are rounded, so they add to 99.9%.
 
 **Supporting work for Red.** Hamza: the Compose base and isolation (H-02), the setup guide (H-09), fixes to the Red
 image and LLM usage log, and one change in the blind SQL injection module. Ganna: local LLM serving and model
