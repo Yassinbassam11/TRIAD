@@ -9,6 +9,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/reports/419/G-11_rag_section.md` now says retrieval is built and tested on its own, and what the mapping engine sends to the model.
 
+### 2026-12-26 — docs — G-03 datasheet filled from the lab build; G-03 Completed
+
+- `data/DATASHEET_blue_windows.md`: sources, window and run counts, where the dataset is and how to rebuild it. It has the SHA-256 of the combined and input files. The concatenation command and the build commit are TBD.
+
+### 2026-12-26 — chore — Ganna's task statuses checked against main
+
+- Completed with evidence: G-05, G-06, G-07, G-08, G-11, G-14. Not completed, with what is missing: G-03, G-04, G-09, G-10 (now In Progress), G-12.
+
 ### 2026-12-25 — plan — O-03, O-04 and O-06 completed
 
 - Detection rules, LLM triage and the incident manager are merged (#179, #180, #181). Their evidence and known limits are in `pm/tasks/20_omar_blue.yaml`. O-09 stays open.
