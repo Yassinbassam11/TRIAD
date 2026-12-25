@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — Evidence for the real-model runs on GDPR and PDPL (A-03, A-04, A-11)
+
+- `docs/evidence/grc/2026-12-25_real-model-runs_gdpr-pdpl.md`: counts, skipped parts and token use, with no law text. The report now cites it.
+
 ### 2026-12-25 — docs — The risk methods compared on the same risks (A-05, A-11)
 
 - `scripts/risk_methods_evidence.py` scores the 8 HorusMart scenarios with all five methods; result in `docs/evidence/grc/2026-12-25_risk-methods_comparison.md`. A test fails when the file is stale. CRAMM and MEHARI are our adaptations, so this compares our five plug-ins, not the published standards.
