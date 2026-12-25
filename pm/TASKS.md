@@ -75,8 +75,8 @@ Rules:
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | Hamza | P1 | ✅ Completed | W4 | M4 | 4 h | Y-06, H-07 | — | Virtual patch merged in PR #177 (built with Hamza, support): |
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | Ahmed | — | P0 | ✅ Completed | W1 | M1 | 5 h | — | — | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | ✅ Completed | W1-W2 | M2 | 8 h | Y-02, A-01 | — | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
-| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | 🟦 In Progress | W2 | M2 | 8 h | A-02 | — | — |
-| [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | Ahmed | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | A-03, G-06 | — | — |
+| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | 🟨 In Review | W2 | M2 | 8 h | A-02 | — | Unseen-law run (Saudi PDPL, 71 duties with exact quotes, 5 r |
+| [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | Ahmed | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | A-03, G-06 | — | Unseen-law mapping (193 proposed links, unreviewed) and one  |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | Ahmed | — | P0 | 🟦 In Progress | W3 | M3 | 11 h | A-01 | — | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | Ahmed | — | P0 | 🟨 In Review | W3-W4 | M4 | 5 h | A-05, Y-10, O-06 | — | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
 | [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | Ahmed | — | P0 | ✅ Completed | W3 | M3 | 5 h | A-01 | — | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in service |
@@ -1708,14 +1708,14 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | GRC |
 | Estimated effort | 8 h |
 | Depends on | [A-02](#a-02) |
 | Requirements | 419-P1, 419-V1, 419-C4, M08-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 79, 82, 85 |
-| Completion evidence | — |
+| Completion evidence | Unseen-law run (Saudi PDPL, 71 duties with exact quotes, 5 refused): docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md (PR 225). One article heading missed. |
 
 **Objective.** Regulation upload: clauses -> obligations (LLM) with quote check
 
@@ -1754,7 +1754,7 @@ Rules:
 | Depends on | [A-03](#a-03), [G-06](#g-06) |
 | Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 88, 89, 189, 190 |
-| Completion evidence | — |
+| Completion evidence | Unseen-law mapping (193 proposed links, unreviewed) and one flagged GDPR/PDPL conflict: docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md and 2026-12-25_conflict-decision_store-abroad.md (PR 225). Open: the flagged conflict is not from the unseen law. |
 
 **Objective.** Cross-framework mapping, gaps and conflicts
 

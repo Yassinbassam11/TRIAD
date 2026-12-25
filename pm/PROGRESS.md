@@ -63,7 +63,7 @@ Completed effort: 162 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 34 | 24 | 7 | 0 | 11 |
+| 76 | 34 | 23 | 8 | 0 | 11 |
 
 ## Progress per team member
 
@@ -73,7 +73,7 @@ Completed effort: 162 h of 402 h.
 | [Omar Sameh](team/Omar.md) | 74 h | 32 h | ████░░░░░░ 43% | 13 | 7 | 1 | 3 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 8 | 1 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 22 h | ███░░░░░░░ 28% | 14 | 5 | 8 | 1 | 0 | 4 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 19 h | ██░░░░░░░░ 24% | 13 | 4 | 7 | 2 | 0 | 3 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 19 h | ██░░░░░░░░ 24% | 13 | 4 | 6 | 3 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
 
@@ -163,7 +163,7 @@ Completed effort: 162 h of 402 h.
 - 🟦 **G-08** GRC: mapping quality check (gold set) — Ganna — In Progress
 - 🟦 **G-09** QA: end-to-end and fault-injection tests — Ganna — In Progress
 - 🟦 **G-14** LLM metering, token budgets and fallback in the shared client (FinOps) — Ganna — In Progress
-- 🟦 **A-03** Regulation upload: clauses -> obligations (LLM) with quote check — Ahmed — In Progress
+- 🟨 **A-03** Regulation upload: clauses -> obligations (LLM) with quote check — Ahmed — In Review
 - 🟦 **A-04** Cross-framework mapping, gaps and conflicts — Ahmed — In Progress
 - 🟦 **A-05** ISRM engine: 5 pluggable methods + STRIDE / single points of failure — Ahmed — In Progress
 - 🟨 **A-06** Live risk updates from Red findings and Blue incidents — Ahmed — In Review

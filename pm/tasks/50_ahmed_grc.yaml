@@ -82,7 +82,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: In Progress
+  status: In Review
   phase: W2 Core engines 1
   milestone: M2
   week: W2
@@ -110,7 +110,7 @@
   - Unseen regulation produces obligations with exact quotes.
   issue: ''
   pr: '79, 82, 85'
-  evidence: ''
+  evidence: 'Unseen-law run (Saudi PDPL, 71 duties with exact quotes, 5 refused): docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md (PR 225). One article heading missed.'
 - id: A-04
   title: Cross-framework mapping, gaps and conflicts
   owner: Ahmed
@@ -158,7 +158,7 @@
   - Mapping report for the unseen regulation incl. >= 1 gap and 1 flagged conflict.
   issue: ''
   pr: '88, 89, 189, 190'
-  evidence: ''
+  evidence: 'Unseen-law mapping (193 proposed links, unreviewed) and one flagged GDPR/PDPL conflict: docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md and 2026-12-25_conflict-decision_store-abroad.md (PR 225). Open: the flagged conflict is not from the unseen law.'
 - id: A-05
   title: 'ISRM engine: 5 pluggable methods + STRIDE / single points of failure'
   owner: Ahmed

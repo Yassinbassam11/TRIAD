@@ -45,7 +45,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | P0 | ✅ Completed | W1 | 5 h | — | — |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | P0 | ✅ Completed | W1-W2 | 8 h | Y-02, A-01 | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
-| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | 🟦 In Progress | W2 | 8 h | A-02 | — |
+| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | 🟨 In Review | W2 | 8 h | A-02 | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | P0 | 🟦 In Progress | W2-W3 | 10 h | A-03, G-06 | — |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | 🟦 In Progress | W3 | 11 h | A-01 | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | P0 | 🟨 In Review | W3-W4 | 5 h | A-05, Y-10, O-06 | — |
@@ -208,14 +208,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | GRC |
 | Estimated effort | 8 h |
 | Depends on | [A-02](../TASKS.md#a-02) |
 | Requirements | 419-P1, 419-V1, 419-C4, M08-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 79, 82, 85 |
-| Completion evidence | — |
+| Completion evidence | Unseen-law run (Saudi PDPL, 71 duties with exact quotes, 5 refused): docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md (PR 225). One article heading missed. |
 
 **Objective.** Regulation upload: clauses -> obligations (LLM) with quote check
 
@@ -254,7 +254,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Depends on | [A-03](../TASKS.md#a-03), [G-06](../TASKS.md#g-06) |
 | Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 88, 89, 189, 190 |
-| Completion evidence | — |
+| Completion evidence | Unseen-law mapping (193 proposed links, unreviewed) and one flagged GDPR/PDPL conflict: docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md and 2026-12-25_conflict-decision_store-abroad.md (PR 225). Open: the flagged conflict is not from the unseen law. |
 
 **Objective.** Cross-framework mapping, gaps and conflicts
 
