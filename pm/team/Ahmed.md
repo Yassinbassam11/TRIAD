@@ -38,19 +38,19 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 78 h** · Completed: 11 h · Progress: █░░░░░░░░░ 14% · P2 stretch: 3 h
+**Planned effort (P0+P1): 78 h** · Completed: 19 h · Progress: ██░░░░░░░░ 24% · P2 stretch: 3 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | P0 | ✅ Completed | W1 | 5 h | — | — |
-| [A-02](#a-02) | GRC API: asset profile, findings, incidents | P0 | 🟨 In Review | W1-W2 | 8 h | Y-02, A-01 | — |
+| [A-02](#a-02) | GRC API: asset profile, findings, incidents | P0 | ✅ Completed | W1-W2 | 8 h | Y-02, A-01 | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
-| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | 🟦 In Progress | W2 | 8 h | A-02 | — |
+| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | 🟨 In Review | W2 | 8 h | A-02 | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | P0 | 🟦 In Progress | W2-W3 | 10 h | A-03, G-06 | — |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | 🟦 In Progress | W3 | 11 h | A-01 | — |
-| [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | P0 | 🟦 In Progress | W3-W4 | 5 h | A-05, Y-10, O-06 | — |
+| [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | P0 | 🟨 In Review | W3-W4 | 5 h | A-05, Y-10, O-06 | — |
 | [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | ✅ Completed | W3 | 5 h | A-01 | — |
-| [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | 🟦 In Progress | W4 | 6 h | A-05 | — |
+| [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | 🟨 In Review | W4 | 6 h | A-05 | — |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | P1 | 🟦 In Progress | W4 | 4 h | A-03 | — |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | P0 | 🟦 In Progress | W4 | 5 h | A-04, A-05 | — |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | P0 | 🟦 In Progress | W4-W5 | 10 h | A-08 | — |
@@ -67,7 +67,6 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 ### ⚠️ Teammates waiting for my work
 
-- **A-02** → blocks O-06 (Omar)
 - **A-04** → blocks G-08 (Ganna)
 - **A-05** → blocks G-07 (Ganna)
 - **A-06** → blocks G-12 (Ganna)
@@ -128,14 +127,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | GRC |
 | Estimated effort | 8 h |
 | Depends on | [Y-02](../TASKS.md#y-02), [A-01](../TASKS.md#a-01) |
 | Requirements | 419-I1, 419-I2, 419-I3, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 64, 65 |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
 
 **Objective.** GRC API: asset profile, findings, incidents
 
@@ -209,14 +208,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | GRC |
 | Estimated effort | 8 h |
 | Depends on | [A-02](../TASKS.md#a-02) |
 | Requirements | 419-P1, 419-V1, 419-C4, M08-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 79, 82, 85 |
-| Completion evidence | — |
+| Completion evidence | Unseen-law run (Saudi PDPL, 71 duties with exact quotes, 5 refused): docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md (PR 225). One article heading missed. |
 
 **Objective.** Regulation upload: clauses -> obligations (LLM) with quote check
 
@@ -255,7 +254,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Depends on | [A-03](../TASKS.md#a-03), [G-06](../TASKS.md#g-06) |
 | Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 88, 89, 189, 190 |
-| Completion evidence | — |
+| Completion evidence | Unseen-law mapping (193 proposed links, unreviewed) and one flagged GDPR/PDPL conflict: docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md and 2026-12-25_conflict-decision_store-abroad.md (PR 225). Open: the flagged conflict is not from the unseen law. |
 
 **Objective.** Cross-framework mapping, gaps and conflicts
 
@@ -294,7 +293,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 11 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P2, 419-V3, M10-01, M10-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 186 |
+| GitHub issue / PR | — / 186, 224 |
 | Completion evidence | — |
 
 **Objective.** ISRM engine: 5 pluggable methods + STRIDE / single points of failure
@@ -327,14 +326,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | [A-05](../TASKS.md#a-05), [Y-10](../TASKS.md#y-10), [O-06](../TASKS.md#o-06) |
 | Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B, M10-03, M10-04, M09-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 100, 101, 108, 183, 187 |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
 
 **Objective.** Live risk updates from Red findings and Blue incidents
 
@@ -404,14 +403,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | GRC |
 | Estimated effort | 6 h |
 | Depends on | [A-05](../TASKS.md#a-05) |
 | Requirements | 419-P3, 419-P4, 419-A2, 419-A3, 419-G2, M11-01, M11-03, M12-03, M12-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 86, 87, 188 |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
 
 **Objective.** CISO sign-off, after-action review, breach-notification timeline
 

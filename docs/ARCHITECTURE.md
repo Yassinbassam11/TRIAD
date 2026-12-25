@@ -225,26 +225,35 @@ flowchart LR
 
 ## 8. CNC 419 — GRC platform
 
+As built on 2026-12-25. Items marked with a pull request number are not on `main` yet.
+
 ```mermaid
 flowchart TB
-  UP["Upload regulation"] --> PAR["Parse + clause split"] --> OBL["LLM obligation extraction<br/>+ verbatim quote check"]
-  OBL --> RET["Retrieve candidates<br/>pgvector + cross-encoder"]
-  KB[("Standards KB<br/>IDs, titles, summaries<br/>(licence-safe)")] --> RET
-  RET --> JUD["LLM judge (OLIR relation)<br/>quotes from both sides + rationale"]
-  JUD --> CHK{"Checks: quotes exist,<br/>similarity ≠ equivalence,<br/>confidence"}
-  CHK -->|"low / conflict / gap"| RQ["Human review queue"]
-  CHK -->|"ok"| MAP[("Mappings (many-to-many)<br/>via org controls")]
-  RQ --> MAP
-  MAP --> TG[("Traceability graph<br/>requirement → control → policy → evidence → risk")]
-  ASSETS[("HorusMart assets + BIA")] --> RISK["Risk engine (plug-ins)<br/>800-30 · 27005 · OCTAVE-A<br/>STRIDE · SPOF"]
+  UP["Upload regulation"] --> PAR["Parse + clause split"] --> OBL["LLM obligation extraction<br/>+ word-for-word quote check"]
+  OBL --> PRO["LLM proposes links<br/>one obligation + all 27 controls"]
+  CTL[("Org controls<br/>(catalog)")] --> PRO
+  PRO --> CHK{"Code checks: known control,<br/>quotes from both sides,<br/>rationale"}
+  CHK -->|"fails"| REF["Refused, kept with reason"]
+  CHK -->|"passes"| MAP[("Links: proposed")]
+  MAP --> VER["Fixed verdict rules (PR #215)<br/>public-body duty · general policy"]
+  MAP --> REV["CISO approves or rejects<br/>each link (PR #218)"]
+  REV --> VER
+  CAND["Candidate conflicts<br/>(article pairs listed by the team)"] --> CON["CISO reads both quotes<br/>and decides"]
+  KB[("Standards KB + retrieval<br/>built and tested, not used<br/>by the mapping")]
+  ASSETS[("HorusMart assets + BIA")] --> RISK["Risk engine (5 plug-ins)<br/>+ single points of failure"]
   FIND["Red findings"] --> UPD["Live update rules"]
   INC["Blue incidents"] --> UPD
   UPD --> RISK --> REG[("Risk register + timeline")]
-  REG --> OPT["CP-SAT optimizer<br/>Mitigate/Transfer/Avoid/Accept"]
-  OPT --> SIGN["CISO sign-off<br/>(audit log)"]
-  INC --> AAR["AAR + breach-notification timeline"]
+  REG --> OPT["Budget optimizer<br/>(dynamic programming, D-033)"]
+  REG --> SIGN["Treatment + CISO sign-off<br/>(audit log)"]
+  INC --> AAR["AAR + breach-notification clocks"]
   ASSETS --> BIA["BIA validator<br/>RTO+WRT≤MTD · backup≤RPO"]
 ```
+
+Differences from the first design: the mapping does not use retrieval or a cross-encoder re-ranker (D-013, still
+*Proposed*, describes both), there is no confidence score or similarity check, and the optimizer uses dynamic
+programming instead of CP-SAT (D-033, *Proposed*). The STRIDE proposals (`grc/risk/stride.py`) are not called by any
+page or endpoint.
 
 ### 8.1 Live risk update rules (draft — finalize in GRC-08)
 

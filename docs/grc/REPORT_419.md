@@ -40,7 +40,7 @@ Missing for this section: ISO 42001 and Egypt PDPL refs (no texts yet); the KB /
 |---|---|---|---|
 | **419-P1** ingestion | Upload PDF/DOCX → clauses → LLM obligations kept only if their quote is found word for word | `grc/ingest/` | 🟡 #79, #82, #85 |
 | 419-P1 policy hierarchy | Policy → 13 standards → 27 SOPs generated from the catalog, traceable to clauses | `grc/governance/policies.py`, `docs/grc/POLICY_HIERARCHY.md` | 🟡 #91 |
-| 419-P1 AI governance | Register of 6 AI systems with oversight, limits and drift check vs `.env` | `grc/governance/ai_register.py` | 🟡 #90 |
+| 419-P1 AI governance | Register of 7 AI systems with oversight, limits and drift check vs `.env` | `grc/governance/ai_register.py` | 🟡 #90 |
 | 419-P1 pre-loaded standards | ISO 27001, NIST, PCI, GDPR by clause ID | `controls.yaml` | 🟡 #88; ❌ ISO 42001, PDPL |
 | **419-C1** relation types | equivalent / overlapping / partially_overlapping / framework-specific, as the handout names them; shown per link on the **Regulations** tab (mapping view) | `grc/mapping/links.py`, `grc/mapping/view.py` | 🟡 #88 |
 | **419-C2** many-to-many | One obligation → up to 5 controls; one control → many obligations | `links.py`, `propose.py` | 🟡 #88, #89 |
@@ -93,7 +93,7 @@ must approve them before the report calls them decisions):
 | Mapping on an unseen regulation: obligations kept / refused, links accepted / refused | real model run (419-V1); the page and API are built (`POST /internal/v1/regulations/{code}/mapping`), tested with a fake model only | ❌ needs Ganna's model + #82 merged |
 | Mapping gold-set evaluation | Ganna writes (DELIVERABLES §2) | ❌ |
 | BIA worked numbers for both rules | `docs/evidence/grc/2026-12-24_bia-what-if_bia_what_if.md` | 🟡 in review: from a synthetic what-if (3 of 8 assets fail, each rule on its own and both together); the real register still fails 0 of 8, see open question 1 |
-| Risk method comparison on the same 8 scenarios | `GET /internal/v1/risks` with both methods | 🟡 can be produced after #93 merges |
+| Risk method comparison on the same 8 scenarios | `scripts/risk_methods_evidence.py` | `docs/evidence/grc/2026-12-25_risk-methods_comparison.md` |
 | Live update before / after | RSK-MOBILE-API-001: 16 → 20 after Red → 16 after Blue contained (test run, contract examples) | 🟡 #100; re-run live for the report |
 | Policy-to-Proof for CTL-ACC-03: failed → proven, with Red's and Blue's evidence files | `proof_status` on the contract examples (test run) | 🟡 #107; re-run live for the report |
 | Optimizer budget sweep | `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md`: 4 budgets and a 28-budget sweep; synthetic costs | 🟡 in review |

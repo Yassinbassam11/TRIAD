@@ -71,7 +71,7 @@ Full steps: `docs/lab/LAB_TOPOLOGY.md` §5 and `lab/fortigate/README.md` (#165).
 | 4.1 | Trial activation with port1 on `setup-nat`; `get system status` | licence line written down; then port1 → `lab-mgmt`, `setup-nat` link deleted |
 | 4.2 | Paste `lab/fortigate/1-base.cli` (from the services host: `ssh admin@10.10.99.2`); time zone UTC by hand | `diagnose log test` → `fortigate` grows in `/ingest/stats` |
 | 4.3 | Re-link with OPNsense and FortiGate stopped: Cloud1 network → `runner-edge`, new bridge `lab-attack`, OPNsense vtnet2 onto it, port2 → `runner-edge`, port3 → `lab-attack` | EVE shell: `brctl show pnet1` lists `eth1` and port2 only |
-| 4.4 | Paste `lab/fortigate/2-wire.cli` | from the attack-runner `ping 10.10.30.1` works; Forward Traffic log shows it |
+| 4.4 | Paste `lab/fortigate/2-wire.cli` | from the attack-runner `ping 10.10.20.30` works (10.10.30.1 never answers a ping, OPNsense has no rule for it); Forward Traffic log shows it |
 | 4.5 | Paste `lab/fortigate/3-soar-api.cli`; `execute api-user generate-key soar`; Omar or Hamza types the key into `.env` as `FORTIGATE_API_TOKEN`; import `fortigate-mgmt` as `triad-mgmt`, `set admin-server-cert "triad-mgmt"` | the read-only API check in `lab/fortigate/README.md` prints an empty `results` list |
 
 If the trial refuses the virtual wire (4.4), use the fallback in LAB_TOPOLOGY §5 and keep going; S2 is then SKIP.

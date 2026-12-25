@@ -9,7 +9,8 @@ An obligation that no HorusMart control addresses is marked framework_specific, 
 getting a weak link.
 
 The AI (or a person) proposes links; check_links() decides. A proposal that breaks a rule is kept in `rejected`
-with the reason, so nothing is dropped silently. Accepted links start as "proposed" until a human approves them.
+with the reason, so nothing is dropped silently. Accepted links start as
+"proposed" until the CISO approves or rejects them (review.py).
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from grc.mapping.controls import Control
 RELATIONS = ("equivalent", "overlapping", "partially_overlapping")
 FRAMEWORK_SPECIFIC = "framework_specific"
 PROVENANCES = ("llm", "human")
+PROPOSED = "proposed"  # the first status of every accepted link
 MIN_QUOTE_WORDS = 3  # a few real words, not a single term such as "encryption"
 MIN_RATIONALE = 20
 MAX_RATIONALE = 600
@@ -43,7 +45,7 @@ class Link:
     obligation_quote: str   # words from the obligation's quote, copied exactly
     control_quote: str      # words from the control's name or description, copied exactly
     provenance: str         # llm | human
-    status: str = "proposed"  # a human approves it later (CONVENTIONS.md section 5)
+    status: str = PROPOSED  # then human_approved | rejected, decided by the CISO (review.py)
 
 
 @dataclass(frozen=True)

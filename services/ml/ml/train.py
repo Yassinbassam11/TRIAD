@@ -20,6 +20,9 @@ from statistics import median
 from ml.features import FEATURE_COLUMNS, check_matrix
 
 SEED = 42
+# The sklearn default (20) is too large for 35 malicious training windows.
+# 2 was chosen by leave-one-run-out cross-validation on TRAIN runs only.
+MIN_SAMPLES_LEAF = 2
 
 
 def library_versions() -> dict[str, str | None]:
@@ -50,14 +53,22 @@ def read_split(dataset: Path, side: str) -> tuple[list[list[float]], list[int]]:
     return rows, [int(row["malicious"]) for row in labels]
 
 
+def supervised_model(seed: int = SEED, min_samples_leaf: int = MIN_SAMPLES_LEAF):
+    """The untrained supervised detector. train and select_leaf both use it, so their settings cannot differ."""
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    return HistGradientBoostingClassifier(class_weight="balanced", early_stopping=False, random_state=seed,
+                                          min_samples_leaf=min_samples_leaf)
+
+
 def fit(columns, rows: list[list[float]], labels: list[int], seed: int = SEED):
     """(supervised model, anomaly model)."""
     check_matrix(columns, rows)   # DEP-02
     if set(labels) != {0, 1}:
         raise ValueError("the train split needs both benign (0) and malicious (1) windows")
-    from sklearn.ensemble import HistGradientBoostingClassifier, IsolationForest
+    from sklearn.ensemble import IsolationForest
 
-    supervised = HistGradientBoostingClassifier(class_weight="balanced", early_stopping=False, random_state=seed)
+    supervised = supervised_model(seed)
     supervised.fit(rows, labels)
     anomaly = IsolationForest(random_state=seed)
     anomaly.fit([row for row, label in zip(rows, labels, strict=True) if label == 0])
@@ -73,6 +84,7 @@ def train(dataset: Path, out: Path, seed: int = SEED) -> dict:
     metadata = {
         "feature_columns": list(FEATURE_COLUMNS),
         "seed": seed,
+        "min_samples_leaf": supervised.min_samples_leaf,   # supervised model only
         "versions": library_versions(),
         "train": {
             "windows": len(labels), "malicious": sum(labels), "benign": len(benign),
