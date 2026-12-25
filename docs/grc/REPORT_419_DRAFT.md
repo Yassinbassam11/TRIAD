@@ -46,7 +46,8 @@ regulation, suggest a mapping or suggest threats. It never changes a number, a l
 - a refusal is kept with its reason, so a reviewer can see what was rejected and why;
 - a treatment of a risk needs a CISO signature, and nobody can sign their own proposal.
 
-**Figure:** insert the GRC diagram from [ARCHITECTURE.md](../ARCHITECTURE.md) section 8 here.
+`TODO(team)`: insert the GRC diagram from [ARCHITECTURE.md](../ARCHITECTURE.md) section 8 here. (It already shows that the
+knowledge base and its retrieval are built and tested but not used by the mapping.)
 
 ## 3. Tools, models and frameworks
 

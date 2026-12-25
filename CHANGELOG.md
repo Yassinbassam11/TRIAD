@@ -8,6 +8,16 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-25 — docs — 419 report draft, STRIDE model card and GRC diagram brought up to date (A-11)
 
 - The open-TODO text is folded into `REPORT_419_DRAFT.md` and its separate file is removed.
+### 2026-12-25 — docs — Fix two stale doc claims found in a fake-vs-real audit; raise the ADR-status question
+
+- `docs/model_cards/ml_detectors.md` said `main` still uses `min_samples_leaf=20`; PR #212 (now merged) set it to 2,
+  which is what the code and `REPORT_411_GANNA.md`'s numbers already reflect. `docs/grc/REPORT_419_DRAFT.md`'s TODO
+  about `ARCHITECTURE.md`'s retrieval step was already fixed there; removed the stale TODO. Neither changes any
+  behaviour, model, metric or claim: both docs now say what the code already does.
+- `docs/DECISIONS.md`: added an open question (not a change) for the team about D-030/D-031/D-032/D-034 being
+  marked `Accepted` / `Merged by team lead`, when `CLAUDE.md` says no D-0xx ADR is ever `Accepted` and this file's
+  own legend defines only Proposed/Approved/Changed/Rejected/Superseded. No status cell was changed.
+
 ### 2026-12-25 — feature — Live planner step with a real local model (Y-09)
 
 - New `services/red/scripts/live_planner_demo.py`: one real `Planner.step()` against local Ollama with stub actions (no traffic sent). `.env.example` planner model is now `qwen3.5:4b` (AI-01 scored it lower on Red than `gemma4:e4b-it-qat`); AI register, model card and REPORT_418 updated to match. Evidence: docs/evidence/red/2026-12-25_live-planner-run.md.
