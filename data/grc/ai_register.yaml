@@ -123,7 +123,7 @@ entries:
       personal_data: false
       minimization: Only one asset per call, and only the fields the prompt needs.
     autonomy: proposes_only
-    human_oversight: Every threat starts as proposed; only a review with the reviewer's name accepts or rejects it.
+    human_oversight: Every threat starts as proposed; only the CISO accepts or rejects it, one at a time, audited first.
     privilege_limits: The model writes nothing itself and cannot change a risk or a score.
     injection_controls:
       - The input is our own asset register, not text from outside.
@@ -134,8 +134,9 @@ entries:
       gdpr: Synthetic data only; no personal data is processed.
       eg_pdpl: Synthetic data only; no personal data is processed. Article-level check waits for the official text.
     open_issues:
-      - No real model run yet; the quality of the threats is not measured.
-      - No API route or console page calls it yet.
+      - One real run on 8 assets (39 threats); quality is not measured and no team member has reviewed them.
+      - In that run the model misread the never_block flag on two assets.
+      - Proposals and decisions are kept in memory and are lost when GRC restarts; the audit log keeps the decisions.
     model_cards: [docs/model_cards/grc_stride_proposals.md]
 
   - ai_id: AI-SHARED-EMBEDDINGS

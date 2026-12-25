@@ -1536,3 +1536,91 @@ def test_the_regulation_tab_shows_no_warning_when_nothing_was_skipped(fake_grc, 
     app = open_ciso_page()
     regulation_box(app).set_value("GDPR").run()
     assert not app.exception and not [w for w in app.warning if "NOT read" in w.value]
+
+
+# ---- STRIDE threats on the Risk register tab (A-05)
+def threats(status="done", proposal="proposed", reason=None):
+    return {"asset_id": "AST-SHOP-WEB", "status": status, "reason": reason, "proposals": [] if proposal is None else [
+        {"proposal_id": "STR-AST-SHOP-WEB-001", "stride_category": "Spoofing", "threat": "A stolen session is reused.",
+         "why_this_asset": "Customers sign in here.", "status": proposal, "reviewed_by": None, "review_note": None}]}
+
+
+def stride_page(monkeypatch, fake_grc, data, audit=True):
+    """The page with canned STRIDE answers. Returns it with the audit entries."""
+    real, written = grc_client.GrcClient.call, []
+
+    def call(self, method, path, **kwargs):
+        if "/stride" not in path:
+            return real(self, method, path, **kwargs)
+        fake_grc.append((method, path, kwargs.get("json")))
+        return data if method == "GET" else {}
+
+    monkeypatch.setattr(grc_client.GrcClient, "call", call)
+    if audit:
+        monkeypatch.setattr("console.context.record", lambda action, **kw: written.append((action, kw)) or True)
+    return open_ciso_page(), written
+
+
+def posts(calls):
+    return [(path, body) for method, path, body in calls if method == "POST" and "/stride" in path]
+
+
+def test_stride_client_paths_and_rows():
+    sent = []
+
+    def grc(request):
+        sent.append((request.method, request.url.path, request.read().replace(b" ", b"")))
+        return httpx.Response(200, json={})
+
+    c = client(grc)
+    c.stride("AST-DC01")
+    c.propose_stride("AST-DC01")
+    c.review_stride("AST-DC01", "STR-AST-DC01-001", False, "no")
+    base = "/internal/v1/assets/AST-DC01/stride"
+    assert sent[0][:2] == ("GET", base) and sent[1][:2] == ("POST", base)
+    assert sent[2] == ("POST", base + "/STR-AST-DC01-001/review", b'{"accept":false,"note":"no"}')
+    with pytest.raises(GrcError):
+        c.stride("../../risks")
+    row = grc_client.stride_rows(threats())[0]
+    assert (row["category"], row["status"], row["decided by"]) == ("Spoofing", "waiting for the CISO", "-")
+
+
+def test_stride_section_asks_the_model_after_the_audit_entry(fake_grc, monkeypatch):
+    app, written = stride_page(monkeypatch, fake_grc, threats("none", None))
+    assert not app.exception and len(app.selectbox(key="stride_asset").options) == 8
+    assert not posts(fake_grc)                                        # opening the page asks the model nothing
+    asset = app.selectbox(key="stride_asset").value
+    app.button(key=f"stride-ask-{asset}").click()
+    app.run()
+    assert written[-1][0] == "stride.propose" and written[-1][1]["target"] == asset
+    assert posts(fake_grc) == [(f"/internal/v1/assets/{asset}/stride", None)]
+
+
+def test_no_second_request_while_the_model_works(fake_grc, monkeypatch):
+    app, _ = stride_page(monkeypatch, fake_grc, threats("processing", None))
+    assert app.button(key=f"stride-ask-{app.selectbox(key='stride_asset').value}").disabled
+
+
+@pytest.mark.parametrize(("label", "accept"), [("Accept threat", True), ("Reject threat", False)])
+def test_a_threat_decision_goes_to_grc_after_the_audit_entry(fake_grc, monkeypatch, label, accept):
+    app, written = stride_page(monkeypatch, fake_grc, threats())
+    app.text_input(key="stride-note-STR-AST-SHOP-WEB-001").input("Checked against the register")
+    next(b for b in app.button if b.label == label).click()
+    app.run()
+    assert written[-1][0] == ("stride.accept" if accept else "stride.reject")
+    path, body = posts(fake_grc)[-1]
+    assert path.endswith("/stride/STR-AST-SHOP-WEB-001/review")
+    assert body == {"accept": accept, "note": "Checked against the register"}
+
+
+def test_no_threat_decision_is_sent_when_the_audit_log_is_offline(fake_grc, monkeypatch):
+    app, _ = stride_page(monkeypatch, fake_grc, threats(), audit=False)
+    next(b for b in app.button if b.label == "Accept threat").click()
+    app.run()
+    assert any("Audit log offline" in e.value for e in app.error) and not posts(fake_grc)
+
+
+def test_a_decided_threat_has_no_buttons_and_a_failed_run_says_why(fake_grc, monkeypatch):
+    app, _ = stride_page(monkeypatch, fake_grc, threats("failed", "accepted", "LLMOutputError: cut off"))
+    assert not [b for b in app.button if b.label in ("Accept threat", "Reject threat")]
+    assert any("cut off" in w.value for w in app.warning)

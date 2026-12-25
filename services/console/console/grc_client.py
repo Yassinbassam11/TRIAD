@@ -108,6 +108,16 @@ class GrcClient:
     def mapping(self, code: str) -> dict:
         return self.call("GET", f"/internal/v1/regulations/{segment(code)}/mapping")
 
+    def stride(self, asset_id: str) -> dict:
+        return self.call("GET", f"/internal/v1/assets/{segment(asset_id)}/stride")
+
+    def propose_stride(self, asset_id: str) -> dict:
+        return self.call("POST", f"/internal/v1/assets/{segment(asset_id)}/stride")
+
+    def review_stride(self, asset_id: str, proposal_id: str, accept: bool, note: str) -> dict:
+        path = f"/internal/v1/assets/{segment(asset_id)}/stride/{segment(proposal_id)}/review"
+        return self.call("POST", path, json={"accept": accept, "note": note})
+
     def conflicts(self) -> dict:
         return self.call("GET", "/internal/v1/conflicts")
 
@@ -255,6 +265,15 @@ def mapping_rows(obligations: list[dict], verdict: str | None = None) -> list[di
 
 
 LINK_STATUS = {"proposed": "Waiting for the CISO", "human_approved": "Approved", "rejected": "Rejected"}
+
+
+STRIDE_STATUS = {"proposed": "waiting for the CISO", "accepted": "accepted", "rejected": "rejected"}
+
+
+def stride_rows(data: dict) -> list[dict]:
+    return [{"id": p["proposal_id"], "category": p["stride_category"], "threat": p["threat"],
+             "why this asset": p["why_this_asset"], "status": STRIDE_STATUS[p["status"]],
+             "decided by": p["reviewed_by"] or "-", "note": p["review_note"] or "-"} for p in data["proposals"]]
 
 
 def links_to_review(obligations: list[dict], status: str) -> list[dict]:

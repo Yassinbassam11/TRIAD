@@ -42,6 +42,7 @@ from console.grc_client import (
     risk_rows,
     run_of,
     step_rows,
+    stride_rows,
     time_left,
     trace_rows,
 )
@@ -99,6 +100,58 @@ with assets_tab:
     except GrcError as error:
         show_error(error, "the BIA endpoint (A-10)")
 
+@st.fragment(run_every="10s")
+def show_stride(asset_ids: list[str]) -> None:
+    """The model proposes STRIDE threats for one asset; the CISO accepts or rejects each. The fragment refreshes by
+    itself, because the model can take a minute."""
+    st.subheader("Threats to an asset (STRIDE)")
+    asset_id = st.selectbox("Asset", asset_ids, key="stride_asset")
+    try:
+        data = grc.stride(asset_id)
+    except GrcError as error:
+        show_error(error, "the STRIDE routes (A-05)")
+        return
+    if saved := st.session_state.pop("stride_saved", None):
+        st.success(saved)
+    working = data["status"] == "processing"
+    if working:
+        st.info("The model is working. This part refreshes every 10 seconds.")
+    if data["status"] == "failed":
+        st.warning("The last run failed: " + plain(data["reason"]))
+    if st.button("Ask the model for threats", key=f"stride-ask-{asset_id}", disabled=working) and record(
+            "stride.propose", target=asset_id, source="console/grc"):
+        try:
+            grc.propose_stride(asset_id)
+            st.rerun(scope="fragment")
+        except GrcError as error:
+            st.error(plain(error))
+    if not data["proposals"]:
+        st.caption("No threat proposed for this asset yet.")
+        return
+    st.dataframe(stride_rows(data), hide_index=True, width="stretch")
+    st.caption("Proposed by a model and not checked for truth. An accepted threat is a record only: it changes no "
+               "risk score. Kept until GRC restarts.")
+    waiting = {p["proposal_id"]: p for p in data["proposals"] if p["status"] == "proposed"}
+    if not waiting:
+        return
+    pid = st.selectbox("Decide on", list(waiting), key=f"stride-pick-{asset_id}",
+                       format_func=lambda i: f"{i} · {waiting[i]['stride_category']}")
+    st.markdown(f"**{waiting[pid]['stride_category']}**: {plain(waiting[pid]['threat'])}  \n"
+                f"Why this asset: {plain(waiting[pid]['why_this_asset'])}")
+    # the threat is part of every key: an old reason or click cannot land on another threat
+    note = st.text_input("Reason (at least 10 characters, needed to reject)", key=f"stride-note-{pid}")
+    for column, accept, label in zip(st.columns(4), (True, False), ("Accept threat", "Reject threat"), strict=False):
+        if column.button(label, key=f"stride-{accept}-{pid}") and record(
+                f"stride.{'accept' if accept else 'reject'}", target=pid, source="console/grc",
+                reason=note.strip() or "no comment"):
+            try:
+                grc.review_stride(asset_id, pid, accept, note)
+                st.session_state["stride_saved"] = f"Saved: {pid} {'accepted' if accept else 'rejected'}."
+                st.rerun(scope="fragment")
+            except GrcError as error:
+                st.error(plain(error))
+
+
 with risk_tab:
     method = st.selectbox("Method", ["iso27005_nist80030", "octave_allegro", "ebios_rm", "cramm_adapted",
                                      "mehari_adapted"])
@@ -118,6 +171,12 @@ with risk_tab:
             st.caption("No change yet: no verified Red finding or Blue containment received.")
     except GrcError as error:
         show_error(error, "live risk updates (A-06)")
+    try:
+        asset_ids = [a["asset_id"] for a in grc.bia("medium")["assets"]]
+    except GrcError as error:
+        show_error(error, "the asset list (A-10)")
+    else:
+        show_stride(asset_ids)
 
 with signoff_tab:
     try:
