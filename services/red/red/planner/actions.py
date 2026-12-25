@@ -25,13 +25,24 @@ returns `None` the same safe way `cors`/`clickjacking` do when there is nothing 
 never a wrong finding -- just no signal on that target. It is wired in because it is real,
 already live-verified 5/5 against the Juice Shop lab target
 (docs/evidence/red/2026-12-24_repeat-runs.md), not because it became target-agnostic.
+
+`sqli_generic` (2026-12-25, follow-up to the above) is the other exception: unlike every
+other action here, it does not know any target's shape in advance -- it discovers a candidate
+field on whatever page it is pointed at (an HTML form, or a URL that already has its own query
+string) and tests that, with the same oracle classes (`BooleanDiffOracle`) every other engine
+uses. It is genuinely target-agnostic the way `cors`/`clickjacking` are, not target-specific
+the way `sqli_blind`/the chain are -- but, being generic, it carries a different, honestly
+documented risk: a page whose content changes for a reason unrelated to the injected value
+(see the module's own docstring) could in principle fool the default boolean signal. It is
+wired in anyway because it was proven, live, on a real second SQLi surface in the lab (Juice
+Shop's own product search, not its login) that `sqli_blind` does not cover at all.
 """
 
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from red.adapters.http import HttpTool
-from red.domains.web import chain_leaked_token_bola_admin, clickjacking, cors, sqli_blind
+from red.domains.web import chain_leaked_token_bola_admin, clickjacking, cors, sqli_blind, sqli_generic
 from red.verify.oracle import VerifiedFinding
 
 ActionRunner = Callable[[HttpTool, str], "VerifiedFinding | None"]
@@ -65,6 +76,10 @@ def _sqli_login_bypass_runner(http: HttpTool, base_url: str) -> VerifiedFinding 
     return sqli_blind.run(http, base_url=base_url)
 
 
+def _sqli_generic_probe_runner(http: HttpTool, base_url: str) -> VerifiedFinding | None:
+    return sqli_generic.run(http, base_url=base_url)
+
+
 def default_actions() -> dict[str, ActionSpec]:
     """The registry used when a caller does not pass its own `actions=` mapping."""
     specs = (
@@ -90,6 +105,13 @@ def default_actions() -> dict[str, ActionSpec]:
             "like Juice Shop's /rest/user/login. Verified only if it logs in without a real password; "
             "returns nothing on a target whose login does not match that shape.",
             _sqli_login_bypass_runner, stage="exploit",  # sends an actual injection payload, not just a probe
+        ),
+        ActionSpec(
+            "run_sqli_generic_probe", "web_session",
+            "Fetch the target's page, find a text field in a form or a query-string parameter on it, and try "
+            "an error-based then a boolean-based SQL injection on it. Works on any in-scope page with such a "
+            "field, not only a specific login shape; returns nothing if no field or no difference is found.",
+            _sqli_generic_probe_runner, stage="exploit",  # sends actual injection payloads, not just a probe
         ),
     )
     return {spec.name: spec for spec in specs}

@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feat — A generic SQL injection probe, a 5th planner action (Y-09)
+
+- `run_sqli_generic_probe` discovers a text field on whatever page it is given (a form or a URL's own query string) instead of knowing one target's field in advance, and tests it with the same `BooleanDiffOracle` every other action uses. Live-verified against a real, different SQLi surface (Juice Shop's product search) than the login-specific action covers. A first version (replacing the field's value) missed it; appending to the field's own value instead fixed it — reported honestly in the evidence file, not patched around quietly.
+
 ### 2026-12-25 — feat — Wire the blind SQLi login bypass into the planner's default registry (Y-09)
 
 - `run_sqli_login_bypass` reuses the existing, already live-verified `sqli_blind.run()` unchanged; no new attack logic. It only matches Juice Shop's own login shape, same honest limit as the Y-11 chain's target-specificity.
