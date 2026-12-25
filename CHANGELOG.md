@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — docs — REPORT_418.md: scope the "no data leaves the machine" claim to the planner's own LLM calls
+
+- The Tools/models/frameworks table said the planner's local LLM call means "no data leaves the machine." That could be read as a claim about the whole project, which is no longer true: the AI-assistance statement says lab logs/outputs were processed in a Claude cloud workspace. Reworded to scope the claim to a live planner call at runtime, distinct from how the report/code was written.
+
 ### 2026-12-26 — fix — 419 report checklist: numpy vectors, Ganna's table, model-cards line, and a build.py bug (G-10, A-11)
 
 - `docs/reports/419/Team_TRIAD_CNC419_Report.md`: the Database row said pgvector holds the knowledge-base vectors; it does not (numpy files, per G-06's own evidence). Fixed the wording. Ganna's row in the division-of-work table still showed the old 4/15, 15 h; updated to 11/15, 54 h to match PR #248 and `pm/PROGRESS.md`. Added the "AI model cards: docs/model_cards/" line to the AI-governance paragraph (G-10).
