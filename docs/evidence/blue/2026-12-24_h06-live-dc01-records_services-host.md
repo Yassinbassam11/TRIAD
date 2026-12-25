@@ -68,3 +68,18 @@ Limit: the agent's `TimeCreated` has whole seconds, so times of live Windows Sec
 - Image from 20:03 local time: `sha256:9235a4501b4510b397ccd8d815a480cdec3840cd079166ef54b798427a576a81`
 - Image before: `sha256:727f3f9155460b5301fba7ca9e223682dbdc1df955459a9137a09d44f788be73` (kept as `triad-blue-soar:session`)
 - Blue tests with this change: 395 passed, 16 skipped. Ruff clean.
+
+## 25 Dec: Sysmon fields by position (review of PR #211)
+
+- Found by Ahmed: the parser of 24 Dec read Sysmon's fields from the message text. A line break inside a command line
+  could forge a later field. Test record `cmd.exe /c rem<line break>User: HORUSMART\backup_admin`: the event had the user
+  `backup_admin` instead of `helpdesk01`, and the command was cut off.
+- Fixed: the fields come from `StringInserts` by position, as for Security events. The message is not read any more.
+  Another number of values, or no time in the time's place, gives a dead letter and not a guess.
+- Field order: events 1, 11, 12, 13 and 22 compared with the names in the message of all 206 live Sysmon records (same
+  order). Events 3, 14, 19, 20 and 21 did not occur in the lab; their order is from Sysmon's own templates.
+- All 3,091 live DC01 records (2,885 Security, 206 Sysmon) give exactly the same events before and after the fix, so the
+  results of 24 Dec do not change.
+- `blue-normalizer` image with the fix, for the next lab session:
+  `sha256:26777a93136556bc9ff35f5533f84e8b351548b18bdb8598ec020c1d5545a400`. The image of 24 Dec is kept as
+  `triad-blue-normalizer:lab-24dec`.

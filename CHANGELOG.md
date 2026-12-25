@@ -8,6 +8,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-24 — fix — Lab session: live DC01 records, DC01 answers and the S4 rollback check (H-03, H-05, H-06, H-07)
 
 - `normalize/windows.py`, `linux.py`: the live records of the DC01 agent and `(systemd):` lines are read. Before, all live DC01 lines were dead letters.
+- Live Sysmon fields are read by position, not from the message text: a line break in a command could forge another field, such as the user (found by Ahmed in the review of PR #211).
 - `soar/hosts.py`: DC01 answers without progress text; a deleted iptables chain means "not isolated".
 - DC01 agent: `net.keepalive off`, because it reused connections the collector had closed and went silent.
 - Acceptance run in the lab: 14 PASS, 1 FAIL (S4, fixed, to be repeated), 1 SKIP (S2, FortiGate). Attack runs NET02, AD01 and LNX01, and a real automatic block in LNX02.

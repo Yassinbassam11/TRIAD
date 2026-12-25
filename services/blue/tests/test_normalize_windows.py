@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from blue.normalize.event import ip_or_none, labels_from, make_event, parse_time, utc_text
 from blue.normalize.pipeline import normalize
+from blue.normalize.windows import SYSMON_CHANNEL, SYSMON_INSERTS
 from jsonschema import Draft202012Validator
 
 pytestmark = pytest.mark.unit
@@ -167,6 +168,48 @@ def test_live_record_with_missing_fields_is_not_guessed():
     assert normalize("windows_security", "dc01", {**agent_security(4624, []), "StringInserts": "text"}) is None
     sysmon = {**agent_security(1, []), "Channel": "Microsoft-Windows-Sysmon/Operational"}
     assert normalize("sysmon", "dc01", sysmon) is None
+
+
+def agent_sysmon(code: int, **changed) -> dict:
+    """A live Sysmon record: every field "-" except the given ones, in the message and in StringInserts."""
+    data = {**dict.fromkeys(SYSMON_INSERTS[code], "-"), "UtcTime": "2026-12-24 17:32:06.123", **changed}
+    message = "Header:\r\n" + "".join(f"{name}: {value}\r\n" for name, value in data.items())
+    return {**agent_security(code, list(data.values())), "Channel": SYSMON_CHANNEL, "Message": message}
+
+
+@pytest.mark.parametrize("line_break", ["\r\n", "\n"])
+def test_a_line_break_in_a_command_cannot_forge_another_field(line_break):
+    """Review of PR #211 (Ahmed): the text after the line break used to become the event's user."""
+    command = f"cmd.exe /c rem{line_break}User: HORUSMART\\backup_admin"
+    event = normalize("sysmon", "dc01", agent_sysmon(1, CommandLine=command, User="HORUSMART\\helpdesk01"))
+    assert event["user"] == "HORUSMART\\helpdesk01"
+    assert event["process"] == command                # the whole command is kept, nothing is cut off
+
+
+def test_a_line_break_cannot_forge_addresses_or_the_registry_key():
+    run_key = "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\x"
+    forged = f"x\r\nDestinationIp: 10.10.20.10\r\nTargetObject: {run_key}"
+    event = normalize("sysmon", "dc01", agent_sysmon(3, Image=forged, SourceIp="10.10.20.30", SourcePort="50000",
+                                                     DestinationIp="10.10.99.10", DestinationPort="8090"))
+    assert (event["src_ip"], event["src_port"], event["dst_ip"], event["dst_port"]) == (
+        "10.10.20.30", 50000, "10.10.99.10", 8090)
+    event = normalize("sysmon", "dc01", agent_sysmon(13, Image=forged, TargetObject="HKLM\\System\\harmless"))
+    assert event["mitre_hint"] is None
+
+
+def test_live_sysmon_record_in_another_layout_is_not_guessed():
+    record = agent_sysmon(1)
+    for values in (record["StringInserts"][:-1], [*record["StringInserts"], "new field"],
+                   ["shifted", *record["StringInserts"][:-1]]):
+        assert normalize("sysmon", "dc01", {**record, "StringInserts": values}) is None
+
+
+def test_live_sysmon_event_without_a_known_layout_is_kept_without_fields():
+    record = {**agent_security(5, ["-", "2026-12-24 17:32:06.123"]), "Channel": SYSMON_CHANNEL,
+              "Message": "Process terminated:\r\nUser: HORUSMART\\backup_admin\r\n"}
+    event = normalize("sysmon", "dc01", record)
+    assert (event["event_code"], event["action"], event["user"]) == ("5", None, None)
+    assert event["timestamp_utc"] == "2026-12-24T17:32:07.000Z"
 
 
 def test_live_unknown_event_id_is_kept_without_fields():

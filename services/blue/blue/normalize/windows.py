@@ -70,7 +70,28 @@ INSERTS = {
            "IpPort"),
     4776: ("PackageName", "TargetUserName", "Workstation", "Status"),
 }
-SYSMON_LINE = re.compile(r"^(\w+): (.*?)\r?$", re.MULTILINE)   # Sysmon's message is one "Name: value" line per field
+# The same for Sysmon. 1, 11, 12, 13 and 22: compared with the names in the message of all 206 live records of 24 Dec
+# (same order). 3, 14, 19, 20 and 21 did not occur there: from Sysmon's own event templates.
+# The message text is never read: a line break inside a command could forge another field (review of PR #211).
+_PROCESS = ("UtcTime", "ProcessGuid", "ProcessId", "Image")
+SYSMON_INSERTS = {
+    1: ("RuleName", *_PROCESS, "FileVersion", "Description", "Product", "Company", "OriginalFileName", "CommandLine",
+        "CurrentDirectory", "User", "LogonGuid", "LogonId", "TerminalSessionId", "IntegrityLevel", "Hashes",
+        "ParentProcessGuid", "ParentProcessId", "ParentImage", "ParentCommandLine", "ParentUser"),
+    3: ("RuleName", *_PROCESS, "User", "Protocol", "Initiated", "SourceIsIpv6", "SourceIp", "SourceHostname",
+        "SourcePort", "SourcePortName", "DestinationIsIpv6", "DestinationIp", "DestinationHostname",
+        "DestinationPort", "DestinationPortName"),
+    11: ("RuleName", *_PROCESS, "TargetFilename", "CreationUtcTime", "User"),
+    12: ("RuleName", "EventType", *_PROCESS, "TargetObject", "User"),
+    13: ("RuleName", "EventType", *_PROCESS, "TargetObject", "Details", "User"),
+    14: ("RuleName", "EventType", *_PROCESS, "TargetObject", "NewName", "User"),
+    19: ("RuleName", "EventType", "UtcTime", "Operation", "User", "EventNamespace", "Name", "Query"),
+    20: ("RuleName", "EventType", "UtcTime", "Operation", "User", "Name", "Type", "Destination"),
+    21: ("RuleName", "EventType", "UtcTime", "Operation", "User", "Consumer", "Filter"),
+    22: ("RuleName", "UtcTime", "ProcessGuid", "ProcessId", "QueryName", "QueryStatus", "QueryResults", "Image",
+         "User"),
+}
+SYSMON_TIME = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+")
 RC4_HMAC = "0x17"   # weak ticket encryption asked for by Kerberoasting tools
 RUN_KEY = "\\CurrentVersion\\Run"
 
@@ -93,10 +114,10 @@ def from_agent(record: dict) -> dict | None:
     if not isinstance(code, int) or not isinstance(values, list) or not isinstance(record.get("TimeCreated"), str):
         return None
     if channel == SYSMON_CHANNEL:
-        data = {}
-        for name, value in SYSMON_LINE.findall(str(record.get("Message") or "")):
-            data.setdefault(name, value)              # the first one wins: a value cannot replace an earlier field
-        if "UtcTime" not in data:
+        names = SYSMON_INSERTS.get(code, ())          # another event ID: kept as an event, without its fields
+        data = dict(zip(names, values, strict=False))
+        # Another Sysmon version may put a field in the middle. Then nothing is guessed.
+        if names and (len(values) != len(names) or not SYSMON_TIME.fullmatch(str(data["UtcTime"]))):
             return None
     else:
         names = INSERTS.get(code, ())                 # another event ID: kept as an event, without its fields
