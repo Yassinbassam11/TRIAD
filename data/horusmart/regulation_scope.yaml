@@ -1,0 +1,18 @@
+# Whose duty is it? (A-04). Written by a person after reading each law, never by the model.
+#
+# Some obligations in a law are not for a company like HorusMart: they tell a public body what to do. The gap
+# finder (grc/mapping/scope.py) marks those "not_applicable" instead of comparing them with HorusMart's controls.
+#   public_bodies   names the law uses for public bodies. An obligation whose subject is one of them is not ours.
+#   articles        articles that only tell public bodies what to do. Article numbers only, no law text (D-015).
+#   company_terms   names the law uses for a company like HorusMart. An obligation that starts with one always stays.
+# A law that is not listed here gets no "not_applicable" verdict at all: nothing is guessed.
+# GRC ESTIMATE (Ahmed, 2026-12-25): this is our reading of the law, not legal advice.
+
+regulations:
+  GDPR:
+    public_bodies: [Member State, Member States, supervisory authority, supervisory authorities, Board, Commission,
+                    European Parliament, Council, Chair, secretariat]
+    # 50: cooperation with other countries. 51-76: supervisory authorities and the European Data Protection Board.
+    # 84: penalties set by Member States. 92, 93, 97, 98: the Commission's own powers and reports.
+    articles: [50, 51-76, 84, 92, 93, 97, 98]
+    company_terms: [controller, controllers, processor, processors, data protection officer, representative]

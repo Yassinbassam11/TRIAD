@@ -1,7 +1,7 @@
 # Optimizer: what to buy for a given budget (synthetic safeguards)
 
 - Script: `scripts/optimizer_evidence.py` (same numbers as `python -m grc.optimizer`)
-- Inputs: `data/horusmart/safeguards.yaml` (sha256 1d7cd3f5f3ee), `data/horusmart/risks.yaml` (sha256 b5459a961449)
+- Inputs: `data/horusmart/safeguards.yaml` (sha256 b6d4192cfffa), `data/horusmart/risks.yaml` (sha256 b5459a961449)
 - Date: 2026-12-24; method: `iso27005_nist80030`; risk before = the estimate in `risks.yaml`
 - Data: **synthetic**. Every cost and every after-likelihood is a team assumption for the fictional HorusMart (see the header of the safeguards file). The results show how the optimizer behaves, not what a real company would pay.
 - Rule: at most one safeguard per risk; the answer is exact (dynamic programming, D-033) and ties are broken by most reduction, then lower cost, then lower IDs.
@@ -21,7 +21,7 @@
 |---|---|---|---|---|
 | SG-01 Parameterised queries in product search and a review of that code | RSK-SHOP-WEB-001 | 80,000 | 20 → 10 | 10 |
 | SG-09 Long random passwords for service accounts (managed accounts) | RSK-DC01-001 | 70,000 | 15 → 5 | 10 |
-| SG-11 SSH key login only | RSK-LNX-APP01-001 | 20,000 | 9 → 3 | 6 |
+| SG-11 SSH key login only, password login off | RSK-LNX-APP01-001 | 20,000 | 9 → 3 | 6 |
 | SG-14 Send the edge firewall logs to the SIEM | RSK-FW-FORTIGATE-001 | 30,000 | 6 → 3 | 3 |
 
 Reasons given by the optimizer for every safeguard:

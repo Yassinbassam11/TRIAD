@@ -26,6 +26,7 @@ from grc.optimizer.model import Safeguard
 from grc.risk.scenarios import default_scenarios_path, is_rating, load_scenarios
 
 SAFEGUARD_ID = re.compile(r"^SG-\d{2,3}$")
+KEYS = {"safeguard_id", "name", "risk_id", "cost_egp", "likelihood_after", "control_id"}
 
 
 class SafeguardError(ValueError):
@@ -56,6 +57,8 @@ def check_safeguard(raw: dict, estimates: dict[str, int], control_ids: set[str])
         problems.append("safeguard_id must look like SG-01")
     if not str(raw.get("name") or "").strip():
         problems.append("name is empty")
+    if unknown := sorted(str(k) for k in set(raw) - KEYS):
+        problems.append(f"unknown field {', '.join(map(repr, unknown))} (a name with a comma needs quotes)")
     risk_id = raw.get("risk_id")
     if risk_id not in estimates:
         problems.append(f"risk_id {risk_id!r} is not in risks.yaml")

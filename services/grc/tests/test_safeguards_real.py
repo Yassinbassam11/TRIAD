@@ -29,6 +29,20 @@ def test_the_file_is_where_the_optimizer_looks_and_loads_without_warnings():
     assert LOADED.warnings == () and len(LOADED.safeguards) == 14
 
 
+def test_a_name_with_a_comma_is_kept_whole():
+    names = {s.safeguard_id: s.name for s in LOADED.safeguards}
+    assert names["SG-11"] == "SSH key login only, password login off"
+    assert names["SG-02"].endswith("(a stop-gap, the code stays as it is)")
+
+
+def test_an_unquoted_comma_in_a_name_is_refused(tmp_path):
+    path = tmp_path / "safeguards.yaml"
+    path.write_text("safeguards:\n  - {safeguard_id: SG-01, name: One layer, with tests, risk_id: RSK-SHOP-WEB-001, "
+                    "cost_egp: 1000, likelihood_after: 1}\n", encoding="utf-8")
+    with pytest.raises(SafeguardError, match="unknown field 'with tests'"):
+        load_safeguards(path)
+
+
 def test_it_says_it_is_synthetic():
     head = FILE.read_text(encoding="utf-8").split("safeguards_version")[0].lower()
     assert "synthetic" in head and "team assumption" in head and "not quotes from a supplier" in head
