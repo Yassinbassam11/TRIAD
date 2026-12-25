@@ -205,7 +205,7 @@ S5 & Block DC01 & PASS: denied, nothing sent\\\bottomrule
 
 \textbf{Limit found.} OPNsense stops new connections but keeps open ones. The attacker's SSH session stayed open for 98 s after the block and changed a cron file. The next step would be to close the open connections of a blocked address.
 
-\shot{SOC page with an alert, its explanation and the AI brief}{An alert with its explanation.}
+\begin{figure}[H]\centering\includegraphics[width=0.74\linewidth]{fig-alert-spray.png}\caption{A password spraying alert: the rule explanation (top) and the AI brief (box). The rule counted 5 accounts, but the brief says four. This is why the brief is only advice, and why the console tells the analyst to check the evidence.}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=0.84\linewidth]{fig-approval-AD04.png}\caption{The approval page after the analyst approved disabling \texttt{helpdesk01} (run AD04, green line). Below it, another action still waits, with the reason why a human must decide.}\end{figure}
 
 \subsection{Virtual patch from a Red finding}
