@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feat — Wire the blind SQLi login bypass into the planner's default registry (Y-09)
+
+- `run_sqli_login_bypass` reuses the existing, already live-verified `sqli_blind.run()` unchanged; no new attack logic. It only matches Juice Shop's own login shape, same honest limit as the Y-11 chain's target-specificity.
+
 ### 2026-12-25 — feat — Upload a law from the Regulations tab (A-10)
 
 - The console sends the PDF to GRC, after an audit entry. Replacing an uploaded regulation needs a tick.
