@@ -52,10 +52,28 @@ keeping both sets of tests.
 
 ## Section 6: screenshots that exist
 
-- Optimizer: `docs/evidence/ui/2026-12-25_g07-optimizer-tab-100000_local.png` and `..._g07-optimizer-tab-200000_local.png`
-  [PR #216].
+All in `docs/evidence/ui/`, names starting `2026-12-25_`. Taken on a local GRC and console (no Docker, in-memory
+store) running a scratch merge of the open PRs. Put these two sentences under the table:
 
-The other screenshots in the section 6 table still have to be taken.
+> The screenshots show synthetic data on a local setup. The finding and incident are the contract example events with new
+> dates (`scripts/demo_events.py`), **not a lab run**, and the regulation is a short fictional one written for the demo.
+
+| Handout item | File (after `2026-12-25_`) |
+|---|---|
+| Standard upload | `a03-upload-obligations_local.png` |
+| Mapping and human review | `a04-link-review_local.png` |
+| Risk-register updates | `a06-risk-register-updates_local.png` |
+| Optimizer | `g07-optimizer-tab-100000_local.png`, `g07-optimizer-tab-200000_local.png` [PR #216] |
+| After-action review | `a08-after-action-review_local.png` |
+| Breach clocks and notification draft | `a08-breach-clocks_local.png`, `a08-breach-draft_local.png` |
+| BIA with both rules failing | `a07-bia-what-if_local.png` |
+| Traced run (bonus) | `bonus-trace_local.png` |
+
+**Still missing: the flagged framework conflict (419-V2).** It needs a reviewer's decision first.
+
+The link review picture also shows a model mistake worth saying out loud: it calls "give each user a unique account"
+**equivalent** to the account life-cycle control, which does not say that accounts are unique. The five "met" verdicts
+in that run are unreviewed proposals.
 
 ## Section 7: routes
 
@@ -117,5 +135,5 @@ curl http://127.0.0.1:8003/api/v1/trace/EXR-20261215-001 -H "X-TRIAD-Key: $GRC_A
 ## Still open: needs the team, not more text
 
 Names and IDs; the final language and embedding models; ISO/IEC 42001; a run on an unseen law; one reviewed conflict
-(419-V2); a live-stack run of the risk update; the other screenshots; approval of D-026, D-027, D-028, D-029 and D-033;
+(419-V2); a live-stack run of the risk update; the conflict screenshot; approval of D-026, D-027, D-028, D-029 and D-033;
 Ganna's check of the optimizer costs; the members table.
