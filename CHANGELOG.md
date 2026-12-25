@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feature — Red demo menu for live questions (Y-13)
+
+- `services/red/scripts/demo_menu.py` runs the existing Red checks one by one or all together and shows each oracle verdict. No new attack logic. `docs/red/DEMO_MENU.md`, `test_demo_menu.py`.
+
 ### 2026-12-25 — docs — Clean-clone run of main: failed (H-09, H-14)
 
 - New `docs/evidence/clean-clone/`: `grc-api` crash-loops in Docker, the full-stack run was stopped before completion, and the setup guides miss steps.
