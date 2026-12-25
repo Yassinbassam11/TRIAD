@@ -42,7 +42,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 74 h** · Completed: 32 h · Progress: ████░░░░░░ 43% · P2 stretch: 0 h
+**Planned effort (P0+P1): 74 h** · Completed: 56 h · Progress: ████████░░ 76% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -51,10 +51,10 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | ✅ Completed | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | ✅ Completed | W1-W2 | 3 h | — | — |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
-| [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | 🟨 In Review | W2-W3 | 10 h | H-06 | — |
-| [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | 🟨 In Review | W3 | 8 h | O-03, G-01 | — |
+| [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | ✅ Completed | W2-W3 | 10 h | H-06 | — |
+| [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | ✅ Completed | W3 | 8 h | O-03, G-01 | — |
 | [O-05](#o-05) | Explanation object + human approval gate | P0 | ✅ Completed | W3 | 6 h | O-04 | — |
-| [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | P0 | 🟨 In Review | W3-W4 | 6 h | O-05, A-02 | — |
+| [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | P0 | ✅ Completed | W3-W4 | 6 h | O-05, A-02 | — |
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | P1 | ✅ Completed | W4 | 4 h | Y-06, H-07 | — |
 | [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | 🟦 In Progress | W4 | 5 h | O-05 | — |
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | P1 | ⬜ Not Started | W4 | 3 h | O-04 | — |
@@ -73,8 +73,6 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 ### ⚠️ Teammates waiting for my work
 
-- **O-03** → blocks G-05 (Ganna)
-- **O-06** → blocks G-12 (Ganna), A-06 (Ahmed)
 - **O-10** → blocks Y-14 (Yassin)
 
 ### What I am waiting for (dependencies owned by others)
@@ -287,14 +285,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-06](../TASKS.md#h-06) |
 | Requirements | 411-R2, 411-I1, 411-Q-B, M06-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #179 |
-| Completion evidence | Detection engine, 11 rules and run stamping built in PR #179 (open): services/blue/blue/detect/. Replayed on real DC01, Linux and OPNsense logs (docs/evidence/blue/). Awaiting merge. |
+| Completion evidence | PR #179 merged: detection engine, 11 rules and run stamping in services/blue/blue/detect/. Live in the lab on 24 Dec, all three scenarios raised the right alerts: docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md. Replay on real logs: 0 alerts in 9 benign runs (docs/evidence/blue/2026-12-22_o03-rules-on-dc01-logs_omar-laptop.md, 2026-12-23_o03-rules-on-linux-and-network-logs_omar-laptop.md). Known: one false alarm outside the runs, and the rules were written for these attacks. |
 
 **Objective.** Detection rules mapped to ATT&CK, severity weighted by GRC criticality
 
@@ -327,14 +325,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | BLUE |
 | Estimated effort | 8 h |
 | Depends on | [O-03](../TASKS.md#o-03), [G-01](../TASKS.md#g-01) |
 | Requirements | 411-R2, 411-X1, BONUS-5, M06-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #180 |
-| Completion evidence | LLM triage briefs with evidence-ID/IP/technique checks and a code-written fallback, built in PR #180 (open): services/blue/blue/triage/. Includes the O-09 prompt-injection hardening. Awaiting merge. |
+| Completion evidence | PR #180 merged: LLM briefs with checks on event IDs, IP addresses and techniques, and a brief written by code as fallback, in services/blue/blue/triage/. Unit tests reject a brief with an event ID that does not exist: services/blue/tests/test_triage.py. Used in the lab on 25 Dec. Known: with the real model 4 of 5 test cases passed, hidden text in a log can still get into a brief (O-09 stays open). |
 
 **Objective.** LLM/RAG triage with evidence-ID check
 
@@ -408,14 +406,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [O-05](../TASKS.md#o-05), [A-02](../TASKS.md#a-02) |
 | Requirements | 411-I2, 411-I3, 411-V4, 419-I3, M01-05, M07-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #181 |
-| Completion evidence | Incident manager (grouping, MTTD/MTTC/MTTR, GRC reporting, LIVE incidents) built in PR #181 (open): services/blue/blue/incidents/. Awaiting merge. |
+| Completion evidence | PR #181 merged: incidents, MTTD/MTTC/MTTR and reports to GRC in services/blue/blue/incidents/. Run WEB02: the incident is linked to the finding of Red and GRC accepted it (202): docs/evidence/blue/2026-12-22_web-run_services-host.md. Known: one laptop, no lab network, in that run. |
 
 **Objective.** Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC
 

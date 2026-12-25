@@ -74,7 +74,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -104,13 +104,13 @@
   - All three scenarios raise the right alerts; same rules on benign runs give few alerts.
   issue: ''
   pr: '#179'
-  evidence: 'Detection engine, 11 rules and run stamping built in PR #179 (open): services/blue/blue/detect/. Replayed on real DC01, Linux and OPNsense logs (docs/evidence/blue/). Awaiting merge.'
+  evidence: 'PR #179 merged: detection engine, 11 rules and run stamping in services/blue/blue/detect/. Live in the lab on 24 Dec, all three scenarios raised the right alerts: docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md. Replay on real logs: 0 alerts in 9 benign runs (docs/evidence/blue/2026-12-22_o03-rules-on-dc01-logs_omar-laptop.md, 2026-12-23_o03-rules-on-linux-and-network-logs_omar-laptop.md). Known: one false alarm outside the runs, and the rules were written for these attacks.'
 - id: O-04
   title: LLM/RAG triage with evidence-ID check
   owner: Omar
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -140,7 +140,7 @@
   - Triage for each scenario cites only real event IDs (test with a fake ID).
   issue: ''
   pr: '#180'
-  evidence: 'LLM triage briefs with evidence-ID/IP/technique checks and a code-written fallback, built in PR #180 (open): services/blue/blue/triage/. Includes the O-09 prompt-injection hardening. Awaiting merge.'
+  evidence: 'PR #180 merged: LLM briefs with checks on event IDs, IP addresses and techniques, and a brief written by code as fallback, in services/blue/blue/triage/. Unit tests reject a brief with an event ID that does not exist: services/blue/tests/test_triage.py. Used in the lab on 25 Dec. Known: with the real model 4 of 5 test cases passed, hidden text in a log can still get into a brief (O-09 stays open).'
 - id: O-05
   title: Explanation object + human approval gate
   owner: Omar
@@ -188,7 +188,7 @@
   owner: Omar
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -220,7 +220,7 @@
   - GRC receives an incident linked to the Red finding's run_id.
   issue: ''
   pr: '#181'
-  evidence: 'Incident manager (grouping, MTTD/MTTC/MTTR, GRC reporting, LIVE incidents) built in PR #181 (open): services/blue/blue/incidents/. Awaiting merge.'
+  evidence: 'PR #181 merged: incidents, MTTD/MTTC/MTTR and reports to GRC in services/blue/blue/incidents/. Run WEB02: the incident is linked to the finding of Red and GRC accepted it (202): docs/evidence/blue/2026-12-22_web-run_services-host.md. Known: one laptop, no lab network, in that run.'
 - id: O-07
   title: Virtual patch tested by replaying Red's PoC
   owner: Omar
