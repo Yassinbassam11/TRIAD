@@ -318,7 +318,7 @@ def show_mapping(code: str) -> None:
     totals = run["totals"]
     st.markdown(f"**{totals['obligations']} obligations** · {totals['links']} links accepted · "
                 f"{totals['framework_specific']} marked framework-specific · {totals['refused']} proposals refused")
-    for column, name in zip(st.columns(4), VERDICTS, strict=True):
+    for column, name in zip(st.columns(len(VERDICTS)), VERDICTS, strict=True):
         column.metric(VERDICTS[name], totals[name])
     st.caption(plain(run["note"]))
     choice = st.selectbox("Show", ["all", *VERDICTS], format_func=lambda v: "All obligations" if v == "all"
@@ -330,7 +330,8 @@ def show_mapping(code: str) -> None:
         with st.expander(f"{o['obligation_id']} ({o['clause_id']}): {VERDICTS[o['verdict']]}"):
             st.markdown(f"Law: {plain(o['quote'])}")
             for reason in o["reasons"]:
-                st.markdown(f"- Gap: {plain(reason)}")
+                label = "Not applicable" if o["verdict"] == "not_applicable" else "Gap"
+                st.markdown(f"- {label}: {plain(reason)}")
             if o["links"]:
                 st.dataframe(mapped_link_rows(o["links"]), hide_index=True, width="stretch")
     if len(shown) > SHOWN_AT_MOST:

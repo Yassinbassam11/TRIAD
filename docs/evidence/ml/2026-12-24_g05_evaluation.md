@@ -1,3 +1,5 @@
+> Newer results with `min_samples_leaf=2`: [2026-12-25_g05_leaf2.md](2026-12-25_g05_leaf2.md). The numbers below use the old value (20).
+
 # Evaluation report (G-05, M06-05)
 
 Test windows: 171 in 10 runs; normal: 171; variant: 0. Supervised model at threshold 0.5; Isolation Forest at its own default rule. Headline numbers use normal (non-variant) windows only.

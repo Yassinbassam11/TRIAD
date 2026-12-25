@@ -46,7 +46,8 @@ regulation, suggest a mapping or suggest threats. It never changes a number, a l
 - a refusal is kept with its reason, so a reviewer can see what was rejected and why;
 - a treatment of a risk needs a CISO signature, and nobody can sign their own proposal.
 
-`TODO(team)`: the architecture diagram (reuse the one in ARCHITECTURE.md).
+`TODO(team)`: the architecture diagram. The one in ARCHITECTURE.md shows a "Retrieve candidates" step before mapping,
+which is **not** in the code: remove that step before reusing it.
 
 ## 3. Tools, models and frameworks
 
@@ -93,7 +94,10 @@ the code enforces (D-015, `grc/kb/models.py`) [main].
 (equivalent, overlapping, partially overlapping, framework-specific). One obligation may link to up to 5 controls and a
 control to many obligations. Every link needs a rationale and two exact quotes, one from the law and one from the
 control, of at least 3 words each (`grc/mapping/links.py`) [main]. The model only proposes; a link that fails these
-checks is refused with a reason.
+checks is refused with a reason. Two fixed rules then limit the verdict "met": a duty of a public body (for example
+the European Commission) is *not applicable* to HorusMart, and a general policy alone gives *partly met* at most
+(`grc/mapping/scope.py`, `grc/mapping/gaps.py`). The mapping does **not** use retrieval (RAG): each call sends the
+obligation with all 27 controls (`grc/mapping/propose.py`). The knowledge base above is built and tested on its own.
 
 **419-C4, traceability.** From a SOP to its control, standard, policy and clauses [main]; and from one control to its
 test and evidence (A-12) [main]. A direct link from a requirement to a risk is **not built**.
@@ -230,8 +234,8 @@ Only results that exist are listed; everything else is a gap, not a number.
 | BIA, both rules failing | 3 of 8 assets fail in the what-if (rule 1 only, rule 2 only, both); the real register fails 0 of 8 | `docs/evidence/grc/2026-12-24_bia-what-if_...md` [PR #193] |
 | Live risk update | `TODO(result)`: re-run on the live stack and attach the history; in a hand-run walk-through on 2026-12-24 RSK-MOBILE-API-001 went likelihood 4 → 5 (score 16 → 20) after Red's verified finding, and residual 5 → 4 after Blue's contained incident; the walk-through used a local GRC with an in-memory audit log, was not on Docker and is not committed | rehearsal notes; `docs/grc/DEMO_419.md` [PR #191] |
 | Breach clocks | Clocks read "running" with about 72 h left when the incident is recent; stale examples read "overdue". `TODO(result)`: screenshot | `scripts/demo_events.py` [PR #191] |
-| Mapping quality against the gold set | `TODO(result)`: 20 gold pairs exist (`data/grc/gold_mappings.yaml`); the run needs a real model (Ganna, G-08) | — |
-| Mapping on an unseen regulation with a real model | `TODO(result)`: obligations kept and refused, links accepted and refused | — |
+| Mapping quality against the gold set | `qwen3.5:4b`, 20 synthetic pairs, labels drafted by Claude and reviewed by Ganna. Expected link found: 10 of 15 (the other 5 were proposed but refused by the exact-quote check). Relation type correct: 2 of the 10 found. No link where none is expected: 3 of 4. Framework-specific: 0 of 1. Conflicts: not measured. A small sample; the test sends the whole clause, while the product sends one extracted sentence | `docs/evidence/grc/2026-12-25_gold_score.md` [PR #213] |
+| Mapping on an unseen regulation with a real model | GDPR, local `qwen3.5:4b`, 24–25 December 2026. Obligations: 188 kept, 22 refused, 14 text parts skipped (a person must read them). Links: 546 accepted, 135 refused. Verdicts with the two rules above: 58 met, 44 partly met, 2 not reviewed, 84 not applicable. **No link has been reviewed by a person**, so "met" is a proposal, not compliance. The splitter was written with GDPR in view, so an unseen law is still `TODO(result)` | local run, not in the repo |
 | Optimizer budget sweep | 4 budgets and a 28-budget sweep on **synthetic** costs; the optimizer matches brute force on the real file at 13 budgets | `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` [PR #195] |
 | Risk methods compared on the same 8 scenarios | `TODO(result)`: produce from `GET /internal/v1/risks?method=...` | — |
 | Automated tests | GRC service: about 450 test functions on `main`; full unit and contract suite on the stacked branches: 1,662 passed, 10 skipped (2026-12-24, local; GitHub Actions is blocked, D-035) | local run |
@@ -274,8 +278,9 @@ contract route.
 
 ## 8. Limitations, failures and lessons
 
-- **Real model results are missing.** The quote check, splitter and mapping rules are tested, but no run of a real
-  model on a regulation is in the evidence yet. Without a model the extraction fails fast with a clear message.
+- **The small local model maps weakly.** On the gold set it found 10 of 15 expected links and gave the right relation type
+  for only 2 of those 10. On GDPR nobody has reviewed its links yet. This is why a person must decide.
+- **Only GDPR was run with a real model**, and 14 of its text parts were skipped. An unseen law was not run.
 - **The PDPL source is an unofficial translation** and the Executive Regulations were not read. The breach deadline and
   notice sections are our reading of it. A lawyer or the instructor must confirm.
 - **Conflicts are decided by people.** The four candidates are our guesses at where the laws might disagree. We do not claim

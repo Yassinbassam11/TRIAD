@@ -16,6 +16,10 @@ PowerShell, from the repository root:
 `label_reason`, ...) and the scores, so G-05 can report per technique, the leak-free subset (benign and `ip` rows)
 and the variant runs.
 
+Compare `min_samples_leaf` values by leave-one-run-out cross-validation (train split only, prints totals):
+
+    python -m ml.select_leaf --data data/datasets/
+
 Evaluate (G-05), after `ml.predict`:
 
     python -m ml.evaluate --predictions data/datasets/test_predictions.csv --out data/evaluation/
