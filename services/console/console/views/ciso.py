@@ -471,7 +471,37 @@ def show_mapping(code: str) -> None:
                        mime="text/markdown", key=f"map-download-{code}")
 
 
+def upload_form() -> None:
+    """Send a new law to GRC (A-03). Uploading a code again replaces its text and makes old mappings stale."""
+    with st.expander("Upload a regulation (PDF)"):
+        new_code = st.text_input("Code for the new regulation", placeholder="SAPDPL", key="upload_code").strip()
+        pdf = st.file_uploader("Regulation PDF", type="pdf", key="upload_file")
+        replace = True
+        if new_code:
+            try:
+                grc.regulation(new_code)
+                replace = st.checkbox(f"Replace the regulation already uploaded as {plain(new_code)}",
+                                      key=f"upload-replace-{new_code}")
+            except GrcError as error:
+                if error.status != 404 or error.missing_route:
+                    show_error(error, "regulation upload and obligations (#82)")
+                    return
+        if not st.button("Upload and read", key="upload_send", disabled=not (new_code and pdf and replace)):
+            return
+        if record("regulation.upload", target=new_code, source="console/grc", details={"filename": pdf.name},
+                  reason="Upload a regulation for obligation extraction"):
+            try:
+                sent = grc.upload_regulation(new_code, pdf.name, pdf.getvalue())
+            except GrcError as error:
+                st.error(plain(error))
+                return
+            st.session_state["reg_code"] = new_code  # show it below: that box is not drawn yet
+            st.success(f"Received {sent['pages']} pages and {sent['clause_count']} clauses. The model is reading them; "
+                       "this takes many minutes. Press r to see the status.")
+
+
 with reg_tab:
+    upload_form()
     code = st.text_input("Regulation code", placeholder="GDPR", key="reg_code")
     if code:
         try:
