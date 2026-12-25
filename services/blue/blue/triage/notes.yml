@@ -1,0 +1,68 @@
+# ATT&CK technique notes for the triage prompt (RAG). Written in our own words for this lab, not copied from MITRE.
+# IDs and names: MITRE ATT&CK, https://attack.mitre.org/techniques/<ID>/
+- id: T1110.003
+  name: Password Spraying
+  what: One common password is tried on many accounts, then the next one, so no single account gets locked.
+  evidence: Failed logons for many different users from one source in a short time. A success from the same source afterwards means an account is probably lost.
+  benign: A shared jump host after a password change, or a service with an old saved password (usually one account, not many).
+  next_step: Check whether any account logged on successfully from the same source, and reset that account's password.
+- id: T1110.001
+  name: Password Guessing
+  what: Many passwords are tried on one account.
+  evidence: Many failed logons for the same user, often with one success at the end.
+  benign: A user who forgot a password, or a script with an old password that repeats at a fixed interval.
+  next_step: Ask the user, and check the source address of the attempts.
+- id: T1558.003
+  name: Kerberoasting
+  what: A normal domain user asks for service tickets of accounts with an SPN and cracks them offline to get the service password.
+  evidence: Kerberos service ticket requests (event 4769) with RC4 encryption (0x17) while normal clients get AES.
+  benign: An old application that only supports RC4, always the same service and the same client.
+  next_step: Reset the password of the service account, and find out how the requesting account was taken over.
+- id: T1078
+  name: Valid Accounts
+  what: The attacker logs on with a real account, so the logon itself looks normal.
+  evidence: A successful logon from an unusual address or right after many failures.
+  benign: A user on a new device or network.
+  next_step: Confirm the logon with the account owner and review what the account did next.
+- id: T1021.004
+  name: Remote Services - SSH
+  what: SSH is used to enter a host or move to another one.
+  evidence: An accepted SSH logon from an address that does not normally administer the host.
+  benign: Administrators and backup jobs.
+  next_step: Check who owns the source address and list the commands of the session.
+- id: T1548.003
+  name: Sudo and Sudo Caching
+  what: A user who may run one harmless command with sudo uses it to start a shell as root.
+  evidence: A sudo command where find, awk, tar, vim or a script language starts sh or bash.
+  benign: An admin script that uses find -exec with a shell on purpose.
+  next_step: Remove the risky sudo rule and check what was run as root after it.
+- id: T1053.003
+  name: Scheduled Task - Cron
+  what: The attacker adds a cron job, or changes a script that root's cron job runs, so the code runs again and with root rights.
+  evidence: A write to a cron folder or to a script used by cron, by a normal login user.
+  benign: An administrator who edits a planned job, or a package update (no login user).
+  next_step: Compare the script with its clean copy, restore it, and look for new setuid files.
+- id: T1557.002
+  name: ARP Cache Poisoning
+  what: A machine on the same network answers for another machine's IP address, so traffic goes through it.
+  evidence: The gateway reports that an IP address moved to another MAC address, often back and forth.
+  benign: A replaced network card, a rebuilt VM, or a failover pair.
+  next_step: Find the switch port or VM of the new MAC address and take it off the network.
+- id: T1071.004
+  name: Application Layer Protocol - DNS
+  what: Data or commands are hidden inside DNS names, because DNS is almost always allowed out.
+  evidence: Many different, long, random-looking names under one domain from one client in a short time.
+  benign: Some CDN, antivirus and telemetry services use long names, but few different ones.
+  next_step: Block the domain on the resolver and find the program on the client that sends the queries.
+- id: T1562.006
+  name: Impair Defenses - Indicator Blocking
+  what: The attacker stops logs from leaving the host.
+  evidence: A log source that was sending goes silent while the host still answers.
+  benign: A restart, an agent crash or a network fault.
+  next_step: Check that the host is up and the log agent is running, and look at the last events before the silence.
+- id: T1190
+  name: Exploit Public-Facing Application
+  what: A weakness in a web application or API is used to read data or run code.
+  evidence: Web firewall alerts, or many requests for objects of other users from one session.
+  benign: A scanner run by the security team.
+  next_step: Look at the application's answers to these requests and patch or block the affected path.
