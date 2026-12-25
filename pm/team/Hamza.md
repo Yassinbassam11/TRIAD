@@ -42,7 +42,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 78 h** · Completed: 50 h · Progress: ██████░░░░ 64% · P2 stretch: 4 h
+**Planned effort (P0+P1): 78 h** · Completed: 60 h · Progress: ████████░░ 77% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -54,7 +54,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | ✅ Completed | W2 | 6 h | H-03 | — |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | ✅ Completed | W2-W3 | 10 h | H-05, Y-02 | — |
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | P0 | 🟦 In Progress | W2-W3 | 2 h | H-02 | — |
-| [H-07](#h-07) | SOAR containment adapters with rollback | P0 | 🟦 In Progress | W3-W4 | 10 h | H-06 | — |
+| [H-07](#h-07) | SOAR containment adapters with rollback | P0 | ✅ Completed | W3-W4 | 10 h | H-06 | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | ✅ Completed | W3 | 5 h | Y-02 | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | ✅ Completed | W3-W4 | 7 h | H-02, G-02 | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟦 In Progress | W4 | 4 h | H-07 | — |
@@ -242,7 +242,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Field | Value |
 |---|---|
 | Owner | **Hamza** |
-| Support | — |
+| Support | Omar |
 | Priority | P1 |
 | Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
@@ -251,7 +251,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-03](../TASKS.md#h-03) |
 | Requirements | 411-G1, 411-R3, M05-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (seen by Omar, 24 Dec). Still open: its syslog in the pipeline and the block and rollback (acceptance step S2). |
+| Completion evidence | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (seen by Omar, 24 Dec). Shared work: Omar built the VM and the licence, Hamza wrote the parser and the adapter (unit-tested). Not run on the device: its syslog in the pipeline and the block and rollback (acceptance step S2). The team dropped S2 on 25 Dec because of the deadline. |
 
 **Objective.** FortiGate-VM (Cisco ASAv only if hardware allows)
 
@@ -401,14 +401,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | Omar |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-06](../TASKS.md#h-06) |
 | Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #36 |
-| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. S4 repeated on 25 Dec: PASS, docs/evidence/blue/2026-12-25_h07-s4-repeat_services-host.md. Before Completed: S2 (FortiGate), not run. |
+| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. S4 repeated on 25 Dec: PASS, docs/evidence/blue/2026-12-25_h07-s4-repeat_services-host.md. The FortiGate adapter is unit-tested only: S2 was not run (dropped by the team on 25 Dec, see H-04). Completed for OPNsense, AD and Linux. |
 
 **Objective.** SOAR containment adapters with rollback
 

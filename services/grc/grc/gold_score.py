@@ -159,7 +159,7 @@ def report(pairs: list[dict], run: Run, details: dict[str, str]) -> str:
                "conflict", "other links (not scored)", "note"]
     text = [
         "# Mapping engine on the gold set (G-08, M09-02)", "",
-        "Synthetic gold set, labels drafted by Claude and individually reviewed and confirmed by Ganna. "
+        "Synthetic gold set. Labels: first draft by Claude, reviewed. "
         "The model never saw them.", "",
         *table(["setting", "value"], [["model", ", ".join(sorted(run.models)) or "no answer"], *details.items()]), "",
         "## Summary", "", *table(["measure", "result"], summary(rows)), "",
@@ -175,6 +175,11 @@ def report(pairs: list[dict], run: Run, details: dict[str, str]) -> str:
         "- Links to controls outside the gold pair have no label, so they are not scored.",
     ]
     return "\n".join(text) + "\n"
+
+
+def file_sha256(path: Path) -> str:
+    """Hash with LF line endings, so a Windows (CRLF) and a Linux checkout give the same value."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def default_llm() -> tuple[LLMLike, dict[str, str]]:
@@ -202,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     llm, details = default_llm()
     run = run_engine(pairs, clauses, load_controls(), llm)
-    details["gold file sha256"] = hashlib.sha256(args.file.read_bytes()).hexdigest()
+    details["gold file sha256 (LF line endings)"] = file_sha256(args.file)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(report(pairs, run, details), encoding="utf-8")
     print(f"wrote {args.out}: {len(run.results)} requirement(s) answered, {len(run.errors)} failed")
