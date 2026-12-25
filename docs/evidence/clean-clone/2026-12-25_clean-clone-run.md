@@ -56,8 +56,9 @@ streamlit, pydantic, cryptography).
 
 The raw log shows `[exit 0]` for the `up` command. That is the exit code of the `grep` filter after it, not of Compose.
 
-After the stop: `red-api` had exited with `httpx.ConnectError: Connection refused` (it is a one-time job that sends to
-GRC). Every other service was up.
+After the stop: `red-api` had exited with `httpx.ConnectError: Connection refused`. The cause is the crAPI address: the
+chain calls `127.0.0.1:8081`, which inside the container is the container itself. Every other service except `grc-api`
+was up.
 
 ## Failures and causes
 
