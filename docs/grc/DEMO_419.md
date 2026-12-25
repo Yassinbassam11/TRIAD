@@ -75,8 +75,8 @@ Sending the same file twice returns `duplicate` and changes nothing: show this i
 - A tab shows new data after the next interaction or after pressing `r`. The Breach notice countdown refreshes itself every 30 s.
 - The risk table is wide; the score columns are to the right of the first screen.
 - The After-action review says "not yet" and "not measured" in words, with a caption (PR #196); without #196 it
-  shows the raw `None` and `not_yet`. For an automatic block it shows MTTR as "not yet" with a note, because Blue's
-  repair time is then only the timer of the block (PR #199, on main).
+  shows the raw `None` and `not_yet`. For an IP block it shows MTTR as "not yet" with a note, because Blue's
+  repair time is then only the timer of the block (PR #199 and #209).
 
 ## If the panel injects something
 

@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-24 — fix — After-action review ignores the end of every IP block, not only automatic ones (A-08)
+
+- Blue's gate gives every `block_ip` the 30-minute timer, also a block that a person approved (`gate/policy.py`, `to_action`). The rule of #199 looked at `gate.decision: auto`, so an approved block still read as "MTTR 30 min, met". The rule now looks at `containment_action: block_ip`. This also fixes the opposite case: after a failed automatic block, a virtual patch keeps its real MTTR.
+- Known limit: when an analyst ends a block early, that time is not used either, because the incident does not say why the block ended. MTTD and MTTC are still checked. Tests in `services/grc/tests/test_aar.py`, `test_api_aar.py` and `services/console/tests/test_ciso.py`.
+
 ### 2026-12-25 — feature — STRIDE threats on the CISO page (A-05, SRS M10-02)
 
 - New `grc/api/stride.py` (console only): ask the local model for threats on one asset (CISO or admin, runs in the background), then the CISO accepts or rejects each one, with a reason to reject. Each decision is audited first. CISO page, Risk register tab: "Threats to an asset (STRIDE)".
