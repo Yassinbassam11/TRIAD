@@ -68,10 +68,10 @@ Rules:
 | [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | Omar | P0 | ✅ Completed | W3-W4 | M4 | 10 h | H-06 | — | Adapters, guard, action log and rollback: unit tests in serv |
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | 🟨 In Review | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ✅ Completed | W1-W3 | M3 | 11 h | H-03 | — | Runner in lab/attack_runner, merged in PR #153. Lab-run data |
-| [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | 🟨 In Review | W2-W3 | M3 | 10 h | H-06 | — | Detection engine, 11 rules and run stamping built in PR #179 |
-| [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | 🟨 In Review | W3 | M3 | 8 h | O-03, G-01 | — | LLM triage briefs with evidence-ID/IP/technique checks and a |
+| [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | ✅ Completed | W2-W3 | M3 | 10 h | H-06 | — | PR #179 merged: detection engine, 11 rules and run stamping  |
+| [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | ✅ Completed | W3 | M3 | 8 h | O-03, G-01 | — | PR #180 merged: LLM briefs with checks on event IDs, IP addr |
 | [O-05](#o-05) | Explanation object + human approval gate | Omar | — | P0 | ✅ Completed | W3 | M3 | 6 h | O-04 | — | Policy gate merged in PR #121: services/blue/blue/gate/ (pol |
-| [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | 🟨 In Review | W3-W4 | M4 | 6 h | O-05, A-02 | — | Incident manager (grouping, MTTD/MTTC/MTTR, GRC reporting, L |
+| [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | ✅ Completed | W3-W4 | M4 | 6 h | O-05, A-02 | — | PR #181 merged: incidents, MTTD/MTTC/MTTR and reports to GRC |
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | Hamza | P1 | ✅ Completed | W4 | M4 | 4 h | Y-06, H-07 | — | Virtual patch merged in PR #177 (built with Hamza, support): |
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | Ahmed | — | P0 | ✅ Completed | W1 | M1 | 5 h | — | — | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data |
 | [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | ✅ Completed | W1-W2 | M2 | 8 h | Y-02, A-01 | — | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
@@ -1427,14 +1427,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | BLUE |
 | Estimated effort | 10 h |
 | Depends on | [H-06](#h-06) |
 | Requirements | 411-R2, 411-I1, 411-Q-B, M06-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #179 |
-| Completion evidence | Detection engine, 11 rules and run stamping built in PR #179 (open): services/blue/blue/detect/. Replayed on real DC01, Linux and OPNsense logs (docs/evidence/blue/). Awaiting merge. |
+| Completion evidence | PR #179 merged: detection engine, 11 rules and run stamping in services/blue/blue/detect/. Live in the lab on 24 Dec, all three scenarios raised the right alerts: docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md. Replay on real logs: 0 alerts in 9 benign runs (docs/evidence/blue/2026-12-22_o03-rules-on-dc01-logs_omar-laptop.md, 2026-12-23_o03-rules-on-linux-and-network-logs_omar-laptop.md). Known: one false alarm outside the runs, and the rules were written for these attacks. |
 
 **Objective.** Detection rules mapped to ATT&CK, severity weighted by GRC criticality
 
@@ -1467,14 +1467,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | BLUE |
 | Estimated effort | 8 h |
 | Depends on | [O-03](#o-03), [G-01](#g-01) |
 | Requirements | 411-R2, 411-X1, BONUS-5, M06-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #180 |
-| Completion evidence | LLM triage briefs with evidence-ID/IP/technique checks and a code-written fallback, built in PR #180 (open): services/blue/blue/triage/. Includes the O-09 prompt-injection hardening. Awaiting merge. |
+| Completion evidence | PR #180 merged: LLM briefs with checks on event IDs, IP addresses and techniques, and a brief written by code as fallback, in services/blue/blue/triage/. Unit tests reject a brief with an event ID that does not exist: services/blue/tests/test_triage.py. Used in the lab on 25 Dec. Known: with the real model 4 of 5 test cases passed, hidden text in a log can still get into a brief (O-09 stays open). |
 
 **Objective.** LLM/RAG triage with evidence-ID check
 
@@ -1548,14 +1548,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | BLUE |
 | Estimated effort | 6 h |
 | Depends on | [O-05](#o-05), [A-02](#a-02) |
 | Requirements | 411-I2, 411-I3, 411-V4, 419-I3, M01-05, M07-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #181 |
-| Completion evidence | Incident manager (grouping, MTTD/MTTC/MTTR, GRC reporting, LIVE incidents) built in PR #181 (open): services/blue/blue/incidents/. Awaiting merge. |
+| Completion evidence | PR #181 merged: incidents, MTTD/MTTC/MTTR and reports to GRC in services/blue/blue/incidents/. Run WEB02: the incident is linked to the finding of Red and GRC accepted it (202): docs/evidence/blue/2026-12-22_web-run_services-host.md. Known: one laptop, no lab network, in that run. |
 
 **Objective.** Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC
 

@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — plan — O-03, O-04 and O-06 completed
+
+- Detection rules, LLM triage and the incident manager are merged (#179, #180, #181). Their evidence and known limits are in `pm/tasks/20_omar_blue.yaml`. O-09 stays open.
+
 ### 2026-12-25 — docs — CNC 419 report as a PDF (A-11)
 
 - `docs/reports/419/`: the report in Markdown, its diagram, a small build script and the PDF.
