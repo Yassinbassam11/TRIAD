@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — CNC 418 report: team roster, division of work, AI statement, red-api Docker result (Y-13)
+
+- `docs/red/REPORT_418.md` sections 1, 8 and 9. The `red-api` image builds but the container cannot run the chain: `docs/evidence/red/2026-12-25_red-api-docker-run.md`.
+
 ### 2026-12-25 — fix — grc-api starts in Docker again (A-04)
 
 - `grc/mapping/conflicts.py` found `conflict_candidates.yaml` by counting folders up from its own file. In the image that raised `IndexError` and the service restarted forever. It now uses the same data folder as the other GRC loaders.
