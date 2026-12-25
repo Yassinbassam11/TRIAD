@@ -1,0 +1,34 @@
+# The gateway saw one IP address move to another network card. No attacker IP in the line, only MAC addresses.
+- id: NET-ARP-001
+  title: ARP spoofing (IP address moved to another MAC)
+  technique: T1557.002
+  level: medium
+  confidence: 0.70
+  detection:
+    action: arp_change
+    dst_ip|exists: true
+  group_by: [dst_ip]
+  timeframe: 60
+  threshold: {events: 1}
+  cooldown: 120
+  entity: dst_ip
+  summary: "The network card behind {entity} changed: another machine may be answering for this address"
+  falsepositives: a replaced network card or a rebuilt VM with the same address
+
+# Tunnels put data in the name itself: many different names with a very long part.
+- id: NET-DNS-001
+  title: DNS tunnelling
+  technique: T1071.004
+  level: high
+  confidence: 0.85
+  detection:
+    action: dns_query
+    src_ip|exists: true
+    dns_query|label_len: 30
+  group_by: [src_ip]
+  timeframe: 60
+  threshold: {distinct: dns_query, at_least: 15}
+  entity: src_ip
+  response: block_ip
+  summary: "{entity} sent {distinct} different DNS names with a part of 30 or more characters within {seconds} s"
+  falsepositives: some CDN, antivirus or telemetry services

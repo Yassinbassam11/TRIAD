@@ -74,13 +74,13 @@ Rules:
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | Omar | — | P0 | 🟨 In Review | W3-W4 | M4 | 6 h | O-05, A-02 | — | Incident manager (grouping, MTTD/MTTC/MTTR, GRC reporting, L |
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | Omar | Hamza | P1 | ✅ Completed | W4 | M4 | 4 h | Y-06, H-07 | — | Virtual patch merged in PR #177 (built with Hamza, support): |
 | [A-01](#a-01) | HorusMart synthetic enterprise (assets = real lab machines) | Ahmed | — | P0 | ✅ Completed | W1 | M1 | 5 h | — | — | PR #41 merged 2026-12-10 (ded61bb), approved by Yassin. data |
-| [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | 🟨 In Review | W1-W2 | M2 | 8 h | Y-02, A-01 | — | — |
-| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | 🟦 In Progress | W2 | M2 | 8 h | A-02 | — | — |
-| [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | Ahmed | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | A-03, G-06 | — | — |
+| [A-02](#a-02) | GRC API: asset profile, findings, incidents | Ahmed | — | P0 | ✅ Completed | W1-W2 | M2 | 8 h | Y-02, A-01 | — | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
+| [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | Ahmed | — | P0 | 🟨 In Review | W2 | M2 | 8 h | A-02 | — | Unseen-law run (Saudi PDPL, 71 duties with exact quotes, 5 r |
+| [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | Ahmed | — | P0 | 🟦 In Progress | W2-W3 | M3 | 10 h | A-03, G-06 | — | Unseen-law mapping (193 proposed links, unreviewed) and one  |
 | [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | Ahmed | — | P0 | 🟦 In Progress | W3 | M3 | 11 h | A-01 | — | — |
-| [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | Ahmed | — | P0 | 🟦 In Progress | W3-W4 | M4 | 5 h | A-05, Y-10, O-06 | — | — |
+| [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | Ahmed | — | P0 | 🟨 In Review | W3-W4 | M4 | 5 h | A-05, Y-10, O-06 | — | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
 | [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | Ahmed | — | P0 | ✅ Completed | W3 | M3 | 5 h | A-01 | — | PR #42 merged 2026-12-10 (2469e11). 34 unit tests in service |
-| [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | A-05 | — | — |
+| [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | Ahmed | — | P0 | 🟨 In Review | W4 | M4 | 6 h | A-05 | — | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | Ahmed | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | A-03 | — | — |
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | Ahmed | — | P2 | 🟦 In Progress | W5 | M5 | 3 h | A-06 | — | — |
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | Ganna | — | P0 | 🟨 In Review | W2 | M2 | 6 h | G-01 | — | docs/evidence/grc/kb_retrieval_comparison.md; docs/evidence/ |
@@ -1666,14 +1666,14 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W1 Foundations / M2 / W1-W2 |
 | Module | GRC |
 | Estimated effort | 8 h |
 | Depends on | [Y-02](#y-02), [A-01](#a-01) |
 | Requirements | 419-I1, 419-I2, 419-I3, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 64, 65 |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
 
 **Objective.** GRC API: asset profile, findings, incidents
 
@@ -1708,14 +1708,14 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | GRC |
 | Estimated effort | 8 h |
 | Depends on | [A-02](#a-02) |
 | Requirements | 419-P1, 419-V1, 419-C4, M08-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 79, 82, 85 |
-| Completion evidence | — |
+| Completion evidence | Unseen-law run (Saudi PDPL, 71 duties with exact quotes, 5 refused): docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md (PR 225). One article heading missed. |
 
 **Objective.** Regulation upload: clauses -> obligations (LLM) with quote check
 
@@ -1754,7 +1754,7 @@ Rules:
 | Depends on | [A-03](#a-03), [G-06](#g-06) |
 | Requirements | 419-C1, 419-C2, 419-C3, 419-C4, 419-C5, 419-C6, 419-V1, 419-V2, M09-01, M09-02, M09-03, M09-04, E03-01, OQ-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 88, 89, 189, 190 |
-| Completion evidence | — |
+| Completion evidence | Unseen-law mapping (193 proposed links, unreviewed) and one flagged GDPR/PDPL conflict: docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md and 2026-12-25_conflict-decision_store-abroad.md (PR 225). Open: the flagged conflict is not from the unseen law. |
 
 **Objective.** Cross-framework mapping, gaps and conflicts
 
@@ -1793,7 +1793,7 @@ Rules:
 | Estimated effort | 11 h |
 | Depends on | [A-01](#a-01) |
 | Requirements | 419-P2, 419-V3, M10-01, M10-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 186 |
+| GitHub issue / PR | — / 186, 224 |
 | Completion evidence | — |
 
 **Objective.** ISRM engine: 5 pluggable methods + STRIDE / single points of failure
@@ -1826,14 +1826,14 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3-W4 |
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | [A-05](#a-05), [Y-10](#y-10), [O-06](#o-06) |
 | Requirements | 419-P2, 419-I2, 419-I3, BONUS-3B, M10-03, M10-04, M09-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 100, 101, 108, 183, 187 |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
 
 **Objective.** Live risk updates from Red findings and Blue incidents
 
@@ -1903,14 +1903,14 @@ Rules:
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | GRC |
 | Estimated effort | 6 h |
 | Depends on | [A-05](#a-05) |
 | Requirements | 419-P3, 419-P4, 419-A2, 419-A3, 419-G2, M11-01, M11-03, M12-03, M12-04 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 86, 87, 188 |
-| Completion evidence | — |
+| Completion evidence | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
 
 **Objective.** CISO sign-off, after-action review, breach-notification timeline
 

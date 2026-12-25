@@ -1,0 +1,17 @@
+# The web firewall (ModSecurity CRS) already scored the request as an attack; the parser keeps only those. This rule makes
+# it an alert on the attacked application. No block is proposed: the address is a Docker address, and the fix is a
+# virtual patch (O-07), which a person applies.
+- id: WEB-WAF-001
+  title: Web attack seen by the web firewall
+  technique: T1190
+  level: high
+  confidence: 0.75
+  detection:
+    action: [waf_alert, deny]
+    mitre_hint: T1190
+  group_by: [host_id, src_ip]
+  timeframe: 60
+  threshold: {events: 1}
+  entity: src_ip
+  summary: "The web firewall scored a request from {entity} to {host} as an attack"
+  falsepositives: a form field that contains code or SQL on purpose

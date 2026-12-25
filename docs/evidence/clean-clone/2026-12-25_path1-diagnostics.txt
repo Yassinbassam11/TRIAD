@@ -1,0 +1,34 @@
+# extra diagnostics (not part of the guide)
+$ docker compose logs grc-api | tail
+grc-api-1  |   File "/app/grc/api/app.py", line 145, in app_from_env
+grc-api-1  |     return create_app(store=PostgresStore(url), auditor=AuditLog(url),  # common.audit_log, hash chain
+grc-api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+grc-api-1  |   File "/app/grc/api/app.py", line 195, in create_app
+grc-api-1  |     app.include_router(conflicts_router(regulation_store, load_candidates(), conflict_store or MemoryConflictStore()))
+grc-api-1  |                                                           ^^^^^^^^^^^^^^^^^
+grc-api-1  |   File "/app/grc/mapping/conflicts.py", line 30, in load_candidates
+grc-api-1  |     pairs = yaml.safe_load((path or default_candidates_path()).read_text(encoding="utf-8"))["pairs"]
+grc-api-1  |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+grc-api-1  |   File "/app/grc/mapping/conflicts.py", line 26, in default_candidates_path
+grc-api-1  |     return Path(__file__).resolve().parents[4] / "data" / "horusmart" / "conflict_candidates.yaml"
+grc-api-1  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+grc-api-1  |   File "/usr/local/lib/python3.12/pathlib.py", line 282, in __getitem__
+grc-api-1  |     raise IndexError(idx)
+grc-api-1  | IndexError: 4
+$ docker compose exec ollama ollama list
+NAME    ID    SIZE    MODIFIED
+$ TRIAD_LAB=1 pytest services/red -m lab  (error lines only, after containers settled)
+    ║     playwright install                                     ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+<clean-dir>\venv-a\Lib\site-packages\playwright\_impl\channel_owner.py:410: playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at C:\Users\<user>\AppData\Local\ms-playwright\chromium_headless_shell-1260\chrome-headless-shell-win64\chrome-headless-shell.exe
+=========================== short test summary info ===========================
+FAILED services/red/tests/test_insecure_output_lab.py::test_direct_unsanitized_output_verifies_on_the_live_chatbot
+FAILED services/red/tests/test_insecure_output_lab.py::test_indirect_unsanitized_output_verifies_on_the_live_chatbot
+FAILED services/red/tests/test_lab_acceptance.py::test_every_tool_appears_in_the_proxy_log
+FAILED services/red/tests/test_llm_lab.py::test_system_prompt_extraction_verifies_on_the_live_chatbot
+FAILED services/red/tests/test_prompt_injection_lab.py::test_direct_injection_verifies_on_the_live_chatbot
+FAILED services/red/tests/test_prompt_injection_lab.py::test_indirect_injection_verifies_on_the_live_chatbot
+FAILED services/red/tests/test_web_lab.py::test_web_attacks_verify_on_juice_shop
+7 failed, 3 passed, 505 deselected in 3.15s

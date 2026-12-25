@@ -1,0 +1,38 @@
+# find, awk, tar and similar tools can start a shell. With sudo that shell is root (GTFOBins).
+- id: LNX-SUDO-001
+  title: Root shell through an allowed sudo command
+  technique: T1548.003
+  level: high
+  confidence: 0.90
+  detection:
+    action: sudo_command
+    process|re: '\bfind\b.*-exec(dir)?\s+\S*\b(ba|da|z)?sh\b|\b(awk|gawk|perl|python3?|ruby|lua)\b.*(system|exec|spawn)|\btar\b.*--checkpoint-action|\bvim?\b.*-c\s*\S*!'
+  group_by: [host_id, user]
+  timeframe: 60
+  threshold: {events: 1}
+  cooldown: 45
+  entity: logon_ip
+  response: block_ip
+  summary: "{user} used sudo on {host} to start a root shell: {process}"
+  falsepositives: an admin script that uses sudo find -exec sh
+
+# The audit key "cron" watches the cron folders and the script that root's cron job runs. `user` is the login user
+# (auid), so it stays appuser after sudo. Package updates and boot have no login user and do not match.
+- id: LNX-CRON-001
+  title: Cron job changed by a normal user
+  technique: T1053.003
+  level: high
+  confidence: 0.80
+  detection:
+    action: cron_change
+    event_code: SYSCALL
+    user|exists: true
+    user|not: [root]
+  group_by: [host_id, user]
+  timeframe: 60
+  threshold: {events: 1}
+  cooldown: 45
+  entity: logon_ip
+  response: block_ip
+  summary: "{user} changed a cron job, or a script that root's cron job runs, on {host} with {process}"
+  falsepositives: an admin who edits a cron job under their own login

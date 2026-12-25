@@ -1,0 +1,31 @@
+# Events of the silence monitor (H-08), agreed with Hamza. No response: a silent host may only be restarting.
+- id: R-SILENT-01
+  title: Log source went silent
+  technique: T1562.006
+  level: medium
+  confidence: 0.50
+  detection:
+    source: other
+    event_code: source_silent
+  group_by: [host_id]
+  timeframe: 60
+  threshold: {events: 1}
+  entity: host_id
+  summary: "{host} stopped sending logs"
+  falsepositives: a restart or a network fault
+
+# Everything is silent at once: our own pipeline, not an attack. No technique, so it is not counted as a detection.
+- id: R-HEALTH-01
+  title: Log pipeline silent
+  technique: null
+  level: low
+  confidence: 0.50
+  detection:
+    source: other
+    event_code: pipeline_silent
+  group_by: [host_id]
+  timeframe: 60
+  threshold: {events: 1}
+  entity: host_id
+  summary: "No watched log source has sent anything: check the cable and the collector"
+  falsepositives: planned maintenance

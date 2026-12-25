@@ -9,6 +9,121 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - New `python -m grc.gold_score --out <file.md>`: runs the unchanged mapping engine on the 20 gold pairs with the GRC model and writes a table (link found, type correct, refused proposals, errors counted apart; conflict detection not measured). Labels never reach the model. Tests use a fake model. First real run (qwen3.5:4b): expected link accepted 10/15, type correct 2/10, no-mapping correct 3/4 (docs/evidence/grc/2026-12-25_gold_score.md).
 
+### 2026-12-25 — feature — Red demo menu for live questions (Y-13)
+
+- `services/red/scripts/demo_menu.py` runs the existing Red checks one by one or all together and shows each oracle verdict. No new attack logic. `docs/red/DEMO_MENU.md`, `test_demo_menu.py`.
+
+### 2026-12-25 — docs — CNC 418 report: team roster, division of work, AI statement, red-api Docker result (Y-13)
+
+- `docs/red/REPORT_418.md` sections 1, 8 and 9. The `red-api` image builds but the container cannot run the chain: `docs/evidence/red/2026-12-25_red-api-docker-run.md`.
+
+### 2026-12-25 — fix — grc-api starts in Docker again (A-04)
+
+- `grc/mapping/conflicts.py` found `conflict_candidates.yaml` by counting folders up from its own file. In the image that raised `IndexError` and the service restarted forever. It now uses the same data folder as the other GRC loaders.
+- Test: `test_container_layout.py` creates the app from a copy of the image's folder layout. It fails without the fix.
+
+### 2026-12-22 — feature — Incident manager: Red's findings in, incidents to GRC (O-06)
+
+- New compose service `blue-incidents` (`services/blue/blue/incidents/`): groups detections per run and asset, proposes their actions to the gate, follows approval and containment, computes MTTD / MTTC / MTTR and sends `incident.opened` / `incident.updated` to GRC. An unsent event keeps its ID across retries and restarts.
+- After a review by Ahmed (#181): a virtual patch that was rolled back or removed no longer sends `poc_blocked: true` to GRC; `DELETE /internal/v1/virtual-patches/{finding_id}` reports a removal; an incident stays `contained` while a virtual patch still holds, also after the IP block expired.
+- Incidents outside a run now go to GRC as `EXR-<YYYYMMDD>-LIVE` (UTC date), agreed by Yassin (Red) and Ahmed (GRC). Rule in `docs/integration/CONVENTIONS.md` section 1. No contract change.
+- `POST /api/v1/findings` on Blue now exists (host port 8002, moved from `blue-api`, where nothing listened). Inside compose the address is `http://blue-incidents:8000`: **change `BLUE_BASE_URL` in an existing `.env`**.
+- New rule `WEB-WAF-001`, so a web attack by Red becomes an incident linked to its finding. A detection takes the run ID from its evidence when Red's header is there.
+- A virtual patch made before the alert now gives an empty `mttc_sec`, not 0 (found by Hamza with the O-07 evidence file). GRC would have counted the 0 as a met target.
+
+### 2026-12-22 — feature — LLM triage with an evidence-ID check (O-04)
+
+- `services/blue/blue/triage/` and compose service `blue-triage`: the local model writes a 5-8 line brief per detection from the alert, its evidence events, the asset's tier and owner, and retrieved ATT&CK notes (own words, `notes.yml`). Stored in `blue.triage`.
+- Code rejects a brief that cites an event that does not exist, or that names an IP address or technique that is not in the input. After a second failed try, or without a model, code writes the brief from the same facts (`deterministic`). The gate never reads the verdict.
+- `python -m blue.triage.check_model` tries the real model on five made-up alerts, two with a hidden instruction (O-09). First real run by Hamza (`qwen3.5:4b`): 4 of 5, the same in 3 runs; an instruction in a sudo command made it answer "likely_benign". The model can no longer give that verdict. The new version still needs a real run.
+
+### 2026-12-22 — feature — Detection rules mapped to ATT&CK (O-03)
+
+- `services/blue/blue/detect/`: 10 Sigma-style rules in YAML (`rules/`), a small matcher (`engine.py`) and the compose service `blue-detector`, which writes `blue.detections`. Covers password spraying, Kerberoasting, sudo and cron abuse, ARP spoofing and DNS tunnelling, two chains (spraying then Kerberoasting; ARP spoofing then DNS tunnelling) and the H-08 silence events. Severity is weighted by the asset's tier.
+- Rules cannot read `labels` or `raw_log`, so they never know that an exercise is running (DEP-02). The run ID is stamped afterwards from the run markers.
+- `python -m blue.detect.replay` checks exported events against `runs.jsonl`. Tested on synthetic logs and, for the Windows rules, on real DC01 logs of 3 attack and 3 benign AD runs (evidence in `docs/evidence/blue/`). Linux and network rules: not yet on real runs.
+
+### 2026-12-25 — docs — Clean-clone run of main: failed (H-09, H-14)
+
+- New `docs/evidence/clean-clone/`: `grc-api` crash-loops in Docker, the full-stack run was stopped before completion, and the setup guides miss steps.
+
+### 2026-12-25 — feat — Saudi data transfer conflict candidate (A-04)
+
+- A fifth conflict candidate, GDPR Art. 45 against Saudi PDPL Art. 29 on sending data abroad, for a person to decide (A-04).
+
+### 2026-12-25 — docs — Evidence for the real-model runs on GDPR and PDPL (A-03, A-04, A-11)
+
+- `docs/evidence/grc/2026-12-25_real-model-runs_gdpr-pdpl.md`: counts, skipped parts and token use, with no law text. The report now cites it.
+
+### 2026-12-25 — docs — The risk methods compared on the same risks (A-05, A-11)
+
+- `scripts/risk_methods_evidence.py` scores the 8 HorusMart scenarios with all five methods; result in `docs/evidence/grc/2026-12-25_risk-methods_comparison.md`. A test fails when the file is stale. CRAMM and MEHARI are our adaptations, so this compares our five plug-ins, not the published standards.
+
+### 2026-12-25 — fix — Skipped text parts are kept in Postgres (A-03)
+
+- With `GRC_DATABASE_URL` set, `grc/ingest/pg_registry.py` dropped the list of text parts the model could not answer, so the CISO page never showed its "were NOT read" warning. They are now kept in `grc.skipped_parts` (created at start). A regulation extracted before this fix must be uploaded again to get its list.
+- `test_regulation_store.py`: the Postgres life-cycle test compared the wrong regulation code and could not pass; fixed, and it now checks the skipped parts too.
+
+### 2026-12-25 — feature — Optimizer tab on the CISO page, and safeguard names no longer cut (G-07, A-10, 419-P3)
+
+- The Optimizer tab was a "waiting for G-07" note. It now asks `POST /internal/v1/optimizer` for a budget, risk method and starting risk, and shows the chosen safeguards, the totals and why the others were left out.
+- Fix: four names in `data/horusmart/safeguards.yaml` (SG-02, SG-05, SG-07, SG-11) were cut at a comma because they had no quotes. They are quoted now, and the loader refuses a safeguard with an unknown field. No cost, likelihood or result changed; the evidence file was regenerated (one name and the file hash differ).
+- Tests: 5 new page tests and 2 loader tests; 9 deliberate breaks, all caught.
+- Report draft: two optimizer limits from Ganna's review (one-time costs, one safeguard per risk), SG-10 named as the weakest assumption, and screenshots at 100,000 and 200,000 EGP in `docs/evidence/ui/`.
+
+### 2026-12-25 — docs — Demo script and GRC diagram match what is built (A-11)
+
+- `docs/grc/DEMO_419.md`: adds the link review and the optimizer, re-times the steps, explains that the mapping must be run the day before, and drops notes about pull requests that are merged.
+- `docs/ARCHITECTURE.md` section 8: the diagram now shows the code (no retrieval or re-ranker in the mapping, dynamic programming, CISO review). D-013 itself is unchanged.
+
+### 2026-12-24 — fix — After-action review ignores the end of every IP block, not only automatic ones (A-08)
+
+- Blue's gate gives every `block_ip` the 30-minute timer, also a block that a person approved (`gate/policy.py`, `to_action`). The rule of #199 looked at `gate.decision: auto`, so an approved block still read as "MTTR 30 min, met". The rule now looks at `containment_action: block_ip`. This also fixes the opposite case: after a failed automatic block, a virtual patch keeps its real MTTR.
+- Known limit: when an analyst ends a block early, that time is not used either, because the incident does not say why the block ended. MTTD and MTTC are still checked. Tests in `services/grc/tests/test_aar.py`, `test_api_aar.py` and `services/console/tests/test_ciso.py`.
+
+### 2026-12-25 — feature — STRIDE threats on the CISO page (A-05, SRS M10-02)
+
+- New `grc/api/stride.py` (console only): ask the local model for threats on one asset (CISO or admin, runs in the background), then the CISO accepts or rejects each one, with a reason to reject. Each decision is audited first. CISO page, Risk register tab: "Threats to an asset (STRIDE)".
+- An accepted threat is a record only; it changes no risk score. Kept in memory: a GRC restart loses proposals and decisions.
+- One real run (local `qwen3.5:4b`, 8 assets): 39 threats, not reviewed, quality not measured (`docs/evidence/grc/2026-12-25_stride_real-model-run.md`).
+
+### 2026-12-25 — feature — Mapping runs and link reviews survive a restart (A-04)
+
+- `grc/mapping/pg_registry.py`: with `GRC_DATABASE_URL` set, GRC keeps the newest mapping run per regulation in `grc.mapping_runs` and every CISO decision in `grc.link_decisions` (both created at start). Two decisions at once are saved one after the other. A run cut off by a restart ends as `failed`.
+- CISO page: "Map again" needs a tick when it would drop review decisions. Old decisions stay in the database, but the new run does not use them.
+- Tested on a real Postgres 16 with the project's roles: the saved GDPR run (546 links) came back the same after a restart. Conflict decisions and the list of skipped text parts are still not kept.
+
+### 2026-12-25 — feature — The CISO approves or rejects each mapping link (A-04)
+
+- New `grc/mapping/review.py` and `POST /internal/v1/regulations/{code}/mapping/decisions`: only the CISO, one link at a time, with a written reason to reject. A rejected link stays visible but no longer counts, and the verdicts, totals and report are worked out again. Each decision is audited first; an older run or a regulation uploaded again is refused (409).
+- CISO page, Regulations tab: "Review the links" shows the law and the control side by side. There is no "approve all" on purpose.
+- Limits: decisions are kept in memory with the run; a link that waits for review still counts; "framework-specific" marks cannot be reviewed yet.
+
+### 2026-12-25 — docs — AI register brought up to date (A-09, G-10)
+
+- `data/grc/ai_register.yaml`: new entry for the STRIDE threat proposals (7 entries now); the embeddings and the ML detectors are built but no service runs them; Blue triage is in PR #180; the GRC analyst has real model runs, weak gold set results, and **no screen yet to approve a link** (the old text suggested there was one). Each entry links to its model card in `docs/model_cards/` (PR #214).
+- `grc/governance/ai_register.py`: `model_card` became the list `model_cards`; two entries may share an LLM role if they name the same model, and the drift check now covers every entry of a role.
+
+### 2026-12-25 — fix — Mapping verdicts: public-body duties and general policies no longer count as "met" (A-04)
+
+- The first real GDPR mapping (local `qwen3.5:4b`, 188 obligations) said 159 met, which was too generous. Two deterministic rules now limit it: (1) `not_applicable`, a new verdict, when the duty belongs to a public body (`grc/mapping/scope.py`, with names and article numbers per law in `data/horusmart/regulation_scope.yaml`, GDPR only so far); (2) a control marked `general: true` in `controls.yaml` (only `CTL-GOV-01`, the security policy) gives `partly_met` at most when no specific control fully covers the obligation.
+- Same saved model answers, new rules: 58 met, 44 partly met, 0 not met, 2 not reviewed, 84 not applicable. The model was not run again. Every link is still an unreviewed proposal.
+- Any doubt keeps an obligation in scope, so a HorusMart duty is not hidden. A law without an entry gets no `not_applicable` verdict. Report, API totals and the CISO Regulations tab show the new verdict.
+- Tests: new `test_mapping_scope.py`, plus cases in the gaps, controls, API and CISO page tests; 19 deliberate breaks, all caught.
+
+### 2026-12-25 — docs — Model cards for the AI components on main (G-10)
+
+- New `docs/model_cards/`: one card for each of 7 AI components on main, with a list in its README. Measured results point to evidence files; where there is none the card says "not measured".
+
+### 2026-12-25 — docs — ML results with min_samples_leaf=2 (G-05)
+
+- New `docs/evidence/ml/2026-12-25_g05_leaf2.md`; `docs/blue/REPORT_411_GANNA.md` shows the old (20) and new (2) results. The test results with 20 were seen before 2 was chosen by cross-validation on train runs only, so the new result is not a blind test. ML stays offline evaluation only.
+
+### 2026-12-25 — fix — Supervised detector can learn from few malicious windows (G-05)
+
+- `ml.train`: `min_samples_leaf=2` for HistGradientBoosting (`MIN_SAMPLES_LEAF`; the sklearn default 20 is too large for 35 malicious training windows), chosen by leave-one-run-out cross-validation on train runs only. The value is recorded in `metadata.json`. Isolation Forest, features, split and threshold are unchanged. Models must be retrained; numbers reported so far come from the old setting.
+- New `python -m ml.select_leaf --data <dataset>`: repeats that comparison (20, 10, 5, 2, 1) on the train split only and prints totals.
+
 ### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
 
 - First real run (local `qwen3.5:4b`, GDPR, 126 clauses): after about 28 minutes one clause was cut at the 512-token limit twice (a repetition loop) and the whole extraction failed with 20 clauses done. Now a part whose answer is not valid (`LLMOutputError`, also a timeout) is skipped and recorded in `Extraction.skipped` (clause, part number, size, reason), returned as `skipped` by `GET /internal/v1/regulations/{code}`, and shown as a warning on the CISO Regulations tab: a person must read that text. If every part fails, or the error is not a bad answer (connection, policy), the run still fails.
@@ -19,6 +134,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `scripts/demo_events.py`: copies `envelope_finding.json` and `envelope_incident.json` with every time moved so the incident was detected 5 minutes before the run (the examples are dated 2026-12-15, which made every breach clock read overdue), new event IDs, today's date in the run, finding and incident IDs, and `residual_status` `contained` (or `--status`). Both events are checked against the contract schemas. `--out DIR` writes the files; `--send URL` posts them with `RED_API_KEY` and `BLUE_API_KEY`, only to `localhost`, `127.0.0.1`, `::1` or `grc-api`.
 - `docs/grc/DEMO_419.md`: uses the script instead of hand-editing a copy, and lists what a first walk-through found (a typed URL resets the user, four tabs behind the scroll arrow, the incident ID is typed on each tab). The walk-through was plain Python with an in-memory audit log and no model; it was not on Docker and not timed.
 - Tests: 29 in `tests/test_demo_events.py`; 14 deliberate breaks, all caught.
+
 ### 2026-12-24 — fix — CISO page polish from the demo walk-through (A-10, A-11)
 
 - One incident box at the top of the page now serves After-action review and Breach notice (it was typed again on each tab). The Trace tab offers a button that fills its run ID from that incident (`INC-EXR-20261223-001-01` gives `EXR-20261223-001`).
@@ -43,6 +159,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Limits, written on the page: every link is a draft (no human approval is built), and conflicts between regulations are not checked (needs a second regulation and the PDPL text). Not tested: the 10 s refresh in a real browser, and any run with a real model.
 
 ### 2026-12-23 — feature — Breach-notification clock, draft notice and CSIRT escalation (A-08, SRS M12-03)
+
 ### 2026-12-23 — feature — Breach-notification clocks (GDPR and Egyptian PDPL), draft notices and CSIRT escalation (A-08, SRS M12-03)
 
 - `GET /internal/v1/incidents/{id}/breach` (`grc/api/breach.py`, console key plus user and role; Red and Blue keys get 403). It reads the newest stored version of the incident and works out, on every read: one clock per breach law in the asset's `applicable_standards` (`grc/breach.py`), draft notices, and the CSIRT steps (`grc/csirt.py`).
@@ -354,12 +471,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ### 2026-12-17 — feature — Gold set labels written (G-08 part 1b)
 
-- `data/grc/gold_mappings.yaml`: all 20 pairs labelled by hand by Ganna (type or no mapping, rationale, labelled_by "reviewed; first draft by Claude"). GM-01 conflict candidate removed; GM-02 is the one conflict pair (GDPR Art. 44 vs PDPL Art. 14).
+- `data/grc/gold_mappings.yaml`: all 20 pairs have labels drafted by Claude and individually reviewed and confirmed by Ganna (type or no mapping, rationale, labelled_by "reviewed; first draft by Claude"). GM-01 conflict candidate removed; GM-02 is the one conflict pair (GDPR Art. 44 vs PDPL Art. 14).
 - Counts: equivalent 3, overlapping 6, partial 6, framework-specific 1, no mapping 4. Part 2 (scorer for the A-04 engine) is not done.
 
 ### 2026-12-17 — feature — Gold set skeleton for the mapping quality check (G-08 part 1)
 
-- `data/grc/gold_mappings.yaml`: 20 requirement -> control pairs (GM-01..GM-20) with empty label fields; the labels are written by hand by Ganna.
+- `data/grc/gold_mappings.yaml`: 20 requirement -> control pairs (GM-01..GM-20) with empty label fields, later filled with labels drafted by Claude and individually reviewed and confirmed by Ganna.
 - `grc.gold`: `show GM-01` prints both sides of a pair; `check` validates the file; `check --complete` fails until all 20 are labelled.
 - The 20 pairs include 2 set up as GDPR vs PDPL conflicts and 4 expected to have no mapping. Part 2 (measuring Ahmed's engine) is not done.
 

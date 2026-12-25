@@ -1,0 +1,34 @@
+# Sigma-style rules (README.md explains every field). One failed logon is normal; many users from one address is not.
+- id: WIN-SPRAY-001
+  title: Password spraying
+  technique: T1110.003
+  level: high
+  confidence: 0.85
+  detection:
+    action: [logon_failure, kerberos_preauth_failure]
+    src_ip|exists: true
+  group_by: [src_ip]
+  timeframe: 120
+  threshold: {distinct: user, at_least: 5}
+  entity: src_ip
+  response: block_ip
+  summary: "{entity} failed to log on to {distinct} different accounts on {host} within {seconds} s"
+  falsepositives: a shared jump host or proxy after a password change
+
+# RC4 (0x17) is asked for by cracking tools; normal clients in this domain get AES. The parser sets the hint.
+- id: WIN-KERB-001
+  title: Kerberoasting (RC4 service ticket)
+  technique: T1558.003
+  level: high
+  confidence: 0.85
+  detection:
+    action: kerberos_service_ticket
+    mitre_hint: T1558.003
+    src_ip|exists: true
+  group_by: [src_ip]
+  timeframe: 60
+  threshold: {events: 1}
+  entity: src_ip
+  response: disable_account
+  summary: "{user} asked {host} for a Kerberos service ticket with weak RC4 encryption, from {entity}"
+  falsepositives: an old client or service that only supports RC4

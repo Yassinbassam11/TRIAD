@@ -1,0 +1,21 @@
+# Multi-stage patterns: all steps, in this order, within the timeframe. A chain is stronger evidence than one step.
+- id: WIN-CHAIN-001
+  title: Password spraying, then Kerberoasting
+  technique: T1558.003
+  level: high
+  confidence: 0.95
+  steps: [WIN-SPRAY-001, WIN-KERB-001]
+  join: entity
+  timeframe: 1800
+  summary: "{entity} sprayed passwords and then asked for a crackable service ticket"
+
+# The ARP alert names the impersonated host and the DNS alert the attacker, so they are joined by /24 network.
+- id: NET-CHAIN-001
+  title: ARP spoofing, then DNS tunnelling
+  technique: T1071.004
+  level: high
+  confidence: 0.90
+  steps: [NET-ARP-001, NET-DNS-001]
+  join: network
+  timeframe: 900
+  summary: "ARP spoofing and then DNS tunnelling in one network segment, tunnelling from {entity}"

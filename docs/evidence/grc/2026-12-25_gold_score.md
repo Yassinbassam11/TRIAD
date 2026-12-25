@@ -1,6 +1,6 @@
 # Mapping engine on the gold set (G-08, M09-02)
 
-Synthetic gold set, labels written by hand. The model never saw them.
+Synthetic gold set, labels drafted by Claude and individually reviewed and confirmed by Ganna. The model never saw them.
 
 | setting | value |
 |---|---|
@@ -86,3 +86,7 @@ None.
 - 20 pairs is a small sample.
 - The obligation is the whole knowledge-base clause (for ISO and PCI our own one-line summary). The product sends one extracted sentence, so its results can differ.
 - Links to controls outside the gold pair have no label, so they are not scored.
+
+The sha256 above is of the gold file as it was scored. Afterwards only its header comments were corrected (who drafted
+and reviewed the labels); no pair or label changed. The file now has sha256
+`b09cecd69ee015b040a6a8762a892386027fdede24d8c63f72e0616d073fa34d` (LF line endings).

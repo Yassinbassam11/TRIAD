@@ -159,7 +159,8 @@ def report(pairs: list[dict], run: Run, details: dict[str, str]) -> str:
                "conflict", "other links (not scored)", "note"]
     text = [
         "# Mapping engine on the gold set (G-08, M09-02)", "",
-        "Synthetic gold set, labels written by hand. The model never saw them.", "",
+        "Synthetic gold set, labels drafted by Claude and individually reviewed and confirmed by Ganna. "
+        "The model never saw them.", "",
         *table(["setting", "value"], [["model", ", ".join(sorted(run.models)) or "no answer"], *details.items()]), "",
         "## Summary", "", *table(["measure", "result"], summary(rows)), "",
         "## Pairs", "", *table(headers, [[row[name] for name in columns] for row in rows]), "",

@@ -9,6 +9,8 @@
 # translation of the Egyptian PDPL, Law 151 of 2020, by Youssry Saleh & Partners (Legal 500). The translation numbers its
 # promulgation articles first and the law's own articles after them, so `page_from` skips the promulgation articles:
 # it is a page of THIS translation and must be changed if another translation is uploaded.
+# CAND-TRANSFER-KSA (added 2026-12-25) compares GDPR with the Saudi PDPL, the law used for the unseen-law run. A person
+# chose it after that run: the system did not detect it. Upload the Saudi law with the code SAPDPL.
 # Each side lists the article to read; the candidate is only shown once both regulations are uploaded and extracted.
 pairs:
   - id: CAND-REPORT-DUTY
@@ -43,3 +45,12 @@ pairs:
     sides:
       - {regulation: GDPR, article: "Article 17", page_from: 1}
       - {regulation: PDPL, article: "Article 3", page_from: 5}
+  - id: CAND-TRANSFER-KSA
+    topic: For what purposes may personal data leave the country?
+    why: >-
+      GDPR transfer rules turn on adequacy or safeguards and do not list the purposes a transfer may serve. The Saudi
+      law allows a transfer only for the purposes it lists, with further conditions. The splitter found no heading for
+      Saudi Article 30, so some quotes shown under Article 29 belong to Article 30: ignore those.
+    sides:
+      - {regulation: GDPR, article: "Article 45", page_from: 1}
+      - {regulation: SAPDPL, article: "Article 29", page_from: 1}
