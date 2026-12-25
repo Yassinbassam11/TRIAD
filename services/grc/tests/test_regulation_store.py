@@ -3,31 +3,35 @@ from __future__ import annotations
 
 import os
 import uuid
+from dataclasses import replace
 
 import pytest
-from grc.ingest.obligations import Extraction, Obligation, Rejected
+from grc.ingest.obligations import Extraction, Obligation, Rejected, Skipped
 from grc.ingest.registry import MemoryRegulationStore, RegulationBusy
 
 OB = Obligation("OBL-T-0001", "T", "Article 1", 1, 2, "The shop shall keep records.", "Keep records.", "shop",
                 "llm:fake")
 RJ = Rejected("Article 2", "The shop shall delete everything.", "quote not found word for word")
+SK = [Skipped("Article 9", 2, 5534, "no valid output"), Skipped("Article 3", 1, 120, "timeout")]
 
 
 def life_cycle(store, code: str) -> None:
     """The same checks for both stores."""
+    ob = replace(OB, obligation_id=f"OBL-{code}-0001", regulation=code)  # as extract() names them
     store.create_tables()
     assert store.get(code) is None
     store.start(code, "a.pdf", 3, 2)
     assert store.get(code).status == "processing"
     with pytest.raises(RegulationBusy):
         store.start(code, "b.pdf", 3, 2)  # same code still processing
-    store.finish(code, Extraction([OB], [RJ]))
+    store.finish(code, Extraction([ob], [RJ], SK))
     done = store.get(code)
     assert (done.status, done.filename, done.pages, done.clause_count) == ("done", "a.pdf", 3, 2)
-    assert done.extraction.obligations == [OB] and done.extraction.rejected == [RJ]
+    assert done.extraction.obligations == [ob] and done.extraction.rejected == [RJ]
+    assert done.extraction.skipped == SK  # text nobody has read: it must not get lost
     store.start(code, "b.pdf", 4, 1)  # a finished upload is replaced, old results go
     again = store.get(code)
-    assert (again.status, again.filename, again.extraction.obligations) == ("processing", "b.pdf", [])
+    assert (again.status, again.filename, again.extraction) == ("processing", "b.pdf", Extraction())
     store.fail(code, "ConnectionError: model down")
     assert (store.get(code).status, store.get(code).reason) == ("failed", "ConnectionError: model down")
 
@@ -58,6 +62,11 @@ def test_postgres_store_life_cycle_and_restart():
     store = PostgresRegulationStore(os.environ["GRC_DATABASE_URL"])
     life_cycle(store, code)
     store.start(code, "c.pdf", 1, 1)
+    store.finish(code, Extraction([], [], SK))
+    again = PostgresRegulationStore(store.url)
+    again.create_tables()  # a restart keeps the list, and the API still shows it
+    assert [s["clause_id"] for s in again.get(code).summary()["skipped"]] == ["Article 9", "Article 3"]
+    store.start(code, "d.pdf", 1, 1)
     store.create_tables()  # what a restart does
     record = store.get(code)
     assert (record.status, record.reason) == ("failed", "interrupted: GRC restarted during extraction")

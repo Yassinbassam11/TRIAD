@@ -50,6 +50,7 @@ class Control:
     assets: tuple[str, ...]
     evidence: str
     refs: dict[str, tuple[str, ...]] = field(hash=False)
+    general: bool = False  # a policy: supports every obligation, so alone it proves none (gaps.py)
 
 
 def clause_problem(framework: str, clause: str) -> str | None:
@@ -83,6 +84,8 @@ def check_control(raw: dict, asset_ids: set[str]) -> list[str]:
         problems.append(f"type {raw.get('type')!r} must be one of {', '.join(TYPES)}")
     if raw.get("status") not in STATUSES:
         problems.append(f"status {raw.get('status')!r} must be one of {', '.join(STATUSES)}")
+    if not isinstance(raw.get("general", False), bool):
+        problems.append("general must be true or false")
     assets = raw.get("assets") or []
     if not assets:
         problems.append("assets is empty: say which assets the control protects")
@@ -116,5 +119,6 @@ def load_controls(path: Path | None = None, register: dict | None = None) -> lis
     if problems:
         raise CatalogError("; ".join(problems))
     return [Control(r["control_id"], r["name"], r["description"], r["type"], r["owner"], r["status"],
-                    tuple(r["assets"]), r["evidence"], {f: tuple(str(c) for c in cs) for f, cs in r["refs"].items()})
+                    tuple(r["assets"]), r["evidence"], {f: tuple(str(c) for c in cs) for f, cs in r["refs"].items()},
+                    r.get("general", False))
             for r in raw_controls]
