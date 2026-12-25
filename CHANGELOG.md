@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feat — Upload a law from the Regulations tab (A-10)
+
+- The console sends the PDF to GRC, after an audit entry. Replacing an uploaded regulation needs a tick.
+
 ### 2026-12-25 — docs — Combined CNC 411 report, first draft (O-10)
 
 - `docs/reports/411/Team_TRIAD_CNC411_Report.tex` and `.pdf`: the parts of Omar, Hamza (H-10) and Ganna (G-05) in one report of 8 pages. Red text marks what is still missing.
