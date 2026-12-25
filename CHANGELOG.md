@@ -5,6 +5,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — Model cards for the AI components on main (G-10)
+
+- New `docs/model_cards/`: one card for each of 7 AI components on main, with a list in its README. Measured results point to evidence files; where there is none the card says "not measured".
 ### 2026-12-25 — docs — ML results with min_samples_leaf=2 (G-05)
 
 - New `docs/evidence/ml/2026-12-25_g05_leaf2.md`; `docs/blue/REPORT_411_GANNA.md` shows the old (20) and new (2) results. The test results with 20 were seen before 2 was chosen by cross-validation on train runs only, so the new result is not a blind test. ML stays offline evaluation only.
