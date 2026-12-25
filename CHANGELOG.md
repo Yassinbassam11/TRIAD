@@ -8,6 +8,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-25 — docs — 419 report draft, STRIDE model card and GRC diagram brought up to date (A-11)
 
 - The open-TODO text is folded into `REPORT_419_DRAFT.md` and its separate file is removed.
+### 2026-12-25 — decision — Revert D-030/D-031/D-032/D-034 to Proposed, matching CLAUDE.md's rule
+
+- These four were marked `Accepted` / `Merged by team lead`, which CLAUDE.md's rule ("never mark any D-0xx ADR as
+  Accepted") does not allow. The owner chose to keep the rule absolute rather than change it, so all four Status
+  cells and D-032's and D-034's own `Status:` lines in `docs/DECISIONS.md` are reverted to `Proposed`. The sign-off
+  facts stay in each decision's Context; nothing else changed.
+
 ### 2026-12-25 — docs — Fix two stale doc claims found in a fake-vs-real audit; raise the ADR-status question
 
 - `docs/model_cards/ml_detectors.md` said `main` still uses `min_samples_leaf=20`; PR #212 (now merged) set it to 2,
