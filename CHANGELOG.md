@@ -12,6 +12,19 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Any doubt keeps an obligation in scope, so a HorusMart duty is not hidden. A law without an entry gets no `not_applicable` verdict. Report, API totals and the CISO Regulations tab show the new verdict.
 - Tests: new `test_mapping_scope.py`, plus cases in the gaps, controls, API and CISO page tests; 19 deliberate breaks, all caught.
 
+### 2026-12-25 — docs — Model cards for the AI components on main (G-10)
+
+- New `docs/model_cards/`: one card for each of 7 AI components on main, with a list in its README. Measured results point to evidence files; where there is none the card says "not measured".
+
+### 2026-12-25 — docs — ML results with min_samples_leaf=2 (G-05)
+
+- New `docs/evidence/ml/2026-12-25_g05_leaf2.md`; `docs/blue/REPORT_411_GANNA.md` shows the old (20) and new (2) results. The test results with 20 were seen before 2 was chosen by cross-validation on train runs only, so the new result is not a blind test. ML stays offline evaluation only.
+
+### 2026-12-25 — fix — Supervised detector can learn from few malicious windows (G-05)
+
+- `ml.train`: `min_samples_leaf=2` for HistGradientBoosting (`MIN_SAMPLES_LEAF`; the sklearn default 20 is too large for 35 malicious training windows), chosen by leave-one-run-out cross-validation on train runs only. The value is recorded in `metadata.json`. Isolation Forest, features, split and threshold are unchanged. Models must be retrained; numbers reported so far come from the old setting.
+- New `python -m ml.select_leaf --data <dataset>`: repeats that comparison (20, 10, 5, 2, 1) on the train split only and prints totals.
+
 ### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
 
 - First real run (local `qwen3.5:4b`, GDPR, 126 clauses): after about 28 minutes one clause was cut at the 512-token limit twice (a repetition loop) and the whole extraction failed with 20 clauses done. Now a part whose answer is not valid (`LLMOutputError`, also a timeout) is skipped and recorded in `Extraction.skipped` (clause, part number, size, reason), returned as `skipped` by `GET /internal/v1/regulations/{code}`, and shown as a warning on the CISO Regulations tab: a person must read that text. If every part fails, or the error is not a bad answer (connection, policy), the run still fails.
@@ -22,6 +35,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `scripts/demo_events.py`: copies `envelope_finding.json` and `envelope_incident.json` with every time moved so the incident was detected 5 minutes before the run (the examples are dated 2026-12-15, which made every breach clock read overdue), new event IDs, today's date in the run, finding and incident IDs, and `residual_status` `contained` (or `--status`). Both events are checked against the contract schemas. `--out DIR` writes the files; `--send URL` posts them with `RED_API_KEY` and `BLUE_API_KEY`, only to `localhost`, `127.0.0.1`, `::1` or `grc-api`.
 - `docs/grc/DEMO_419.md`: uses the script instead of hand-editing a copy, and lists what a first walk-through found (a typed URL resets the user, four tabs behind the scroll arrow, the incident ID is typed on each tab). The walk-through was plain Python with an in-memory audit log and no model; it was not on Docker and not timed.
 - Tests: 29 in `tests/test_demo_events.py`; 14 deliberate breaks, all caught.
+
 ### 2026-12-24 — fix — CISO page polish from the demo walk-through (A-10, A-11)
 
 - One incident box at the top of the page now serves After-action review and Breach notice (it was typed again on each tab). The Trace tab offers a button that fills its run ID from that incident (`INC-EXR-20261223-001-01` gives `EXR-20261223-001`).
@@ -46,6 +60,7 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Limits, written on the page: every link is a draft (no human approval is built), and conflicts between regulations are not checked (needs a second regulation and the PDPL text). Not tested: the 10 s refresh in a real browser, and any run with a real model.
 
 ### 2026-12-23 — feature — Breach-notification clock, draft notice and CSIRT escalation (A-08, SRS M12-03)
+
 ### 2026-12-23 — feature — Breach-notification clocks (GDPR and Egyptian PDPL), draft notices and CSIRT escalation (A-08, SRS M12-03)
 
 - `GET /internal/v1/incidents/{id}/breach` (`grc/api/breach.py`, console key plus user and role; Red and Blue keys get 403). It reads the newest stored version of the incident and works out, on every read: one clock per breach law in the asset's `applicable_standards` (`grc/breach.py`), draft notices, and the CSIRT steps (`grc/csirt.py`).
