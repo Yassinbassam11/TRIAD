@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 25 Dec 2026, 16:55 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 25 Dec 2026, 17:48 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -28,7 +28,9 @@ One meeting: repeat S4 (Linux isolation), connect the FortiGate, run S2, then re
 - Acceptance run: 14 PASS, 1 FAIL (S4), 1 SKIP (S2).
 - Fixes for DC01 log lines, Linux log lines, DC01 answers and the S4 rollback check. The new `blue-soar` image with the S4 fix is built on Hamza's laptop and not used in a run yet.
 - Results and a database dump are saved on Hamza's laptop.
-- PR #211 is open (branch `docs/411-report-results`): fixes, evidence, report numbers, and H-03, H-05, H-06 to Completed. It waits for Yassin.
+- PR #211 is open (branch `docs/411-report-results`): fixes, evidence, report numbers, and H-03, H-05, H-06 to Completed. Ahmed asked for one change in the DC01 parser (a line break in a command could forge the user); fixed on 25 Dec, it waits for Ahmed's second look.
+- The new `blue-normalizer` image with that fix is built on Hamza's laptop too. The build for this meeting is `40f84ab` plus the code of PR #211 in `blue-normalizer` and `blue-soar`.
+- Do not pull `main` before the meeting: `grc-api` crash-loops in Docker on `main` (Ahmed is fixing it). The lab checkout is older; this crash was not seen there on 24 Dec.
 - FortiGate-VM 7.4.14 has a valid licence (seen by Omar).
 
 ## Left
