@@ -65,7 +65,7 @@ With the real local model: GDPR gave 188 obligations kept, 22 refused and 14 tex
 
 **AI governance.** A register of 7 AI systems with oversight, limits and a drift check against `.env` (`data/grc/ai_register.yaml`, `grc/governance/ai_register.py`).
 
-**Knowledge base.** Clauses of the pre-loaded standards are indexed for retrieval. Text of ISO 27001, ISO 42001 and PCI DSS is accepted only as our own summary, which the code enforces (`grc/kb/models.py`).
+**Knowledge base.** Clauses of the pre-loaded standards are indexed for retrieval. Text of ISO 27001, ISO 42001 and PCI DSS is accepted only as our own summary, which the code enforces (`grc/kb/models.py`). The base holds 335 clauses (GDPR 121, Egyptian PDPL 116 with separate Arabic rows, NIST 800-53 30, NIST 800-30 27, ISO 27001 20, PCI DSS 12, ISO 42001 9). The team proposes a `qwen3` embedding model (D-006, not yet approved; the code default stays `nomic-embed-text`): on the 4 Arabic questions of the first set it found 4 in the top 5 and nomic none, while on the 10 English ones nomic did better (10 against 8).
 
 **419-C1 to C3, mapping.** A link between an obligation and a control uses the four relation types of the handout (equivalent, overlapping, partially overlapping, framework-specific). One obligation may link to up to 5 controls, and a control to many obligations. Every link needs a rationale and two exact quotes of at least 3 words, one from the law and one from the control. A link that fails these checks is refused with a reason. Two fixed rules then limit the verdict "met": a duty of a public body (for example the European Commission) is *not applicable* to HorusMart, and a general policy alone gives *partly met* at most. The mapping does **not** use retrieval (RAG): each call sends one obligation with all 27 controls (`grc/mapping/propose.py`). The knowledge base is built and tested on its own. The CISO reads each link with both texts side by side and approves or rejects it; a rejection needs a written reason and the link stops counting; there is no "approve all". A link that still waits is counted, so verdicts stay a draft until the review is finished.
 
@@ -149,7 +149,7 @@ Only results that exist are listed.
 
 | Result | Value |
 |---|---|
-| Mapping quality, synthetic gold set of 20 pairs (labels drafted by Claude, reviewed by Ganna) | Expected link found: 10 of 15 (the other 5 were refused by the exact-quote check). Relation type correct: 2 of those 10. No link where none is expected: 3 of 4. Framework-specific: 0 of 1. Conflicts: not measured |
+| Mapping quality, synthetic gold set of 20 pairs (labels: first draft by Claude, then reviewed) | Expected link found: 10 of 15 (the other 5 were refused by the exact-quote check). Relation type correct: 2 of those 10. No link where none is expected: 3 of 4. Framework-specific: 0 of 1. Conflicts: not measured |
 | Mapping of GDPR, real model | 188 obligations; 546 links passed the checks, 135 refused. Verdicts: 58 met, 44 partly met, 2 not reviewed, 84 not applicable. 2 links of a random sample of 20 were judged: too few for an accuracy figure. Not a held-out test |
 | Mapping of an unseen law (Saudi PDPL), real model | 71 obligations; 193 links kept, 57 refused; 45 met, 26 partly met, 0 not met. No link reviewed. "Met" is probably too generous: one general security policy control took 46 of the 193 links |
 | Knowledge-base retrieval, 14 questions | A counted clause in the top 5: qwen3 12 of 14, nomic 10 of 14 |
@@ -249,14 +249,14 @@ Console routes, all under `/internal/v1/` (outside the contract): regulations, m
 
 ## 8. Division of work and AI-assistance disclosure
 
-The figures cover the **whole team project**, from `pm/PROGRESS.md` on 25 December 2026. Only `Completed` P0 and P1 tasks count and effort hours are estimates; work in progress or in review counts as zero.
+The figures cover the **whole team project**, from `pm/PROGRESS.md` on 26 December 2026. Only `Completed` P0 and P1 tasks count and effort hours are estimates; work in progress or in review counts as zero.
 
 | Member | Code on `main` | Tasks completed / owned | Effort completed / planned |
 |---|---|---|---|
 | Yassin Bassam | Red agent, shared contracts | 14 / 21 | 74 h / 95 h |
-| Omar Sameh | Attack runner, lab run data, detection rules, triage, incident manager, policy gate and virtual patch | 7 / 13 | 32 h / 74 h |
+| Omar Sameh | Attack runner, lab run data, detection rules, triage, incident manager, policy gate and virtual patch | 10 / 13 | 56 h / 74 h |
 | Ganna Mokhtar | ML pipeline, LLM client, GRC knowledge base and optimizer, mocks | 4 / 15 | 15 h / 77 h |
-| Hamza Ahmed | Log normalizers and SOAR, collectors, Docker Compose, console | 8 / 14 | 50 h / 78 h |
+| Hamza Ahmed | Log normalizers and SOAR, collectors, Docker Compose, console | 9 / 14 | 60 h / 78 h |
 | Ahmed Mohammed | GRC platform and GRC console pages | 4 / 13 | 19 h / 78 h |
 
 Several GRC tasks (A-03, A-05, A-06, A-08, A-09) were waiting for the leader's verification on that date, so the table does not count them.
