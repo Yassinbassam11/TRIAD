@@ -1,6 +1,7 @@
 """The gold set scorer (G-08). A fake model and a tiny synthetic KB: never the real files, never a real model."""
 from __future__ import annotations
 
+import hashlib
 import json
 from types import SimpleNamespace
 
@@ -141,6 +142,13 @@ def test_main_refuses_an_unfinished_gold_file_without_calling_the_model(tmp_path
     assert gold_score.main(["--file", str(tmp_path / "gold.yaml"), "--out", str(tmp_path / "s.md")]) == 2
     assert "not labelled" in capsys.readouterr().err
     assert not llm.calls and not (tmp_path / "s.md").exists()
+
+
+def test_the_file_hash_ignores_line_endings(tmp_path):
+    (tmp_path / "lf").write_bytes(b"pairs:\n- id: GM-01\n")
+    (tmp_path / "crlf").write_bytes(b"pairs:\r\n- id: GM-01\r\n")
+    assert gold_score.file_sha256(tmp_path / "lf") == gold_score.file_sha256(tmp_path / "crlf")
+    assert gold_score.file_sha256(tmp_path / "lf") == hashlib.sha256(b"pairs:\n- id: GM-01\n").hexdigest()
 
 
 def setup(tmp_path, monkeypatch, problems) -> FakeLLM:

@@ -94,10 +94,18 @@ module:** it is a text search, not a parser, so a marker that appears in two con
 Only the body context has a confirmed live sink (Juice Shop search page); attribute and JS-string builders are unit
 tested but not proven against a live sink (`2026-12-10_y15-srs-gap-check.md`).
 
-**Wiring limit.** The default action registry (`planner/actions.py`) holds CORS, clickjacking and the Y-11 chain.
-The other engines (BOLA, blind SQLi, XSS, SSRF, session, LLM attacks, ...) need their own two-account setup or a
-chat client, so they run from their own tests and scripts, not from the planner's default registry. A caller can
-pass its own `actions=` mapping.
+**Wiring limit.** The default action registry (`planner/actions.py`) holds CORS, clickjacking, the Y-11 chain, the
+blind SQLi login bypass (`run_sqli_login_bypass`, live-verified 5/5 against the Juice Shop lab target,
+`2026-12-24_repeat-runs.md`, target-specific like the chain) and, since 2026-12-25, a generic SQLi probe
+(`run_sqli_generic_probe`): it discovers a candidate field on whatever page it is pointed at instead of knowing one
+target's field in advance, reusing the same `BooleanDiffOracle` every other action does. Live-verified against a real,
+different SQLi surface the login-specific action does not cover (Juice Shop's own product search,
+`2026-12-25_generic-sqli-lab-run.md`) -- through the error-based path only there; its first version (replacing a
+field's value outright) did not find it, and is reported in that file as a real, fixed gap, not patched around
+quietly. Pointed at a target with nothing to discover, or with a response that never differs, it returns nothing, the
+same safe way every other action does. The other engines (BOLA, XSS, SSRF, session, LLM attacks, ...) need their own
+two-account setup or a chat client, so they run from their own tests and scripts, not from the planner's default
+registry. A caller can pass its own `actions=` mapping.
 
 ### 4-B Tooling and execution interface
 
@@ -302,7 +310,9 @@ check is also still open for the whole stack). API examples: `docs/integration/C
   chain calls crAPI at `127.0.0.1:8081` (`red/lab.py`), which inside the container is the container itself. It has no HTTP
   server; it is a one-shot job. Run the job from the host. Evidence: `docs/evidence/red/2026-12-25_red-api-docker-run.md`.
   The planner call, its test and the export script also run in a separate shell container ([DOCKER_DEMO.md](DOCKER_DEMO.md)).
-- **Planner is not fully wired.** Only CORS, clickjacking and the chain are in the default registry (4-A).
+- **Planner is not fully wired.** Only CORS, clickjacking, the chain, the SQLi login bypass and the generic SQLi
+  probe are in the default registry (4-A); the login bypass only matches Juice Shop's own login shape, and the
+  generic probe's boolean path does not always match a target's real query shape (`2026-12-25_generic-sqli-lab-run.md`).
 - **No live GRC pull** of asset profiles inside the planner (4-D).
 - **Blue export is not proven live.** Export to GRC was proven live; export to a real Blue was not (we have no evidence of a run against a real Blue service). Do not claim it in the video.
 - **No live WAF run, no live run on a teammate-modified target** (section 5).
