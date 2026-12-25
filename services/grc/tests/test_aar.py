@@ -129,56 +129,66 @@ def test_bad_targets_file_is_refused(tmp_path, tiers, problem):
         load_targets(path)
 
 
-# --- automatic block: mttr_sec is the block's timer, not a recovery (Omar on #181) -----------------------------------
+# --- IP block: mttr_sec is when the block ended, not a recovery (Omar on #181) ----------------------------------------
 
-def auto(mttr_sec, **changes) -> dict:
-    return incident(gate={**EXAMPLE["gate"], "decision": "auto"}, mttr_sec=mttr_sec, **changes)
+def block(mttr_sec, decision="auto", **changes) -> dict:
+    return incident(gate={**EXAMPLE["gate"], "decision": decision}, containment_action="block_ip", mttr_sec=mttr_sec,
+                    **changes)
 
 
 @pytest.mark.unit
-def test_an_automatic_block_timer_is_not_used_as_the_repair_time():
+@pytest.mark.parametrize("decision", ["auto", "approval"])
+def test_the_end_of_a_block_is_not_the_repair_time_whoever_approved_it(decision):
     """A 30 minute timer would read as 'MTTR 30 min, met' against a 240 min RTO and a 120 min SLA: not a recovery."""
-    aar = build_aar(auto(30 * 60, status="contained", residual_status="contained"), REGISTER, TARGETS, SLAS)
+    aar = build_aar(block(30 * 60, decision, status="recovered", residual_status="monitoring"), REGISTER, TARGETS, SLAS)
     assert verdicts(aar)["MTTR vs RTO"] == "not_yet" and verdicts(aar)["MTTR vs SLA-HOSTING restore time"] == "not_yet"
     assert all(c.value_minutes is None for c in aar.checks if c.metric == "MTTR")
-    assert aar.notes == ["MTTR is not measured: this was an automatic block, and Blue's mttr_sec (30.0 min) is the "
-                         "timer of the block, not a recovery time."]
+    assert aar.notes == ["MTTR is not measured: the attack was contained with an IP block, and Blue's mttr_sec "
+                         "(30.0 min) says when the block ended, not when the service recovered."]
 
 
 @pytest.mark.unit
-def test_a_long_timer_does_not_make_a_false_miss_either():
-    """A 6 hour timer would read as missed against the RTO and give 'review the recovery plan' for no reason."""
-    aar = build_aar(auto(6 * 3600), REGISTER, TARGETS, SLAS)
+def test_a_long_block_does_not_make_a_false_miss_either():
+    """A 6 hour block would read as missed against the RTO and give 'review the recovery plan' for no reason."""
+    aar = build_aar(block(6 * 3600), REGISTER, TARGETS, SLAS)
     assert {c.verdict for c in aar.checks if c.metric == "MTTR"} == {"not_yet"}
     assert not any("recovery plan" in s.text or "provider" in s.text for s in aar.suggestions)
 
 
 @pytest.mark.unit
-def test_detection_and_containment_are_still_checked_for_an_automatic_block():
-    aar = build_aar(auto(30 * 60, mttd_sec=11 * 60, mttc_sec=31 * 60), REGISTER, TARGETS, SLAS)
+def test_detection_and_containment_are_still_checked_for_a_block():
+    aar = build_aar(block(30 * 60, mttd_sec=11 * 60, mttc_sec=31 * 60), REGISTER, TARGETS, SLAS)
     assert verdicts(aar)["MTTD vs GRC target, Tier 2"] == "missed"
     assert verdicts(aar)["MTTC vs GRC target, Tier 2"] == "missed"
     assert "Review detection coverage for T1190 on AST-MOBILE-API" in [s.text for s in aar.suggestions]
 
 
 @pytest.mark.unit
-def test_an_automatic_block_without_an_mttr_has_no_note_because_nothing_was_ignored():
-    aar = build_aar(auto(None), REGISTER, TARGETS, SLAS)
+def test_a_block_without_an_mttr_has_no_note_because_nothing_was_ignored():
+    aar = build_aar(block(None), REGISTER, TARGETS, SLAS)
     assert aar.notes == [] and {c.verdict for c in aar.checks if c.metric == "MTTR"} == {"not_yet"}
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("decision", ["approval", "deny"])
-def test_other_gate_decisions_keep_the_reported_repair_time(decision):
-    aar = build_aar(incident(gate={**EXAMPLE["gate"], "decision": decision}, mttr_sec=241 * 60,
+@pytest.mark.parametrize("action", ["virtual_patch", "disable_account", "isolate_host", "none"])
+def test_other_containments_keep_the_reported_repair_time(action):
+    aar = build_aar(incident(containment_action=action, mttr_sec=241 * 60, status="recovered",
                              recovered_at="2026-12-15T14:03:00.000Z"), REGISTER, TARGETS, SLAS)
     assert verdicts(aar)["MTTR vs RTO"] == "missed" and aar.notes == []
 
 
 @pytest.mark.unit
-def test_an_incident_from_a_peer_without_a_gate_keeps_the_reported_repair_time():
-    """The gate is optional in the contract (peers may not send it): nothing then tells a timer from a repair."""
-    sent = incident(mttr_sec=241 * 60, recovered_at="2026-12-15T14:03:00.000Z")
-    peer = {k: v for k, v in sent.items() if k != "gate"}
-    aar = build_aar(peer, REGISTER, TARGETS, SLAS)
-    assert verdicts(aar)["MTTR vs RTO"] == "missed" and aar.notes == []
+def test_a_patch_after_a_failed_automatic_block_keeps_its_repair_time():
+    """Blue then sends gate 'auto' (the failed block) with containment 'virtual_patch': the patch did the work."""
+    aar = build_aar(incident(gate={**EXAMPLE["gate"], "decision": "auto"}, mttr_sec=60 * 60, status="recovered"),
+                    REGISTER, TARGETS, SLAS)
+    assert verdicts(aar)["MTTR vs RTO"] == "met" and aar.notes == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("action,verdict", [("block_ip", "not_yet"), ("virtual_patch", "missed")])
+def test_the_rule_is_the_same_for_a_peer_that_sends_no_gate(action, verdict):
+    """The gate is optional in the contract, containment_action is not."""
+    sent = incident(containment_action=action, mttr_sec=241 * 60)
+    aar = build_aar({k: v for k, v in sent.items() if k != "gate"}, REGISTER, TARGETS, SLAS)
+    assert verdicts(aar)["MTTR vs RTO"] == verdict
