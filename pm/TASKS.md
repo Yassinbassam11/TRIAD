@@ -86,7 +86,7 @@ Rules:
 | [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | Ganna | — | P0 | ✅ Completed | W2 | M2 | 6 h | G-01 | — | All 10 English test questions have the right clause in the t |
 | [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | Ganna | — | P0 | ✅ Completed | W3 | M3 | 5 h | A-05 | — | The chosen set changes with the budget: docs/evidence/grc/20 |
 | [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | Ganna | — | P0 | ✅ Completed | W1 | M1 | 7 h | — | — | PR #1 merged to main. Branch feature/int-llm-benchmark. Benc |
-| [G-03](#g-03) | Labelled dataset from the lab (split by run) | Ganna | — | P0 | 🟦 In Progress | W2-W3 | M3 | 8 h | O-02, H-06 | — | Not complete (checked on main b263761, 2026-12-26). Met: the |
+| [G-03](#g-03) | Labelled dataset from the lab (split by run) | Ganna | — | P0 | ✅ Completed | W2-W3 | M3 | 8 h | O-02, H-06 | — | data/DATASHEET_blue_windows.md: sources, counts and SHA-256  |
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | Ganna | — | P0 | 🟦 In Progress | W3 | M3 | 8 h | G-03 | — | Not complete (checked on main b263761, 2026-12-26). Met: the |
 | [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | Ganna | — | P1 | ✅ Completed | W3 | M4 | 5 h | G-01 | — | Metering, budget stop and fallback tests in libs/triad_commo |
 | [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 3 h | O-04 | — | — |
@@ -2135,14 +2135,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | AI-ML |
 | Estimated effort | 8 h |
 | Depends on | [O-02](#o-02), [H-06](#h-06) |
 | Requirements | 411-X3, 411-Q-B, M06-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #119, #124, #125, #129 |
-| Completion evidence | Not complete (checked on main b263761, 2026-12-26). Met: the split script is reproducible (services/ml/ml/split.py, test_split_is_deterministic in services/ml/tests/test_ml_split_build.py). Missing: data/DATASHEET_blue_windows.md is still a template (no real numbers, 'To fill after the real build' is TBD), and main has no dataset sample or checksum (the files stay in data/datasets/, git-ignored). |
+| Completion evidence | data/DATASHEET_blue_windows.md: sources, counts and SHA-256 of the four combined CSV files of the dataset in data/datasets/all (355 train and 171 test windows). The dataset is on the owner's machine, not in git. The split is reproducible: services/ml/ml/split.py gives the recorded train and test side for all 28 runs from the run IDs (checked 2026-12-26), and test_split_is_deterministic. Still TBD: the concatenation command and the git commit of the build. |
 
 **Objective.** Labelled dataset from the lab (split by run)
 

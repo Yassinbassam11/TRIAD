@@ -14,7 +14,7 @@ A-12,Policy-to-Proof loop (stretch),Ahmed,,P2,In Progress,M5,W5,GRC,3,A-06,prior
 A-13,Review and confirm my rows in the team SRS (Gate 1),Ahmed,,P0,Completed,M2,W1,DOCS,1,,priority:P0;module:docs;week:W1
 G-01,Local LLM serving (Ollama) + model benchmark,Ganna,,P0,Completed,M1,W1,AI-ML,7,,priority:P0;module:ai-ml;week:W1
 G-02,Mock peer services + example payloads,Ganna,,P0,Completed,M1,W1,INTEGRATION,4,Y-02,priority:P0;module:integration;week:W1
-G-03,Labelled dataset from the lab (split by run),Ganna,,P0,In Progress,M3,W2-W3,AI-ML,8,O-02;H-06,priority:P0;module:ai-ml;week:W2-W3
+G-03,Labelled dataset from the lab (split by run),Ganna,,P0,Completed,M3,W2-W3,AI-ML,8,O-02;H-06,priority:P0;module:ai-ml;week:W2-W3
 G-04,ML anomaly detector with SHAP explanations,Ganna,,P0,In Progress,M3,W3,AI-ML,8,G-03,priority:P0;module:ai-ml;week:W3
 G-05,"Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant",Ganna,,P0,Completed,M4,W4,QA,6,G-04;O-03,priority:P0;module:qa;week:W4
 G-06,GRC: standards knowledge base + RAG retrieval (licence-safe),Ganna,,P0,Completed,M2,W2,GRC,6,G-01,priority:P0;module:grc;week:W2

@@ -58,12 +58,12 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): █████████████░░░░░░░ 63%**  
-Completed effort: 255 h of 402 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): █████████████░░░░░░░ 65%**  
+Completed effort: 263 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 47 | 15 | 6 | 0 | 8 |
+| 76 | 48 | 14 | 6 | 0 | 8 |
 
 ## Progress per team member
 
@@ -71,7 +71,7 @@ Completed effort: 255 h of 402 h.
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 74 h | 56 h | ████████░░ 76% | 13 | 10 | 2 | 0 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 77 h | 46 h | ██████░░░░ 60% | 15 | 10 | 5 | 0 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 77 h | 54 h | ███████░░░ 70% | 15 | 11 | 4 | 0 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 60 h | ████████░░ 77% | 14 | 9 | 4 | 1 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 19 h | ██░░░░░░░░ 24% | 13 | 4 | 4 | 5 | 0 | 3 h |
 
@@ -87,7 +87,7 @@ Completed effort: 255 h of 402 h.
 | RED | 10 | 69 h | 69 h | ██████████ 100% |
 | BLUE | 9 | 71 h | 71 h | ██████████ 100% |
 | GRC | 11 | 73 h | 29 h | ████░░░░░░ 40% |
-| AI-ML | 5 | 31 h | 12 h | ████░░░░░░ 39% |
+| AI-ML | 5 | 31 h | 20 h | ██████░░░░ 65% |
 | QA | 4 | 19 h | 13 h | ███████░░░ 68% |
 | UI | 4 | 21 h | 7 h | ███░░░░░░░ 33% |
 | DOCS | 13 | 59 h | 18 h | ███░░░░░░░ 31% |
@@ -99,7 +99,7 @@ Completed effort: 255 h of 402 h.
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
 | M1 — Foundations ready (end W1) | 10 | 39 h | 39 h | ██████████ 100% |
 | M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 63 h | ████████░░ 82% |
-| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 100 h | ███████░░░ 72% |
+| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 108 h | ████████░░ 78% |
 | M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 48 h | █████░░░░░ 51% |
 | M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 5 h | █░░░░░░░░░ 10% |
 
@@ -108,7 +108,7 @@ Completed effort: 255 h of 402 h.
 | Phase | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
 | W1 Foundations | 23 | 97 h | 91 h | █████████░ 94% |
-| W2 Core engines 1 | 13 | 101 h | 67 h | ███████░░░ 66% |
+| W2 Core engines 1 | 13 | 101 h | 75 h | ███████░░░ 74% |
 | W3 Core engines 2 | 16 | 102 h | 78 h | ████████░░ 76% |
 | W4 Integration + evaluation | 17 | 93 h | 14 h | ██░░░░░░░░ 15% |
 | W5 Finish + defend | 3 | 9 h | 5 h | ██████░░░░ 56% |
@@ -144,7 +144,6 @@ Completed effort: 255 h of 402 h.
 - 🟨 **H-13** n8n approval and alert flow (stretch, D-030) — Hamza — In Review
 - 🟦 **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza — In Progress
 - 🟦 **G-12** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC — Ganna — In Progress
-- 🟦 **G-03** Labelled dataset from the lab (split by run) — Ganna — In Progress
 - 🟦 **G-04** ML anomaly detector with SHAP explanations — Ganna — In Progress
 - 🟦 **G-09** QA: end-to-end and fault-injection tests — Ganna — In Progress
 - 🟦 **G-10** Trace view + AI model cards — Ganna — In Progress

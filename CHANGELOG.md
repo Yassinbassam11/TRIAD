@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — docs — G-03 datasheet filled from the lab build; G-03 Completed
+
+- `data/DATASHEET_blue_windows.md`: sources, window and run counts, where the dataset is and how to rebuild it. It has the SHA-256 of the combined and input files. The concatenation command and the build commit are TBD.
+
 ### 2026-12-26 — chore — Ganna's task statuses checked against main
 
 - Completed with evidence: G-05, G-06, G-07, G-08, G-11, G-14. Not completed, with what is missing: G-03, G-04, G-09, G-10 (now In Progress), G-12.
