@@ -108,7 +108,7 @@ T1071.004 DNS tunnelling & Network & Unbound query log: many long names\\\bottom
 
 \section{Detection, triage and explainability (\S4-B)}
 \subsection{Rules in the live pipeline}
-Rules catch known behaviour and name the exact events behind each alert. Each rule has a fixed confidence and an ATT\&CK technique, and severity is raised by the asset's tier. The rules cannot read exercise labels or run IDs, so they never know that a test is running.
+Rules catch known behaviour and name the exact events behind each alert. Each rule has a fixed confidence and an ATT\&CK technique, and severity is adjusted to the asset's tier. The rules cannot read exercise labels or run IDs, so they never know that a test is running.
 
 \begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}llYll@{}}\toprule
 \textbf{Rule} & \textbf{Conf.} & \textbf{Fires on} & \textbf{Logs}\textsuperscript{a} & \textbf{Live}\textsuperscript{b}\\\midrule
@@ -210,9 +210,9 @@ S4 & Linux isolates LNX-APP01, then rollback & FAIL; repeated 25 Dec: PASS, 2.6 
 S5 & Block DC01 & PASS: denied, nothing sent\\\bottomrule
 \end{tabularx}\caption{Containment tests. The whole acceptance run gave 14 PASS, 1 FAIL and 1 SKIP. In S4 the isolation worked (4.4 s), but the check after the rollback read a correct answer as an error. The code was fixed, and the repeat on 25 December passed, with the rollback confirmed on the server.}\end{table}
 
-\textbf{Automatic block in a real attack (run LNX02).} Sudo abuse happened at 20:27:18.9 UTC. The alert came after 4.4 s and the block was verified on OPNsense \textbf{6.9 s} after the attack line. In a second run on 25 December (LNX05) the alert came 6.1 s and the verified block 9.8 s after the run started.
+\textbf{Automatic block during an attack run (LNX02).} Sudo abuse happened at 20:27:18.9 UTC. The alert came after 4.4 s and the block was verified on OPNsense \textbf{6.9 s} after the attack line. In a second run on 25 December (LNX05) the alert came 6.1 s and the verified block 9.8 s after the run started.
 
-\textbf{Human approval in a real attack (run AD04, 25 December).} The gate held the action because DC01 is Tier 1. The analyst approved disabling \texttt{helpdesk01}, and the change was verified on DC01 about 2 s after it was sent. The account was enabled again afterwards.
+\textbf{Human approval during an attack run (AD04, 25 December).} The gate held the action because DC01 is Tier 1. The analyst approved disabling \texttt{helpdesk01}, and the change was verified on DC01 5.6 s after the approval. The account was enabled again afterwards.
 
 \textbf{Limit found.} OPNsense stops new connections but keeps open ones. The attacker's SSH session stayed open for 98 s after the block and changed a cron file. The next step would be to close the open connections of a blocked address.
 
@@ -259,13 +259,13 @@ Time per call, median / 95th percentile & 9.4 s / 83.6 s\\
 Real cost of the local model & no API fee\\
 Same tokens at a hosted model's list price, total / per brief & \$0.0055 / \$0.0011\\\bottomrule
 \end{tabular}\caption{LLM use for five test briefs. The hosted price is an estimate from the Gemini 3.5 Flash-Lite price list of 16 December.}\end{table}
-The cost stays low because rules do the detection and the LLM is called only once per alert, with a token limit. If the model is slow or down, code writes the brief and detection continues.
+The cost stays low because rules do the detection and the LLM is called at most twice per alert, with a token limit. If the model is slow or down, code writes the brief and detection continues.
 
 \section{Deployment guide}
 \begin{lstlisting}
 git clone https://github.com/Yassinbassam11/TRIAD.git && cd TRIAD
 cp .env.example .env                              # fill in keys and passwords by hand
-docker compose --profile grc --profile blue up -d --wait
+docker compose --profile grc --profile blue --profile llm up -d --wait
 python scripts/preflight.py                       # isolation check
 # console: http://127.0.0.1:8501
 # one attack, from lab/attack_runner on the attack host:
@@ -295,5 +295,5 @@ Yassin & Red agent and the findings that Blue receives; shared contracts\\
 Ahmed & GRC platform: asset register, incident API, after-action report\\\bottomrule
 \end{tabularx}\caption{Who built what. \todo{each member confirms their row}}\end{table}
 
-\textbf{AI assistance.} We used Claude (Anthropic) to help write code, tests, documentation and this report. The team ran the lab sessions, and the results here come from saved run evidence. \todo{all members confirm this statement and that they can explain their own code}
+\textbf{AI assistance.} We used Claude (Anthropic) to help write code, tests, documentation and this report, to plan the lab sessions, and to score the new runs in section 4.4. The team ran the lab sessions, and the results here come from saved run evidence. \todo{all members confirm this statement and that they can explain their own code}
 \end{document}
