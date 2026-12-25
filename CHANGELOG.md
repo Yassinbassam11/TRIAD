@@ -8,6 +8,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-25 — docs — Model cards for the AI components on main (G-10)
 
 - New `docs/model_cards/`: one card for each of 7 AI components on main, with a list in its README. Measured results point to evidence files; where there is none the card says "not measured".
+### 2026-12-25 — docs — ML results with min_samples_leaf=2 (G-05)
+
+- New `docs/evidence/ml/2026-12-25_g05_leaf2.md`; `docs/blue/REPORT_411_GANNA.md` shows the old (20) and new (2) results. The test results with 20 were seen before 2 was chosen by cross-validation on train runs only, so the new result is not a blind test. ML stays offline evaluation only.
+
+### 2026-12-25 — fix — Supervised detector can learn from few malicious windows (G-05)
+
+- `ml.train`: `min_samples_leaf=2` for HistGradientBoosting (`MIN_SAMPLES_LEAF`; the sklearn default 20 is too large for 35 malicious training windows), chosen by leave-one-run-out cross-validation on train runs only. The value is recorded in `metadata.json`. Isolation Forest, features, split and threshold are unchanged. Models must be retrained; numbers reported so far come from the old setting.
+- New `python -m ml.select_leaf --data <dataset>`: repeats that comparison (20, 10, 5, 2, 1) on the train split only and prints totals.
 
 ### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
 
