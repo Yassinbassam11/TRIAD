@@ -13,7 +13,7 @@ from grc.mapping.controls import Control
 from grc.mapping.gaps import GapReport
 from grc.mapping.links import Link, MappingSet, ObligationLike
 
-VERDICTS = ("met", "partly_met", "not_met", "not_reviewed")
+VERDICTS = ("met", "partly_met", "not_met", "not_reviewed", "not_applicable")
 
 
 def cell(text: str) -> str:
@@ -51,7 +51,8 @@ def render(regulation: str, obligations: list[ObligationLike], mapping: MappingS
         lines.append("")
         lines += [link_line(k, by_id[k.control_id], regulation)
                   for k in mapping.links if k.obligation_id == obligation.obligation_id]
-        lines += [f"- Gap: {cell(r)}" for r in coverage.reasons]
+        label = "Not applicable" if coverage.verdict == "not_applicable" else "Gap"
+        lines += [f"- {label}: {cell(r)}" for r in coverage.reasons]
         lines.append("")
 
     lines += ["## Refused proposals", ""]

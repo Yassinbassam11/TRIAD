@@ -892,7 +892,8 @@ MAPPING = {"code": "GDPR", "status": "done", "reason": None, "started_by": "c.ow
            "started_at": "2026-12-24T09:00:00.000Z", "finished_at": "2026-12-24T09:05:00.000Z", "stale": False,
            "regulation": "GDPR", "note": "Draft. Links were proposed by the model.",
            "conflicts": "Conflicts between regulations are not decided here.",
-           "totals": {"obligations": 2, "met": 0, "partly_met": 1, "not_met": 1, "not_reviewed": 0, "links": 1,
+           "totals": {"obligations": 2, "met": 0, "partly_met": 1, "not_met": 1, "not_reviewed": 0,
+                      "not_applicable": 0, "links": 1,
                       "framework_specific": 1, "refused": 1},
            "obligations": [OBL, OBL_NOT],
            "refused": [{"obligation_id": "OBL-GDPR-0001", "control_id": "CTL-LOG-01", "reason": "quote invented"}],
@@ -989,7 +990,7 @@ def test_page_shows_the_totals_the_obligation_table_and_the_gaps(fake_grc, monke
     app = mapping_page(monkeypatch, MAPPING)
     assert not app.exception
     assert [m.label for m in app.metric] == list(VERDICTS.values())
-    assert [m.value for m in app.metric] == ["0", "1", "1", "0"]
+    assert [m.value for m in app.metric] == ["0", "1", "1", "0", "0"]
     table = next(d.value for d in app.dataframe if "why not met" in d.value.columns)
     assert list(table["obligation"]) == ["OBL-GDPR-0001", "OBL-GDPR-0002"]
     labels = [e.label for e in app.expander]
@@ -1000,6 +1001,17 @@ def test_page_shows_the_totals_the_obligation_table_and_the_gaps(fake_grc, monke
     assert any("not decided here" in i.value for i in app.info)
     assert any("Draft." in c.value for c in app.caption)
     assert any("2 obligations" in m.value and "1 links accepted" in m.value for m in app.markdown)
+
+
+def test_a_public_bodys_duty_is_shown_as_not_applicable_not_as_a_gap(fake_grc, monkeypatch):
+    duty = OBL | {"verdict": "not_applicable", "reasons": ["the obligation tells a public body what to do"]}
+    totals = MAPPING["totals"] | {"obligations": 1, "partly_met": 0, "not_met": 0, "not_applicable": 1}
+    app = mapping_page(monkeypatch, MAPPING | {"obligations": [duty], "totals": totals})
+    assert not app.exception
+    assert [m.value for m in app.metric] == ["0", "0", "0", "0", "1"]
+    text = [m.value for m in app.markdown]
+    assert "- Not applicable: `the obligation tells a public body what to do`" in text
+    assert not any(t.startswith("- Gap:") for t in text)
 
 
 def test_the_filter_narrows_the_table_and_the_cards(fake_grc, monkeypatch):

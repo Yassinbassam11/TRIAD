@@ -10,6 +10,7 @@
 #   ISO42001        none yet: not cited until we can check the Annex A numbers.
 # A control links frameworks through the clauses it meets (the "hub"): two clauses on the same control overlap.
 # status: implemented | partial | planned. Only "implemented" fully meets a clause; the gap finder (A-04) uses this.
+# general: true marks a policy. It supports almost any obligation, so alone it never makes one "met" (A-04).
 
 catalog_version: 1
 controls:
@@ -330,6 +331,7 @@ controls:
       PCI-DSS: [12.6.1]
   - control_id: CTL-GOV-01
     name: Information security policy
+    general: true
     description: Management approves the security policy, and it is reviewed every year or after a major change.
     type: preventive
     owner: CISO
