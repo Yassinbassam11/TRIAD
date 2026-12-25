@@ -231,7 +231,7 @@ def obligation_rows(regulation: dict) -> list[dict]:
 
 
 VERDICTS = {"met": "Met", "partly_met": "Partly met", "not_met": "Not met (framework-specific)",
-            "not_reviewed": "Not reviewed"}
+            "not_reviewed": "Not reviewed", "not_applicable": "Not applicable (public body's duty)"}
 
 
 def pages(first: int | None, last: int | None) -> str:

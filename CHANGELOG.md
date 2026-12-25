@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — fix — Mapping verdicts: public-body duties and general policies no longer count as "met" (A-04)
+
+- The first real GDPR mapping (local `qwen3.5:4b`, 188 obligations) said 159 met, which was too generous. Two deterministic rules now limit it: (1) `not_applicable`, a new verdict, when the duty belongs to a public body (`grc/mapping/scope.py`, with names and article numbers per law in `data/horusmart/regulation_scope.yaml`, GDPR only so far); (2) a control marked `general: true` in `controls.yaml` (only `CTL-GOV-01`, the security policy) gives `partly_met` at most when no specific control fully covers the obligation.
+- Same saved model answers, new rules: 58 met, 44 partly met, 0 not met, 2 not reviewed, 84 not applicable. The model was not run again. Every link is still an unreviewed proposal.
+- Any doubt keeps an obligation in scope, so a HorusMart duty is not hidden. A law without an entry gets no `not_applicable` verdict. Report, API totals and the CISO Regulations tab show the new verdict.
+- Tests: new `test_mapping_scope.py`, plus cases in the gaps, controls, API and CISO page tests; 19 deliberate breaks, all caught.
+
 ### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
 
 - First real run (local `qwen3.5:4b`, GDPR, 126 clauses): after about 28 minutes one clause was cut at the 512-token limit twice (a repetition loop) and the whole extraction failed with 20 clauses done. Now a part whose answer is not valid (`LLMOutputError`, also a timeout) is skipped and recorded in `Extraction.skipped` (clause, part number, size, reason), returned as `skipped` by `GET /internal/v1/regulations/{code}`, and shown as a warning on the CISO Regulations tab: a person must read that text. If every part fails, or the error is not a bad answer (connection, policy), the run still fails.

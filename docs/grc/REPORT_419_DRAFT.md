@@ -93,7 +93,9 @@ the code enforces (D-015, `grc/kb/models.py`) [main].
 (equivalent, overlapping, partially overlapping, framework-specific). One obligation may link to up to 5 controls and a
 control to many obligations. Every link needs a rationale and two exact quotes, one from the law and one from the
 control, of at least 3 words each (`grc/mapping/links.py`) [main]. The model only proposes; a link that fails these
-checks is refused with a reason.
+checks is refused with a reason. Two fixed rules then limit the verdict "met": a duty of a public body (for example
+the European Commission) is *not applicable* to HorusMart, and a general policy alone gives *partly met* at most
+(`grc/mapping/scope.py`, `grc/mapping/gaps.py`).
 
 **419-C4, traceability.** From a SOP to its control, standard, policy and clauses [main]; and from one control to its
 test and evidence (A-12) [main]. A direct link from a requirement to a risk is **not built**.
@@ -231,7 +233,7 @@ Only results that exist are listed; everything else is a gap, not a number.
 | Live risk update | `TODO(result)`: re-run on the live stack and attach the history; in a hand-run walk-through on 2026-12-24 RSK-MOBILE-API-001 went likelihood 4 → 5 (score 16 → 20) after Red's verified finding, and residual 5 → 4 after Blue's contained incident; the walk-through used a local GRC with an in-memory audit log, was not on Docker and is not committed | rehearsal notes; `docs/grc/DEMO_419.md` [PR #191] |
 | Breach clocks | Clocks read "running" with about 72 h left when the incident is recent; stale examples read "overdue". `TODO(result)`: screenshot | `scripts/demo_events.py` [PR #191] |
 | Mapping quality against the gold set | `TODO(result)`: 20 gold pairs exist (`data/grc/gold_mappings.yaml`); the run needs a real model (Ganna, G-08) | — |
-| Mapping on an unseen regulation with a real model | `TODO(result)`: obligations kept and refused, links accepted and refused | — |
+| Mapping on an unseen regulation with a real model | GDPR, local `qwen3.5:4b`, 24–25 December 2026. Obligations: 188 kept, 22 refused, 14 text parts skipped (a person must read them). Links: 546 accepted, 135 refused. Verdicts with the two rules above: 58 met, 44 partly met, 2 not reviewed, 84 not applicable. **No link has been reviewed by a person**, so "met" is a proposal, not compliance. The splitter was written with GDPR in view, so an unseen law is still `TODO(result)` | local run, not in the repo |
 | Optimizer budget sweep | 4 budgets and a 28-budget sweep on **synthetic** costs; the optimizer matches brute force on the real file at 13 budgets | `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` [PR #195] |
 | Risk methods compared on the same 8 scenarios | `TODO(result)`: produce from `GET /internal/v1/risks?method=...` | — |
 | Automated tests | GRC service: about 450 test functions on `main`; full unit and contract suite on the stacked branches: 1,662 passed, 10 skipped (2026-12-24, local; GitHub Actions is blocked, D-035) | local run |

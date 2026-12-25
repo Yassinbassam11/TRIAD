@@ -103,11 +103,21 @@ def run_it(client: TestClient) -> dict:
     return response.json()
 
 
+def test_a_public_bodys_duty_is_counted_and_labelled_not_applicable():
+    duty = Obligation("OBL-GDPR-0004", "GDPR", "Article 45", 60, 60, "The Commission shall ensure that data is "
+                      "protected in transit by encryption", "publish", "Commission", "llm:fake")
+    body = run_it(build(regulation_store(obligations=[duty])))
+    assert body["totals"]["not_applicable"] == 1 and body["totals"]["met"] == 0
+    assert body["obligations"][0]["verdict"] == "not_applicable" and len(body["obligations"][0]["links"]) == 1
+    assert "not applicable: 1" in body["markdown"]
+    assert "- Not applicable: the obligation tells a public body" in body["markdown"]
+
+
 def test_a_run_ends_with_the_report_as_data_and_markdown():
     body = run_it(build())
     assert (body["status"], body["started_by"], body["stale"], body["reason"]) == ("done", "c.owner", False, None)
     assert body["totals"] == {"obligations": 5, "met": 1, "partly_met": 2, "not_met": 1, "not_reviewed": 1,
-                              "links": 3, "framework_specific": 1, "refused": 1}
+                              "not_applicable": 0, "links": 3, "framework_specific": 1, "refused": 1}
     by_id = {o["obligation_id"]: o for o in body["obligations"]}
     verdicts = [o["verdict"] for o in body["obligations"]]
     assert verdicts == ["partly_met", "partly_met", "not_reviewed", "met", "not_met"]
