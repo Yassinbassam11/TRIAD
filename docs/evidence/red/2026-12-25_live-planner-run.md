@@ -63,3 +63,28 @@ No attack was run and no traffic was sent to any target (the actions are stubs).
 - On the AI-01 benchmark `qwen3.5:4b` scored lower on Red tasks than `gemma4:e4b-it-qat` (6/20 against
   10/20, [llm_benchmark.md](../llm_benchmark.md)). It is used here because it is installed and proven for
   triage and GRC; `gemma4:e4b-it-qat` was never pulled on this laptop.
+
+## Same day, later: the same calls from inside Docker
+
+Model server: compose service `llm` (GPU override), `qwen3.5:4b` pulled into it (digest `d8b0f5e9760c`;
+the native Ollama copy used above is `2a654d98e6fb`, so these are two builds of the tag). Commands ran in the
+`red-demo` shell container ([DOCKER_DEMO.md](../../red/DOCKER_DEMO.md)), model unloaded before the run.
+
+```
+tests/integration/test_llm_roles.py::test_red_planner_gets_validated_action PASSED [100%]
+1 passed in 17.16s
+
+Real Ollama call: model=qwen3.5:4b url=http://llm:11434/v1
+Answered by qwen3.5:4b in 1.81 s (attempts: 1)
+{"action": "check_clickjacking", "target_id": "AST-HIGH", "reasoning": "AST-HIGH is the most critical target (tier 1) and has no failed attempts. check_clickjacking is a foundational reconnaissance step that does not require prior session state (cookies or tokens), making it suitable for immediate execution."}
+No attack was run and no traffic was sent to any target (the actions are stubs).
+
+run_id=EXR-20261225-E8FCE2
+finding_id=FND-EXR-20261225-E8FCE2-001
+chain_steps=3
+grc_status=202 grc_outcome=accepted
+```
+
+The last block is `export_chain_to_grc.py`: it did run the real chain against the lab's crAPI. Its first try
+in the container was refused by the scope guard (`grc-api` resolves to `172.31.0.4`, outside the allowlist);
+it passed after the container forwarded `127.0.0.1:8003` to `grc-api`. The allowlist was not changed.
