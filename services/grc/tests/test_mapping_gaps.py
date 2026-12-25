@@ -38,6 +38,9 @@ def verdict(mapping: MappingSet, *oids: str) -> dict[str, tuple[str, tuple[str, 
     ([link("O1", "CTL-CRY-01", "partially_overlapping")], "partly_met"),
     ([link("O1", "CTL-INC-02")], "partly_met"),                            # planned control
     ([link("O1", "CTL-ACC-02")], "partly_met"),                            # partial control
+    ([link("O1", "CTL-GOV-01")], "partly_met"),                            # a general policy alone is not enough
+    ([link("O1", "CTL-GOV-01"), link("O1", "CTL-INC-01", "partially_overlapping")], "partly_met"),
+    ([link("O1", "CTL-GOV-01"), link("O1", "CTL-INC-01")], "met"),         # a specific control does the work
     ([], "not_reviewed"),
 ])
 def test_obligation_verdicts(links, expected):
@@ -58,6 +61,24 @@ def test_framework_specific_is_not_met_with_its_rationale():
     mapping = MappingSet(specific=[FrameworkSpecific("O1", "No control lets customers ask for erasure.", "llm")])
     assert verdict(mapping, "O1")["O1"] == ("not_met",
                                             ("framework-specific: No control lets customers ask for erasure.",))
+
+
+@pytest.mark.unit
+def test_general_policy_alone_says_why_it_is_not_enough():
+    assert verdict(MappingSet(links=[link("O1", "CTL-GOV-01")]), "O1")["O1"] == ("partly_met", (
+        "CTL-GOV-01 is a general policy: it cannot meet an obligation alone, a specific control must",))
+    assert [c.control_id for c in CONTROLS if c.general] == ["CTL-GOV-01"]
+
+
+@pytest.mark.unit
+def test_a_public_bodys_duty_is_not_applicable_whatever_the_model_said():
+    duty = [Obl(o, quote="The Commission shall publish the list") for o in ("O1", "O2", "O3")]
+    mapping = MappingSet(links=[link("O1", "CTL-INC-01")],
+                         specific=[FrameworkSpecific("O2", "No control does this at all.", "llm")])
+    report = find_gaps(mapping, duty, CONTROLS, REGISTER)
+    assert [c.verdict for c in report.coverage] == ["not_applicable"] * 3
+    assert report.coverage[0].control_ids == ("CTL-INC-01",)  # the link stays visible
+    assert report.obligation_gaps() == []                     # not a gap of ours
 
 
 @pytest.mark.unit

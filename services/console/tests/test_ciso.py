@@ -25,9 +25,12 @@ from console.grc_client import (
     drift_rows,
     history_rows,
     link_rows,
+    links_to_review,
     mapped_link_rows,
     mapping_rows,
+    not_chosen_rows,
     obligation_rows,
+    optimizer_rows,
     pages,
     plain,
     proof_queue,
@@ -202,7 +205,7 @@ PROPOSED = {"risk_id": "RSK-SHOP-WEB-001", "state": "treatment_proposed", "treat
 
 # answers of endpoints from other PRs that a test may switch on
 FAKE = {"risks": None, "history": None, "trace": None, "proof": None, "drift": None, "breach": None,
-        "mapping": None, "conflicts": None, "aar": None}
+        "mapping": None, "conflicts": None, "aar": None, "optimizer": None}
 
 
 @pytest.fixture
@@ -226,6 +229,8 @@ def fake_grc(monkeypatch):
             return FAKE["trace"]
         if path.endswith("/aar") and FAKE["aar"] is not None:  # else the real GRC answers (404: no such incident)
             return FAKE["aar"]
+        if path.endswith("/mapping/decisions"):
+            return {"status": "saved"}
         if path.endswith("/mapping") and method == "POST":
             return {"code": "GDPR", "status": "processing"}
         if path.endswith("/mapping"):  # 404 'no run yet' unless the test sets FAKE["mapping"]
@@ -246,6 +251,10 @@ def fake_grc(monkeypatch):
             if FAKE["breach"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
             return FAKE["breach"]
+        if path == "/internal/v1/optimizer":  # the real GRC answers, unless the test sets an error
+            if FAKE["optimizer"] is not None:
+                raise FAKE["optimizer"]
+            return real.request(method, path, headers=self.headers, **kwargs).json()
         if path == "/internal/v1/drift":  # missing unless the test sets FAKE["drift"]
             if FAKE["drift"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
@@ -881,7 +890,8 @@ def test_the_console_client_and_the_real_grc_agree_on_the_breach_route(monkeypat
 LINK = {"control_id": "CTL-CRY-01", "control_name": "Encryption in transit", "control_status": "implemented",
         "relation": "partially_overlapping", "rationale": "TLS covers data in transit only.",
         "obligation_quote": "encryption of personal data", "control_quote": "All customer traffic uses TLS 1.2",
-        "provenance": "llm", "status": "proposed",
+        "provenance": "llm", "status": "proposed", "decided_by": None, "decided_at": None, "decision_reason": None,
+        "control_description": "Every page of the shop uses TLS.",
         "also_meets": {"ISO27001": ["A.8.24"], "PCI-DSS": ["4.2.1", "4.2.2"]}}
 OBL = {"obligation_id": "OBL-GDPR-0001", "clause_id": "Article 32", "page_start": 51, "page_end": 52,
        "quote": "encryption of personal data", "verdict": "partly_met", "reasons": ["every link is partial"],
@@ -892,8 +902,9 @@ MAPPING = {"code": "GDPR", "status": "done", "reason": None, "started_by": "c.ow
            "started_at": "2026-12-24T09:00:00.000Z", "finished_at": "2026-12-24T09:05:00.000Z", "stale": False,
            "regulation": "GDPR", "note": "Draft. Links were proposed by the model.",
            "conflicts": "Conflicts between regulations are not decided here.",
-           "totals": {"obligations": 2, "met": 0, "partly_met": 1, "not_met": 1, "not_reviewed": 0, "links": 1,
-                      "framework_specific": 1, "refused": 1},
+           "totals": {"obligations": 2, "met": 0, "partly_met": 1, "not_met": 1, "not_reviewed": 0,
+                      "not_applicable": 0, "links": 1,
+                      "framework_specific": 1, "refused": 1, "approved": 0, "rejected": 0, "waiting": 1},
            "obligations": [OBL, OBL_NOT],
            "refused": [{"obligation_id": "OBL-GDPR-0001", "control_id": "CTL-LOG-01", "reason": "quote invented"}],
            "asset_gaps": [{"asset_id": "AST-A", "framework": "GDPR", "reason": "no control on this asset cites it"}],
@@ -932,7 +943,7 @@ def test_link_and_gap_rows_say_it_is_a_draft_and_name_the_other_frameworks():
     [row] = mapped_link_rows([LINK])
     assert row["control"] == "CTL-CRY-01: Encryption in transit" and row["relation"] == "partially_overlapping"
     assert row["also meets"] == "ISO27001 A.8.24; PCI-DSS 4.2.1, 4.2.2"
-    assert row["decision"] == "proposed (by llm, no human yet)"
+    assert row["decision"] == "Waiting for the CISO (proposed by llm)"
     assert mapped_link_rows([LINK | {"also_meets": {}}])[0]["also meets"] == "none"
     assert asset_gap_rows(MAPPING["asset_gaps"]) == [{"asset": "AST-A", "framework": "GDPR",
                                                       "why": "no control on this asset cites it"}]
@@ -989,7 +1000,7 @@ def test_page_shows_the_totals_the_obligation_table_and_the_gaps(fake_grc, monke
     app = mapping_page(monkeypatch, MAPPING)
     assert not app.exception
     assert [m.label for m in app.metric] == list(VERDICTS.values())
-    assert [m.value for m in app.metric] == ["0", "1", "1", "0"]
+    assert [m.value for m in app.metric] == ["0", "1", "1", "0", "0"]
     table = next(d.value for d in app.dataframe if "why not met" in d.value.columns)
     assert list(table["obligation"]) == ["OBL-GDPR-0001", "OBL-GDPR-0002"]
     labels = [e.label for e in app.expander]
@@ -1000,6 +1011,17 @@ def test_page_shows_the_totals_the_obligation_table_and_the_gaps(fake_grc, monke
     assert any("not decided here" in i.value for i in app.info)
     assert any("Draft." in c.value for c in app.caption)
     assert any("2 obligations" in m.value and "1 links accepted" in m.value for m in app.markdown)
+
+
+def test_a_public_bodys_duty_is_shown_as_not_applicable_not_as_a_gap(fake_grc, monkeypatch):
+    duty = OBL | {"verdict": "not_applicable", "reasons": ["the obligation tells a public body what to do"]}
+    totals = MAPPING["totals"] | {"obligations": 1, "partly_met": 0, "not_met": 0, "not_applicable": 1}
+    app = mapping_page(monkeypatch, MAPPING | {"obligations": [duty], "totals": totals})
+    assert not app.exception
+    assert [m.value for m in app.metric] == ["0", "0", "0", "0", "1"]
+    text = [m.value for m in app.markdown]
+    assert "- Not applicable: `the obligation tells a public body what to do`" in text
+    assert not any(t.startswith("- Gap:") for t in text)
 
 
 def test_the_filter_narrows_the_table_and_the_cards(fake_grc, monkeypatch):
@@ -1031,7 +1053,8 @@ def test_text_from_the_mapping_answer_is_shown_as_text(fake_grc, monkeypatch):
                      "reasons": ["see http://evil.example or boss@evil.example"]}
     app = mapping_page(monkeypatch, MAPPING | {"obligations": [hostile]})
     shown = [m.value for m in app.markdown if "evil.example" in m.value]
-    assert shown == ["Law: `see http://evil.example or boss@evil.example`",
+    assert shown == ["> `see http://evil.example or boss@evil.example`",  # the review, then the obligation card
+                     "Law: `see http://evil.example or boss@evil.example`",
                      "- Gap: `see http://evil.example or boss@evil.example`"]
 
 
@@ -1073,6 +1096,154 @@ def test_the_console_client_and_the_real_grc_agree_on_the_mapping_routes(monkeyp
     [row] = mapping_rows(data["obligations"])
     assert (row["verdict"], row["pages"]) == ("Not met (framework-specific)", "p. 51")
     assert data["totals"]["framework_specific"] == 1 and data["markdown"].startswith("# Mapping report")
+
+
+# ---- review of the mapping links (A-04): the CISO approves or rejects one link at a time
+LINK_2 = LINK | {"control_id": "CTL-CRY-02", "control_name": "Encryption at rest"}
+DONE_LINK = LINK | {"control_id": "CTL-ACC-01", "status": "rejected", "decided_by": "c.owner",
+                    "decided_at": "2026-12-25T10:00:00.000Z", "decision_reason": "Not about access."}
+REVIEW = MAPPING | {"obligations": [OBL | {"links": [LINK, LINK_2, DONE_LINK]}, OBL_NOT],
+                    "totals": MAPPING["totals"] | {"links": 3, "waiting": 2, "rejected": 1}}
+FIRST = "OBL-GDPR-0001 -> CTL-CRY-01"
+RUN_AT = MAPPING["finished_at"]
+
+
+def review_button(app: AppTest, decision: str, name: str = FIRST):
+    return next(b for b in app.button if b.key == f"rv-{decision}-GDPR-{RUN_AT}-{name}")
+
+
+def test_links_to_review_picks_a_status_and_leaves_out_public_body_duties():
+    names = [k["control_id"] for k in links_to_review(REVIEW["obligations"], "proposed")]
+    assert names == ["CTL-CRY-01", "CTL-CRY-02"]
+    [rejected] = links_to_review(REVIEW["obligations"], "rejected")
+    assert (rejected["control_id"], rejected["law"], rejected["pages"]) == (
+        "CTL-ACC-01", "encryption of personal data", "pp. 51-52")
+    assert links_to_review([OBL | {"verdict": "not_applicable"}], "proposed") == []
+
+
+def test_a_decision_is_shown_with_its_name_and_a_rejected_control_is_not_listed():
+    assert mapped_link_rows([DONE_LINK])[0]["decision"] == (
+        "Rejected by c.owner at 2026-12-25T10:00:00.000Z: Not about access.")
+    approved = DONE_LINK | {"status": "human_approved", "decision_reason": ""}
+    assert mapped_link_rows([approved])[0]["decision"] == "Approved by c.owner at 2026-12-25T10:00:00.000Z"
+    assert mapping_rows(REVIEW["obligations"])[0]["controls"] == "CTL-CRY-01, CTL-CRY-02"
+
+
+def test_the_review_shows_both_texts_and_only_the_waiting_links(fake_grc, monkeypatch):
+    app = mapping_page(monkeypatch, REVIEW)
+    assert not app.exception
+    assert app.selectbox(key=f"rv-link-GDPR-{RUN_AT}-proposed").options == [FIRST, "OBL-GDPR-0001 -> CTL-CRY-02"]
+    text = [m.value for m in app.markdown]
+    assert "**2** waiting · **0** approved · **1** rejected" in text
+    assert "> `encryption of personal data`" in text
+    assert "> `Encryption in transit`: `Every page of the shop uses TLS.`" in text
+    assert "The model says **partially overlapping**: `TLS covers data in transit only.`" in text
+
+
+def test_rejecting_a_link_audits_first_then_goes_to_grc(fake_grc, monkeypatch):
+    written = []
+    monkeypatch.setattr("console.context.record", lambda action, **kw: written.append((action, kw)) or True)
+    app = mapping_page(monkeypatch, REVIEW)
+    app.text_input(key=f"rv-reason-GDPR-{RUN_AT}-{FIRST}").set_value("Covers the shop only.").run()
+    review_button(app, "reject").click()
+    app.run()
+    assert written[-1][0] == "mapping.link_reject" and written[-1][1]["target"] == FIRST
+    assert written[-1][1]["reason"] == "Covers the shop only."
+    assert ("POST", "/internal/v1/regulations/GDPR/mapping/decisions", {
+        "run_finished_at": RUN_AT, "obligation_id": "OBL-GDPR-0001", "control_id": "CTL-CRY-01",
+        "decision": "reject", "reason": "Covers the shop only."}) in fake_grc
+    assert any(s.value == f"Saved: reject {FIRST}." for s in app.success)
+
+
+def test_no_decision_is_sent_when_the_audit_log_is_offline(fake_grc, monkeypatch):
+    app = mapping_page(monkeypatch, REVIEW)
+    review_button(app, "approve").click()
+    app.run()
+    assert any("Audit log offline" in e.value for e in app.error)
+    assert not any(path.endswith("/decisions") for _, path, _ in fake_grc)
+    assert not any("Saved" in s.value for s in app.success)
+
+
+def test_a_grc_refusal_of_a_link_decision_is_shown(fake_grc, monkeypatch):
+    monkeypatch.setattr("console.context.record", lambda action, **kw: True)
+    original = grc_client.GrcClient.call
+
+    def refuse(self, method, path, **kwargs):
+        if path.endswith("/decisions"):
+            raise GrcError("GRC answered 422: a rejection needs a reason of at least 10 characters", 422)
+        return original(self, method, path, **kwargs)
+
+    monkeypatch.setattr(grc_client.GrcClient, "call", refuse)
+    app = mapping_page(monkeypatch, REVIEW)
+    review_button(app, "reject").click()
+    app.run()
+    assert any("at least 10 characters" in e.value for e in app.error)
+    assert not any("Saved" in s.value for s in app.success)
+
+
+def test_a_stale_run_can_be_read_but_not_decided(fake_grc, monkeypatch):
+    app = mapping_page(monkeypatch, REVIEW | {"stale": True})
+    assert app.selectbox(key=f"rv-link-GDPR-{RUN_AT}-proposed").options
+    assert not [b for b in app.button if (b.key or "").startswith("rv-")]
+
+
+def test_decided_links_show_who_decided_and_an_empty_list_says_so(fake_grc, monkeypatch):
+    app = mapping_page(monkeypatch, REVIEW)
+    app.selectbox(key="rv-status-GDPR").select("rejected").run()
+    assert any("Rejected by c.owner" in i.value and "Not about access." in i.value for i in app.info)
+    app.selectbox(key="rv-status-GDPR").select("human_approved").run()
+    assert any("No link here." in i.value for i in app.info)
+
+
+def test_map_again_needs_a_tick_when_it_would_lose_reviews(fake_grc, monkeypatch):
+    monkeypatch.setattr("console.context.record", lambda action, **kw: True)
+    app = mapping_page(monkeypatch, REVIEW)
+    assert app.button(key="map-GDPR").disabled
+    box = app.checkbox(key="map-sure-GDPR")
+    assert box.label == "Start again and lose 1 review decision(s)"
+    box.check().run()
+    assert not app.button(key="map-GDPR").disabled
+    app.button(key="map-GDPR").click().run()
+    assert ("POST", "/internal/v1/regulations/GDPR/mapping", None) in fake_grc
+
+
+def test_map_again_needs_no_tick_before_the_first_review(fake_grc, monkeypatch):
+    app = mapping_page(monkeypatch, MAPPING)
+    assert not app.button(key="map-GDPR").disabled and not [c for c in app.checkbox if c.key == "map-sure-GDPR"]
+
+
+def test_the_console_client_and_the_real_grc_agree_on_the_decision_route(monkeypatch):
+    """No fake answers: map one obligation with a fake model, reject its link, and see the verdict change."""
+    from types import SimpleNamespace
+
+    from grc.ingest.obligations import Extraction, Obligation
+    from grc.ingest.registry import MemoryRegulationStore
+
+    monkeypatch.setenv("GRC_API_KEY", "console-key")
+    regulations = MemoryRegulationStore()
+    regulations.start("GDPR", "gdpr.pdf", 88, 99)
+    regulations.finish("GDPR", Extraction([Obligation(
+        "OBL-GDPR-0001", "GDPR", "Article 32", 51, 51, "encryption of personal data in transit", "secure",
+        "controller", "llm:fake")], []))
+    proposal = {"control_id": "CTL-CRY-01", "relation": "equivalent",
+                "rationale": "TLS encrypts the data between the shop and the customer.",
+                "obligation_quote": "encryption of personal data",
+                "control_quote": "All customer and admin traffic uses TLS 1.2"}
+
+    class Model:
+        def complete_json(self, **_):
+            return SimpleNamespace(model="fake", data={"links": [proposal], "no_control_rationale": ""})
+
+    api = TestClient(create_app(llm_factory=Model, regulation_store=regulations))
+    c = GrcClient("http://grc", "console-key", "c.owner", "ciso")
+    monkeypatch.setattr(GrcClient, "call", lambda self, method, path, **kw: _forward(api, self, method, path, **kw))
+    c.start_mapping("GDPR")
+    run = c.mapping("GDPR")
+    [link] = links_to_review(run["obligations"], "proposed")
+    assert mapping_rows(run["obligations"])[0]["verdict"] == "Met" and link["control_description"]
+    c.decide_link("GDPR", run["finished_at"], link, "reject", "Only the web shop uses TLS here.")
+    [row] = mapping_rows(c.mapping("GDPR")["obligations"])
+    assert (row["verdict"], row["controls"]) == ("Not reviewed", "")
 
 
 # ---- conflict screen (A-04, OQ-04)
@@ -1322,8 +1493,8 @@ def test_the_tabs_wrap_instead_of_hiding_behind_a_scroll_arrow(fake_grc):
     assert len(app.tabs) == 11
 
 
-def test_the_aar_shows_the_note_about_an_automatic_block(fake_grc, monkeypatch):
-    note = "MTTR is not measured: this was an automatic block, and Blue's mttr_sec (30.0 min) is the timer."
+def test_the_aar_shows_the_note_about_an_ip_block(fake_grc, monkeypatch):
+    note = "MTTR is not measured: the attack was contained with an IP block (30.0 min)."
     aar = {"incident_id": "INC-1", "asset_id": "AST-MOBILE-API", "tier": 2, "technique": "T1190", "status": "draft",
            "provenance": "deterministic", "suggestions": [], "notes": [note], "checks": [
                {"metric": "MTTR", "against": "RTO", "basis": "rto", "value_minutes": None, "target_minutes": 240,
@@ -1332,7 +1503,7 @@ def test_the_aar_shows_the_note_about_an_automatic_block(fake_grc, monkeypatch):
     app = open_ciso_page()
     app.text_input[0].set_value("INC-1").run()
     assert not app.exception
-    assert [i.value for i in app.info if "automatic block" in i.value] == [plain(note)]   # text, not Markdown
+    assert [i.value for i in app.info if "IP block" in i.value] == [plain(note)]   # text, not Markdown
 
 
 def test_the_aar_shows_no_note_for_a_normal_incident(fake_grc, monkeypatch):
@@ -1341,7 +1512,7 @@ def test_the_aar_shows_no_note_for_a_normal_incident(fake_grc, monkeypatch):
     monkeypatch.setattr(GrcClient, "aar", lambda self, incident_id: aar)
     app = open_ciso_page()
     app.text_input[0].set_value("INC-1").run()
-    assert not app.exception and not any("automatic block" in i.value for i in app.info)
+    assert not app.exception and not any("IP block" in i.value for i in app.info)
 
 
 def regulation_box(app):
@@ -1371,3 +1542,144 @@ def test_the_regulation_tab_shows_no_warning_when_nothing_was_skipped(fake_grc, 
     app = open_ciso_page()
     regulation_box(app).set_value("GDPR").run()
     assert not app.exception and not [w for w in app.warning if "NOT read" in w.value]
+
+
+# ---- budget optimizer (G-07, 419-P3): the page asks the real GRC, with the real synthetic safeguards file
+def optimizer_table(app):
+    return next(d.value for d in app.dataframe if "points reduced" in d.value.columns)
+
+
+def optimizer_totals(app) -> str:
+    return next(m.value for m in app.markdown if "risk points reduced" in m.value)
+
+
+def test_optimizer_rows_put_the_best_value_first_and_split_off_the_rest():
+    def item(sid, per):
+        return {"safeguard_id": sid, "name": "n", "risk_id": "R", "control_id": None, "cost_egp": 10,
+                "score_before": 9, "score_after": 3, "reduction": 6, "points_per_100k": per}
+    plan = {"chosen": [item("SG-01", 5.0), item("SG-02", 30.0)],
+            "reasons": [{"safeguard_id": s, "text": f"why {s}"} for s in ("SG-01", "SG-02", "SG-03")]}
+    rows = optimizer_rows(plan)
+    assert [r["safeguard"] for r in rows] == ["SG-02", "SG-01"] and rows[0]["control"] == ""
+    assert (rows[0]["score before"], rows[0]["score after"], rows[0]["points reduced"]) == (9, 3, 6)
+    assert not_chosen_rows(plan) == [{"safeguard": "SG-03", "why not": "why SG-03"}]
+
+
+def test_optimizer_tab_shows_the_plan_and_a_new_budget_changes_it(fake_grc):
+    app = open_ciso_page()
+    assert not app.exception
+    assert set(optimizer_table(app)["safeguard"]) == {"SG-02", "SG-10", "SG-11"}            # the evidence file's sets
+    assert optimizer_totals(app) == ("**16 risk points reduced** · cost 90,000 EGP · 10,000 EGP left · "
+                                     "17.78 points per 100,000 EGP")
+    app.number_input(key="opt_budget").set_value(200_000).run()
+    assert set(optimizer_table(app)["safeguard"]) == {"SG-01", "SG-09", "SG-11", "SG-14"}
+    assert optimizer_totals(app).startswith("**29 risk points reduced** · cost 200,000 EGP · 0 EGP left")
+    assert any(e.label == "Why the others were not chosen (10)" for e in app.expander)
+    assert any("one-time only" in c.value and "combined effects are not modelled" in c.value for c in app.caption)
+
+
+def test_optimizer_tab_sends_the_method_and_the_starting_risk(fake_grc):
+    app = open_ciso_page()
+    app.selectbox(key="opt_method").select("octave_allegro").run()
+    app.selectbox(key="opt_before").select("live").run()
+    body = [c[2] for c in fake_grc if c[1] == "/internal/v1/optimizer"][-1]
+    assert body == {"budget_egp": 100_000, "method": "octave_allegro", "before": "live"}
+    assert any("No safeguard is chosen" in i.value for i in app.info)                       # Octave ignores likelihood
+
+
+@pytest.mark.parametrize("error,kind,text", [
+    (GrcError("GRC answered 404: Not Found", 404, missing_route=True), "info", "waiting for the safeguard optimizer"),
+    (GrcError("GRC answered 503: safeguards file is missing", 503), "warning", "safeguards file is missing")])
+def test_optimizer_tab_says_why_there_is_no_plan(fake_grc, monkeypatch, error, kind, text):
+    monkeypatch.setitem(FAKE, "optimizer", error)
+    app = open_ciso_page()
+    assert not app.exception and not any("risk points reduced" in m.value for m in app.markdown)
+    assert any(text in box.value for box in getattr(app, kind))
+
+
+# ---- STRIDE threats on the Risk register tab (A-05)
+def threats(status="done", proposal="proposed", reason=None):
+    return {"asset_id": "AST-SHOP-WEB", "status": status, "reason": reason, "proposals": [] if proposal is None else [
+        {"proposal_id": "STR-AST-SHOP-WEB-001", "stride_category": "Spoofing", "threat": "A stolen session is reused.",
+         "why_this_asset": "Customers sign in here.", "status": proposal, "reviewed_by": None, "review_note": None}]}
+
+
+def stride_page(monkeypatch, fake_grc, data, audit=True):
+    """The page with canned STRIDE answers. Returns it with the audit entries."""
+    real, written = grc_client.GrcClient.call, []
+
+    def call(self, method, path, **kwargs):
+        if "/stride" not in path:
+            return real(self, method, path, **kwargs)
+        fake_grc.append((method, path, kwargs.get("json")))
+        return data if method == "GET" else {}
+
+    monkeypatch.setattr(grc_client.GrcClient, "call", call)
+    if audit:
+        monkeypatch.setattr("console.context.record", lambda action, **kw: written.append((action, kw)) or True)
+    return open_ciso_page(), written
+
+
+def posts(calls):
+    return [(path, body) for method, path, body in calls if method == "POST" and "/stride" in path]
+
+
+def test_stride_client_paths_and_rows():
+    sent = []
+
+    def grc(request):
+        sent.append((request.method, request.url.path, request.read().replace(b" ", b"")))
+        return httpx.Response(200, json={})
+
+    c = client(grc)
+    c.stride("AST-DC01")
+    c.propose_stride("AST-DC01")
+    c.review_stride("AST-DC01", "STR-AST-DC01-001", False, "no")
+    base = "/internal/v1/assets/AST-DC01/stride"
+    assert sent[0][:2] == ("GET", base) and sent[1][:2] == ("POST", base)
+    assert sent[2] == ("POST", base + "/STR-AST-DC01-001/review", b'{"accept":false,"note":"no"}')
+    with pytest.raises(GrcError):
+        c.stride("../../risks")
+    row = grc_client.stride_rows(threats())[0]
+    assert (row["category"], row["status"], row["decided by"]) == ("Spoofing", "waiting for the CISO", "-")
+
+
+def test_stride_section_asks_the_model_after_the_audit_entry(fake_grc, monkeypatch):
+    app, written = stride_page(monkeypatch, fake_grc, threats("none", None))
+    assert not app.exception and len(app.selectbox(key="stride_asset").options) == 8
+    assert not posts(fake_grc)                                        # opening the page asks the model nothing
+    asset = app.selectbox(key="stride_asset").value
+    app.button(key=f"stride-ask-{asset}").click()
+    app.run()
+    assert written[-1][0] == "stride.propose" and written[-1][1]["target"] == asset
+    assert posts(fake_grc) == [(f"/internal/v1/assets/{asset}/stride", None)]
+
+
+def test_no_second_request_while_the_model_works(fake_grc, monkeypatch):
+    app, _ = stride_page(monkeypatch, fake_grc, threats("processing", None))
+    assert app.button(key=f"stride-ask-{app.selectbox(key='stride_asset').value}").disabled
+
+
+@pytest.mark.parametrize(("label", "accept"), [("Accept threat", True), ("Reject threat", False)])
+def test_a_threat_decision_goes_to_grc_after_the_audit_entry(fake_grc, monkeypatch, label, accept):
+    app, written = stride_page(monkeypatch, fake_grc, threats())
+    app.text_input(key="stride-note-STR-AST-SHOP-WEB-001").input("Checked against the register")
+    next(b for b in app.button if b.label == label).click()
+    app.run()
+    assert written[-1][0] == ("stride.accept" if accept else "stride.reject")
+    path, body = posts(fake_grc)[-1]
+    assert path.endswith("/stride/STR-AST-SHOP-WEB-001/review")
+    assert body == {"accept": accept, "note": "Checked against the register"}
+
+
+def test_no_threat_decision_is_sent_when_the_audit_log_is_offline(fake_grc, monkeypatch):
+    app, _ = stride_page(monkeypatch, fake_grc, threats(), audit=False)
+    next(b for b in app.button if b.label == "Accept threat").click()
+    app.run()
+    assert any("Audit log offline" in e.value for e in app.error) and not posts(fake_grc)
+
+
+def test_a_decided_threat_has_no_buttons_and_a_failed_run_says_why(fake_grc, monkeypatch):
+    app, _ = stride_page(monkeypatch, fake_grc, threats("failed", "accepted", "LLMOutputError: cut off"))
+    assert not [b for b in app.button if b.label in ("Accept threat", "Reject threat")]
+    assert any("cut off" in w.value for w in app.warning)

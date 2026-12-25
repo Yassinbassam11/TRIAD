@@ -23,8 +23,8 @@ def load_changed(tmp_path, change, index: int = 0) -> list[dict]:
 @pytest.mark.unit
 def test_real_register_loads_and_matches_the_configuration():
     entries = load_ai_register()
-    assert {e["ai_id"] for e in entries} >= {"AI-RED-PLANNER", "AI-BLUE-TRIAGE", "AI-GRC-ANALYST",
-                                             "AI-SHARED-EMBEDDINGS", "AI-HM-ASSISTANT"}
+    assert {e["ai_id"] for e in entries} >= {"AI-RED-PLANNER", "AI-BLUE-TRIAGE", "AI-GRC-ANALYST", "AI-GRC-STRIDE",
+                                             "AI-BLUE-ANOMALY", "AI-SHARED-EMBEDDINGS", "AI-HM-ASSISTANT"}
     assert drift(entries, SETTINGS) == []   # every role and the embedding model, same names as .env.example
 
 
@@ -57,6 +57,9 @@ def test_horusmart_chatbot_is_registered_with_its_known_weaknesses():
     (lambda e: e["privacy"].update(eg_pdpl=""), "privacy.eg_pdpl is empty"),
     (lambda e: e.update(injection_controls=[]), "at least one injection_controls"),
     (lambda e: e.update(output_checks=[]), "output_checks is empty"),
+    (lambda e: e.update(model_cards="docs/model_cards/x.md"), "model_cards must be a list"),
+    (lambda e: e.pop("model_cards"), "model_cards must be a list"),
+    (lambda e: e.update(model_cards=["https://example.com/x.md"]), "must look like docs/model_cards/name.md"),
     (lambda e: e.update(injection_controls=["None yet."], open_issues=[]), "must be listed in open_issues"),
 ])
 def test_incomplete_entry_is_refused(tmp_path, change, problem):
@@ -67,15 +70,15 @@ def test_incomplete_entry_is_refused(tmp_path, change, problem):
 @pytest.mark.unit
 def test_embedding_model_must_not_decide(tmp_path):
     with pytest.raises(AiRegisterError, match="autonomy must be none"):
-        load_changed(tmp_path, lambda e: e.update(autonomy="proposes_only"), index=3)  # AI-SHARED-EMBEDDINGS
+        load_changed(tmp_path, lambda e: e.update(autonomy="proposes_only"), index=4)  # AI-SHARED-EMBEDDINGS
 
 
 @pytest.mark.unit
-def test_duplicate_id_and_duplicate_role_are_refused(tmp_path):
+def test_duplicate_id_and_one_role_with_two_models_are_refused(tmp_path):
     with pytest.raises(AiRegisterError) as error:
         load_changed(tmp_path, lambda e: e.update(ai_id="AI-GRC-ANALYST", llm_role="grc"))
     assert "AI-GRC-ANALYST: ai_id is used twice" in str(error.value)
-    assert "llm_role grc is registered twice" in str(error.value)
+    assert "llm_role grc is registered with different models: gemma4:e4b-it-qat, qwen3.5:4b" in str(error.value)
 
 
 @pytest.mark.unit
@@ -86,6 +89,20 @@ def test_duplicate_id_and_duplicate_role_are_refused(tmp_path):
 ])
 def test_changed_configuration_is_reported_as_drift(settings, problem):
     assert drift(load_ai_register(), settings) == [problem]
+
+
+@pytest.mark.unit
+def test_a_changed_model_is_reported_for_every_entry_that_uses_the_role():
+    problems = drift(load_ai_register(), {**SETTINGS, "LLM_MODEL_GRC": "llama3:8b"})
+    assert [p.split(":")[0] for p in problems] == ["AI-GRC-ANALYST", "AI-GRC-STRIDE"]
+
+
+@pytest.mark.unit
+def test_every_model_card_exists():
+    if not (repo_root() / "docs" / "model_cards").is_dir():
+        pytest.skip("the model cards come with PR #214 (G-10)")
+    cards = [c for e in load_ai_register() for c in e["model_cards"]]
+    assert cards and [c for c in cards if not (repo_root() / c).is_file()] == []
 
 
 @pytest.mark.unit
