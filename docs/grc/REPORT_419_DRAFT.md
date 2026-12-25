@@ -46,8 +46,9 @@ regulation, suggest a mapping or suggest threats. It never changes a number, a l
 - a refusal is kept with its reason, so a reviewer can see what was rejected and why;
 - a treatment of a risk needs a CISO signature, and nobody can sign their own proposal.
 
-`TODO(team)`: the architecture diagram. The one in ARCHITECTURE.md shows a "Retrieve candidates" step before mapping,
-which is **not** in the code: remove that step before reusing it.
+`TODO(team)`: the architecture diagram, reused from ARCHITECTURE.md. (Its earlier "Retrieve candidates" step before
+mapping has already been corrected there; it now reads "Standards KB + retrieval... built and tested, not used by
+the mapping", matching the code below.)
 
 ## 3. Tools, models and frameworks
 
