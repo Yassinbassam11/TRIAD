@@ -1,6 +1,6 @@
 # blue/detect — detection record and run stamping (O-03, O-06)
 
-Owner: Omar. Status: the rules, `blue.detections` and run stamping are built (O-03). Incidents are O-06.
+Owner: Omar. Status: the rules, `blue.detections` and run stamping are built (O-03). Incidents: `blue/incidents` (O-06).
 
 ## How it works
 
@@ -16,6 +16,7 @@ Owner: Omar. Status: the rules, `blue.detections` and run stamping are built (O-
 | `NET-ARP-001` | T1557.002 | the gateway sees an IP move to another MAC (needs #163) | 0.70 | - |
 | `NET-DNS-001` | T1071.004 | 15 different names with a part of 30+ characters within 1 min | 0.85 | block the address |
 | `NET-CHAIN-001` | T1071.004 | the two above, same /24 network, within 15 min | 0.90 | - |
+| `WEB-WAF-001` | T1190 | the web firewall scored a request as an attack | 0.75 | - (virtual patch, O-07) |
 | `R-SILENT-01` | T1562.006 | a log source went silent (H-08) | 0.50 | - |
 | `R-HEALTH-01` | none | the whole pipeline is silent: a notice, not a detection | 0.50 | - |
 
@@ -101,8 +102,7 @@ triad_run end EXR-20261219-NET01 2026-12-19T10:07:00.000Z
 - **Detection code never reads `exercise_run_id`** (same rule as DEP-02). It says which run is active, never which
   host is the attacker. Labels for the dataset come from `runs.jsonl` only, never from markers.
 
-## Open question (Yassin, Ahmed)
+## Alerts with no run active
 
-The incident schema requires `exercise_run_id`. For a real alert with no run active, the proposal is a documented
-placeholder `EXR-<date>-LIVE` (it fits the schema pattern, so no contract change). GRC must accept it; G-12 and the
-MTTD metrics skip `LIVE`. Needs a line in CONVENTIONS.md if agreed.
+`exercise_run_id` stays empty here. The incident manager reports such incidents to GRC as `EXR-<YYYYMMDD>-LIVE`
+(CONVENTIONS.md section 1, agreed by Yassin and Ahmed).
