@@ -32,7 +32,9 @@ from console.grc_client import (
     links_to_review,
     mapped_link_rows,
     mapping_rows,
+    not_chosen_rows,
     obligation_rows,
+    optimizer_rows,
     pages,
     plain,
     proof_queue,
@@ -51,6 +53,10 @@ user, role = require("ciso")
 st.title("GRC and sign-off")
 grc = GrcClient(os.environ.get("GRC_BASE_URL", "http://grc-api:8000"), os.environ.get("GRC_API_KEY", ""), user, role)
 st.caption(f"GRC at {grc.base_url} · signed in as {user} ({role})")
+
+
+METHODS = ["iso27005_nist80030", "octave_allegro", "ebios_rm", "cramm_adapted", "mehari_adapted"]
+BEFORE = {"estimate": "the estimate in risks.yaml", "live": "the live residual risk"}
 
 
 def show_error(error: GrcError, waiting_for: str) -> None:
@@ -153,8 +159,7 @@ def show_stride(asset_ids: list[str]) -> None:
 
 
 with risk_tab:
-    method = st.selectbox("Method", ["iso27005_nist80030", "octave_allegro", "ebios_rm", "cramm_adapted",
-                                     "mehari_adapted"])
+    method = st.selectbox("Method", METHODS)
     try:
         risks = grc.risks(method)
         st.dataframe(risk_rows(risks), hide_index=True, width="stretch")
@@ -488,8 +493,29 @@ with reg_tab:
         st.info("Type the code of an uploaded regulation to see its obligations and map them to controls.")
 
 with optimizer_tab:
-    st.info("Waiting for G-07 (Ganna): the safeguard optimizer. Agreed on #75: ROI = risk points reduced per EGP, "
-            "at most one safeguard per risk, the CISO approves the numbers.")
+    budget_box, method_box, before_box = st.columns(3)
+    budget_egp = budget_box.number_input("Budget (EGP)", min_value=0, value=100_000, step=10_000, key="opt_budget")
+    opt_method = method_box.selectbox("Risk method", METHODS, key="opt_method")
+    before = before_box.selectbox("Risk before", list(BEFORE), format_func=BEFORE.get, key="opt_before")
+    try:
+        plan = grc.optimize(budget_egp, opt_method, before)
+    except GrcError as error:
+        show_error(error, "the safeguard optimizer (G-07)")
+    else:
+        st.markdown(f"**{plan['total_reduction']:g} risk points reduced** · cost {plan['total_cost_egp']:,} EGP · "
+                    f"{plan['budget_left_egp']:,} EGP left · {plan['points_per_100k']:g} points per 100,000 EGP")
+        if plan["chosen"]:
+            st.dataframe(optimizer_rows(plan), hide_index=True, width="stretch")
+        else:
+            st.info("No safeguard is chosen: none fits this budget, or none lowers the score with this method.")
+        st.caption("Synthetic: every cost and every after-likelihood is a team assumption. Costs are one-time only (no "
+                   "running cost). At most one safeguard per risk, so combined effects are not modelled. This only "
+                   "recommends: a treatment still needs a CISO sign-off.")
+        for warning in plan["warnings"]:
+            st.warning(plain(warning))
+        left_out = not_chosen_rows(plan)
+        with st.expander(f"Why the others were not chosen ({len(left_out)})"):
+            st.dataframe(left_out, hide_index=True, width="stretch")
 
 
 @st.fragment(run_every="30s")

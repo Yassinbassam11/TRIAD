@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feature — Optimizer tab on the CISO page, and safeguard names no longer cut (G-07, A-10, 419-P3)
+
+- The Optimizer tab was a "waiting for G-07" note. It now asks `POST /internal/v1/optimizer` for a budget, risk method and starting risk, and shows the chosen safeguards, the totals and why the others were left out.
+- Fix: four names in `data/horusmart/safeguards.yaml` (SG-02, SG-05, SG-07, SG-11) were cut at a comma because they had no quotes. They are quoted now, and the loader refuses a safeguard with an unknown field. No cost, likelihood or result changed; the evidence file was regenerated (one name and the file hash differ).
+- Tests: 5 new page tests and 2 loader tests; 9 deliberate breaks, all caught.
+- Report draft: two optimizer limits from Ganna's review (one-time costs, one safeguard per risk), SG-10 named as the weakest assumption, and screenshots at 100,000 and 200,000 EGP in `docs/evidence/ui/`.
+
 ### 2026-12-25 — docs — Demo script and GRC diagram match what is built (A-11)
 
 - `docs/grc/DEMO_419.md`: adds the link review and the optimizer, re-times the steps, explains that the mapping must be run the day before, and drops notes about pull requests that are merged.
@@ -44,8 +51,6 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Same saved model answers, new rules: 58 met, 44 partly met, 0 not met, 2 not reviewed, 84 not applicable. The model was not run again. Every link is still an unreviewed proposal.
 - Any doubt keeps an obligation in scope, so a HorusMart duty is not hidden. A law without an entry gets no `not_applicable` verdict. Report, API totals and the CISO Regulations tab show the new verdict.
 - Tests: new `test_mapping_scope.py`, plus cases in the gaps, controls, API and CISO page tests; 19 deliberate breaks, all caught.
-
-### 2026-12-25 — docs — AI register brought up to date (A-09, G-10)
 
 ### 2026-12-25 — docs — Model cards for the AI components on main (G-10)
 
