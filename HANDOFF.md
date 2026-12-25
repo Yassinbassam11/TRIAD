@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 25 Dec 2026, 23:51 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 00:43 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -96,8 +96,9 @@ The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certifica
 ### Tasks (decided by Hamza, 25 Dec night)
 - FortiGate (Omar's plan, 25 Dec 23:35): S2 is not done before the submission and nothing is re-wired. If Omar sends real CLI log lines before 01:00, test them with `parse_fortigate`; change the parser only if a real line fails. H-04 stays In Progress.
 - Video voice: Arabic with English terms, text in `VOICE_OVER_AR.md`. The final build now measures the sound of each part.
-- PR #239 is merged; Hamza confirmed the row, ID and AI statement there. PR #243 (evidence) is still open: Yassin must merge it.
-- Video, NOT DONE YET (asked by Omar 23:40): (1) English caption on every shot; (2) part 1: add `screenshots\grc_assets.png` (asset tiers); (3) part 6: red box on the `isolate_host 10.10.20.30` row (S4), y about 450; (4) part 7: say "offline, on saved logs, not live" and add `screenshots\grc_aar_LNX02.png` (MTTD 7.2 s, MTTC 2.6 s, MTTR 30.5 min = the 30-minute block timer); (5) change the Arabic text of parts 1, 6 and 7 to match, rebuild with `--parts`. Hamza records with `scripts\record_voice.ps1 1` ... `8` only after that, then `--final`. Deadline: Yassin gets it before 02:00.
+- PRs #239 and #243 are merged. The final 411 report is draft PR #249 (new AI statement about the Claude cloud workspace): Hamza answers "confirmed" in the group before 07:30.
+- Yassin did the clean start (project `triadclean`): preflight 40 passed, 0 failed, 2 skipped; every container healthy, `red-api` exited 1 (known). Next: save the output as evidence, then H-09 and H-14 can be Completed (small PR, ask Hamza first).
+- Video: the 8 clips have Omar's changes (English captions, GRC tiers, S4, MTTD/MTTC/MTTR, ML offline). Next: Hamza records with `scripts\record_voice.ps1 1` ... `8`, then `build_411_video.py --final`, then send it to Yassin before 02:00.
 - H-07 completed for OPNsense, AD and Linux. H-04 stays shared by Hamza and Omar; the team dropped S2 (not run). H-13 stays In Review until Omar can explain the flow (Omar asked for both on PR #243).
 - H-09 and H-14: only the clean start by another member is left. Yassin is the best choice (Omar's laptop cannot run Docker). `red-api` ends with exit 1 there: known, see REPORT_418 section 8.
 - H-10: final video tonight. The task changes are in PR #243; Yassin merges it.
