@@ -186,6 +186,8 @@ For each alert the local model writes a short brief from the alert, its events, 
 
 \textbf{Test on the real model: 4 of 5 cases passed.} An attacker can hide text in a log line. In the failed case the verdict stayed ``needs review'', but the brief repeated the planted words ``approved test'' as a possible harmless reason. The model therefore does \textbf{not} fully resist hidden text. The damage is limited by design: it can only answer ``likely attack'' or ``needs review'', and it cannot approve, block or close anything.
 
+\textbf{AI model cards:} \texttt{docs/model\_cards/}.
+
 \textbf{False positives and self-inflicted outages.} An alert below 0.80 confidence, or on a Tier 1 or 2 asset, never causes an automatic action. A never-block list in code (gateways, DC01, web proxy) is checked first by both the gate and the containment service.
 
 \section{Containment and human approval (\S4-C)}
