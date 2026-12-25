@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — Combined CNC 411 report, first draft (O-10)
+
+- `docs/reports/411/Team_TRIAD_CNC411_Report.tex` and `.pdf`: the parts of Omar, Hamza (H-10) and Ganna (G-05) in one report of 8 pages. Red text marks what is still missing.
+- `docs/evidence/ml/2026-12-25_shap_samples.md`: SHAP samples from the test set (three alerts, one miss). The published G-05 numbers were reproduced first.
+
 ### 2026-12-22 — feature — Incident manager: Red's findings in, incidents to GRC (O-06)
 
 - New compose service `blue-incidents` (`services/blue/blue/incidents/`): groups detections per run and asset, proposes their actions to the gate, follows approval and containment, computes MTTD / MTTC / MTTR and sends `incident.opened` / `incident.updated` to GRC. An unsent event keeps its ID across retries and restarts.
