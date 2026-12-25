@@ -37,7 +37,7 @@ block is skipped. Then check with the `show` line of the block (below).
 - Both policies accept everything on purpose: the FortiGate is here to see and log (second vendor, SRS M05-01) and
   to block only when SOAR quarantines an address. `logtraffic all` plus `logtraffic-start` writes a line when a
   session starts, so a short attack shows up at once and not only when its session ends.
-- Check: `show system virtual-wire-pair`, `show firewall policy`, then from the attack-runner `ping 10.10.30.1`
+- Check: `show system virtual-wire-pair`, `show firewall policy`, then from the attack-runner `ping 10.10.20.30` (not 10.10.30.1: OPNsense has no rule that answers it)
   while `diagnose sniffer packet any "host 10.10.30.50" 4 10` runs on the FortiGate: packets appear on port2 and
   port3. On the services host, `fortigate` grows in `/ingest/stats` (LAB_LINK §5 L4 shows the command).
 

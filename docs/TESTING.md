@@ -121,6 +121,6 @@ docs/evidence/
 |---|---|
 | Yassin | Contract tests, Red unit/oracle tests (scope guard, verify, reporter), Purple runner |
 | Omar | Rule tests, triage validator, policy-gate decision table, Red domain oracle tests, AI injection tests |
-| Ganna | Test harness, dataset checks, all evaluation scripts, fault-injection suite |
-| Hamza | Parser tests, SOAR adapter lab tests, optimizer brute-force tests, preflight, CI |
+| Ganna | Test harness, dataset checks, all evaluation scripts, optimizer brute-force tests, fault-injection suite |
+| Hamza | Parser tests, SOAR adapter lab tests, preflight, CI |
 | Ahmed | GRC API tests, quote checks, risk method tests, BIA tests, sign-off enforcement, trace/audit tests |

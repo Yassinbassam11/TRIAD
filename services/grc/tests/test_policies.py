@@ -21,7 +21,7 @@ def build_changed(change):
 @pytest.mark.unit
 def test_three_tiers_cover_every_control_once():
     h = load_hierarchy()
-    assert h.policy["policy_id"] == "POL-ISMS-01" and h.draft
+    assert h.policy["policy_id"] == "POL-ISMS-01" and not h.draft
     assert len(h.standards) == len({c.control_id.split("-")[1] for c in CONTROLS}) == 13
     assert sorted(s.control.control_id for s in h.sops) == sorted(c.control_id for c in CONTROLS)
     assert {s.parent for s in h.standards} == {"POL-ISMS-01"}
@@ -50,7 +50,8 @@ def test_sop_template_uses_only_the_control_and_flags_unfinished_ones():
 
 @pytest.mark.unit
 def test_document_is_draft_until_the_ciso_approves():
-    assert "Status: **DRAFT, not approved yet**" in render(load_hierarchy())
+    draft = build_changed(lambda p: p.update(approved_by="", approved_on=""))
+    assert "Status: **DRAFT, not approved yet**" in render(draft)
     approved = build_changed(lambda p: p.update(approved_by="ciso.owner", approved_on="2026-12-20"))
     assert "Status: **approved by ciso.owner on 2026-12-20**" in render(approved)
 
@@ -63,7 +64,7 @@ def test_document_is_draft_until_the_ciso_approves():
     (lambda p: p["domains"]["ACC"].update(principle=" "), "domain ACC: principle is empty"),
     (lambda p: p.update(purpose=""), "purpose is empty"),
     (lambda p: p.update(commitments=[]), "commitments is empty"),
-    (lambda p: p.update(approved_by="ciso.owner"), "approved_by and approved_on must both be set"),
+    (lambda p: p.update(approved_on=""), "approved_by and approved_on must both be set"),
 ])
 def test_policy_that_does_not_fit_the_catalog_is_refused(change, problem):
     with pytest.raises(PolicyError, match=problem):

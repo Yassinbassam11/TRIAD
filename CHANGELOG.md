@@ -9,6 +9,77 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/reports/411/Team_TRIAD_CNC411_Report.tex` and `.pdf`: the parts of Omar, Hamza (H-10) and Ganna (G-05) in one report of 8 pages. Red text marks what is still missing.
 - `docs/evidence/ml/2026-12-25_shap_samples.md`: SHAP samples from the test set (three alerts, one miss). The published G-05 numbers were reproduced first.
+### 2026-12-25 — docs — 419 report draft, STRIDE model card and GRC diagram brought up to date (A-11)
+
+- The open-TODO text is folded into `REPORT_419_DRAFT.md` and its separate file is removed.
+### 2026-12-25 — decision — Revert D-030/D-031/D-032/D-034 to Proposed, matching CLAUDE.md's rule
+
+- These four were marked `Accepted` / `Merged by team lead`, which CLAUDE.md's rule ("never mark any D-0xx ADR as
+  Accepted") does not allow. The owner chose to keep the rule absolute rather than change it, so all four Status
+  cells and D-032's and D-034's own `Status:` lines in `docs/DECISIONS.md` are reverted to `Proposed`. The sign-off
+  facts stay in each decision's Context; nothing else changed.
+
+### 2026-12-25 — docs — Fix two stale doc claims found in a fake-vs-real audit; raise the ADR-status question
+
+- `docs/model_cards/ml_detectors.md` said `main` still uses `min_samples_leaf=20`; PR #212 (now merged) set it to 2,
+  which is what the code and `REPORT_411_GANNA.md`'s numbers already reflect. `docs/grc/REPORT_419_DRAFT.md`'s TODO
+  about `ARCHITECTURE.md`'s retrieval step was already fixed there; removed the stale TODO. Neither changes any
+  behaviour, model, metric or claim: both docs now say what the code already does.
+- `docs/DECISIONS.md`: added an open question (not a change) for the team about D-030/D-031/D-032/D-034 being
+  marked `Accepted` / `Merged by team lead`, when `CLAUDE.md` says no D-0xx ADR is ever `Accepted` and this file's
+  own legend defines only Proposed/Approved/Changed/Rejected/Superseded. No status cell was changed.
+
+### 2026-12-25 — feature — Live planner step with a real local model (Y-09)
+
+- New `services/red/scripts/live_planner_demo.py`: one real `Planner.step()` against local Ollama with stub actions (no traffic sent). `.env.example` planner model is now `qwen3.5:4b` (AI-01 scored it lower on Red than `gemma4:e4b-it-qat`); AI register, model card and REPORT_418 updated to match. Evidence: docs/evidence/red/2026-12-25_live-planner-run.md.
+- New `docker-compose.demo.yml` and `lab/red-demo/`: a shell container that runs the planner test, the planner script and the GRC export against the compose `llm` service, forwarding the laptop's `127.0.0.1` ports (scope guard unchanged). Steps: docs/red/DOCKER_DEMO.md.
+
+### 2026-12-25 — feature — Score the mapping engine on the gold set (G-08 part 2)
+
+- New `python -m grc.gold_score --out <file.md>`: runs the unchanged mapping engine on the 20 gold pairs with the GRC model and writes a table (link found, type correct, refused proposals, errors counted apart; conflict detection not measured). Labels never reach the model. Tests use a fake model. First real run (qwen3.5:4b): expected link accepted 10/15, type correct 2/10, no-mapping correct 3/4 (docs/evidence/grc/2026-12-25_gold_score.md).
+
+### 2026-12-24 — fix — Lab session: live DC01 records, DC01 answers and the S4 rollback check (H-03, H-05, H-06, H-07)
+
+- `normalize/windows.py`, `linux.py`: the live records of the DC01 agent and `(systemd):` lines are read. Before, all live DC01 lines were dead letters.
+- Live Sysmon fields are read by position, not from the message text: a line break in a command could forge another field, such as the user (found by Ahmed in the review of PR #211).
+- `soar/hosts.py`: DC01 answers without progress text; a deleted iptables chain means "not isolated".
+- DC01 agent: `net.keepalive off`, because it reused connections the collector had closed and went silent.
+- Acceptance run in the lab: 14 PASS, 1 FAIL (S4, fixed; PASS when repeated on 25 Dec), 1 SKIP (S2, FortiGate). Attack runs NET02, AD01 and LNX01, and a real automatic block in LNX02.
+- H-03, H-05 and H-06 to Completed, their acceptance lines are met. Evidence: `docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md`, `docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md`.
+
+### 2026-12-24 — docs — Real lab lines, clean clone and video script (H-06, H-09, H-10, H-14)
+
+- 31,738 real lines of DC01, LNX-APP01 and OPNsense (O-02 runs, PR #161) give one valid event each. Evidence: `docs/evidence/blue/2026-12-24_h06-real-lines-every-lab-host_services-host.md`.
+- Clean clone of `main` with a new `.env`: 7 containers, preflight 0 failed. Evidence: `docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md`. The test by another member stays open.
+- `scripts/lab/demo_411.ps1`: one step per command of Hamza's part of the CNC 411 video; `-DryRun` changes nothing.
+- `docs/DELIVERABLES.md`, `docs/TESTING.md`: the optimizer and its tests are Ganna's (G-07).
+
+### 2026-12-23 — fix — Real OPNsense lines and WAF lines with binary bytes are read (H-06)
+
+- `normalize/network.py`: the BSD syslog format is read next to RFC 5424. On 20 Dec our OPNsense sent 314 lines in that format and none was normalized; all 314 are read now. Suricata's own notices are no longer dead letters.
+- `normalize/web.py`: a control character that ModSecurity leaves unescaped no longer loses the line; `docker-compose.yml`: the WAF log leaves out response bodies.
+- `docker-compose.gpu.yml`: the compiled GPU code is kept in the models volume, so a new `llm` container answers without compiling it again.
+- Lab docs: tick RFC5424 in OPNsense's remote logging. Evidence: `docs/evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md`.
+
+### 2026-12-23 — docs — CNC 411 report, defense answers and task evidence brought up to date (H-10, DOC-05)
+
+- `docs/blue/REPORT_411_HAMZA.md`: approval screen and AI brief as built (O-08), new section on the virtual patch (O-07) and one web attack through the whole chain; lab results stay `TODO(result)`. `DEMO_411_HAMZA.md` follows.
+- Report section 1.2, the figure in `docs/ARCHITECTURE.md` section 7 and `LAB_SETUP.md` section 9 now say that the ML models are evaluated offline and are not in the live pipeline (found by Ganna).
+- `docs/DEFENSE_QA.md`: Hamza's 3 assigned answers and 12 questions on infrastructure, logs, containment and the console.
+- Evidence of the web run of 22 Dec (`docs/evidence/blue/2026-12-22_web-run_services-host.md`); H-06 and H-11 to In Review, H-14 evidence added.
+
+### 2026-12-25 — feature — Red demo menu for live questions (Y-13)
+
+- `services/red/scripts/demo_menu.py` runs the existing Red checks one by one or all together and shows each oracle verdict. No new attack logic. `docs/red/DEMO_MENU.md`, `test_demo_menu.py`.
+
+### 2026-12-25 — docs — CNC 418 report: team roster, division of work, AI statement, red-api Docker result (Y-13)
+
+- `docs/red/REPORT_418.md` sections 1, 8 and 9. The `red-api` image builds but the container cannot run the chain: `docs/evidence/red/2026-12-25_red-api-docker-run.md`.
+
+### 2026-12-25 — fix — grc-api starts in Docker again (A-04)
+
+- `grc/mapping/conflicts.py` found `conflict_candidates.yaml` by counting folders up from its own file. In the image that raised `IndexError` and the service restarted forever. It now uses the same data folder as the other GRC loaders.
+- Test: `test_container_layout.py` creates the app from a copy of the image's folder layout. It fails without the fix.
 
 ### 2026-12-22 — feature — Incident manager: Red's findings in, incidents to GRC (O-06)
 
@@ -459,12 +530,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ### 2026-12-17 — feature — Gold set labels written (G-08 part 1b)
 
-- `data/grc/gold_mappings.yaml`: all 20 pairs labelled by hand by Ganna (type or no mapping, rationale, labelled_by "reviewed; first draft by Claude"). GM-01 conflict candidate removed; GM-02 is the one conflict pair (GDPR Art. 44 vs PDPL Art. 14).
+- `data/grc/gold_mappings.yaml`: all 20 pairs have labels drafted by Claude and individually reviewed and confirmed by Ganna (type or no mapping, rationale, labelled_by "reviewed; first draft by Claude"). GM-01 conflict candidate removed; GM-02 is the one conflict pair (GDPR Art. 44 vs PDPL Art. 14).
 - Counts: equivalent 3, overlapping 6, partial 6, framework-specific 1, no mapping 4. Part 2 (scorer for the A-04 engine) is not done.
 
 ### 2026-12-17 — feature — Gold set skeleton for the mapping quality check (G-08 part 1)
 
-- `data/grc/gold_mappings.yaml`: 20 requirement -> control pairs (GM-01..GM-20) with empty label fields; the labels are written by hand by Ganna.
+- `data/grc/gold_mappings.yaml`: 20 requirement -> control pairs (GM-01..GM-20) with empty label fields, later filled with labels drafted by Claude and individually reviewed and confirmed by Ganna.
 - `grc.gold`: `show GM-01` prints both sides of a pair; `check` validates the file; `check --complete` fails until all 20 are labelled.
 - The 20 pairs include 2 set up as GDPR vs PDPL conflicts and 4 expected to have no mapping. Part 2 (measuring Ahmed's engine) is not done.
 

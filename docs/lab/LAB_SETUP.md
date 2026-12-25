@@ -201,7 +201,7 @@ laptop is on the lab switch only. A check that does not apply on a host is shown
 | 3. Identity, safety & governance | scope guard (Y-03), sign-off (A-08), AI register (A-09) | - | ✅ inside `red-api` and `grc-api` |
 | 4. Intelligence & assets | `llm` (local Ollama, D-005, H-14) | llm, all | ✅ service (GPU: `docker-compose.gpu.yml`) |
 | 4. Intelligence & assets | verifiers (Y-06..Y-08), RAG KB (G-06) | - | inside `red-api` and `grc-api` |
-| 4. Intelligence & assets | ML + SHAP (G-04) | blue, all | placeholder: Ganna and Omar decide if it is part of the detector or its own service |
+| 4. Intelligence & assets | ML + SHAP (G-04) | - | offline evaluation only (`services/ml`, G-05); no service |
 | 5. Integration & persistence | `postgres` (+ pgvector) | base and every profile | ✅ service |
 | 5. Integration & persistence | `fluent-bit` (syslog aggregator) | blue, all | ✅ service |
 | 5. Integration & persistence | `proxy-forwarder` (proxy logs to Blue, H-05) | targets, all | in PR #99 |

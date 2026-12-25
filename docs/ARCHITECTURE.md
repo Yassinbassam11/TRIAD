@@ -68,7 +68,7 @@ sequenceDiagram
   P-->>B: Proxy + WAF logs, host and firewall telemetry
   R->>G: finding.verified (chain with steps, SARIF)
   R->>B: finding.verified (PoC for correlation)
-  B->>B: Rules + ML detect; explanation attached
+  B->>B: Rules detect; explanation attached
   B->>B: LLM triage (validated narrative)
   B->>H: High-impact action? show explanation
   H-->>B: Approve / reject (written to audit log)
@@ -191,8 +191,8 @@ flowchart LR
   RAW --> NOR["Normalizer<br/>vendor parsers → common event (ECS names)<br/>+ asset enrichment (tier, stale flag)"]
   NOR --> EV[("Postgres blue.events<br/>+ blue.dead_letter")]
   EV --> RU["Rule engine<br/>(Sigma-style, windows)"]
-  EV --> ML["ML detectors<br/>GBM + IsolationForest + SHAP"]
-  RU & ML --> AL[("alerts + Explanation")]
+  EV -.->|"exported events"| ML["ML models, offline evaluation only<br/>GBM + IsolationForest + SHAP"]
+  RU --> AL[("alerts + Explanation")]
   AL --> TR["Triage<br/>group → RAG → LLM narrative → evidence-ID validator"]
   TR --> GATE{"Policy gate<br/>impact × tier × confidence × stale"}
   GATE -->|"auto"| SOAR["SOAR adapters<br/>execute → verify → expire/rollback"]
@@ -225,7 +225,7 @@ flowchart LR
 
 ## 8. CNC 419 — GRC platform
 
-As built on 2026-12-25. Items marked with a pull request number are not on `main` yet.
+As built on 2026-12-25.
 
 ```mermaid
 flowchart TB
@@ -235,8 +235,8 @@ flowchart TB
   PRO --> CHK{"Code checks: known control,<br/>quotes from both sides,<br/>rationale"}
   CHK -->|"fails"| REF["Refused, kept with reason"]
   CHK -->|"passes"| MAP[("Links: proposed")]
-  MAP --> VER["Fixed verdict rules (PR #215)<br/>public-body duty · general policy"]
-  MAP --> REV["CISO approves or rejects<br/>each link (PR #218)"]
+  MAP --> VER["Fixed verdict rules<br/>public-body duty · general policy"]
+  MAP --> REV["CISO approves or rejects<br/>each link"]
   REV --> VER
   CAND["Candidate conflicts<br/>(article pairs listed by the team)"] --> CON["CISO reads both quotes<br/>and decides"]
   KB[("Standards KB + retrieval<br/>built and tested, not used<br/>by the mapping")]
@@ -248,12 +248,12 @@ flowchart TB
   REG --> SIGN["Treatment + CISO sign-off<br/>(audit log)"]
   INC --> AAR["AAR + breach-notification clocks"]
   ASSETS --> BIA["BIA validator<br/>RTO+WRT≤MTD · backup≤RPO"]
+  ASSETS --> STR["LLM proposes STRIDE threats"] --> STRD["CISO accepts or rejects<br/>(changes no score)"]
 ```
 
 Differences from the first design: the mapping does not use retrieval or a cross-encoder re-ranker (D-013, still
 *Proposed*, describes both), there is no confidence score or similarity check, and the optimizer uses dynamic
-programming instead of CP-SAT (D-033, *Proposed*). The STRIDE proposals (`grc/risk/stride.py`) are not called by any
-page or endpoint.
+programming instead of CP-SAT (D-033, *Proposed*).
 
 ### 8.1 Live risk update rules (draft — finalize in GRC-08)
 

@@ -51,3 +51,7 @@ Postgres (`grc.regulations`, `grc.obligations`, `grc.rejected_quotes`); a run cu
 `failed` ("interrupted") at start-up, so upload it again. With `GRC_STORE=memory` a restart loses them.
 
 Command line, same numbers as the endpoint: `python -m grc.optimizer --budget 150000 [--method M] [--before estimate|live] [--safeguards PATH] [--sweep] [--json]` (exit code 2 on bad input; `--before live` needs `GRC_DATABASE_URL`).
+
+## Mapping score on the gold set (G-08)
+
+`python -m grc.gold_score --out <file.md>` runs the mapping engine on the pairs of `data/grc/gold_mappings.yaml` with the GRC model (`LLM_MODEL_GRC`, local Ollama by default) and compares the answers with the labels drafted by Claude and individually reviewed and confirmed by Ganna. The model never gets the labels. The obligation is the whole clause text, not an extracted sentence. Conflict detection is not measured.

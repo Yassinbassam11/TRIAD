@@ -9,7 +9,8 @@ Flags suspicious time windows in lab logs. **Offline evaluation only.** No Blue 
 ## Model and settings
 
 - Supervised: HistGradientBoosting, `class_weight="balanced"`, seed 42, alert at score 0.5 or more.
-- `min_samples_leaf`: `main` still uses the scikit-learn default (20). **PR #212 (open) sets 2.**
+- `min_samples_leaf`: `2` on `main` (G-05, PR #212, merged 2026-12-25). The scikit-learn default (20) was the first
+  setting tried; its weaker result is kept in [REPORT_411_GANNA.md](../blue/REPORT_411_GANNA.md) for comparison only.
 - Isolation Forest, trained on benign windows only, its own default rule.
 - 20 features about logons, DNS, network, Kerberos and processes.
 

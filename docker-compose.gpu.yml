@@ -4,6 +4,10 @@
 #   docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile all up -d
 services:
   llm:
+    environment:
+      # The driver compiles the model's GPU code on first use (minutes) and keeps it here. In the models volume it
+      # survives a new container; the first alert after a start does not wait for it again.
+      CUDA_CACHE_PATH: /root/.ollama/gpu-cache
     deploy:
       resources:
         reservations:

@@ -3,6 +3,9 @@
 The aggregator stores each syslog line unchanged as record["message"] (lab/collectors/README.md).
 - OPNsense sends RFC 5424 (System > Settings > Logging > Remote, "RFC5424" ticked). One stream holds three programs:
   filterlog (firewall), suricata (IDS alerts) and unbound (DNS queries).
+- With that box not ticked (its default, seen in the lab on 20 Dec) it sends the old BSD format, `Dec 20 21:12:06 host
+  app[pid]: text`. It is read too, but it has no year, no zone and no fraction: the year comes from the arrival time and
+  the time is taken as UTC, the clock of our OPNsense. RFC 5424 stays the setting to use.
 - FortiGate sends key=value pairs.
 - The kernel's ARP warning `arp: 10.10.20.30 moved from <mac> to <mac> on vtnet1` is the ARP spoofing signal
   (T1557.002, O-02 network scenario): one host's IP suddenly answers from another MAC. It needs the `kernel`
@@ -15,12 +18,16 @@ A line in another format returns None and stays only in blue.raw_events.
 """
 
 import re
+from calendar import isleap
 from datetime import datetime, timezone
 
 from blue.normalize.event import clean, ip_or_none, make_event, parse_time, port_or_none
 
 RFC5424 = re.compile(
     r"^<\d{1,3}>1 (?P<ts>\S+) (?P<host>\S+) (?P<app>\S+) \S+ \S+ (?P<sd>-|(?:\[[^\]]*\])+) ?(?P<msg>.*)$")
+BSD_SYSLOG = re.compile(
+    r"^<\d{1,3}>(?P<ts>[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d) (?P<host>\S+) (?P<app>[^\s:\[]+)(?:\[\d+\])?: "
+    r"(?P<msg>.*)$")
 SURICATA = re.compile(
     r"\[(?P<gid>\d+):(?P<sid>\d+):\d+\] (?P<signature>.+?) \[Classification: [^\]]*\] \[Priority: \d+\] "
     r"\{\w+\} (?P<src>[0-9a-fA-F.:]+?):(?P<sport>\d+) -> (?P<dst>[0-9a-fA-F.:]+?):(?P<dport>\d+)")
@@ -53,12 +60,28 @@ def filterlog_fields(csv_text: str) -> dict:
     return fields
 
 
+def bsd_time(text: str, collected_at: str | None) -> datetime:
+    """'Dec 20 21:12:06' + the arrival time -> UTC, in the year that puts it closest to the arrival (31 Dec / 1 Jan)."""
+    arrived = parse_time(collected_at) if collected_at else datetime.now(timezone.utc)
+    in_year = [datetime.strptime(f"{year} {text} +0000", "%Y %b %d %H:%M:%S %z")
+               for year in (arrived.year - 1, arrived.year, arrived.year + 1)
+               if "Feb 29" not in text or isleap(year)]
+    if not in_year:
+        raise ValueError(f"no such date near {arrived.year}: {text}")
+    return min(in_year, key=lambda time: abs(time - arrived))
+
+
 def parse_opnsense(record: dict, host: str) -> dict | None:
     line = record.get("message")
-    match = RFC5424.match(line) if isinstance(line, str) else None
-    if not match:
+    if not isinstance(line, str):
         return None
-    common = {"host_id": short_host(match["host"]), "timestamp": parse_time(match["ts"]), "raw_log": line}
+    if match := RFC5424.match(line):
+        time = parse_time(match["ts"])
+    elif match := BSD_SYSLOG.match(line):
+        time = bsd_time(match["ts"], record.get("collected_at"))
+    else:
+        return None
+    common = {"host_id": short_host(match["host"]), "timestamp": time, "raw_log": line}
     app, msg = match["app"], match["msg"]
 
     if app == "triad-runner":
@@ -71,10 +94,7 @@ def parse_opnsense(record: dict, host: str) -> dict | None:
     if app == "filterlog":
         fields = filterlog_fields(msg)
         return make_event(source="opnsense", **fields, **common) if fields else None
-    if app == "suricata":
-        alert = SURICATA.search(msg)
-        if not alert:
-            return None
+    if app == "suricata" and (alert := SURICATA.search(msg)):   # its own notices (start, stop) fall to the last line
         return make_event(
             source="suricata", action="ids_alert", event_code=alert["sid"], rule_name=alert["signature"],
             src_ip=ip_or_none(alert["src"]), dst_ip=ip_or_none(alert["dst"]),

@@ -1,0 +1,100 @@
+[
+  {
+    "status": "contained",
+    "approval": {
+      "decision": "approved",
+      "required": true,
+      "approved_at": "2026-12-22T20:21:08.469Z",
+      "approved_by": "s.analyst",
+      "proposed_action": "virtual_patch"
+    },
+    "mttc_sec": 18.645,
+    "mttd_sec": 39.824,
+    "mttr_sec": null,
+    "severity": "critical",
+    "narrative": {
+      "text": "The web firewall flagged a request from an internal IP as an attack.\nThe source is host 172.29.0.1, which is inside the lab network.\nThe target is HorusMart online shop, a critical tier one asset.\nThis matches T1190 because the WAF detected suspicious web activity.\nA security team running a scanner could also cause this alert.\nCheck the application responses to determine if data was exfiltrated.",
+      "provenance": "ai_generated"
+    },
+    "detected_at": "2026-12-22T20:20:49.824Z",
+    "explanation": {
+      "rule_id": "WEB-WAF-001",
+      "summary": "The web firewall scored a request from 172.29.0.1 to juice-shop as an attack",
+      "indicators": [
+        "Web attack seen by the web firewall (T1190)"
+      ],
+      "provenance": "deterministic",
+      "evidence_event_ids": [
+        "EVT-2ff4e8cc702958f1704d"
+      ]
+    },
+    "incident_id": "INC-EXR-20261222-WEB01-01",
+    "contained_at": "2026-12-22T20:21:08.469Z",
+    "target_asset": "AST-SHOP-WEB",
+    "exercise_run_id": "EXR-20261222-WEB01",
+    "residual_status": "contained",
+    "containment_action": "virtual_patch",
+    "mitre_technique_id": "T1190",
+    "related_finding_ids": [
+      "FND-EXR-20261222-WEB01-001"
+    ],
+    "first_attack_event_at": "2026-12-22T20:20:10.000Z",
+    "related_technique_ids": [],
+    "virtual_patch_validation": {
+      "finding_id": "FND-EXR-20261222-WEB01-001",
+      "poc_blocked": true,
+      "evidence_refs": [
+        "VP-FND-EXR-20261222-WEB01-001.json"
+      ]
+    }
+  },
+  {
+    "status": "contained",
+    "approval": {
+      "decision": "approved",
+      "required": true,
+      "approved_at": "2026-12-22T20:22:52.213Z",
+      "approved_by": "s.analyst",
+      "proposed_action": "virtual_patch"
+    },
+    "mttc_sec": 7.79,
+    "mttd_sec": 1.423,
+    "mttr_sec": null,
+    "severity": "critical",
+    "narrative": {
+      "text": "The web firewall flagged a request from an internal IP as an attack.\nThe source is host 172.29.0.1 targeting the Juice Shop application.\nThis critical asset is the most important online shop for E-commerce.\nThe alert matches T1190 exploiting public-facing application weaknesses.\nA security team scanner running automated tests could cause this alert.\nCheck the application responses to determine if a vulnerability exists.",
+      "provenance": "ai_generated"
+    },
+    "detected_at": "2026-12-22T20:22:44.423Z",
+    "explanation": {
+      "rule_id": "WEB-WAF-001",
+      "summary": "The web firewall scored a request from 172.29.0.1 to juice-shop as an attack",
+      "indicators": [
+        "Web attack seen by the web firewall (T1190)"
+      ],
+      "provenance": "deterministic",
+      "evidence_event_ids": [
+        "EVT-4c2d4dccc5469e02dbcb"
+      ]
+    },
+    "incident_id": "INC-EXR-20261222-WEB02-01",
+    "contained_at": "2026-12-22T20:22:52.213Z",
+    "target_asset": "AST-SHOP-WEB",
+    "exercise_run_id": "EXR-20261222-WEB02",
+    "residual_status": "contained",
+    "containment_action": "virtual_patch",
+    "mitre_technique_id": "T1190",
+    "related_finding_ids": [
+      "FND-EXR-20261222-WEB02-001"
+    ],
+    "first_attack_event_at": "2026-12-22T20:22:43.000Z",
+    "related_technique_ids": [],
+    "virtual_patch_validation": {
+      "finding_id": "FND-EXR-20261222-WEB02-001",
+      "poc_blocked": true,
+      "evidence_refs": [
+        "VP-FND-EXR-20261222-WEB02-001.json"
+      ]
+    }
+  }
+]

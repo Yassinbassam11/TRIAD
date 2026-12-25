@@ -35,12 +35,18 @@
 | D-027 | An LLM quote is kept only if it appears word for word in the source (no similarity matching) | Proposed | Ahmed | GRC, AI |
 | D-028 | GRC's stored events are the record: live risk is rebuilt by replaying them, no separate risk table | Proposed | Ahmed | GRC |
 | D-029 | Console-only GRC endpoints live under `/internal/v1/`, outside the frozen contract | Proposed | Ahmed | GRC, UI, INTEGRATION |
-| D-030 | Workflow tools (n8n): allowed, not adopted for now (2026-12-10; docs/PLAN.md section 10.6) | Accepted | Yassin | BLUE |
-| D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Accepted | Yassin | All |
-| D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Merged by team lead; Blue confirmed all 4 points 2026-12-18 | Yassin | INTEGRATION, GRC, BLUE |
+| D-030 | Workflow tools (n8n): allowed, not adopted for now (2026-12-10; docs/PLAN.md section 10.6) | Proposed | Yassin | BLUE |
+| D-031 | EVE-NG scope and docker-compose reproducibility (2026-12-16; docs/PLAN.md section 10.7) | Proposed | Yassin | All |
+| D-032 | Batch 2 merges (PRs 71, 72, 76, 73) by team-lead override, without Blue confirmation | Proposed | Yassin | INTEGRATION, GRC, BLUE |
 | D-033 | Dynamic programming instead of OR-Tools for the budget optimizer (G-07) | Proposed | Ganna | GRC |
-| D-034 | Attack scripts (O-02) run as Python on Omar's laptop, not from a Kali VM in EVE-NG | Accepted by Omar (Blue) with 2 conditions 2026-12-18 and by Hamza (H-04) 2026-12-21 with the FortiGate cabling of LAB_TOPOLOGY §5 | Yassin | BLUE, INFRA |
+| D-034 | Attack scripts (O-02) run as Python on Omar's laptop, not from a Kali VM in EVE-NG | Proposed | Yassin | BLUE, INFRA |
 | D-037 | Generalize unseen-target web engines via injectable parameters (login, success_check, auth_headers, path, param), not per-target hardcoding | Proposed | Yassin | RED |
+
+**Resolved (audit, 2026-12-25):** D-030, D-031, D-032 and D-034 were marked `Accepted` / `Merged by team lead`,
+against `CLAUDE.md`'s rule that no D-0xx ADR is ever `Accepted`. The owner chose option 2 of the question this note
+used to raise: `CLAUDE.md`'s rule stays absolute, so all four Status cells (and D-032's and D-034's own `Status:`
+lines) are reverted to `Proposed`. The sign-off facts that were in those Status fields are unchanged in Context
+above.
 
 ---
 
@@ -346,8 +352,8 @@ so the decision log is complete; the wording is copied from the plan and nothing
   3. (#73) LNX-APP01 is Tier 3 and is now eligible for auto-block. #73 changed the example profile (served by the mock GRC) to match the register, which already said Tier 3; auto-containment also needs the confidence threshold (SRS M07-02).
   4. (#71) GRC refuses to start if `RED_API_KEY` and `BLUE_API_KEY` are both empty or are equal.
 - **Consequences:** Omar and Hamza check the four points. A change Blue asks for goes in a new `contract-change` PR.
-- **Status:** Merged by team lead; Blue confirmed all 4 points 2026-12-18 (Omar, team group chat — no objection or follow-up change raised on any of the four).
-- **Status:** Merged by team lead, Blue confirmation pending.
+- **Status:** Proposed.
+- **Status:** Proposed.
 
 ## D-033 — Dynamic programming instead of OR-Tools for the budget optimizer
 
@@ -380,7 +386,7 @@ so the decision log is complete; the wording is copied from the plan and nothing
     - Needs a host-only adapter and an EVE Cloud on Omar's laptop; not tested yet.
 - **Choice:** B.
 - **Consequences:** O-02 step text, `docs/lab/LAB_TOPOLOGY.md` (Kali node, `kali-edge`, section 5), `docs/lab/ACCEPTANCE_RUN.md` and `docs/lab/LAB_SETUP.md` say "attack-runner" where they said Kali. Acceptance runs (S1, S2, S4) use the laptop runner only. D-031 point 4 is narrowed by this decision. `scripts/lab/acceptance.py` prompts and `KALI_TARGET` are renamed to attack-runner / `ATTACKER_SRC` (same value). Omar (O-02 owner) and Hamza (H-04) must confirm the cabling. No contract change.
-- **Status:** Accepted by Omar (Blue, O-02 owner) on 2026-12-18 with the two conditions above (compose attack-runner is dev only; the ARP leg is off by default). Accepted by Hamza (H-04) on 2026-12-21, with one condition on the cabling: once the FortiGate is built, the runner's Cloud1 network and OPNsense's attack interface must be two different EVE networks (`runner-edge` = Cloud1 → port2, a new bridge `lab-attack` → port3 and OPNsense vtnet2); otherwise the wire is shorted and attacks bypass the FortiGate (LAB_TOPOLOGY §5). Windows needs Npcap for the ARP stage (Scapy cannot send raw ARP without it): see `docs/lab/LAB_SETUP.md`.
+- **Status:** Proposed.
 
 ## D-035 — CI unavailable (Actions budget $0): owner merges after local checks, with a branch-protection bypass
 

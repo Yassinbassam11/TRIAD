@@ -76,7 +76,7 @@ def test_embedding_model_must_not_decide(tmp_path):
 @pytest.mark.unit
 def test_duplicate_id_and_one_role_with_two_models_are_refused(tmp_path):
     with pytest.raises(AiRegisterError) as error:
-        load_changed(tmp_path, lambda e: e.update(ai_id="AI-GRC-ANALYST", llm_role="grc"))
+        load_changed(tmp_path, lambda e: e.update(ai_id="AI-GRC-ANALYST", llm_role="grc", model="gemma4:e4b-it-qat"))
     assert "AI-GRC-ANALYST: ai_id is used twice" in str(error.value)
     assert "llm_role grc is registered with different models: gemma4:e4b-it-qat, qwen3.5:4b" in str(error.value)
 

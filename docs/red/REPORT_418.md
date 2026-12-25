@@ -16,8 +16,8 @@ title: "CNC 418 — AI-Powered Autonomous Red Teaming: Technical Report"
 | Item | Value |
 |---|---|
 | Course / project | CNC 418, Software Security · TRIAD Red agent |
-| Team lead (Red) | Yassin Bassam, `TODO(team)`: student ID |
-| Members | Omar, Hamza, Ahmed, Ganna: `TODO(team)`: full names and IDs as on the proposal |
+| Team lead (Red) | Yassin Bassam, Student ID 320230141 |
+| Members | Omar Sameh (320230044) · Ganna Mokhtar (320230197) · Hamza Ahmed (320230173) · Ahmed Mohammed (320230157) |
 
 ## 2. Overview and architecture
 
@@ -57,7 +57,7 @@ because Red has no HTTP app yet (see section 8). The attacks mostly run from Pyt
 | Language / HTTP | Python 3.12, `httpx` 0.28.1 | one scoped client for all traffic |
 | Headless browser | Playwright 1.65.3 (Chromium) | run DOM XSS and render SPAs; scoped like HTTP |
 | Contracts | JSON Schema (Draft 2020-12), SARIF 2.1.0 | machine-readable findings |
-| LLM (planner) | Local Ollama, model set by `LLM_MODEL_PLANNER` (default `gemma4:e4b-it-qat`), called only through `triad_common.llm` with a JSON schema | no data leaves the machine; output is schema-validated |
+| LLM (planner) | Local Ollama, model set by `LLM_MODEL_PLANNER` (default `qwen3.5:4b`), called only through `triad_common.llm` with a JSON schema | no data leaves the machine; output is schema-validated |
 | Chatbot target model | `qwen2.5:1.5b` via Ollama | small enough for a laptop |
 | Targets | Juice Shop, crAPI (with MailHog), "HorusMart Assistant" RAG chatbot (`services/red/targets/assist`) | web, API/mobile backend, LLM surfaces |
 | Proxy | nginx + ModSecurity CRS, logs `X-Exercise-Run-ID` | Blue correlation, an access log we can read back |
@@ -298,9 +298,10 @@ check is also still open for the whole stack). API examples: `docs/integration/C
 
 ## 8. Limitations, failures and lessons
 
-- **Red in Docker is a one-shot job.** `services/red/Dockerfile` exists, but it has not been built yet and Red has no HTTP
-  server, so `red-api` runs the chain export once and stops. `TODO(result)`: run `docker compose --profile red build red-api`, then `up
-  red-api` against the lab and save the output as evidence before claiming it works.
+- **The `red-api` container does not run.** The `red-api` image builds, but the container exits with `Connection refused`: the
+  chain calls crAPI at `127.0.0.1:8081` (`red/lab.py`), which inside the container is the container itself. It has no HTTP
+  server; it is a one-shot job. Run the job from the host. Evidence: `docs/evidence/red/2026-12-25_red-api-docker-run.md`.
+  The planner call, its test and the export script also run in a separate shell container ([DOCKER_DEMO.md](DOCKER_DEMO.md)).
 - **Planner is not fully wired.** Only CORS, clickjacking and the chain are in the default registry (4-A).
 - **No live GRC pull** of asset profiles inside the planner (4-D).
 - **Blue export is not proven live.** Export to GRC was proven live; export to a real Blue was not (we have no evidence of a run against a real Blue service). Do not claim it in the video.
@@ -320,14 +321,34 @@ check is also still open for the whole stack). API examples: `docs/integration/C
 
 ## 9. Division of work and AI-assistance disclosure
 
-Red tasks Y-02 to Y-12 and Y-15, Y-16 are owned by Yassin and `Completed` in `pm/tasks/10_yassin_red.yaml`
-(Y-13 report and video and Y-14 rehearsals are still open). Supporting work from teammates: Hamza (H-02 compose
-base and isolation, H-09 setup guide), Ganna (G-01 local LLM serving and model benchmark, G-02 mock peer
-payloads), Ahmed (GRC API the findings go to), Omar (shared contracts review, Blue ingest). `TODO(team)`: confirm
-each member's share and write it in a table from `pm/PROGRESS.md` before submitting. The README says Omar also
-contributed LLM/ML, API and verifier modules; `TODO(Omar)` confirm which.
+Red tasks Y-02 to Y-12, Y-15 and Y-16 are owned by Yassin and `Completed` in `pm/tasks/10_yassin_red.yaml`
+(Y-13 report and video and Y-14 rehearsals are still open).
 
-**AI assistance.** The team used Claude (Claude Code and Claude chat) to draft code, tests, evidence notes and this
-report. Each change went through a pull request with CI (six checks) and a human review, and the member who owns the
-code is expected to explain every line. The planner LLM in the product is a local Ollama model and gets only lab
-data. `TODO(team)`: add the exact AI-assistance statement the course asks for.
+The figures below cover the **whole team project** (Red, Blue and GRC), not only Red. They are from
+`pm/PROGRESS.md` on 25 December 2026. Only `Completed` P0 and P1 tasks count, and effort hours are estimates. Work in
+progress or in review counts as zero. "Code on `main`" is from the authors in the git history of `main`.
+
+| Member | Code on `main` (git history) | Tasks completed / owned | Effort completed / planned | Progress | Share of completed effort |
+|---|---|---|---|---|---|
+| Yassin Bassam | Red agent (`services/red`), shared contracts | 14 / 21 | 74 h / 95 h | 78% | 38.9% |
+| Omar Sameh | Attack runner (`lab/attack_runner`), lab run data, detection rules, LLM triage, incident manager, policy gate and virtual patch (`services/blue`), Windows lab scripts | 7 / 13 | 32 h / 74 h | 43% | 16.8% |
+| Ganna Mokhtar | ML pipeline (`services/ml`), LLM client (`libs/triad_common`), GRC knowledge base and optimizer, mocks | 4 / 15 | 15 h / 77 h | 19% | 7.9% |
+| Hamza Ahmed | Log normalizers and SOAR (`services/blue`), log collectors, Docker Compose, console | 8 / 14 | 50 h / 78 h | 64% | 26.3% |
+| Ahmed Mohammed | GRC platform (`services/grc`), GRC console pages | 4 / 13 | 19 h / 78 h | 24% | 10.0% |
+
+Shares are rounded, so they add to 99.9%.
+
+**Supporting work for Red.** Hamza: the Compose base and isolation (H-02), the setup guide (H-09), fixes to the Red
+image and LLM usage log, and one change in the blind SQL injection module. Ganna: local LLM serving and model
+benchmark (G-01), the shared LLM client and the mock peers (G-02). Ahmed: the GRC API that receives the findings, and
+shared contracts.
+
+**Omar.** Omar did not write any Red module, and has confirmed this: the git history of `main` shows no Omar commit
+under `services/red`. Omar's work is in CNC 411, on `main`: the attack runner, the detection rules (#179), LLM triage
+(#180), the policy and human approval gate, the incident manager with its GRC export (#181), the virtual patch and the
+lab build (with Hamza). The tasks for #179 to #181 (O-03, O-04, O-06) are still `In Review`, so the table does not
+count them yet.
+
+**AI assistance.** AI assistance (Claude Code, Claude Opus/Sonnet) was used throughout for code scaffolding, test writing, evidence documentation and this report. The repository owner decided the merges to main. Review varied: some pull requests were reviewed by another member, including GitHub approvals and change requests, while others had only their author's and AI-assisted checks, including 25 that Claude Code merged on 25 December at the owner's instruction. Every team member can explain and defend the code attributed to them in section 9's table, including the lines an AI model drafted.
+
+The planner LLM in the product is a local Ollama model and gets only lab data.
