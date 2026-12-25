@@ -296,7 +296,7 @@ contract route.
 - **"Proven" by Blue's virtual patch** means the attack is stopped at the WAF, not that the API's own check was fixed.
 - **Anyone who holds `GRC_API_KEY` can claim any console role**; roles are checked, but not authenticated (stated in
   `grc/api/treatments.py`). Fine for the lab, not for production.
-- **Some data lives in memory:** conflict decisions, mapping runs and the link reviews in them are lost on restart (a Postgres version is not built).
+- **Some data lives in memory:** conflict decisions are lost on restart (a Postgres version is not built).
 - **Real register passes both BIA rules**; the failing numbers are a what-if.
 - **CI was unavailable** (account billing, D-035). Every check was run locally; this is stated in each pull request.
 - Lessons `TODO(team)`: at least two real ones from the five weeks (for example a bug a deliberate break found, or a

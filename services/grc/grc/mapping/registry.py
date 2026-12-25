@@ -1,8 +1,8 @@
-"""Mapping runs, kept in memory (A-04). One run per regulation code: processing -> done | failed.
+"""Mapping runs (A-04). One run per regulation code: processing -> done | failed.
 
-A mapping run is one model call per obligation (minutes for a long law), so it runs in the background. A restart
-loses the result and the review decisions in it: run it again. A Postgres version is not built yet. (The audit
-log keeps an entry of every decision.) A new run also starts with no decisions: its links are new proposals.
+A mapping run is one model call per obligation (minutes for a long law), so it runs in the background. This store is
+for tests and GRC_STORE=memory: a restart loses the runs and the reviews. With a database, PostgresMappingStore
+(pg_registry.py) keeps both. A new run starts with no decisions: its links are new proposals.
 """
 from __future__ import annotations
 
@@ -13,6 +13,9 @@ from dataclasses import dataclass, field
 from grc.intake import utc_now
 from grc.mapping.links import MappingSet
 from grc.mapping.review import LinkDecision
+
+ReviewStep = Callable[[MappingSet], tuple[MappingSet, LinkDecision]]    # review.decide_link with its inputs
+BuildView = Callable[[MappingSet, list[LinkDecision]], dict]
 
 
 class WrongRun(Exception):
@@ -42,6 +45,9 @@ class MemoryMappingStore:
         self._runs: dict[str, MappingRun] = {}
         self._lock = threading.Lock()
 
+    def create_tables(self) -> None:
+        """Nothing to create in memory; here so both stores have the same methods."""
+
     def start(self, code: str, started_by: str, regulation_uploaded_at: str) -> MappingRun:
         """A new run replaces a finished one; refused while one is processing."""
         with self._lock:
@@ -57,8 +63,7 @@ class MemoryMappingStore:
             run = self._runs[code]
             run.mapping, run.view, run.status, run.finished_at = mapping, view, "done", utc_now()
 
-    def review(self, code: str, finished_at: str, step: Callable[[MappingSet], tuple[MappingSet, LinkDecision]],
-               build: Callable[[MappingSet, list[LinkDecision]], dict]) -> LinkDecision:
+    def review(self, code: str, finished_at: str, step: ReviewStep, build: BuildView) -> LinkDecision:
         """Apply one decision and rebuild the view. One at a time: two reviewers cannot overwrite each other."""
         with self._lock:
             run = self._runs[code]

@@ -134,6 +134,7 @@ def app_from_env() -> FastAPI:
     url = os.environ.get("GRC_DATABASE_URL")
     if url:
         from grc.ingest.pg_registry import PostgresRegulationStore
+        from grc.mapping.pg_registry import PostgresMappingStore
         from grc.pg_proof_store import PostgresProofStore
         from grc.pg_store import PostgresStore  # imported here so tests without psycopg still run
         from grc.risk.pg_treatment_store import PostgresTreatmentStore
@@ -142,7 +143,7 @@ def app_from_env() -> FastAPI:
         risk_ids = [s["risk_id"] for s in load_scenarios()["scenarios"]]
         return create_app(store=PostgresStore(url), auditor=AuditLog(url),  # common.audit_log, hash chain
                           treatment_store=PostgresTreatmentStore(url, risk_ids), proof_store=PostgresProofStore(url),
-                          regulation_store=PostgresRegulationStore(url))
+                          regulation_store=PostgresRegulationStore(url), mapping_store=PostgresMappingStore(url))
     if os.environ.get("GRC_STORE") == "memory":
         log.warning("GRC_STORE=memory: findings, incidents and audit entries are lost when the service stops")
         return create_app(store=MemoryStore())
@@ -163,6 +164,7 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
         regulation_store.create_tables()  # also marks uploads cut off by a restart as failed
         treatment_store.create_tables()  # adds a row for any new risk
         proof_store.create_tables()
+        app.state.mapping_store.create_tables()  # also marks mapping runs cut off by a restart as failed
         log.info("live risk: replayed stored events, %d changes", live.replay(store.events()))  # A-06
         yield
 
