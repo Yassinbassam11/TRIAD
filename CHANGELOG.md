@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feature — STRIDE threats on the CISO page (A-05, SRS M10-02)
+
+- New `grc/api/stride.py` (console only): ask the local model for threats on one asset (CISO or admin, runs in the background), then the CISO accepts or rejects each one, with a reason to reject. Each decision is audited first. CISO page, Risk register tab: "Threats to an asset (STRIDE)".
+- An accepted threat is a record only; it changes no risk score. Kept in memory: a GRC restart loses proposals and decisions.
+- One real run (local `qwen3.5:4b`, 8 assets): 39 threats, not reviewed, quality not measured (`docs/evidence/grc/2026-12-25_stride_real-model-run.md`).
+
 ### 2026-12-25 — feature — Mapping runs and link reviews survive a restart (A-04)
 
 - `grc/mapping/pg_registry.py`: with `GRC_DATABASE_URL` set, GRC keeps the newest mapping run per regulation in `grc.mapping_runs` and every CISO decision in `grc.link_decisions` (both created at start). Two decisions at once are saved one after the other. A run cut off by a restart ends as `failed`.

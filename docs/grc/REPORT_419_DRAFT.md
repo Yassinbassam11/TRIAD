@@ -125,6 +125,9 @@ MEHARI [PR #186]. All methods read the same 8 HorusMart scenarios (`data/horusma
 CRAMM and MEHARI are **adapted**: we did not have their full text, so we kept only their published structure (to confirm
 with the instructor). Single points of failure (an asset others depend on with no recorded backup, most critical first)
 and STRIDE (the model proposes threats per asset, a human decides) are in `grc/risk/spof.py` and `stride.py` [main].
+The CISO asks for threats and accepts or rejects each one on the Risk register tab; an accepted threat changes no
+risk score. One real run on the 8 assets gave 39 threats, not yet reviewed
+(`docs/evidence/grc/2026-12-25_stride_real-model-run.md`).
 
 **Live updates (D-026, status: Proposed).** Rules, per risk on the asset, with the 0–5 likelihood scale:
 
