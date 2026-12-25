@@ -201,6 +201,8 @@ S5 & Block DC01 & PASS: denied, nothing sent\\\bottomrule
 
 \textbf{Automatic block in a real attack (run LNX02).} Sudo abuse happened at 20:27:18.9 UTC. The alert came after 4.4 s and the block was verified on OPNsense \textbf{6.9 s} after the attack line. In a second run on 25 December (LNX05) the alert came 6.1 s and the verified block 9.8 s after the run started.
 
+\textbf{Human approval in a real attack (run AD04, 25 December).} The gate held the action because DC01 is Tier 1. The analyst approved disabling \texttt{helpdesk01}, and the change was verified on DC01 about 2 s after it was sent. The account was enabled again afterwards.
+
 \textbf{Limit found.} OPNsense stops new connections but keeps open ones. The attacker's SSH session stayed open for 98 s after the block and changed a cron file. The next step would be to close the open connections of a blocked address.
 
 \shot{SOC page with an alert, its explanation and the AI brief}{An alert with its explanation.}
