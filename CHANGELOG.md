@@ -5,7 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
-### 2026-12-26 — docs — G-11 RAG draft: the mapping engine does not call retrieve()
+### 2026-12-26 — fix — 419 report checklist: numpy vectors, Ganna's table, model-cards line, and a build.py bug (G-10, A-11)
+
+- `docs/reports/419/Team_TRIAD_CNC419_Report.md`: the Database row said pgvector holds the knowledge-base vectors; it does not (numpy files, per G-06's own evidence). Fixed the wording. Ganna's row in the division-of-work table still showed the old 4/15, 15 h; updated to 11/15, 54 h to match PR #248 and `pm/PROGRESS.md`. Added the "AI model cards: docs/model_cards/" line to the AI-governance paragraph (G-10).
+- `docs/reports/419/build.py`: a misplaced `# noqa` comment was silently swallowing `--headless=new`, `--disable-gpu`, `--no-first-run` and `--no-pdf-header-footer` from the Chrome command line (everything after `#` on that physical line was a comment, including those flags). Fixed by moving the comment above the argument list. Found while rebuilding the PDF for this fix: without it, the rebuild silently produced a byte-identical PDF, so the report text changes above would not have reached the PDF.
+- The mapping-does-not-use-retrieval wording was already correct in the report (no change needed there).
+- Checked `docs/red/REPORT_418.md` and found a line saying Red's planner LLM call means "no data leaves the machine" — flagged to Yassin for review, not edited, since the AI-assistance statement now says lab logs were processed in a Claude cloud workspace.
 
 - `docs/reports/419/G-11_rag_section.md` now says retrieval is built and tested on its own, and what the mapping engine sends to the model.
 
