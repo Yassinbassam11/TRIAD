@@ -1,0 +1,35 @@
+
+$ git log --oneline -1
+1c98b08 Merge pull request #226 from Yassinbassam11/chore/pm-ahmed-status
+[exit 0, 0 s]
+
+$ python scripts/lab/make_env.py
+wrote <clean-dir>\b\triad\.env; generated values for: POSTGRES_PASSWORD, RED_DB_PASSWORD, BLUE_DB_PASSWORD, GRC_DB_PASSWORD, DATABASE_URL, RED_DATABASE_URL, BLUE_DATABASE_URL, GRC_DATABASE_URL, RED_API_KEY, BLUE_API_KEY, INGEST_TOKEN, GRC_API_KEY, BLUE_CONSOLE_KEY, N8N_RELAY_KEY, N8N_ENCRYPTION_KEY, APPROVAL_FORM_PASSWORD, SOAR_API_KEY, CONSOLE_DB_PASSWORD, CONSOLE_DATABASE_URL
+Share RED_API_KEY, BLUE_API_KEY and INGEST_TOKEN with teammates privately (never in git or chat logs).
+[exit 0, 0 s]
+
+$ docker compose --profile all up -d --build --wait 2>&1 | grep -vE "^#[0-9]|^ *$" | grep -vE " (Creating|Created|Starting|Started|Waiting|Healthy) *$"
+ Image triadclean-b-blue-normalizer Building
+ Image triadclean-b-oob-listener Building
+ Image triadclean-b-red-api Building
+ Image triadclean-b-blue-soar Building
+ Image triadclean-b-grc-api Building
+ Image triadclean-b-blue-api Building
+ Image triadclean-b-assist-llm Building
+ Image triadclean-b-console Building
+ Image triadclean-b-blue-gate Building
+ Image triadclean-b-blue-console-api Building
+ Image triadclean-b-red-api Built
+ Image triadclean-b-blue-soar Built
+ Image triadclean-b-assist-llm Built
+ Image triadclean-b-blue-api Built
+ Image triadclean-b-blue-normalizer Built
+ Image triadclean-b-blue-console-api Built
+ Image triadclean-b-grc-api Built
+ Image triadclean-b-oob-listener Built
+ Image triadclean-b-blue-gate Built
+ Image triadclean-b-console Built
+container triadclean-b-grc-api-1 is unhealthy
+[exit 0, 115 s]
+
+$ python scripts/lab/llm_models.py 2>&1 | tr "\r" "\n" | grep -vE "pulling [0-9a-f]+:|pulling manifest" | grep -v "^ *$"

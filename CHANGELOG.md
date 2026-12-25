@@ -10,6 +10,31 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - `grc/mapping/conflicts.py` found `conflict_candidates.yaml` by counting folders up from its own file. In the image that raised `IndexError` and the service restarted forever. It now uses the same data folder as the other GRC loaders.
 - Test: `test_container_layout.py` creates the app from a copy of the image's folder layout. It fails without the fix.
 
+### 2026-12-22 — feature — Incident manager: Red's findings in, incidents to GRC (O-06)
+
+- New compose service `blue-incidents` (`services/blue/blue/incidents/`): groups detections per run and asset, proposes their actions to the gate, follows approval and containment, computes MTTD / MTTC / MTTR and sends `incident.opened` / `incident.updated` to GRC. An unsent event keeps its ID across retries and restarts.
+- After a review by Ahmed (#181): a virtual patch that was rolled back or removed no longer sends `poc_blocked: true` to GRC; `DELETE /internal/v1/virtual-patches/{finding_id}` reports a removal; an incident stays `contained` while a virtual patch still holds, also after the IP block expired.
+- Incidents outside a run now go to GRC as `EXR-<YYYYMMDD>-LIVE` (UTC date), agreed by Yassin (Red) and Ahmed (GRC). Rule in `docs/integration/CONVENTIONS.md` section 1. No contract change.
+- `POST /api/v1/findings` on Blue now exists (host port 8002, moved from `blue-api`, where nothing listened). Inside compose the address is `http://blue-incidents:8000`: **change `BLUE_BASE_URL` in an existing `.env`**.
+- New rule `WEB-WAF-001`, so a web attack by Red becomes an incident linked to its finding. A detection takes the run ID from its evidence when Red's header is there.
+- A virtual patch made before the alert now gives an empty `mttc_sec`, not 0 (found by Hamza with the O-07 evidence file). GRC would have counted the 0 as a met target.
+
+### 2026-12-22 — feature — LLM triage with an evidence-ID check (O-04)
+
+- `services/blue/blue/triage/` and compose service `blue-triage`: the local model writes a 5-8 line brief per detection from the alert, its evidence events, the asset's tier and owner, and retrieved ATT&CK notes (own words, `notes.yml`). Stored in `blue.triage`.
+- Code rejects a brief that cites an event that does not exist, or that names an IP address or technique that is not in the input. After a second failed try, or without a model, code writes the brief from the same facts (`deterministic`). The gate never reads the verdict.
+- `python -m blue.triage.check_model` tries the real model on five made-up alerts, two with a hidden instruction (O-09). First real run by Hamza (`qwen3.5:4b`): 4 of 5, the same in 3 runs; an instruction in a sudo command made it answer "likely_benign". The model can no longer give that verdict. The new version still needs a real run.
+
+### 2026-12-22 — feature — Detection rules mapped to ATT&CK (O-03)
+
+- `services/blue/blue/detect/`: 10 Sigma-style rules in YAML (`rules/`), a small matcher (`engine.py`) and the compose service `blue-detector`, which writes `blue.detections`. Covers password spraying, Kerberoasting, sudo and cron abuse, ARP spoofing and DNS tunnelling, two chains (spraying then Kerberoasting; ARP spoofing then DNS tunnelling) and the H-08 silence events. Severity is weighted by the asset's tier.
+- Rules cannot read `labels` or `raw_log`, so they never know that an exercise is running (DEP-02). The run ID is stamped afterwards from the run markers.
+- `python -m blue.detect.replay` checks exported events against `runs.jsonl`. Tested on synthetic logs and, for the Windows rules, on real DC01 logs of 3 attack and 3 benign AD runs (evidence in `docs/evidence/blue/`). Linux and network rules: not yet on real runs.
+
+### 2026-12-25 — docs — Clean-clone run of main: failed (H-09, H-14)
+
+- New `docs/evidence/clean-clone/`: `grc-api` crash-loops in Docker, the full-stack run was stopped before completion, and the setup guides miss steps.
+
 ### 2026-12-25 — feat — Saudi data transfer conflict candidate (A-04)
 
 - A fifth conflict candidate, GDPR Art. 45 against Saudi PDPL Art. 29 on sending data abroad, for a person to decide (A-04).
