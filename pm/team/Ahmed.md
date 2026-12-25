@@ -294,7 +294,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Estimated effort | 11 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P2, 419-V3, M10-01, M10-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / 186 |
+| GitHub issue / PR | — / 186, 224 |
 | Completion evidence | — |
 
 **Objective.** ISRM engine: 5 pluggable methods + STRIDE / single points of failure
