@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 25 Dec 2026, 17:48 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 25 Dec 2026, 19:31 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -21,12 +21,13 @@
 Others: OPNsense 10.10.99.1, DC01 10.10.20.10.
 
 ## Current goal
-One meeting: repeat S4 (Linux isolation), connect the FortiGate, run S2, then record the video. The defense is on Tuesday and needs both laptops (Omar).
+S4 passed on 25 Dec. Now: record the 411 video with Omar, both Wi-Fi off. FortiGate and S2 are dropped (S2 stays SKIP). The defense is on Tuesday and needs both laptops (Omar).
 
 ## Done
 - Lab session of 24 Dec: attack runs NET02, AD01, LNX01 (dry run) and LNX02 (real automatic block).
 - Acceptance run: 14 PASS, 1 FAIL (S4), 1 SKIP (S2).
-- Fixes for DC01 log lines, Linux log lines, DC01 answers and the S4 rollback check. The new `blue-soar` image with the S4 fix is built on Hamza's laptop and not used in a run yet.
+- Fixes for DC01 log lines, Linux log lines, DC01 answers and the S4 rollback check. The `blue-soar` image with the S4 fix runs on Hamza's laptop.
+- **S4 PASS on 25 Dec, 17:23 UTC** (ACT-1b15e1123d0d, Wi-Fi on, containment test and not an attack run). S4 stays FAIL for 24 Dec.
 - Results and a database dump are saved on Hamza's laptop.
 - PR #211 is open (branch `docs/411-report-results`): fixes, evidence, report numbers, and H-03, H-05, H-06 to Completed. Ahmed asked for one change in the DC01 parser (a line break in a command could forge the user); fixed on 25 Dec, it waits for Ahmed's second look.
 - The new `blue-normalizer` image with that fix is built on Hamza's laptop too. The build for this meeting is `40f84ab` plus the code of PR #211 in `blue-normalizer` and `blue-soar`.
@@ -34,8 +35,8 @@ One meeting: repeat S4 (Linux isolation), connect the FortiGate, run S2, then re
 - FortiGate-VM 7.4.14 has a valid licence (seen by Omar).
 
 ## Left
-1. **S4:** stays FAIL until it passes in the lab.
-2. **FortiGate (H-04):** cabling, syslog, API key, then **S2**.
+1. **Video** (section D), with P1 during its AD run. The slow spray was not run.
+2. **FortiGate (H-04) and S2:** dropped. In the report S2 is SKIP. Do not show FortiGate as working.
 3. **Video (H-10).** Keep the approval requests of the AD01 run open for it. Do not approve them before.
 4. **P1:** Fluent Bit CPU and RAM on DC01, measured *during* the AD run for the video. We only have the idle value (0.1% CPU, 12 MB).
 5. **H-09 and H-14:** another member follows the clean-clone steps in `README.md` and sends the output.
@@ -85,21 +86,22 @@ Follow `docs/lab/LAB_TOPOLOGY.md` section 5 and `lab/fortigate/README.md`. Maxim
 
 The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certificates`. The copy on the USB stick is old.
 
-### D. Video, after S2
-Script and words: `docs/blue/DEMO_411_HAMZA.md` (branch `docs/411-report-results`).
+### D. Video (both Wi-Fi off)
+Full sheet on Hamza's laptop: `E:\hatabaProjects\triad-work\lab-day\video.html`. The SOC page already runs the video version.
 
-| # | Machine | Do | Good result |
+| # | Who | Do | Good result |
 |---|---|---|---|
-| 1 | Hamza PS | `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\start_video.ps1` | green `READY (video version...)` |
-| 2 | both | Wi-Fi off, VPN off | |
-| 3 | Hamza PS, in `E:\hatabaProjects\TRIAD` | `.\.venv\Scripts\python.exe scripts\preflight.py --exercise` | `0 failed`, then Hamza says GO |
-| 4a | Hamza PS | before the run: `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\accept.ps1 -Only P1`. It prints one line for DC01 and waits | the line is on the screen |
-| 4b | Omar | start the AD run with a new run ID (AD02), and run that line on DC01 at once (60 s; the run takes about 2 min) | both markers, WIN-SPRAY-001, WIN-KERB-001 |
-| 4c | Hamza PS | type the numbers that DC01 printed | P1 PASS |
-| 5 | Hamza PS | `set_execute.ps1 -On` (full form as in B), only for the containment part. Every Approve is real now | `execute = true` |
-| 6 | Hamza PS | one step at a time: `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\demo_video.ps1 -Step A2`, then A3, A4, B1, B3, B4, B4-Rollback | |
-| 7 | Hamza PS | `undo_blocks.ps1`, then `set_execute.ps1 -Off`, then `start_video.ps1 -Back` | no active block, `execute = false` |
-| 8 | both | watch the whole recording before taking the cable out | |
+| 1 | Hamza PS | in `E:\hatabaProjects\TRIAD`: `.\.venv\Scripts\python.exe scripts\preflight.py --exercise`, then `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\set_execute.ps1 -On`, record, say GO | `0 failed`, `execute = true` |
+| 2 | Omar | network attack | alert, explanation and brief shown. Approve nothing |
+| 3 | both | `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\accept.ps1 -Only P1` waits; Omar starts AD and runs the DC01 line; Hamza types the real line | P1 PASS, run ID written down |
+| 4 | Hamza | approve ONLY `disable_account helpdesk01` of incident `INC-EXR-20261225-AD...` | confirmed on the device |
+| 5 | Omar | Linux attack | the gate blocks 10.10.30.50 by itself, `contained` (ends after 30 min) |
+| 6 | Hamza PS | `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\demo_video.ps1 -Step A2`, then A3, A4, B3, B4. Not B1, not B4-Rollback | B3 `denied` |
+| 7 | Hamza | 3 pictures: alert; approval or containment log; GRC console, Trace tab, Linux run ID | no secret visible |
+| 8 | Hamza PS | `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\video_undo.ps1 -List`, then `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\video_undo.ps1`, `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\check_soar_logins.ps1`, `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\set_execute.ps1 -Off` | all `rolled_back`, `GOOD ad 0 True`, `execute = false` |
+| 9 | Hamza PS | `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\video_save.ps1`, then Wi-Fi on and "check" to Claude before Omar shuts down | files saved |
+
+After the video: `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\start_video.ps1 -Back`.
 
 ### E. See what is happening (read-only, any time)
 Hamza PS:
