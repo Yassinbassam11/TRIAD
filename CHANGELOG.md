@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — fix — Gold score: same file hash on Windows and Linux (G-08, review of PR #213)
+
+- `grc.gold_score` hashes the gold file with LF line endings. The value in the G-08 evidence is updated for the same file (no new model run); it now says the labels are "first draft by Claude, reviewed". Model cards no longer call PR #212 and #213 open.
+- New model card `docs/model_cards/blue_alert_triage.md` (G-10): Blue alert triage (O-04) is now on main.
+
 ### 2026-12-25 — feat — Upload a law from the Regulations tab (A-10)
 
 - The console sends the PDF to GRC, after an audit entry. Replacing an uploaded regulation needs a tick.

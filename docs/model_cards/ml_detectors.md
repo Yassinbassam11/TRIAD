@@ -33,7 +33,7 @@ Leak-free test windows (161, 14 malicious).
 
 | Model | Precision | Recall | F1 | Evidence |
 |---|---|---|---|---|
-| Supervised, `min_samples_leaf=2` | 1.000 | 0.714 | 0.833 | `docs/evidence/ml/2026-12-25_g05_leaf2.md` (PR #212) |
+| Supervised, `min_samples_leaf=2` | 1.000 | 0.714 | 0.833 | [2026-12-25](../evidence/ml/2026-12-25_g05_leaf2.md) |
 | Supervised, `min_samples_leaf=20` | 0.185 | 0.357 | 0.244 | [2026-12-24](../evidence/ml/2026-12-24_g05_evaluation.md) |
 | Isolation Forest | 0.170 | 0.571 | 0.262 | same |
 
