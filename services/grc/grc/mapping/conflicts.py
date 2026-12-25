@@ -16,6 +16,7 @@ from pathlib import Path
 
 import yaml
 
+from grc.assets import default_register_path
 from grc.intake import utc_now
 
 DECISIONS = ("conflict", "no_conflict", "unsure")
@@ -23,7 +24,7 @@ MIN_REASON, MAX_REASON = 10, 1000
 
 
 def default_candidates_path() -> Path:
-    return Path(__file__).resolve().parents[4] / "data" / "horusmart" / "conflict_candidates.yaml"
+    return default_register_path().parent / "conflict_candidates.yaml"
 
 
 def load_candidates(path: Path | None = None) -> list[dict]:
