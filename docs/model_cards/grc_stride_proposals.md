@@ -34,7 +34,7 @@ tab (`GET`/`POST /internal/v1/assets/{asset_id}/stride`). An accepted threat cha
 
 | What | Result | Evidence |
 |---|---|---|
-| Quality of the proposed threats | not measured; no team member has reviewed them | - |
+| Quality of the proposed threats | not measured. Of 39, 36 accepted and 3 rejected (17-39 were a confirmed AI recommendation, not an independent review) | `docs/evidence/grc/2026-12-25_stride-review.md` (PR #236) |
 | Real-model run, 8 assets | 39 threats, 517 s, 8 calls, every answer passed the schema | `docs/evidence/grc/2026-12-25_stride_real-model-run.md` |
 
 ## Limits
