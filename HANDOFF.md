@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 25 Dec 2026, 22:54 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 25 Dec 2026, 23:10 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -85,6 +85,13 @@ Follow `docs/lab/LAB_TOPOLOGY.md` section 5 and `lab/fortigate/README.md`. Maxim
 | 7 | Hamza PS | `set_execute.ps1 -On`, then `accept.ps1 -Only S2,R1`, then `set_execute.ps1 -Off` (full form as in B) | S2 PASS and R1 PASS |
 
 The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certificates`. The copy on the USB stick is old.
+
+### Video build (night of 25 Dec, final to Yassin before 02:00, submission 09:00)
+- Script: `triad-work\scripts\build_411_video.py` (draft; `--final` makes `Team_TRIAD_CNC411_Demo.mp4`). Order and text are from Omar's message. Length 4:40.
+- Ready: all of Hamza's shots, the result slides and the text (`evidence-local\video_2026-12-25\VOICE_OVER.md`).
+- Missing: Omar's clips (`omar\1-network, 2-ad, 3-linux, 3-ping`) and 8 voice files (`voice\part1 ... part8`).
+- Local branch `docs/411-lab-25dec-evidence` (worktree wt-h10, 2 commits, tests pass, not pushed yet): evidence note for LNX05, AD04, P1. Omar's report PR #239 needs it.
+- B3 was run again at 20:56 UTC and refused (ACT-98060d0c24a0).
 
 ### Result of 25 Dec (checked in the database)
 - Runs (UTC): AD01 17:45, AD02 17:48, NET01 17:57, AD03 18:07, AD04 18:12, LNX05 19:51 (no end marker: the block cut the runner off, as in LNX02).
