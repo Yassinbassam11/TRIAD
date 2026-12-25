@@ -16,6 +16,11 @@
 | Risk | `RSK-<asset>-<nnn>` | `RSK-SHOP-WEB-004` | GRC |
 | Event (envelope) | UUIDv4 | `6f1c2a1e-…` | Producer |
 
+**Incidents outside an exercise run** use the run ID `EXR-<YYYYMMDD>-LIVE`, with the UTC date of the first malicious
+event. Only Blue creates it, and no exercise run may use the suffix `LIVE`. Several incidents of one day share it, so the
+incident ID tells them apart. `first_attack_event_at` is then the first event of the evidence. GRC handles the incident
+like any other; averages over exercise runs (section 6) leave it out.
+
 Never reuse an ID for a different object. IDs are case-sensitive.
 
 ## 2. Time

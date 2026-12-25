@@ -330,7 +330,7 @@ progress or in review counts as zero. "Code on `main`" is from the authors in th
 | Member | Code on `main` (git history) | Tasks completed / owned | Effort completed / planned | Progress | Share of completed effort |
 |---|---|---|---|---|---|
 | Yassin Bassam | Red agent (`services/red`), shared contracts | 14 / 21 | 74 h / 95 h | 78% | 45.7% |
-| Omar Sameh | Attack runner (`lab/attack_runner`), lab run data, policy gate and virtual patch (`services/blue`), Windows lab scripts | 7 / 13 | 32 h / 74 h | 43% | 19.8% |
+| Omar Sameh | Attack runner (`lab/attack_runner`), lab run data, detection rules, LLM triage, incident manager, policy gate and virtual patch (`services/blue`), Windows lab scripts | 7 / 13 | 32 h / 74 h | 43% | 19.8% |
 | Ganna Mokhtar | ML pipeline (`services/ml`), LLM client (`libs/triad_common`), GRC knowledge base and optimizer, mocks | 4 / 15 | 15 h / 77 h | 19% | 9.3% |
 | Hamza Ahmed | Log normalizers and SOAR (`services/blue`), log collectors, Docker Compose, console | 5 / 14 | 22 h / 78 h | 28% | 13.6% |
 | Ahmed Mohammed | GRC platform (`services/grc`), GRC console pages | 4 / 13 | 19 h / 78 h | 24% | 11.7% |
@@ -343,9 +343,10 @@ benchmark (G-01), the shared LLM client and the mock peers (G-02). Ahmed: the GR
 shared contracts.
 
 **Omar.** Omar did not write any Red module, and has confirmed this: the git history of `main` shows no Omar commit
-under `services/red`. Omar's work is in CNC 411. On `main`: the attack runner, the policy and human approval gate, the
-virtual patch and the lab build (with Hamza). Still in open pull requests on 25 December: the detection rules (#179),
-LLM triage (#180), and the incident manager with its GRC export (#181).
+under `services/red`. Omar's work is in CNC 411, on `main`: the attack runner, the detection rules (#179), LLM triage
+(#180), the policy and human approval gate, the incident manager with its GRC export (#181), the virtual patch and the
+lab build (with Hamza). The tasks for #179 to #181 (O-03, O-04, O-06) are still `In Review`, so the table does not
+count them yet.
 
 **AI assistance.** AI assistance (Claude Code, Claude Opus/Sonnet) was used throughout for code scaffolding, test writing, evidence documentation and this report. The repository owner decided the merges to main. Review varied: some pull requests were reviewed by another member, including GitHub approvals and change requests, while others had only their author's and AI-assisted checks, including 16 that Claude Code merged on 25 December at the owner's instruction. Every team member can explain and defend the code attributed to them in section 9's table, including the lines an AI model drafted.
 
