@@ -7,11 +7,11 @@ Draft text for Omar's report (O-10). Three sections, about 4.5 of the 8–10 pag
 How to read this file:
 
 - Every claim points to code or to a file in `docs/evidence/`. A number we have not measured is `TODO(result)`.
-- Status, checked on 2026-12-24: ✅ merged on `main` · 🟡 built, in an open PR · 🔬 needs the next lab session
+- Status, checked on 2026-12-25: ✅ merged on `main` · 🔬 not run on a device in our lab
   (the cable link itself is built and tested, 20 Dec) · ❌ not built.
 - Parts owned by Omar (rules, triage, policy gate, incidents) and Ganna (ML: dataset, models, evaluation) are only
   named here, so the report links them in one place; they write those sections. The ML section is
-  `REPORT_411_GANNA.md` (🟡 #197).
+  `REPORT_411_GANNA.md` (✅ #197).
 - Before the PDF: update the status markers, replace every `TODO(result)`, and cut to the page budget.
 
 ---
@@ -68,13 +68,13 @@ Figure: the Blue part of [ARCHITECTURE.md](../ARCHITECTURE.md) §7, which now sh
 3. **Normalize** (H-06, ✅): a worker reads new raw rows in order, picks the parser by source, and writes one
    `normalized_event` per line to `blue.events`.
 4. **Enrich** (✅): each event gets `asset_id` and `criticality_tier` from GRC's asset profiles (API-01).
-5. **Detect, triage, decide** (Omar O-03…O-05, 🟡 #179, #180, #121): rules read `blue.events`; a local LLM writes a
+5. **Detect, triage, decide** (Omar O-03…O-05, ✅ #179, #180, #121): rules read `blue.events`; a local LLM writes a
    short brief for the analyst; the policy gate decides auto / approval / deny. The ML models (Ganna, G-03…G-05) are
    **not part of this live pipeline**: they are evaluated offline on events exported from the lab runs, and no service
    sends a model score to the gate.
-6. **Contain** (H-07, ✅ code, 🔬 lab test): the `blue-soar` service (✅ #127) carries out the gate's decision
+6. **Contain** (H-07, ✅ code and lab test): the `blue-soar` service (✅ #127) carries out the gate's decision
    through the SOAR adapters and logs every step (section 3).
-7. **Report** (O-06, 🟡 #181): the incident with MTTD/MTTC/MTTR goes to GRC (API-04).
+7. **Report** (O-06, ✅ #181): the incident with MTTD/MTTC/MTTR goes to GRC (API-04).
 
 **Reliable delivery** (H-08, ✅, [evidence](../evidence/blue/2026-12-09_h08-reliable-delivery_services-host.txt)):
 
@@ -123,7 +123,7 @@ Design rules we can defend:
 
 | Source | Parser | What is read | Status |
 |---|---|---|---|
-| OPNsense filterlog, Unbound DNS | `normalize/network.py` | RFC 5424 or BSD syslog: block/pass with addresses; DNS queries | ✅, 🟡 BSD ([evidence](../evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md)) |
+| OPNsense filterlog, Unbound DNS | `normalize/network.py` | RFC 5424 or BSD syslog: block/pass with addresses; DNS queries | ✅ ([evidence](../evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md)) |
 | Suricata (on OPNsense) | `network.py` | alert SID and signature as `rule_name` | ✅ |
 | FortiGate | `network.py` | key=value traffic, IPS and event logs | ✅ code, 🔬 real device (H-04) |
 | Cisco ASA / FTD | `normalize/cisco.py` | ACL deny/permit, built connections with direction, logins, threat detection | ✅ #102, **simulated**: no Cisco device |
@@ -159,8 +159,8 @@ We collect the events that the five handout techniques leave behind, not everyth
 
 ### 2.4 Endpoint performance and stealth coverage
 
-- **Agent cost:** Fluent Bit on DC01 used 0.1% CPU and 12 MB RAM (24 Dec, [evidence](../evidence/blue/2026-12-24_lab-acceptance_services-host.md)). Read this as the idle value;
-  `TODO(result)`: the same during an attack run (SRS M05-02, `Get-Process fluent-bit`, 🔬).
+- **Agent cost:** Fluent Bit on DC01 used 0.1% CPU and 12 MB RAM (24 Dec, [evidence](../evidence/blue/2026-12-24_lab-acceptance_services-host.md)). That is the idle value.
+  During an AD attack run it used **0.3% CPU and 13 MB** over 60 s (25 Dec, run AD04, [evidence](../evidence/blue/2026-12-25_lab-runs-video_services-host.md)).
 - **Stealth coverage:** the agents read the OS logs. An attacker who stops the agent cannot change past events,
   because they are already stored on the services host. What the attacker does leave is a gap, and the gap itself is
   detected (H-08, ✅ #110):
@@ -234,13 +234,13 @@ second lock, DC01 denied, key refused without it, no host port
 
 ### 3.3 Human in the loop with the explanation
 
-The policy gate (Omar, O-05, 🟡 #121, draft) decides per action: the SOAR guard runs first and its refusal is final
+The policy gate (Omar, O-05, ✅ #121) decides per action: the SOAR guard runs first and its refusal is final
 (one never-block list, not two); no valid explanation means deny; stale context, Tier 1–2 or an unknown asset, any
 action other than `block_ip`, a source outside the allowed range, or confidence below 0.80 means analyst approval;
 only a self-expiring `block_ip` on a Tier 3–4 asset is automatic. LLM triage is not an input, so the model can never
 make an action automatic.
 
-- **Approval screen** (O-08, 🟡 #176): the explanation next to the Approve / Reject buttons: rule or top features, the
+- **Approval screen** (O-08, ✅ #176): the explanation next to the Approve / Reject buttons: rule or top features, the
   cited log events, confidence shown apart, never alone. A proposal with only a score cannot be approved. A reason is
   required. "Approved" is not shown as "blocked": the page is green only when the device confirmed the change; a dry run
   is yellow; a refusal, a failure or no answer is red. Checked live with the real gate and `blue-soar`; the device was a
@@ -254,7 +254,7 @@ make an action automatic.
 ### 3.4 Virtual patch from Red's finding (411-I2)
 
 A web flaw is not contained by blocking an address. For a SQL injection that Red has proven, `virtual_patch.py` (O-07,
-🟡 #177) writes one ModSecurity rule for exactly that method, page and parameter, and proves it by replaying Red's own
+✅ #177) writes one ModSecurity rule for exactly that method, page and parameter, and proves it by replaying Red's own
 PoC ([evidence](../evidence/blue/2026-12-22_o07-virtual-patch_services-host.md)):
 
 | Request | Before | After |
@@ -288,7 +288,7 @@ nothing sent, and the four adapters produced their dry-run plans (DRY, not count
 | AD `disable_account helpdesk01` | logon fails; rollback → works | PASS: verified after 5.8 s, rollback works |
 | Linux `isolate_host 10.10.20.30` | only lab-mgmt reaches it; rollback → normal | 24 Dec **FAIL**: isolated after 4.4 s, but the check after the rollback was wrong ([cause and fix](../evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md)). 25 Dec **PASS** with the fix: verified after 2.6 s, rollback works ([evidence](../evidence/blue/2026-12-25_h07-s4-repeat_services-host.md)) |
 | `block_ip 10.10.20.10` (DC01) with `--execute` | denied by the guard, nothing sent | PASS: denied by the guard, nothing sent |
-| Time from approval to verified block | `TODO(result)` seconds | automatic block: 0.7 s from the gate's decision, 6.9 s from the attack line (LNX02). `TODO(result)`: with a person's approval |
+| Time from decision to verified action | seconds | automatic block: 0.7 s from the gate's decision, 6.9 s from the attack line (LNX02). With a person's approval: 5.6 s to disable an account on DC01 (AD04, [evidence](../evidence/blue/2026-12-25_lab-runs-video_services-host.md)) |
 
 Known limits:
 

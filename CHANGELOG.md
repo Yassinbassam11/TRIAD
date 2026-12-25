@@ -8,6 +8,16 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-25 — docs — CNC 419 report as a PDF (A-11)
 
 - `docs/reports/419/`: the report in Markdown, its diagram, a small build script and the PDF.
+
+### 2026-12-25 — docs — Lab session of 25 December: evidence for the CNC 411 report (H-10, H-07)
+
+- Six attack runs, the automatic block of LNX05, a person's approval in AD04, Fluent Bit cost during an attack, the refused block of DC01 and two outages of the link, with UTC times.
+
+### 2026-12-25 — fix — Gold score: same file hash on Windows and Linux (G-08, review of PR #213)
+
+- `grc.gold_score` hashes the gold file with LF line endings. The value in the G-08 evidence is updated for the same file (no new model run); it now says the labels are "first draft by Claude, reviewed". Model cards no longer call PR #212 and #213 open.
+- New model card `docs/model_cards/blue_alert_triage.md` (G-10): Blue alert triage (O-04) is now on main.
+
 ### 2026-12-25 — feat — A generic SQL injection probe, a 5th planner action (Y-09)
 
 - `run_sqli_generic_probe` discovers a text field on whatever page it is given (a form or a URL's own query string) instead of knowing one target's field in advance, and tests it with the same `BooleanDiffOracle` every other action uses. Live-verified against a real, different SQLi surface (Juice Shop's product search) than the login-specific action covers. A first version (replacing the field's value) missed it; appending to the field's own value instead fixed it — reported honestly in the evidence file, not patched around quietly.
@@ -24,9 +34,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - `docs/reports/411/Team_TRIAD_CNC411_Report.tex` and `.pdf`: the parts of Omar, Hamza (H-10) and Ganna (G-05) in one report of 8 pages. Red text marks what is still missing.
 - `docs/evidence/ml/2026-12-25_shap_samples.md`: SHAP samples from the test set (three alerts, one miss). The published G-05 numbers were reproduced first.
+
 ### 2026-12-25 — docs — 419 report draft, STRIDE model card and GRC diagram brought up to date (A-11)
 
 - The open-TODO text is folded into `REPORT_419_DRAFT.md` and its separate file is removed.
+
 ### 2026-12-25 — decision — Revert D-030/D-031/D-032/D-034 to Proposed, matching CLAUDE.md's rule
 
 - These four were marked `Accepted` / `Merged by team lead`, which CLAUDE.md's rule ("never mark any D-0xx ADR as
