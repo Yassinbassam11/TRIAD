@@ -69,7 +69,10 @@ store) running a scratch merge of the open PRs. Put these two sentences under th
 | BIA with both rules failing | `a07-bia-what-if_local.png` |
 | Traced run (bonus) | `bonus-trace_local.png` |
 
-**Still missing: the flagged framework conflict (419-V2).** It needs a reviewer's decision first.
+**The flagged framework conflict (419-V2):** `a04-conflict-list_local.png` and `a04-conflict-decision_local.png`. Storing
+data abroad, GDPR Art. 45 against PDPL Art. 14, marked a real conflict. Reason, meaning and limits:
+`docs/evidence/grc/2026-12-25_conflict-decision_store-abroad.md`. Say in the report that the GDPR sentence that matters
+(Art. 45(1), a permission) is not among the quotes on screen, because extraction keeps duties only.
 
 The link review picture also shows a model mistake worth saying out loud: it calls "give each user a unique account"
 **equivalent** to the account life-cycle control, which does not say that accounts are unique. The five "met" verdicts
@@ -134,6 +137,5 @@ curl http://127.0.0.1:8003/api/v1/trace/EXR-20261215-001 -H "X-TRIAD-Key: $GRC_A
 
 ## Still open: needs the team, not more text
 
-Names and IDs; the final language and embedding models; ISO/IEC 42001; a run on an unseen law; one reviewed conflict
-(419-V2); a live-stack run of the risk update; the conflict screenshot; approval of D-026, D-027, D-028, D-029 and D-033;
+Names and IDs; the final language and embedding models; ISO/IEC 42001; a run on an unseen law; a live-stack run of the risk update; approval of D-026, D-027, D-028, D-029 and D-033;
 Ganna's check of the optimizer costs; the members table.
