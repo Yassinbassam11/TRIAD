@@ -63,16 +63,16 @@ Completed effort: 200 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 39 | 18 | 9 | 0 | 10 |
+| 76 | 38 | 18 | 10 | 0 | 10 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 80 h | 32 h | ████░░░░░░ 40% | 14 | 7 | 3 | 3 | 0 | 0 h |
+| [Omar Sameh](team/Omar.md) | 74 h | 32 h | ████░░░░░░ 43% | 13 | 7 | 2 | 3 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 15 h | ██░░░░░░░░ 19% | 15 | 4 | 8 | 1 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 72 h | 60 h | ████████░░ 83% | 13 | 10 | 3 | 0 | 0 | 4 h |
+| [Hamza Ahmed](team/Hamza.md) | 78 h | 60 h | ████████░░ 77% | 14 | 9 | 4 | 1 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 19 h | ██░░░░░░░░ 24% | 13 | 4 | 4 | 5 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
@@ -145,9 +145,10 @@ Completed effort: 200 h of 402 h.
 - 🟨 **O-06** Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC — Omar — In Review
 - 🟦 **O-08** Blue console page: alerts, explanations, approval queue — Omar — In Progress
 - 🟦 **O-10** CNC 411 report, video, README (lead, with Hamza and Ganna) — Omar — In Progress
-- 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Omar — In Progress
+- 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Hamza — In Progress
 - 🟦 **H-09** Reproducible setup guide + isolation check — Hamza — In Progress
 - 🟦 **H-10** CNC 411 report and video sections (lab, logs, SOAR) — Hamza — In Progress
+- 🟨 **H-13** n8n approval and alert flow (stretch, D-030) — Hamza — In Review
 - 🟦 **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza — In Progress
 - 🟦 **G-12** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC — Ganna — In Progress
 - 🟦 **G-03** Labelled dataset from the lab (split by run) — Ganna — In Progress

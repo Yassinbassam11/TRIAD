@@ -17,10 +17,12 @@ offset +0.889 s to DC01.
 | EXR-20261225-NET01 | 17:57:55.392 | 18:00:39.637 | NET-ARP-001, NET-DNS-001, NET-CHAIN-001 | 3.7 s |
 | EXR-20261225-AD03 | 18:07:53.086 | 18:09:45.780 | WIN-SPRAY-001, WIN-KERB-001, WIN-CHAIN-001 | 9.1 s |
 | EXR-20261225-AD04 | 18:12:22.316 | 18:14:15.051 | the same three | 12.7 s |
-| EXR-20261225-LNX05 | 19:51:34.451 | no end marker | LNX-SUDO-001, LNX-CRON-001 | 6.1 s |
+| EXR-20261225-LNX05 | 19:51:34.451 | end marker not received | LNX-SUDO-001, LNX-CRON-001 | 6.1 s |
 
 - MTTD is counted from the start marker to the first alert.
-- LNX05 has no end marker, like LNX02 on 24 Dec. In both runs the attacker's address was blocked during the run.
+- LNX05 has no end marker here, like LNX02 on 24 Dec. In both runs the attacker's address was blocked during the run. The
+  runner's own window (Omar's recording) shows that LNX05 finished: end marker 19:53:11.948, status `completed`. Its
+  clean-up failed (`reset failed: timed out`), because the block was still active.
 - Eight Linux alerts between 19:14:29 and 19:44:26 have no run ID. They are trials, not official runs.
 
 ## LNX05: automatic block
@@ -37,7 +39,8 @@ offset +0.889 s to DC01.
 
 - The block was verified **9.8 s after the start of the run**, 7.3 s after the sudo line and 3.7 s after the alert.
 - The cron change after the block is the limit already found in LNX02: OPNsense stops new connections and leaves open ones.
-- A second LNX-CRON-001 alert at 20:01:45 was stored under this run. It names `labadmin`, not the attacker's account.
+- A second LNX-CRON-001 alert at 20:01:45 was stored under this run. It names
+  `labadmin`, not the attacker's account: probably the clean-up by hand.
 
 ## AD04: a person approves
 

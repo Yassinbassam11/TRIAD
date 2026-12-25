@@ -42,7 +42,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 80 h** · Completed: 32 h · Progress: ████░░░░░░ 40% · P2 stretch: 0 h
+**Planned effort (P0+P1): 74 h** · Completed: 32 h · Progress: ████░░░░░░ 43% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -51,7 +51,6 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | P0 | ✅ Completed | W1-W2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | P0 | ✅ Completed | W1-W2 | 3 h | — | — |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
-| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | 🟦 In Progress | W2 | 6 h | H-03 | — |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | P0 | 🟨 In Review | W2-W3 | 10 h | H-06 | — |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | P0 | 🟨 In Review | W3 | 8 h | O-03, G-01 | — |
 | [O-05](#o-05) | Explanation object + human approval gate | P0 | ✅ Completed | W3 | 6 h | O-04 | — |
@@ -66,11 +65,12 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
 | H-03 | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | W1-W2 | review / help | ✅ Completed |
+| H-04 | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | W2 | review / help | 🟦 In Progress |
 | H-05 | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | W2 | review / help | ✅ Completed |
 | G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ✅ Completed |
 | H-07 | SOAR containment adapters with rollback | Hamza | W3-W4 | review / help | ✅ Completed |
 | H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | ✅ Completed |
-| H-13 | n8n approval and alert flow (stretch, D-030) | Hamza | W4-W5 | review / help | ✅ Completed |
+| H-13 | n8n approval and alert flow (stretch, D-030) | Hamza | W4-W5 | review / help | 🟨 In Review |
 
 ### ⚠️ Teammates waiting for my work
 
@@ -278,43 +278,6 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 **Acceptance criteria (how to verify)**
 
 - [ ] Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
-
-<a id="h-04"></a>
-
-### H-04 — FortiGate-VM (Cisco ASAv only if hardware allows)
-
-| Field | Value |
-|---|---|
-| Owner | **Omar** |
-| Support | — |
-| Priority | P1 |
-| Status | 🟦 In Progress |
-| Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
-| Module | INFRA |
-| Estimated effort | 6 h |
-| Depends on | [H-03](../TASKS.md#h-03) |
-| Requirements | 411-G1, 411-R3, M05-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (seen by Omar, 24 Dec). Omar took this task over on 25 Dec, with the FortiGate part of H-07: its syslog in the pipeline and the block and rollback (acceptance step S2). Parser and adapter code are ready and unit-tested (Hamza). Not run on the device yet. |
-
-**Objective.** FortiGate-VM (Cisco ASAv only if hardware allows)
-
-**What needs to be done.** FortiGate-VM (Cisco ASAv only if hardware allows)
-
-**Why it is necessary.** Covers: 411-G1, 411-R3, M05-01 (see docs/REQUIREMENTS.md).
-
-**Step-by-step approach**
-
-- [ ] Add the FortiGate-VM KVM image to EVE-NG; activate the permanent trial with a FortiCloud account before isolating the lab; send syslog to the pipeline.
-- [ ] Cisco: the ASAv image from CML-Free may only be used inside CML. Either run CML-Free on a separate machine with ASAv sending syslog, or write the ASA log parser and test it on labelled sample logs (say so in the report).
-
-**Tools and knowledge.** —
-
-**Expected deliverable.** Logs from 2+ vendors (OPNsense + FortiGate) reach the normalizer.
-
-**Acceptance criteria (how to verify)**
-
-- [ ] Logs from 2+ vendors (OPNsense + FortiGate) reach the normalizer.
 
 <a id="o-03"></a>
 

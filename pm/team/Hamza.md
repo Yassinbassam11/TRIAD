@@ -42,7 +42,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 72 h** · Completed: 60 h · Progress: ████████░░ 83% · P2 stretch: 4 h
+**Planned effort (P0+P1): 78 h** · Completed: 60 h · Progress: ████████░░ 77% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -50,6 +50,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | P0 | ✅ Completed | W1 | 6 h | — | — |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | P0 | ✅ Completed | W1-W2 | 12 h | H-02 | — |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
+| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | 🟦 In Progress | W2 | 6 h | H-03 | — |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | ✅ Completed | W2 | 6 h | H-03 | — |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | ✅ Completed | W2-W3 | 10 h | H-05, Y-02 | — |
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | P0 | 🟦 In Progress | W2-W3 | 2 h | H-02 | — |
@@ -58,7 +59,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | ✅ Completed | W3-W4 | 7 h | H-02, G-02 | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟦 In Progress | W4 | 4 h | H-07 | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | 🟦 In Progress | W4-W5 | 6 h | H-07 | — |
-| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | P2 | ✅ Completed | W4-W5 | 4 h | O-05, H-07 | — |
+| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | P2 | 🟨 In Review | W4-W5 | 4 h | O-05, H-07 | — |
 
 ### Tasks where I support someone else
 
@@ -234,6 +235,43 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 - [ ] Every one of your rows is confirmed (no *Draft* left) and you can explain each line at the oral defense.
 
+<a id="h-04"></a>
+
+### H-04 — FortiGate-VM (Cisco ASAv only if hardware allows)
+
+| Field | Value |
+|---|---|
+| Owner | **Hamza** |
+| Support | Omar |
+| Priority | P1 |
+| Status | 🟦 In Progress |
+| Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
+| Module | INFRA |
+| Estimated effort | 6 h |
+| Depends on | [H-03](../TASKS.md#h-03) |
+| Requirements | 411-G1, 411-R3, M05-01 (see docs/REQUIREMENTS.md) |
+| GitHub issue / PR | — / — |
+| Completion evidence | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (seen by Omar, 24 Dec). Shared work: Omar built the VM and the licence, Hamza wrote the parser and the adapter (unit-tested). Not run on the device: its syslog in the pipeline and the block and rollback (acceptance step S2). The team dropped S2 on 25 Dec because of the deadline. |
+
+**Objective.** FortiGate-VM (Cisco ASAv only if hardware allows)
+
+**What needs to be done.** FortiGate-VM (Cisco ASAv only if hardware allows)
+
+**Why it is necessary.** Covers: 411-G1, 411-R3, M05-01 (see docs/REQUIREMENTS.md).
+
+**Step-by-step approach**
+
+- [ ] Add the FortiGate-VM KVM image to EVE-NG; activate the permanent trial with a FortiCloud account before isolating the lab; send syslog to the pipeline.
+- [ ] Cisco: the ASAv image from CML-Free may only be used inside CML. Either run CML-Free on a separate machine with ASAv sending syslog, or write the ASA log parser and test it on labelled sample logs (say so in the report).
+
+**Tools and knowledge.** —
+
+**Expected deliverable.** Logs from 2+ vendors (OPNsense + FortiGate) reach the normalizer.
+
+**Acceptance criteria (how to verify)**
+
+- [ ] Logs from 2+ vendors (OPNsense + FortiGate) reach the normalizer.
+
 <a id="h-05"></a>
 
 ### H-05 — Log collection with Fluent Bit (Windows, Linux, firewalls)
@@ -370,7 +408,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Depends on | [H-06](../TASKS.md#h-06) |
 | Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #36 |
-| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. S4 repeated on 25 Dec: PASS, docs/evidence/blue/2026-12-25_h07-s4-repeat_services-host.md. The FortiGate adapter is unit-tested only: S2 was not run and moved to H-04 (Omar) on 25 Dec. Completed for OPNsense, AD and Linux. |
+| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. S4 repeated on 25 Dec: PASS, docs/evidence/blue/2026-12-25_h07-s4-repeat_services-host.md. The FortiGate adapter is unit-tested only: S2 was not run (dropped by the team on 25 Dec, see H-04). Completed for OPNsense, AD and Linux. |
 
 **Objective.** SOAR containment adapters with rollback
 
@@ -558,14 +596,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | Omar |
 | Priority | P2 |
-| Status | ✅ Completed |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [O-05](../TASKS.md#o-05), [H-07](../TASKS.md#h-07) |
 | Requirements | M07-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #198 |
-| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Hamza explained the flow to Omar on 25 Dec (told by Hamza). |
+| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow. |
 
 **Objective.** n8n approval and alert flow (stretch, D-030)
 

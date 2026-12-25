@@ -44,7 +44,7 @@ Rules:
 | [H-01](#h-01) | Finish GitHub setup (labels, board, branch protection, CI workflows) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 3 h | — | — | PR #9 merged 2026-12-05 with all 5 CI checks green; CI also  |
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 6 h | — | — | PR #10 merged 2026-12-05, CI green on main (bda25d2). docs/e |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | Omar | P0 | ✅ Completed | W1-W2 | M2 | 12 h | H-02 | — | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4 |
-| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Omar | — | P1 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (see |
+| [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | Omar | P1 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (see |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | H-07 | — | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-ho |
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | 🟦 In Progress | W2-W3 | M3 | 2 h | H-02 | — | PR #123: llm service, compose job in CI, clean-clone steps i |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
@@ -66,7 +66,7 @@ Rules:
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | ✅ Completed | W2 | M2 | 6 h | H-03 | — | Lab link to the services host built and tested with Omar (20 |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | ✅ Completed | W2-W3 | M3 | 10 h | H-05, Y-02 | — | Parser tests pass for every source (96 passed, 23 Dec: test_ |
 | [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | Omar | P0 | ✅ Completed | W3-W4 | M4 | 10 h | H-06 | — | Adapters, guard, action log and rollback: unit tests in serv |
-| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | ✅ Completed | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
+| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | 🟨 In Review | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ✅ Completed | W1-W3 | M3 | 11 h | H-03 | — | Runner in lab/attack_runner, merged in PR #153. Lab-run data |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | 🟨 In Review | W2-W3 | M3 | 10 h | H-06 | — | Detection engine, 11 rules and run stamping built in PR #179 |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | 🟨 In Review | W3 | M3 | 8 h | O-03, G-01 | — | LLM triage briefs with evidence-ID/IP/technique checks and a |
@@ -465,8 +465,8 @@ Rules:
 
 | Field | Value |
 |---|---|
-| Owner | **Omar** |
-| Support | — |
+| Owner | **Hamza** |
+| Support | Omar |
 | Priority | P1 |
 | Status | 🟦 In Progress |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
@@ -475,7 +475,7 @@ Rules:
 | Depends on | [H-03](#h-03) |
 | Requirements | 411-G1, 411-R3, M05-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (seen by Omar, 24 Dec). Omar took this task over on 25 Dec, with the FortiGate part of H-07: its syslog in the pipeline and the block and rollback (acceptance step S2). Parser and adapter code are ready and unit-tested (Hamza). Not run on the device yet. |
+| Completion evidence | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (seen by Omar, 24 Dec). Shared work: Omar built the VM and the licence, Hamza wrote the parser and the adapter (unit-tested). Not run on the device: its syslog in the pipeline and the block and rollback (acceptance step S2). The team dropped S2 on 25 Dec because of the deadline. |
 
 **Objective.** FortiGate-VM (Cisco ASAv only if hardware allows)
 
@@ -1309,7 +1309,7 @@ Rules:
 | Depends on | [H-06](#h-06) |
 | Requirements | 411-R3, 411-V3, 411-Q-C, 411-G3, M07-01, M07-03, OQ-03 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #36 |
-| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. S4 repeated on 25 Dec: PASS, docs/evidence/blue/2026-12-25_h07-s4-repeat_services-host.md. The FortiGate adapter is unit-tested only: S2 was not run and moved to H-04 (Omar) on 25 Dec. Completed for OPNsense, AD and Linux. |
+| Completion evidence | Adapters, guard, action log and rollback: unit tests in services/blue/tests. The gate, blue-soar and the SOC page together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. Lab, 24 Dec: S1 (OPNsense), S3 (DC01) and S5 (never-block list) PASS, S4 (Linux) FAIL because the rollback check was wrong, S2 (FortiGate) SKIP: docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md. S4 cause and fix: docs/evidence/blue/2026-12-24_h07-s4-rollback-check_services-host.md. S4 repeated on 25 Dec: PASS, docs/evidence/blue/2026-12-25_h07-s4-repeat_services-host.md. The FortiGate adapter is unit-tested only: S2 was not run (dropped by the team on 25 Dec, see H-04). Completed for OPNsense, AD and Linux. |
 
 **Objective.** SOAR containment adapters with rollback
 
@@ -1344,14 +1344,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | Omar |
 | Priority | P2 |
-| Status | ✅ Completed |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [O-05](#o-05), [H-07](#h-07) |
 | Requirements | M07-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #198 |
-| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Hamza explained the flow to Omar on 25 Dec (told by Hamza). |
+| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow. |
 
 **Objective.** n8n approval and alert flow (stretch, D-030)
 
