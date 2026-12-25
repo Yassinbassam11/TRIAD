@@ -17,6 +17,7 @@ import yaml
 from grc.contracts import find_contracts_dir
 from triad_common.llm import _ROLE_ENV  # the role -> env variable map is the one source of truth for roles
 
+MODEL_CARD = re.compile(r"^docs/model_cards/[a-z0-9_]+\.md$")
 AI_ID = re.compile(r"^AI-[A-Z0-9]+(-[A-Z0-9]+)+$")
 SYSTEMS = ("TRIAD", "HorusMart")
 KINDS = ("llm", "embedding", "ml_model")
@@ -55,6 +56,13 @@ def check_entry(entry: dict) -> list[str]:
     if entry.get("kind") == "embedding" and entry.get("autonomy") != "none":
         problems.append("an embedding model decides nothing: autonomy must be none")
 
+    cards = entry.get("model_cards")
+    if not isinstance(cards, list):
+        problems.append("model_cards must be a list ([] when there is no card yet)")
+    else:
+        problems += [f"model card {c!r} must look like docs/model_cards/name.md" for c in cards
+                     if not MODEL_CARD.match(str(c))]
+
     data = entry.get("data") or {}
     if not isinstance(data.get("personal_data"), bool):
         problems.append("data.personal_data must be true or false")
@@ -80,8 +88,10 @@ def load_ai_register(path: Path | None = None) -> list[dict]:
     problems = [p for e in entries for p in check_entry(e)]
     ids = [e.get("ai_id") for e in entries]
     problems += [f"{i}: ai_id is used twice" for i in sorted({i for i in ids if ids.count(i) > 1})]
-    roles = [text(e.get("llm_role")) for e in entries if text(e.get("llm_role"))]
-    problems += [f"llm_role {r} is registered twice" for r in sorted({r for r in roles if roles.count(r) > 1})]
+    for role in _ROLE_ENV:  # one role = one configured model, even when two jobs share it
+        models = sorted({text(e.get("model")) for e in entries if text(e.get("llm_role")) == role})
+        if len(models) > 1:
+            problems.append(f"llm_role {role} is registered with different models: {', '.join(models)}")
     if problems:
         raise AiRegisterError("; ".join(problems))
     return entries
@@ -101,12 +111,12 @@ def drift(entries: list[dict], settings: dict[str, str]) -> list[str]:
     """Differences between the register and the configured models. Empty list = no drift."""
     problems = []
     for role, env_name in _ROLE_ENV.items():
-        entry = next((e for e in entries if text(e.get("llm_role")) == role), None)
+        using = [e for e in entries if text(e.get("llm_role")) == role]
         configured = settings.get(env_name, "")
-        if entry is None:
+        if not using:
             problems.append(f"role {role} ({env_name}) has no register entry")
-        elif configured and entry["model"] != configured:
-            problems.append(f"{entry['ai_id']}: register says {entry['model']}, {env_name} says {configured}")
+        problems += [f"{e['ai_id']}: register says {e['model']}, {env_name} says {configured}"
+                     for e in using if configured and e["model"] != configured]
     embedding = settings.get(EMBEDDING_ENV, "")
     if embedding and not any(e["kind"] == "embedding" and e["model"] == embedding for e in entries):
         problems.append(f"{EMBEDDING_ENV}={embedding} has no embedding entry with that model")

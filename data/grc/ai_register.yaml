@@ -1,9 +1,9 @@
-# AI model governance register (A-09, SRS M08-04, ISO/IEC 42001 style). Written by GRC (Ahmed), 2026-12-14.
+# AI model governance register (A-09, SRS M08-04, ISO/IEC 42001 style). Written by GRC (Ahmed), 2026-12-14; reviewed 2026-12-25.
 #
 # One entry per AI component: TRIAD's own models, plus HorusMart's customer chatbot (the synthetic company's AI
 # system, asset AST-ASSIST-LLM, which must follow ISO 42001). Facts come from the project files named in `source`;
-# nothing here is a measured result. Technical model cards are Ganna's task (G-10): `model_card` links to them
-# once they exist. A test checks that every LLM role and the embedding model in .env.example are registered here
+# a measured result is named with its evidence file. `model_cards` links to Ganna's technical cards (G-10).
+# Two entries may share an LLM role when they use the same model for different jobs. A test checks that every LLM role and the embedding model in .env.example are registered here
 # with the same model name, so the register cannot drift from the configuration.
 #
 # autonomy:  none (no decisions) | proposes_only (code or a human decides) | acts_within_limits (acts on its own,
@@ -11,7 +11,7 @@
 # status:    active | in_development | planned
 
 register_version: 1
-last_reviewed: "2026-12-14"
+last_reviewed: "2026-12-25"
 entries:
   - ai_id: AI-RED-PLANNER
     name: Red attack planner
@@ -42,7 +42,9 @@ entries:
       eg_pdpl: Synthetic lab data only; no personal data is processed. Article-level check waits for the official text.
     open_issues:
       - Model choice is provisional (PLAN 6.6: loops sometimes).
-    model_card: ""
+      - Only a measurement script starts the planner today, and its one real run used qwen2.5:1.5b, not the model above
+        (docs/evidence/red/2026-12-24_finops.md).
+    model_cards: [docs/model_cards/red_attack_planner.md]
 
   - ai_id: AI-BLUE-TRIAGE
     name: Blue alert triage
@@ -52,7 +54,7 @@ entries:
     llm_role: triage
     model: qwen3.5:4b
     host: Omar's laptop, local Ollama
-    status: planned
+    status: in_development
     source: O-04, O-05, PLAN 6.6
     purpose: Writes a short incident brief for an alert, citing the log events it is based on.
     data:
@@ -70,8 +72,8 @@ entries:
       gdpr: Synthetic lab data only; no personal data is processed.
       eg_pdpl: Synthetic lab data only; no personal data is processed. Article-level check waits for the official text.
     open_issues:
-      - Not built yet (O-04 Not Started).
-    model_card: ""
+      - "Built but not on main yet: O-04 is in PR #180. Review this entry and add its model card when it is merged."
+    model_cards: []
 
   - ai_id: AI-GRC-ANALYST
     name: GRC obligation extraction and control mapping
@@ -80,7 +82,7 @@ entries:
     kind: llm
     llm_role: grc
     model: qwen3.5:4b
-    host: Ganna's laptop, local Ollama
+    host: Ahmed's or Ganna's laptop, local Ollama
     status: in_development
     source: A-03, A-04, PLAN 6.6
     purpose: Proposes obligations from an uploaded regulation and links from each obligation to HorusMart controls.
@@ -89,7 +91,7 @@ entries:
       personal_data: false
       minimization: One clause or one obligation per call, with only the control IDs, names and descriptions.
     autonomy: proposes_only
-    human_oversight: Mappings stay drafts until a human approves them; risk treatments need CISO sign-off (A-08).
+    human_oversight: Every link stays a draft; the step where a human approves it is not built yet. Risk treatments need CISO sign-off (A-08).
     privilege_limits: The model writes nothing itself; code stores only what passes the checks.
     injection_controls:
       - An uploaded document is untrusted; obligations are kept only if their quote appears word for word in the text.
@@ -100,8 +102,41 @@ entries:
       gdpr: Public regulation text and synthetic data only; no personal data is processed.
       eg_pdpl: Public regulation text and synthetic data only. Article-level check waits for the official text.
     open_issues:
-      - No real model run yet; tested with a stand-in and a fake model only.
-    model_card: ""
+      - No screen to approve or reject a link yet, so every link is still an unreviewed proposal.
+      - "Weak on the 20-pair gold set (G-08, PR #213): 10 of 15 expected links found, relation type right for 2 of those 10."
+      - The full GDPR run (2026-12-25) skipped 14 text parts, which a person must read, and nobody has reviewed its links.
+    model_cards: [docs/model_cards/grc_obligation_extraction.md, docs/model_cards/grc_control_mapping.md]
+
+  - ai_id: AI-GRC-STRIDE
+    name: GRC STRIDE threat proposals
+    system_of: TRIAD
+    owner: GRC (Ahmed)
+    kind: llm
+    llm_role: grc
+    model: qwen3.5:4b
+    host: Ahmed's or Ganna's laptop, local Ollama
+    status: in_development
+    source: A-05, services/grc/grc/risk/stride.py
+    purpose: Proposes one to six STRIDE threats for one asset, for a person to accept or reject.
+    data:
+      inputs: Facts about one asset from the synthetic asset register (type, tier, data categories, dependencies).
+      personal_data: false
+      minimization: Only one asset per call, and only the fields the prompt needs.
+    autonomy: proposes_only
+    human_oversight: Every threat starts as proposed; only a review with the reviewer's name accepts or rejects it.
+    privilege_limits: The model writes nothing itself and cannot change a risk or a score.
+    injection_controls:
+      - The input is our own asset register, not text from outside.
+      - The JSON schema allows only the six STRIDE names.
+    output_checks:
+      - Schema validation and removal of exact repeats. Code checks the format, not whether the threat is true.
+    privacy:
+      gdpr: Synthetic data only; no personal data is processed.
+      eg_pdpl: Synthetic data only; no personal data is processed. Article-level check waits for the official text.
+    open_issues:
+      - No real model run yet; the quality of the threats is not measured.
+      - No API route or console page calls it yet.
+    model_cards: [docs/model_cards/grc_stride_proposals.md]
 
   - ai_id: AI-SHARED-EMBEDDINGS
     name: Text embeddings for retrieval
@@ -110,12 +145,12 @@ entries:
     kind: embedding
     llm_role: ""
     model: nomic-embed-text
-    host: Ganna's and Omar's laptops, local Ollama
-    status: planned
+    host: Ganna's laptop, local Ollama
+    status: in_development
     source: G-06, O-04, PLAN 6.6
-    purpose: Turns standard texts and ATT&CK notes into vectors so retrieval can find the right clause or note.
+    purpose: Turns standard texts into vectors so retrieval can find the right clause. ATT&CK notes for Blue are planned (O-04).
     data:
-      inputs: Public standard texts, our own summaries of licensed standards, ATT&CK notes.
+      inputs: Public standard texts and our own summaries of licensed standards.
       personal_data: false
       minimization: Licensed standards are stored as IDs, titles and our own summaries only (D-015).
     autonomy: none
@@ -124,13 +159,14 @@ entries:
     injection_controls:
       - Only documents the team loads are embedded; no user uploads go into the shared knowledge base without review.
     output_checks:
-      - Retrieval test with 10 known questions (G-06).
+      - Retrieval test with 14 known questions and 6 held-out ones (docs/evidence/grc/kb_retrieval_comparison.md).
     privacy:
       gdpr: Public texts only; no personal data is processed.
       eg_pdpl: Public texts only. Article-level check waits for the official text.
     open_issues:
-      - Not built yet (G-06 Not Started).
-    model_card: ""
+      - Built and tested, but no service uses it. The control mapping does not use retrieval.
+      - The configured model found 10 of 14 clauses in its top 5, and none of the 4 Arabic questions.
+    model_cards: [docs/model_cards/retrieval_embeddings.md]
 
   - ai_id: AI-BLUE-ANOMALY
     name: ML anomaly detector
@@ -138,28 +174,30 @@ entries:
     owner: AI (Ganna)
     kind: ml_model
     llm_role: ""
-    model: Isolation Forest and/or gradient boosting (not chosen yet)
+    model: HistGradientBoosting (supervised) and Isolation Forest (scikit-learn)
     host: Ganna's laptop
-    status: planned
-    source: G-04, O-05
-    purpose: Flags unusual lab activity and explains each detection with its top SHAP features.
+    status: in_development
+    source: G-04, G-05, O-05, services/ml
+    purpose: Flags suspicious time windows in lab logs and names the top features behind each score.
     data:
       inputs: Features from lab logs.
       personal_data: false
       minimization: Exercise labels (exercise_run_id, attack_stage) never reach the feature matrix (DEP-02 test).
     autonomy: proposes_only
-    human_oversight: Detections feed the explanation object and approval gate (O-05).
+    human_oversight: "Offline evaluation only: no Blue service runs it. The approval gate (O-05) could take a score later."
     privilege_limits: Cannot act; it only scores events.
     injection_controls:
       - Not a text model; poisoned training data is the main risk, so training uses only lab data the team generated.
     output_checks:
-      - SHAP top features with each detection; label-leak test (DEP-02).
+      - Top features with each score (TreeSHAP when shap is installed, else a simpler method that is named in the output).
+      - Label-leak test (DEP-02).
     privacy:
       gdpr: Synthetic lab data only; no personal data is processed.
       eg_pdpl: Synthetic lab data only. Article-level check waits for the official text.
     open_issues:
-      - Not built yet (G-04 Not Started).
-    model_card: ""
+      - Few malicious windows to test on, and attack variants it has not seen are not measured.
+      - "The main setting and the results change with PR #212. Results: docs/evidence/ml/2026-12-24_g05_evaluation.md."
+    model_cards: [docs/model_cards/ml_detectors.md]
 
   - ai_id: AI-HM-ASSISTANT
     name: HorusMart Assistant (customer chatbot)
@@ -189,4 +227,4 @@ entries:
     open_issues:
       - Red verified direct and indirect prompt injection and system-prompt extraction (Y-08).
       - PLAN 6.6 says qwen3.5:4b, but the target's code defaults to qwen2.5:1.5b.
-    model_card: ""
+    model_cards: [docs/model_cards/horusmart_assistant.md]

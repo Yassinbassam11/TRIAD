@@ -11,6 +11,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 - Same saved model answers, new rules: 58 met, 44 partly met, 0 not met, 2 not reviewed, 84 not applicable. The model was not run again. Every link is still an unreviewed proposal.
 - Any doubt keeps an obligation in scope, so a HorusMart duty is not hidden. A law without an entry gets no `not_applicable` verdict. Report, API totals and the CISO Regulations tab show the new verdict.
 - Tests: new `test_mapping_scope.py`, plus cases in the gaps, controls, API and CISO page tests; 19 deliberate breaks, all caught.
+### 2026-12-25 — docs — AI register brought up to date (A-09, G-10)
+
+- `data/grc/ai_register.yaml`: new entry for the STRIDE threat proposals (7 entries now); the embeddings and the ML detectors are built but no service runs them; Blue triage is in PR #180; the GRC analyst has real model runs, weak gold set results, and **no screen yet to approve a link** (the old text suggested there was one). Each entry links to its model card in `docs/model_cards/` (PR #214).
+- `grc/governance/ai_register.py`: `model_card` became the list `model_cards`; two entries may share an LLM role if they name the same model, and the drift check now covers every entry of a role.
 
 ### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
 
