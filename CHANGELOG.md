@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — Lab session of 25 December: evidence for the CNC 411 report (H-10, H-07)
+
+- Six attack runs, the automatic block of LNX05, a person's approval in AD04, Fluent Bit cost during an attack, the refused block of DC01 and two outages of the link, with UTC times.
+
 ### 2026-12-25 — fix — Gold score: same file hash on Windows and Linux (G-08, review of PR #213)
 
 - `grc.gold_score` hashes the gold file with LF line endings. The value in the G-08 evidence is updated for the same file (no new model run); it now says the labels are "first draft by Claude, reviewed". Model cards no longer call PR #212 and #213 open.
