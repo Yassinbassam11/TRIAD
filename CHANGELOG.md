@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — docs — G-11 RAG draft: the mapping engine does not call retrieve()
+
+- `docs/reports/419/G-11_rag_section.md` now says retrieval is built and tested on its own, and what the mapping engine sends to the model.
+
 ### 2026-12-26 — docs — G-03 datasheet filled from the lab build; G-03 Completed
 
 - `data/DATASHEET_blue_windows.md`: sources, window and run counts, where the dataset is and how to rebuild it. It has the SHA-256 of the combined and input files. The concatenation command and the build commit are TBD.
