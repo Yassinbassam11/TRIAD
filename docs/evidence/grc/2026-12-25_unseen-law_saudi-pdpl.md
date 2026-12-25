@@ -27,6 +27,10 @@ or rules.
 Link types: 102 overlapping, 59 equivalent, 32 partially overlapping. All 193 are **proposed**: no person has reviewed
 them. Most refusals were a quote not copied word for word; 7 were duplicate links.
 
+**Update, same day.** The run used `main` at `d9e42a0`, before the two verdict rules were merged. The same saved links
+with the rules now on `main` (`8474b00`) give **45 met and 26 partly met**, 0 not met. The links did not change; the
+model was not run again. This is what the Regulations tab shows now.
+
 ## What the run shows
 
 - The upload, extraction and mapping steps worked on a new document without changes.
