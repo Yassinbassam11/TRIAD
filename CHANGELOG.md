@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feature — Red demo menu for live questions (Y-13)
+
+- `services/red/scripts/demo_menu.py` runs the existing Red checks one by one or all together and shows each oracle verdict. No new attack logic. `docs/red/DEMO_MENU.md`, `test_demo_menu.py`.
+
 ### 2026-12-25 — docs — CNC 418 report: team roster, division of work, AI statement, red-api Docker result (Y-13)
 
 - `docs/red/REPORT_418.md` sections 1, 8 and 9. The `red-api` image builds but the container cannot run the chain: `docs/evidence/red/2026-12-25_red-api-docker-run.md`.
