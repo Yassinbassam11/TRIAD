@@ -1,6 +1,6 @@
 # Mapping engine on the gold set (G-08, M09-02)
 
-Synthetic gold set, labels drafted by Claude and individually reviewed and confirmed by Ganna. The model never saw them.
+Synthetic gold set. Labels: first draft by Claude, reviewed. The model never saw them.
 
 | setting | value |
 |---|---|
@@ -10,7 +10,10 @@ Synthetic gold set, labels drafted by Claude and individually reviewed and confi
 | timeout_s | 120 |
 | max_attempts | 3 |
 | reasoning_effort | none |
-| gold file sha256 | ec2138a4e5da823896267a9fa56f5fc83fbebbec8380f4aa4bb765e01941abad |
+| gold file sha256 (LF line endings) | e27d0a118ca268405f0876728e65c78d9af5b5a5b65b8e145640011cb5efd309 |
+
+The hash is of the gold file used in this run (commit `4bcdb77`). Two comment lines changed later; the 20 pairs did not.
+The file with those comment edits hashes to `63d1604ca9e015b70be8ae2ba13d0c9a6ad2f407b65cf9ad10785ed447d3c498`.
 
 ## Summary
 

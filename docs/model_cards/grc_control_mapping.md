@@ -30,8 +30,8 @@ admin). Every link is a draft.
 
 ## Measured results
 
-20 synthetic pairs (labels drafted by Claude and individually reviewed and confirmed by Ganna), `qwen3.5:4b`, one run. Evidence: `docs/evidence/grc/2026-12-25_gold_score.md`
-(**PR #213, open, not on `main` yet**).
+20 synthetic pairs (labels: first draft by Claude, reviewed), `qwen3.5:4b`, one run.
+Evidence: [gold score](../evidence/grc/2026-12-25_gold_score.md).
 
 | Measure | Result |
 |---|---|
