@@ -93,7 +93,7 @@ must approve them before the report calls them decisions):
 | Mapping on an unseen regulation: obligations kept / refused, links accepted / refused | real model run (419-V1); the page and API are built (`POST /internal/v1/regulations/{code}/mapping`), tested with a fake model only | ❌ needs Ganna's model + #82 merged |
 | Mapping gold-set evaluation | Ganna writes (DELIVERABLES §2) | ❌ |
 | BIA worked numbers for both rules | `docs/evidence/grc/2026-12-24_bia-what-if_bia_what_if.md` | 🟡 in review: from a synthetic what-if (3 of 8 assets fail, each rule on its own and both together); the real register still fails 0 of 8, see open question 1 |
-| Risk method comparison on the same 8 scenarios | `GET /internal/v1/risks` with both methods | 🟡 can be produced after #93 merges |
+| Risk method comparison on the same 8 scenarios | `scripts/risk_methods_evidence.py` | `docs/evidence/grc/2026-12-25_risk-methods_comparison.md` |
 | Live update before / after | RSK-MOBILE-API-001: 16 → 20 after Red → 16 after Blue contained (test run, contract examples) | 🟡 #100; re-run live for the report |
 | Policy-to-Proof for CTL-ACC-03: failed → proven, with Red's and Blue's evidence files | `proof_status` on the contract examples (test run) | 🟡 #107; re-run live for the report |
 | Optimizer budget sweep | `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md`: 4 budgets and a 28-budget sweep; synthetic costs | 🟡 in review |

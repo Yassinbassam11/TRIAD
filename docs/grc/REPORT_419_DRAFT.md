@@ -233,7 +233,7 @@ Only results that exist are listed; everything else is a gap, not a number.
 | Mapping quality against the gold set | `TODO(result)`: 20 gold pairs exist (`data/grc/gold_mappings.yaml`); the run needs a real model (Ganna, G-08) | — |
 | Mapping on an unseen regulation with a real model | `TODO(result)`: obligations kept and refused, links accepted and refused | — |
 | Optimizer budget sweep | 4 budgets and a 28-budget sweep on **synthetic** costs; the optimizer matches brute force on the real file at 13 budgets | `docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md` [PR #195] |
-| Risk methods compared on the same 8 scenarios | `TODO(result)`: produce from `GET /internal/v1/risks?method=...` | — |
+| Risk methods compared on the same 8 scenarios | SHOP-WEB SQL injection is top (or tied top) in 4 of 5; OCTAVE Allegro, which ignores likelihood, puts the domain controller first. CRAMM and MEHARI are GRC adaptations | `docs/evidence/grc/2026-12-25_risk-methods_comparison.md` |
 | Automated tests | GRC service: about 450 test functions on `main`; full unit and contract suite on the stacked branches: 1,662 passed, 10 skipped (2026-12-24, local; GitHub Actions is blocked, D-035) | local run |
 
 ## 6. Screenshots and telemetry artifacts
