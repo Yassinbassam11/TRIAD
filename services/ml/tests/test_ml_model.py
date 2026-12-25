@@ -128,7 +128,8 @@ def test_the_fallback_explanation_says_it_is_not_shap(tmp_path, sklearn, monkeyp
 
 
 def test_metadata_has_stats_and_no_identifiers(tmp_path, sklearn):
-    trained(tmp_path)
+    model = trained(tmp_path)
+    assert model.supervised.min_samples_leaf == model.metadata["min_samples_leaf"] == 2
     text = (tmp_path / "a" / "metadata.json").read_text(encoding="utf-8")
     metadata = json.loads(text)
     assert metadata["feature_columns"] == list(FEATURE_COLUMNS) and metadata["seed"] == 42
