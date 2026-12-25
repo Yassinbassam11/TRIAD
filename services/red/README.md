@@ -121,7 +121,8 @@ planner = Planner(
                       "ip_or_url": "http://127.0.0.1:8081", "criticality_tier": 1}],
     actions=default_actions(),           # check_cors, check_clickjacking,
                                           # run_leaked_token_bola_admin_chain (Y-11),
-                                          # run_sqli_login_bypass (Juice Shop shape only)
+                                          # run_sqli_login_bypass (Juice Shop shape only),
+                                          # run_sqli_generic_probe (discovers its own field)
     step_budget=StepBudget(5), rate_limiter=RateLimiter(max_per_second=2), dedup=PayloadDedup(),
 )
 results = planner.run()   # list[StepResult]; .finding is None unless an oracle verified it
