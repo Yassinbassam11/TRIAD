@@ -57,7 +57,7 @@ because Red has no HTTP app yet (see section 8). The attacks mostly run from Pyt
 | Language / HTTP | Python 3.12, `httpx` 0.28.1 | one scoped client for all traffic |
 | Headless browser | Playwright 1.65.3 (Chromium) | run DOM XSS and render SPAs; scoped like HTTP |
 | Contracts | JSON Schema (Draft 2020-12), SARIF 2.1.0 | machine-readable findings |
-| LLM (planner) | Local Ollama, model set by `LLM_MODEL_PLANNER` (default `gemma4:e4b-it-qat`), called only through `triad_common.llm` with a JSON schema | no data leaves the machine; output is schema-validated |
+| LLM (planner) | Local Ollama, model set by `LLM_MODEL_PLANNER` (default `qwen3.5:4b`), called only through `triad_common.llm` with a JSON schema | no data leaves the machine; output is schema-validated |
 | Chatbot target model | `qwen2.5:1.5b` via Ollama | small enough for a laptop |
 | Targets | Juice Shop, crAPI (with MailHog), "HorusMart Assistant" RAG chatbot (`services/red/targets/assist`) | web, API/mobile backend, LLM surfaces |
 | Proxy | nginx + ModSecurity CRS, logs `X-Exercise-Run-ID` | Blue correlation, an access log we can read back |
@@ -298,9 +298,10 @@ check is also still open for the whole stack). API examples: `docs/integration/C
 
 ## 8. Limitations, failures and lessons
 
-- **Red does not run inside Docker.** The `red-api` image builds, but the container exits with `Connection refused`: the
+- **The `red-api` container does not run.** The `red-api` image builds, but the container exits with `Connection refused`: the
   chain calls crAPI at `127.0.0.1:8081` (`red/lab.py`), which inside the container is the container itself. It has no HTTP
-  server; it is a one-shot job. Run Red from the host. Evidence: `docs/evidence/red/2026-12-25_red-api-docker-run.md`.
+  server; it is a one-shot job. Run the job from the host. Evidence: `docs/evidence/red/2026-12-25_red-api-docker-run.md`.
+  The planner call, its test and the export script also run in a separate shell container ([DOCKER_DEMO.md](DOCKER_DEMO.md)).
 - **Planner is not fully wired.** Only CORS, clickjacking and the chain are in the default registry (4-A).
 - **No live GRC pull** of asset profiles inside the planner (4-D).
 - **Blue export is not proven live.** Export to GRC was proven live; export to a real Blue was not (we have no evidence of a run against a real Blue service). Do not claim it in the video.
