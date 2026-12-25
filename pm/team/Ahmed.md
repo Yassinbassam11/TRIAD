@@ -47,7 +47,7 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | P0 | ✅ Completed | W1 | 1 h | — | — |
 | [A-03](#a-03) | Regulation upload: clauses -> obligations (LLM) with quote check | P0 | 🟨 In Review | W2 | 8 h | A-02 | — |
 | [A-04](#a-04) | Cross-framework mapping, gaps and conflicts | P0 | 🟦 In Progress | W2-W3 | 10 h | A-03, G-06 | — |
-| [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | 🟦 In Progress | W3 | 11 h | A-01 | — |
+| [A-05](#a-05) | ISRM engine: 5 pluggable methods + STRIDE / single points of failure | P0 | 🟨 In Review | W3 | 11 h | A-01 | — |
 | [A-06](#a-06) | Live risk updates from Red findings and Blue incidents | P0 | 🟨 In Review | W3-W4 | 5 h | A-05, Y-10, O-06 | — |
 | [A-07](#a-07) | BIA validator, recovery strategy, SLA audit | P0 | ✅ Completed | W3 | 5 h | A-01 | — |
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | P0 | 🟨 In Review | W4 | 6 h | A-05 | — |
@@ -287,14 +287,14 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 | Owner | **Ahmed** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | GRC |
 | Estimated effort | 11 h |
 | Depends on | [A-01](../TASKS.md#a-01) |
 | Requirements | 419-P2, 419-V3, M10-01, M10-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / 186, 224 |
-| Completion evidence | — |
+| Completion evidence | Five methods on the same 8 scenarios, chosen by configuration (docs/evidence/grc/2026-12-25_risk-methods_comparison.md); 39 STRIDE proposals reviewed, 36 accepted and 3 rejected (2026-12-25_stride-review.md). Open: CRAMM and MEHARI are GRC adaptations, not the published scales; 17-39 were a confirmed recommendation. |
 
 **Objective.** ISRM engine: 5 pluggable methods + STRIDE / single points of failure
 
