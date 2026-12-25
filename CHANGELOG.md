@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — docs — G-11 RAG draft: the mapping engine does not call retrieve()
+
+- `docs/reports/419/G-11_rag_section.md` now says retrieval is built and tested on its own, and what the mapping engine sends to the model.
+
 ### 2026-12-25 — plan — O-03, O-04 and O-06 completed
 
 - Detection rules, LLM triage and the incident manager are merged (#179, #180, #181). Their evidence and known limits are in `pm/tasks/20_omar_blue.yaml`. O-09 stays open.
