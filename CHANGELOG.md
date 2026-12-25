@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feature — Live planner step with a real local model (Y-09)
+
+- New `services/red/scripts/live_planner_demo.py`: one real `Planner.step()` against local Ollama with stub actions (no traffic sent). `.env.example` planner model is now `qwen3.5:4b` (AI-01 scored it lower on Red than `gemma4:e4b-it-qat`); AI register, model card and REPORT_418 updated to match. Evidence: docs/evidence/red/2026-12-25_live-planner-run.md.
+
 ### 2026-12-25 — feature — Score the mapping engine on the gold set (G-08 part 2)
 
 - New `python -m grc.gold_score --out <file.md>`: runs the unchanged mapping engine on the 20 gold pairs with the GRC model and writes a table (link found, type correct, refused proposals, errors counted apart; conflict detection not measured). Labels never reach the model. Tests use a fake model. First real run (qwen3.5:4b): expected link accepted 10/15, type correct 2/10, no-mapping correct 3/4 (docs/evidence/grc/2026-12-25_gold_score.md).
