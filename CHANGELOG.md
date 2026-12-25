@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — Demo script and GRC diagram match what is built (A-11)
+
+- `docs/grc/DEMO_419.md`: adds the link review and the optimizer, re-times the steps, explains that the mapping must be run the day before, and drops notes about pull requests that are merged.
+- `docs/ARCHITECTURE.md` section 8: the diagram now shows the code (no retrieval or re-ranker in the mapping, dynamic programming, CISO review). D-013 itself is unchanged.
+
 ### 2026-12-24 — fix — After-action review ignores the end of every IP block, not only automatic ones (A-08)
 
 - Blue's gate gives every `block_ip` the 30-minute timer, also a block that a person approved (`gate/policy.py`, `to_action`). The rule of #199 looked at `gate.decision: auto`, so an approved block still read as "MTTR 30 min, met". The rule now looks at `containment_action: block_ip`. This also fixes the opposite case: after a failed automatic block, a virtual patch keeps its real MTTR.
