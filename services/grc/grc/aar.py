@@ -12,8 +12,9 @@ Two cases change this (review by Hamza on #87):
     nothing. No checks; one suggestion: tune the rule that fired.
   - not finished yet (residual_status "open" and status not recovered / closed): Blue may simply not have acted,
     so there is nothing to review yet. build_aar raises AarNotReady (the API answers 409).
-Third case (Omar on #181): when the policy gate let Blue block automatically (gate.decision "auto"), Blue's mttr_sec is
-the 30-minute timer of that block, not a recovery. It is not used: MTTR is "not measured" and a note says why.
+Third case (Omar on #181): Blue's gate gives every IP block a 30-minute timer, also a block that a person approved. When
+the block ends, Blue reports that as mttr_sec, but it is not a recovery. So for containment_action "block_ip" it is not
+used: MTTR is "not measured" and a note says why. The gate decision does not matter.
 """
 from __future__ import annotations
 
@@ -40,7 +41,7 @@ class AarNotReady(Exception):
 
 
 FINISHED = ("recovered", "closed")
-TIMER_GATE = "auto"   # gate.decision for which Blue's mttr_sec is a block timer, not a recovery time
+TIMER_ACTION = "block_ip"   # containment_action for which Blue's mttr_sec is when the block ended, not a recovery time
 
 
 @dataclass(frozen=True)
@@ -125,10 +126,10 @@ def build_aar(incident: dict, register: dict, targets: dict[int, dict], slas: li
                           "the AAR is made once Blue reports an outcome")
     goal = targets[tier]
     mttr_sec, notes = incident["mttr_sec"], []
-    if (incident.get("gate") or {}).get("decision") == TIMER_GATE:
+    if incident["containment_action"] == TIMER_ACTION:
         if mttr_sec is not None:
-            notes.append("MTTR is not measured: this was an automatic block, and Blue's mttr_sec "
-                         f"({minutes(mttr_sec)} min) is the timer of the block, not a recovery time.")
+            notes.append("MTTR is not measured: the attack was contained with an IP block, and Blue's mttr_sec "
+                         f"({minutes(mttr_sec)} min) says when the block ended, not when the service recovered.")
         mttr_sec = None
     mttd, mttc, mttr = minutes(incident["mttd_sec"]), minutes(incident["mttc_sec"]), minutes(mttr_sec)
 

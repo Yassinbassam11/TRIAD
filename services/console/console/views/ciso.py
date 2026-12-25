@@ -12,6 +12,7 @@ import streamlit as st
 from console.context import record, require
 from console.grc_client import (
     CONFLICT_DECISIONS,
+    LINK_STATUS,
     TREATMENTS,
     VERDICTS,
     GrcClient,
@@ -26,7 +27,9 @@ from console.grc_client import (
     doubt_rows,
     drift_rows,
     history_rows,
+    link_decision,
     link_rows,
+    links_to_review,
     mapped_link_rows,
     mapping_rows,
     not_chosen_rows,
@@ -41,6 +44,7 @@ from console.grc_client import (
     risk_rows,
     run_of,
     step_rows,
+    stride_rows,
     time_left,
     trace_rows,
 )
@@ -102,6 +106,58 @@ with assets_tab:
     except GrcError as error:
         show_error(error, "the BIA endpoint (A-10)")
 
+@st.fragment(run_every="10s")
+def show_stride(asset_ids: list[str]) -> None:
+    """The model proposes STRIDE threats for one asset; the CISO accepts or rejects each. The fragment refreshes by
+    itself, because the model can take a minute."""
+    st.subheader("Threats to an asset (STRIDE)")
+    asset_id = st.selectbox("Asset", asset_ids, key="stride_asset")
+    try:
+        data = grc.stride(asset_id)
+    except GrcError as error:
+        show_error(error, "the STRIDE routes (A-05)")
+        return
+    if saved := st.session_state.pop("stride_saved", None):
+        st.success(saved)
+    working = data["status"] == "processing"
+    if working:
+        st.info("The model is working. This part refreshes every 10 seconds.")
+    if data["status"] == "failed":
+        st.warning("The last run failed: " + plain(data["reason"]))
+    if st.button("Ask the model for threats", key=f"stride-ask-{asset_id}", disabled=working) and record(
+            "stride.propose", target=asset_id, source="console/grc"):
+        try:
+            grc.propose_stride(asset_id)
+            st.rerun(scope="fragment")
+        except GrcError as error:
+            st.error(plain(error))
+    if not data["proposals"]:
+        st.caption("No threat proposed for this asset yet.")
+        return
+    st.dataframe(stride_rows(data), hide_index=True, width="stretch")
+    st.caption("Proposed by a model and not checked for truth. An accepted threat is a record only: it changes no "
+               "risk score. Kept until GRC restarts.")
+    waiting = {p["proposal_id"]: p for p in data["proposals"] if p["status"] == "proposed"}
+    if not waiting:
+        return
+    pid = st.selectbox("Decide on", list(waiting), key=f"stride-pick-{asset_id}",
+                       format_func=lambda i: f"{i} · {waiting[i]['stride_category']}")
+    st.markdown(f"**{waiting[pid]['stride_category']}**: {plain(waiting[pid]['threat'])}  \n"
+                f"Why this asset: {plain(waiting[pid]['why_this_asset'])}")
+    # the threat is part of every key: an old reason or click cannot land on another threat
+    note = st.text_input("Reason (at least 10 characters, needed to reject)", key=f"stride-note-{pid}")
+    for column, accept, label in zip(st.columns(4), (True, False), ("Accept threat", "Reject threat"), strict=False):
+        if column.button(label, key=f"stride-{accept}-{pid}") and record(
+                f"stride.{'accept' if accept else 'reject'}", target=pid, source="console/grc",
+                reason=note.strip() or "no comment"):
+            try:
+                grc.review_stride(asset_id, pid, accept, note)
+                st.session_state["stride_saved"] = f"Saved: {pid} {'accepted' if accept else 'rejected'}."
+                st.rerun(scope="fragment")
+            except GrcError as error:
+                st.error(plain(error))
+
+
 with risk_tab:
     method = st.selectbox("Method", METHODS)
     try:
@@ -120,6 +176,12 @@ with risk_tab:
             st.caption("No change yet: no verified Red finding or Blue containment received.")
     except GrcError as error:
         show_error(error, "live risk updates (A-06)")
+    try:
+        asset_ids = [a["asset_id"] for a in grc.bia("medium")["assets"]]
+    except GrcError as error:
+        show_error(error, "the asset list (A-10)")
+    else:
+        show_stride(asset_ids)
 
 with signoff_tab:
     try:
@@ -287,10 +349,62 @@ with drift_tab:
 SHOWN_AT_MOST = 50  # obligation cards on screen at once: a long law has hundreds; the table above lists all
 
 
+
+def review_links(code: str, run: dict) -> None:
+    """The CISO reads one link at a time and approves or rejects it. There is no "approve all" on purpose: the
+    review is only worth something if a person reads each link."""
+    totals = run["totals"]
+    st.subheader("Review the links")
+    st.markdown(f"**{totals['waiting']}** waiting · **{totals['approved']}** approved · "
+                f"**{totals['rejected']}** rejected")
+    if saved := st.session_state.pop(f"rv-saved-{code}", None):
+        st.success(saved)
+    status = st.selectbox("Show links", list(LINK_STATUS), format_func=LINK_STATUS.get, key=f"rv-status-{code}")
+    links = links_to_review(run["obligations"], status)
+    if not links:
+        st.info("No link here.")
+        return
+    names = {f"{k['obligation_id']} -> {k['control_id']}": k for k in links}
+    # the run is part of every key: after "Map again", an old choice or click cannot land on a new link
+    name = st.selectbox("Link", list(names), key=f"rv-link-{code}-{run['finished_at']}-{status}")
+    link = names[name]
+    left, right = st.columns(2)
+    with left:
+        st.markdown(f"**The law** ({plain(link['clause_id'])}, {plain(link['pages'])})")
+        st.markdown(f"> {plain(link['law'])}")
+        st.markdown(f"Words used: {plain(link['obligation_quote'])}")
+    with right:
+        st.markdown(f"**The control** ({plain(link['control_id'])}, {plain(link['control_status'])})")
+        st.markdown(f"> {plain(link['control_name'])}: {plain(link['control_description'])}")
+        st.markdown(f"Words used: {plain(link['control_quote'])}")
+    st.markdown(f"The model says **{link['relation'].replace('_', ' ')}**: {plain(link['rationale'])}")
+    st.caption("Approve only if the control really does this and the relation is right. The model often says "
+               "'equivalent' when it is only partly true.")
+    if link["decided_by"]:
+        st.info(plain(link_decision(link)))
+    if run["stale"]:
+        st.caption("Map again before you decide: these links belong to the old text.")
+        return
+    key = f"{code}-{run['finished_at']}-{name}"
+    reason = st.text_input("Reason (at least 10 characters, needed to reject)", key=f"rv-reason-{key}")
+    for column, decision, label in zip(st.columns(4), ("approve", "reject"), ("Approve link", "Reject link"),
+                                       strict=False):
+        if column.button(label, key=f"rv-{decision}-{key}") and record(
+                f"mapping.link_{decision}", target=name, source="console/grc",
+                reason=reason.strip() or "no comment"):
+            try:
+                grc.decide_link(code, run["finished_at"], link, decision, reason)
+            except GrcError as error:
+                st.error(plain(error))
+            else:
+                st.session_state[f"rv-saved-{code}"] = f"Saved: {decision} {name}."
+                st.rerun()  # the counts, the verdicts and the next waiting link
+
+
 @st.fragment(run_every="10s")
 def show_mapping(code: str) -> None:
     """The control mapping of one regulation (A-04). A run is one model call per obligation, so this view asks GRC
-    again every 10 s until it is done. Nothing here approves a link: every link is a draft."""
+    again every 10 s. The CISO approves or rejects each link in review_links()."""
     try:
         run = grc.mapping(code)
     except GrcError as error:
@@ -298,7 +412,9 @@ def show_mapping(code: str) -> None:
             show_error(error, "the mapping endpoint (A-04)")
             return
         run = None  # a normal state: nobody has started a run for this regulation yet
-    if st.button("Map to controls" if run is None else "Map again", key=f"map-{code}"):
+    decided = run["totals"]["approved"] + run["totals"]["rejected"] if run and run["status"] == "done" else 0
+    sure = not decided or st.checkbox(f"Start again and lose {decided} review decision(s)", key=f"map-sure-{code}")
+    if st.button("Map to controls" if run is None else "Map again", key=f"map-{code}", disabled=not sure):
         if record("mapping.start", target=code, source="console/grc",
                   reason="Map the checked obligations to the control catalog (the model proposes, rules check)"):
             try:
@@ -323,9 +439,11 @@ def show_mapping(code: str) -> None:
     totals = run["totals"]
     st.markdown(f"**{totals['obligations']} obligations** · {totals['links']} links accepted · "
                 f"{totals['framework_specific']} marked framework-specific · {totals['refused']} proposals refused")
-    for column, name in zip(st.columns(4), VERDICTS, strict=True):
+    for column, name in zip(st.columns(len(VERDICTS)), VERDICTS, strict=True):
         column.metric(VERDICTS[name], totals[name])
     st.caption(plain(run["note"]))
+    review_links(code, run)
+    st.subheader("All obligations")
     choice = st.selectbox("Show", ["all", *VERDICTS], format_func=lambda v: "All obligations" if v == "all"
                           else VERDICTS[v], key=f"map-filter-{code}")
     wanted = None if choice == "all" else choice
@@ -335,7 +453,8 @@ def show_mapping(code: str) -> None:
         with st.expander(f"{o['obligation_id']} ({o['clause_id']}): {VERDICTS[o['verdict']]}"):
             st.markdown(f"Law: {plain(o['quote'])}")
             for reason in o["reasons"]:
-                st.markdown(f"- Gap: {plain(reason)}")
+                label = "Not applicable" if o["verdict"] == "not_applicable" else "Gap"
+                st.markdown(f"- {label}: {plain(reason)}")
             if o["links"]:
                 st.dataframe(mapped_link_rows(o["links"]), hide_index=True, width="stretch")
     if len(shown) > SHOWN_AT_MOST:
