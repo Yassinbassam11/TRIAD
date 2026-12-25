@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — fix — Skipped text parts are kept in Postgres (A-03)
+
+- With `GRC_DATABASE_URL` set, `grc/ingest/pg_registry.py` dropped the list of text parts the model could not answer, so the CISO page never showed its "were NOT read" warning. They are now kept in `grc.skipped_parts` (created at start). A regulation extracted before this fix must be uploaded again to get its list.
+- `test_regulation_store.py`: the Postgres life-cycle test compared the wrong regulation code and could not pass; fixed, and it now checks the skipped parts too.
+
 ### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
 
 - First real run (local `qwen3.5:4b`, GDPR, 126 clauses): after about 28 minutes one clause was cut at the 512-token limit twice (a repetition loop) and the whole extraction failed with 20 clauses done. Now a part whose answer is not valid (`LLMOutputError`, also a timeout) is skipped and recorded in `Extraction.skipped` (clause, part number, size, reason), returned as `skipped` by `GET /internal/v1/regulations/{code}`, and shown as a warning on the CISO Regulations tab: a person must read that text. If every part fails, or the error is not a bad answer (connection, policy), the run still fails.
