@@ -167,8 +167,19 @@ LNX02, 23 Dec, 20:53 & Sudo abuse & \textbf{0.33, missed} & successful logons: 1
 
 \textbf{Decision.} The ML models are used for offline evaluation only. No score starts or approves an action. In the live pipeline each alert carries a rule explanation: rule ID, one-line reason, evidence event IDs, and confidence shown separately.
 
-\subsection{Concept drift}
-\todo{slow-spray result: one attempt every 40 s stays under the 5-accounts rule. If not run, write: ``An unseen variant was not tested. The code for the variant and for the drift measure (PSI) exists, but we have no result.''}
+\subsection{Check on new runs, and data shift}
+We scored eight attack runs from 24 and 25 December that were not used for training or for choosing any setting. Nothing was retrained. These runs use the same attack scripts, so they are new data, not a new kind of attack.
+
+\begin{table}[H]\centering\small\begin{tabular}{@{}lcc@{}}\toprule
+\textbf{Input (leak-free windows)} & \textbf{Found} & \textbf{Recall}\\\midrule
+Earlier test set, for comparison & 10 of 14 & 0.714\\
+New runs, one log source per scenario, as in training & 10 of 15 & 0.667\\
+New runs, all log sources together, as in the live system & 7 of 21 & \textbf{0.333}\\\bottomrule
+\end{tabular}\caption{Recall on new attack runs. They contain no benign runs, so false alarms cannot be measured.}\end{table}
+
+The first check confirms the earlier result. The second shows a \textbf{data shift}: in the live system the firewall also logs the attacker's connections, which the training files did not contain. This changes one feature (ports contacted), and the model then misses all three Kerberoasting windows it had found before. The model must be trained on all sources together before live use. This supports our decision to keep it offline.
+
+\textbf{Not tested:} an unseen attack variant. A slow spraying attack (one attempt every 40 s) is ready in the attack-runner, but it was not run.
 
 \subsection{LLM/RAG triage and AI safety}
 For each alert the local model writes a short brief from the alert, its events, the asset's tier and our own ATT\&CK notes. Code then checks that every cited event, IP address and technique exists in the input. If the check fails twice, code writes the brief instead.
@@ -177,7 +188,7 @@ For each alert the local model writes a short brief from the alert, its events, 
 
 \textbf{False positives and self-inflicted outages.} An alert below 0.80 confidence, or on a Tier 1 or 2 asset, never causes an automatic action. A never-block list in code (gateways, DC01, web proxy) is checked first by both the gate and the containment service.
 
-\clearpage\section{Containment and human approval (\S4-C)}
+\section{Containment and human approval (\S4-C)}
 \subsection{Policy gate}
 \begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}Yl@{}}\toprule
 \textbf{Check, in this order} & \textbf{Result}\\\midrule
