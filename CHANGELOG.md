@@ -9,6 +9,36 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 - New `python -m grc.gold_score --out <file.md>`: runs the unchanged mapping engine on the 20 gold pairs with the GRC model and writes a table (link found, type correct, refused proposals, errors counted apart; conflict detection not measured). Labels never reach the model. Tests use a fake model. First real run (qwen3.5:4b): expected link accepted 10/15, type correct 2/10, no-mapping correct 3/4 (docs/evidence/grc/2026-12-25_gold_score.md).
 
+### 2026-12-24 — fix — Lab session: live DC01 records, DC01 answers and the S4 rollback check (H-03, H-05, H-06, H-07)
+
+- `normalize/windows.py`, `linux.py`: the live records of the DC01 agent and `(systemd):` lines are read. Before, all live DC01 lines were dead letters.
+- Live Sysmon fields are read by position, not from the message text: a line break in a command could forge another field, such as the user (found by Ahmed in the review of PR #211).
+- `soar/hosts.py`: DC01 answers without progress text; a deleted iptables chain means "not isolated".
+- DC01 agent: `net.keepalive off`, because it reused connections the collector had closed and went silent.
+- Acceptance run in the lab: 14 PASS, 1 FAIL (S4, fixed; PASS when repeated on 25 Dec), 1 SKIP (S2, FortiGate). Attack runs NET02, AD01 and LNX01, and a real automatic block in LNX02.
+- H-03, H-05 and H-06 to Completed, their acceptance lines are met. Evidence: `docs/evidence/blue/2026-12-24_lab-attack-runs_services-host.md`, `docs/evidence/blue/2026-12-24_lab-acceptance_services-host.md`.
+
+### 2026-12-24 — docs — Real lab lines, clean clone and video script (H-06, H-09, H-10, H-14)
+
+- 31,738 real lines of DC01, LNX-APP01 and OPNsense (O-02 runs, PR #161) give one valid event each. Evidence: `docs/evidence/blue/2026-12-24_h06-real-lines-every-lab-host_services-host.md`.
+- Clean clone of `main` with a new `.env`: 7 containers, preflight 0 failed. Evidence: `docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md`. The test by another member stays open.
+- `scripts/lab/demo_411.ps1`: one step per command of Hamza's part of the CNC 411 video; `-DryRun` changes nothing.
+- `docs/DELIVERABLES.md`, `docs/TESTING.md`: the optimizer and its tests are Ganna's (G-07).
+
+### 2026-12-23 — fix — Real OPNsense lines and WAF lines with binary bytes are read (H-06)
+
+- `normalize/network.py`: the BSD syslog format is read next to RFC 5424. On 20 Dec our OPNsense sent 314 lines in that format and none was normalized; all 314 are read now. Suricata's own notices are no longer dead letters.
+- `normalize/web.py`: a control character that ModSecurity leaves unescaped no longer loses the line; `docker-compose.yml`: the WAF log leaves out response bodies.
+- `docker-compose.gpu.yml`: the compiled GPU code is kept in the models volume, so a new `llm` container answers without compiling it again.
+- Lab docs: tick RFC5424 in OPNsense's remote logging. Evidence: `docs/evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md`.
+
+### 2026-12-23 — docs — CNC 411 report, defense answers and task evidence brought up to date (H-10, DOC-05)
+
+- `docs/blue/REPORT_411_HAMZA.md`: approval screen and AI brief as built (O-08), new section on the virtual patch (O-07) and one web attack through the whole chain; lab results stay `TODO(result)`. `DEMO_411_HAMZA.md` follows.
+- Report section 1.2, the figure in `docs/ARCHITECTURE.md` section 7 and `LAB_SETUP.md` section 9 now say that the ML models are evaluated offline and are not in the live pipeline (found by Ganna).
+- `docs/DEFENSE_QA.md`: Hamza's 3 assigned answers and 12 questions on infrastructure, logs, containment and the console.
+- Evidence of the web run of 22 Dec (`docs/evidence/blue/2026-12-22_web-run_services-host.md`); H-06 and H-11 to In Review, H-14 evidence added.
+
 ### 2026-12-25 — feature — Red demo menu for live questions (Y-13)
 
 - `services/red/scripts/demo_menu.py` runs the existing Red checks one by one or all together and shows each oracle verdict. No new attack logic. `docs/red/DEMO_MENU.md`, `test_demo_menu.py`.

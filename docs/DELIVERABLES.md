@@ -35,7 +35,7 @@ Tip: reuse `docs/ARCHITECTURE.md` diagrams; do not copy the proposal's developme
 - §4-D scenarios mapped to ATT&CK; evasion notes; GRC/Red integration.
 - **Section 3 results in the main body:** confusion matrix per technique, P/R/F1/Accuracy, threshold sweep, operating point, drift analysis.
 
-### CNC 419 (Ahmed; Hamza writes optimizer; Ganna writes mapping evaluation)
+### CNC 419 (Ahmed; Ganna writes optimizer and mapping evaluation)
 
 - Pillar I ingestion, KB (licence-safe), policy hierarchy, AI governance register.
 - §3 mapping engine: OLIR relation types, quotes, many-to-many, review queue, gold-set results, **flagged conflict screenshot**.

@@ -17,6 +17,8 @@ from blue.soar.base import ACCOUNT_NAME, Action, Adapter, AdapterError, account_
 MGMT = "10.10.99.0/24"      # lab-mgmt stays reachable while a host is isolated (SSH from us, logs to the collector)
 CHAIN = "TRIAD_ISOLATE"
 IPT = "sudo -n /usr/sbin/iptables"
+# Without it DC01 adds progress messages ("Preparing modules") to the answer, and verify() never sees a plain "False".
+QUIET = "$ProgressPreference='SilentlyContinue'; "
 
 
 class CommandRunner(Protocol):
@@ -39,7 +41,7 @@ class WinrmRunner:
 
     def run(self, command: str) -> tuple[int, str]:
         try:
-            result = self.session.run_ps(command)
+            result = self.session.run_ps(QUIET + command)
         except Exception as error:   # noqa: BLE001 - pywinrm raises many types; all mean "device not reachable"
             raise AdapterError(f"winrm {self.host}: {error}") from error
         return result.status_code, (result.std_out + result.std_err).decode(errors="replace").strip()
@@ -139,7 +141,8 @@ class LinuxIsolateAdapter(Adapter):
 
     def verify(self, action: Action) -> bool:
         both = f"{IPT} -C INPUT -j {CHAIN} 2>/dev/null && {IPT} -C OUTPUT -j {CHAIN} 2>/dev/null"
-        return self.sh(action, both, allowed=(0, 1)) == 0
+        # 1 = the rule is not there, 2 = the whole chain is gone, as after rollback(). Both mean: not isolated.
+        return self.sh(action, both, allowed=(0, 1, 2)) == 0
 
     def rollback(self, action: Action) -> str:
         script = "; ".join([

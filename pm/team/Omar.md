@@ -64,8 +64,8 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
-| H-03 | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | W1-W2 | review / help | 🟦 In Progress |
-| H-05 | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | W2 | review / help | 🟦 In Progress |
+| H-03 | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | W1-W2 | review / help | ✅ Completed |
+| H-05 | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | W2 | review / help | ✅ Completed |
 | G-13 | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | W3 | review / help | ✅ Completed |
 | H-07 | SOAR containment adapters with rollback | Hamza | W3-W4 | review / help | 🟦 In Progress |
 | H-11 | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | W3-W4 | review / help | ✅ Completed |
@@ -79,8 +79,6 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 ### What I am waiting for (dependencies owned by others)
 
-- O-02 needs **H-03** (Hamza, In Progress)
-- O-03 needs **H-06** (Hamza, In Progress)
 - O-07 needs **H-07** (Hamza, In Progress)
 
 ## Task details
@@ -494,7 +492,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Depends on | [O-05](../TASKS.md#o-05) |
 | Requirements | 411-V2, 411-V3, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | — |
+| Completion evidence | SOC page, gate and blue-soar together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (PR #176). Before Completed: PR #176 merged and one approval with a real device in the lab. |
 
 **Objective.** Blue console page: alerts, explanations, approval queue
 
