@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — Clean-clone run of main: failed (H-09, H-14)
+
+- New `docs/evidence/clean-clone/`: `grc-api` crash-loops in Docker, the full-stack run was stopped before completion, and the setup guides miss steps.
+
 ### 2026-12-25 — feat — Saudi data transfer conflict candidate (A-04)
 
 - A fifth conflict candidate, GDPR Art. 45 against Saudi PDPL Art. 29 on sending data abroad, for a person to decide (A-04).
