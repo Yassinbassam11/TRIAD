@@ -8,6 +8,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 ### 2026-12-25 — docs — 419 report draft, STRIDE model card and GRC diagram brought up to date (A-11)
 
 - The open-TODO text is folded into `REPORT_419_DRAFT.md` and its separate file is removed.
+### 2026-12-25 — feature — Live planner step with a real local model (Y-09)
+
+- New `services/red/scripts/live_planner_demo.py`: one real `Planner.step()` against local Ollama with stub actions (no traffic sent). `.env.example` planner model is now `qwen3.5:4b` (AI-01 scored it lower on Red than `gemma4:e4b-it-qat`); AI register, model card and REPORT_418 updated to match. Evidence: docs/evidence/red/2026-12-25_live-planner-run.md.
+- New `docker-compose.demo.yml` and `lab/red-demo/`: a shell container that runs the planner test, the planner script and the GRC export against the compose `llm` service, forwarding the laptop's `127.0.0.1` ports (scope guard unchanged). Steps: docs/red/DOCKER_DEMO.md.
 
 ### 2026-12-25 — feature — Score the mapping engine on the gold set (G-08 part 2)
 

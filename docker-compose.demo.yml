@@ -1,0 +1,17 @@
+# A shell inside Docker for Red's demo commands, on the same networks as the llm service, grc-api and the lab
+# proxy. Used only together with the main file (steps: docs/red/DOCKER_DEMO.md):
+#
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml run --rm red-demo
+services:
+  red-demo:
+    profiles: [demo]
+    image: triad-red-demo
+    build:
+      context: ./lab/red-demo
+      additional_contexts: { red: ./services/red, libs: ./libs }
+    env_file: .env
+    environment:
+      LLM_USAGE_LOG: ""      # no usage file in this shell
+      GRC_BASE_URL: http://127.0.0.1:8003   # forwarded to grc-api; the scope guard refuses the name grc-api
+    volumes: [".:/repo"]
+    networks: [platform, lab_targets]   # same as red-api

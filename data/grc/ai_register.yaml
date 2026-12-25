@@ -19,7 +19,7 @@ entries:
     owner: Red (Yassin)
     kind: llm
     llm_role: planner
-    model: gemma4:e4b-it-qat
+    model: qwen3.5:4b
     host: Yassin's laptop, local Ollama
     status: active
     source: Y-09, Y-03, PLAN 6.6
@@ -41,9 +41,9 @@ entries:
       gdpr: Synthetic lab data only; no personal data is processed.
       eg_pdpl: Synthetic lab data only; no personal data is processed. Article-level check waits for the official text.
     open_issues:
-      - Model choice is provisional (PLAN 6.6: loops sometimes).
-      - Only a measurement script starts the planner today, and its one real run used qwen2.5:1.5b, not the model above
-        (docs/evidence/red/2026-12-24_finops.md).
+      - Model choice is provisional; qwen3.5:4b scored lower on the AI-01 Red tasks than gemma4:e4b-it-qat (D-006).
+      - Only scripts start the planner today. With the model above, one step was run with stub actions
+        (docs/evidence/red/2026-12-25_live-planner-run.md); attacks were last run by qwen2.5:1.5b (2026-12-24_finops.md).
     model_cards: [docs/model_cards/red_attack_planner.md]
 
   - ai_id: AI-BLUE-TRIAGE
