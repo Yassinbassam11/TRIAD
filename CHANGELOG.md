@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — The risk methods compared on the same risks (A-05, A-11)
+
+- `scripts/risk_methods_evidence.py` scores the 8 HorusMart scenarios with all five methods; result in `docs/evidence/grc/2026-12-25_risk-methods_comparison.md`. A test fails when the file is stale. CRAMM and MEHARI are our adaptations, so this compares our five plug-ins, not the published standards.
+
 ### 2026-12-25 — fix — Skipped text parts are kept in Postgres (A-03)
 
 - With `GRC_DATABASE_URL` set, `grc/ingest/pg_registry.py` dropped the list of text parts the model could not answer, so the CISO page never showed its "were NOT read" warning. They are now kept in `grc.skipped_parts` (created at start). A regulation extracted before this fix must be uploaded again to get its list.
