@@ -40,7 +40,7 @@ Missing for this section: ISO 42001 and Egypt PDPL refs (no texts yet); the KB /
 |---|---|---|---|
 | **419-P1** ingestion | Upload PDF/DOCX → clauses → LLM obligations kept only if their quote is found word for word | `grc/ingest/` | 🟡 #79, #82, #85 |
 | 419-P1 policy hierarchy | Policy → 13 standards → 27 SOPs generated from the catalog, traceable to clauses | `grc/governance/policies.py`, `docs/grc/POLICY_HIERARCHY.md` | 🟡 #91 |
-| 419-P1 AI governance | Register of 6 AI systems with oversight, limits and drift check vs `.env` | `grc/governance/ai_register.py` | 🟡 #90 |
+| 419-P1 AI governance | Register of 7 AI systems with oversight, limits and drift check vs `.env` | `grc/governance/ai_register.py` | 🟡 #90 |
 | 419-P1 pre-loaded standards | ISO 27001, NIST, PCI, GDPR by clause ID | `controls.yaml` | 🟡 #88; ❌ ISO 42001, PDPL |
 | **419-C1** relation types | equivalent / overlapping / partially_overlapping / framework-specific, as the handout names them; shown per link on the **Regulations** tab (mapping view) | `grc/mapping/links.py`, `grc/mapping/view.py` | 🟡 #88 |
 | **419-C2** many-to-many | One obligation → up to 5 controls; one control → many obligations | `links.py`, `propose.py` | 🟡 #88, #89 |
