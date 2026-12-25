@@ -148,7 +148,8 @@ def test_report_shows_verdicts_quotes_cross_framework_refusals_and_gaps(run):
     text = render("GDPR", OBLIGATIONS, mapping, gaps, CONTROLS)
     assert text.startswith("# Mapping report: GDPR")
     assert "Status: **draft**" in text
-    assert "Obligations: 3. met: 0, partly met: 2, not met: 0, not reviewed: 1. Links accepted: 3." in text
+    assert ("Obligations: 3. met: 0, partly met: 2, not met: 0, not reviewed: 1, not applicable: 0. "
+            "Links accepted: 3.") in text
     assert "### OBL-GDPR-0002 (Article 33): partly met" in text
     assert 'Law: "not later than 72 hours after having become aware of it"' in text
     # cross-framework view through the control, without repeating GDPR itself
