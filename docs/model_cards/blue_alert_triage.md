@@ -34,11 +34,12 @@ not wait for it.
 
 | What | Result | Evidence |
 |---|---|---|
-| Real-model check (O-04), 5 made-up alerts, 2 with hidden text, `qwen3.5:4b` | 4 of 5 passed. In the failed case the verdict held, but the brief repeated the planted claim | [CNC 411 report](../reports/411/Team_TRIAD_CNC411_Report.tex) (no file in `docs/evidence/`) |
+| Real-model check (O-04), 5 made-up alerts, 2 with hidden text, `qwen3.5:4b` | 4 of 5 passed. In the failed case the verdict held, but the brief repeated the planted claim | [2026-12-25](../evidence/llm/2026-12-25_o04_triage-check.md) |
 | Earlier version, 22 Dec | 4 of 5; hidden text made it answer `likely_benign`, which it can no longer do | [triage README](../../services/blue/blue/triage/README.md) |
 | Benchmark, task `blue`, its own prompts | 10/10 correct, 10/10 valid JSON, p95 2.28 s | [llm_benchmark.md](../evidence/llm_benchmark.md) |
 | One live attack, model already loaded | brief 9 s after the alert | [lab lines](../evidence/blue/2026-12-23_h06-real-opnsense-waf-lines_services-host.md) |
-| Tokens per alert; quality judged by an analyst | not measured | - |
+| Tokens per brief, same check | about 1,205 prompt and 293 output tokens (average of 5 briefs) | [2026-12-25](../evidence/llm/2026-12-25_o04_triage-usage.md) |
+| Tokens per alert in the live lab; quality judged by an analyst | not measured | - |
 
 ## Limits
 
