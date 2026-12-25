@@ -94,10 +94,13 @@ module:** it is a text search, not a parser, so a marker that appears in two con
 Only the body context has a confirmed live sink (Juice Shop search page); attribute and JS-string builders are unit
 tested but not proven against a live sink (`2026-12-10_y15-srs-gap-check.md`).
 
-**Wiring limit.** The default action registry (`planner/actions.py`) holds CORS, clickjacking and the Y-11 chain.
-The other engines (BOLA, blind SQLi, XSS, SSRF, session, LLM attacks, ...) need their own two-account setup or a
-chat client, so they run from their own tests and scripts, not from the planner's default registry. A caller can
-pass its own `actions=` mapping.
+**Wiring limit.** The default action registry (`planner/actions.py`) holds CORS, clickjacking, the Y-11 chain and,
+since 2026-12-25, the blind SQLi login bypass (`run_sqli_login_bypass`, live-verified 5/5 against the Juice Shop lab
+target, `2026-12-24_repeat-runs.md`). Its default login only matches Juice Shop's own API shape, so like the chain
+action it is target-specific, not target-agnostic -- pointed at a different target it returns nothing, never a wrong
+finding (`2026-12-24_unseen-target-dvwa.md`). The other engines (BOLA, XSS, SSRF, session, LLM attacks, ...) need
+their own two-account setup or a chat client, so they run from their own tests and scripts, not from the planner's
+default registry. A caller can pass its own `actions=` mapping.
 
 ### 4-B Tooling and execution interface
 
@@ -302,7 +305,8 @@ check is also still open for the whole stack). API examples: `docs/integration/C
   chain calls crAPI at `127.0.0.1:8081` (`red/lab.py`), which inside the container is the container itself. It has no HTTP
   server; it is a one-shot job. Run the job from the host. Evidence: `docs/evidence/red/2026-12-25_red-api-docker-run.md`.
   The planner call, its test and the export script also run in a separate shell container ([DOCKER_DEMO.md](DOCKER_DEMO.md)).
-- **Planner is not fully wired.** Only CORS, clickjacking and the chain are in the default registry (4-A).
+- **Planner is not fully wired.** Only CORS, clickjacking, the chain and the SQLi login bypass are in the default
+  registry (4-A); the last one only matches Juice Shop's own login shape.
 - **No live GRC pull** of asset profiles inside the planner (4-D).
 - **Blue export is not proven live.** Export to GRC was proven live; export to a real Blue was not (we have no evidence of a run against a real Blue service). Do not claim it in the video.
 - **No live WAF run, no live run on a teammate-modified target** (section 5).
