@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — fix — Skipped text parts are kept in Postgres (A-03)
+
+- With `GRC_DATABASE_URL` set, `grc/ingest/pg_registry.py` dropped the list of text parts the model could not answer, so the CISO page never showed its "were NOT read" warning. They are now kept in `grc.skipped_parts` (created at start). A regulation extracted before this fix must be uploaded again to get its list.
+- `test_regulation_store.py`: the Postgres life-cycle test compared the wrong regulation code and could not pass; fixed, and it now checks the skipped parts too.
+
 ### 2026-12-25 — feature — Optimizer tab on the CISO page, and safeguard names no longer cut (G-07, A-10, 419-P3)
 
 - The Optimizer tab was a "waiting for G-07" note. It now asks `POST /internal/v1/optimizer` for a budget, risk method and starting risk, and shows the chosen safeguards, the totals and why the others were left out.
