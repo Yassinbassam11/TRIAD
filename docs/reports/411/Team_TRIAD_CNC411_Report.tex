@@ -206,7 +206,7 @@ S5 & Block DC01 & PASS: denied, nothing sent\\\bottomrule
 \textbf{Limit found.} OPNsense stops new connections but keeps open ones. The attacker's SSH session stayed open for 98 s after the block and changed a cron file. The next step would be to close the open connections of a blocked address.
 
 \shot{SOC page with an alert, its explanation and the AI brief}{An alert with its explanation.}
-\shot{approval page for DC01, or the containment log (\texttt{demo\_411.ps1 -Step B4})}{Human approval and the containment log.}
+\begin{figure}[H]\centering\includegraphics[width=0.84\linewidth]{fig-approval-AD04.png}\caption{The approval page after the analyst approved disabling \texttt{helpdesk01} (run AD04, green line). Below it, another action still waits, with the reason why a human must decide.}\end{figure}
 
 \subsection{Virtual patch from a Red finding}
 When Red proves a SQL injection, a tool writes one ModSecurity rule for that page and parameter, then replays Red's own attack. Before the patch the attack logged in (HTTP 200). After it the attack was refused (403), and normal logins still worked. The code is not fixed, so the incident is ``contained'', not ``remediated''. An analyst runs this tool by hand; the gate does not handle it yet.
