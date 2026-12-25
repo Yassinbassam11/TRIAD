@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 25 Dec 2026, 16:54 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 25 Dec 2026, 16:55 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -91,7 +91,9 @@ Script and words: `docs/blue/DEMO_411_HAMZA.md` (branch `docs/411-report-results
 | 1 | Hamza PS | `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\start_video.ps1` | green `READY (video version...)` |
 | 2 | both | Wi-Fi off, VPN off | |
 | 3 | Hamza PS, in `E:\hatabaProjects\TRIAD` | `.\.venv\Scripts\python.exe scripts\preflight.py --exercise` | `0 failed`, then Hamza says GO |
-| 4 | Omar | AD run with a new run ID (AD02); measure Fluent Bit on DC01 while it runs (P1) | both markers, WIN-SPRAY-001, WIN-KERB-001 |
+| 4a | Hamza PS | before the run: `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\accept.ps1 -Only P1`. It prints one line for DC01 and waits | the line is on the screen |
+| 4b | Omar | start the AD run with a new run ID (AD02), and run that line on DC01 at once (60 s; the run takes about 2 min) | both markers, WIN-SPRAY-001, WIN-KERB-001 |
+| 4c | Hamza PS | type the numbers that DC01 printed | P1 PASS |
 | 5 | Hamza PS | `set_execute.ps1 -On` (full form as in B), only for the containment part. Every Approve is real now | `execute = true` |
 | 6 | Hamza PS | one step at a time: `powershell -ExecutionPolicy Bypass -File E:\hatabaProjects\triad-work\scripts\demo_video.ps1 -Step A2`, then A3, A4, B1, B3, B4, B4-Rollback | |
 | 7 | Hamza PS | `undo_blocks.ps1`, then `set_execute.ps1 -Off`, then `start_video.ps1 -Back` | no active block, `execute = false` |
