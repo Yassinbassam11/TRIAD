@@ -41,7 +41,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W1 Foundations
   milestone: M2
   week: W1-W2
@@ -76,7 +76,7 @@
   - 'Tests: SARIF accepted; unverified finding -> 422; profile call < 500 ms.'
   issue: ''
   pr: '64, 65'
-  evidence: ''
+  evidence: docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md
 - id: A-03
   title: 'Regulation upload: clauses -> obligations (LLM) with quote check'
   owner: Ahmed
@@ -200,7 +200,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: In Progress
+  status: In Review
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -232,7 +232,7 @@
   - Dashboard shows a risk change after a Red finding and after Blue containment.
   issue: ''
   pr: '100, 101, 108, 183, 187'
-  evidence: ''
+  evidence: docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md
 - id: A-07
   title: BIA validator, recovery strategy, SLA audit
   owner: Ahmed
@@ -275,7 +275,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: In Progress
+  status: In Review
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -312,7 +312,7 @@
   - Accept without sign-off is refused; an AAR is generated after an incident.
   issue: ''
   pr: '86, 87, 188'
-  evidence: ''
+  evidence: docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md
 - id: A-09
   title: Policy hierarchy + AI model governance register
   owner: Ahmed
