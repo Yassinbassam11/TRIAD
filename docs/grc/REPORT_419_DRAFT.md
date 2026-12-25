@@ -83,7 +83,7 @@ and that all 154 invented rules were rejected; it does **not** show how well a r
 **Policy hierarchy.** One policy, 13 standards (one per domain) and 27 SOPs, generated from the control catalog so
 every line traces back to clauses (`grc/governance/policies.py`, [POLICY_HIERARCHY.md](POLICY_HIERARCHY.md)) [main].
 
-**AI governance.** A register of 6 AI systems with oversight, limits and a drift check against `.env` (`data/grc/ai_register.yaml`,
+**AI governance.** A register of 7 AI systems with oversight, limits and a drift check against `.env` (`data/grc/ai_register.yaml`,
 `grc/governance/ai_register.py`) [main].
 
 **Knowledge base.** Clauses of the pre-loaded standards are indexed for retrieval; text of the licensed standards (ISO 27001, ISO 42001, PCI DSS) is accepted only as our own summary, which

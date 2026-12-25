@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — AI register brought up to date (A-09, G-10)
+
+- `data/grc/ai_register.yaml`: new entry for the STRIDE threat proposals (7 entries now); the embeddings and the ML detectors are built but no service runs them; Blue triage is in PR #180; the GRC analyst has real model runs, weak gold set results, and **no screen yet to approve a link** (the old text suggested there was one). Each entry links to its model card in `docs/model_cards/` (PR #214).
+- `grc/governance/ai_register.py`: `model_card` became the list `model_cards`; two entries may share an LLM role if they name the same model, and the drift check now covers every entry of a role.
+
 ### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
 
 - First real run (local `qwen3.5:4b`, GDPR, 126 clauses): after about 28 minutes one clause was cut at the 512-token limit twice (a repetition loop) and the whole extraction failed with 20 clauses done. Now a part whose answer is not valid (`LLMOutputError`, also a timeout) is skipped and recorded in `Extraction.skipped` (clause, part number, size, reason), returned as `skipped` by `GET /internal/v1/regulations/{code}`, and shown as a warning on the CISO Regulations tab: a person must read that text. If every part fails, or the error is not a bad answer (connection, policy), the run still fails.
