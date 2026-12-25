@@ -135,7 +135,14 @@ curl http://127.0.0.1:8003/api/v1/trace/EXR-20261215-001 -H "X-TRIAD-Key: $GRC_A
 - **A field name is not its meaning.** Blue's automatic block has a timer, and GRC read its end as repair time. A teammate
   noticed it in review [PR #209].
 
+## Run on an unseen law (A-03, A-04)
+
+The Saudi Personal Data Protection Law: 43 clauses, 71 duties kept, 5 refused; 193 proposed links, 57 refused; 55 "met",
+16 "partly met", 0 "not met", none reviewed by a person. Details and limits:
+`docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md`. Say in the report that "met" is probably too generous and that
+one article heading was missed.
+
 ## Still open: needs the team, not more text
 
-Names and IDs; the final language and embedding models; ISO/IEC 42001; a run on an unseen law; a live-stack run of the risk update; approval of D-026, D-027, D-028, D-029 and D-033;
+Names and IDs; the final language and embedding models; ISO/IEC 42001; a live-stack run of the risk update; approval of D-026, D-027, D-028, D-029 and D-033;
 Ganna's check of the optimizer costs; the members table.
