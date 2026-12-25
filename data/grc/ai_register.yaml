@@ -91,7 +91,7 @@ entries:
       personal_data: false
       minimization: One clause or one obligation per call, with only the control IDs, names and descriptions.
     autonomy: proposes_only
-    human_oversight: Every link stays a draft; the step where a human approves it is not built yet. Risk treatments need CISO sign-off (A-08).
+    human_oversight: The CISO approves or rejects each link on the Regulations tab, one at a time; a waiting link still counts. Risk treatments need CISO sign-off (A-08).
     privilege_limits: The model writes nothing itself; code stores only what passes the checks.
     injection_controls:
       - An uploaded document is untrusted; obligations are kept only if their quote appears word for word in the text.
@@ -102,7 +102,7 @@ entries:
       gdpr: Public regulation text and synthetic data only; no personal data is processed.
       eg_pdpl: Public regulation text and synthetic data only. Article-level check waits for the official text.
     open_issues:
-      - No screen to approve or reject a link yet, so every link is still an unreviewed proposal.
+      - Links are counted before the CISO has reviewed them, and the reviews are lost when the service restarts.
       - "Weak on the 20-pair gold set (G-08, PR #213): 10 of 15 expected links found, relation type right for 2 of those 10."
       - The full GDPR run (2026-12-25) skipped 14 text parts, which a person must read, and nobody has reviewed its links.
     model_cards: [docs/model_cards/grc_obligation_extraction.md, docs/model_cards/grc_control_mapping.md]

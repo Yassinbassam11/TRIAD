@@ -185,8 +185,9 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     app.include_router(treatments_router(treatment_store, app.state.auditor))  # A-08 treatment + CISO sign-off
     controls = load_controls(register=register)   # A-12: a bad control or test plan file stops the service
     # A-04: map the checked obligations to controls (the model proposes, rules check; a draft for a human)
-    app.include_router(mapping_router(regulation_store, mapping_store or MemoryMappingStore(), controls, register,
-                                      llm_factory))
+    app.state.mapping_store = mapping_store or MemoryMappingStore()
+    app.include_router(mapping_router(regulation_store, app.state.mapping_store, controls, register, llm_factory,
+                                      app.state.auditor))
     # A-04 / OQ-04: candidate conflicts between two regulations, shown with both quotes for a human to decide
     app.include_router(conflicts_router(regulation_store, load_candidates(), conflict_store or MemoryConflictStore()))
     proof_store = app.state.proof_store = proof_store or MemoryProofStore()

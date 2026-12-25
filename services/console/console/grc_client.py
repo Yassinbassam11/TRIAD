@@ -111,6 +111,11 @@ class GrcClient:
     def conflicts(self) -> dict:
         return self.call("GET", "/internal/v1/conflicts")
 
+    def decide_link(self, code: str, run_finished_at: str, link: dict, decision: str, reason: str) -> dict:
+        return self.call("POST", f"/internal/v1/regulations/{segment(code)}/mapping/decisions", json={
+            "run_finished_at": run_finished_at, "obligation_id": link["obligation_id"],
+            "control_id": link["control_id"], "decision": decision, "reason": reason})
+
     def decide_conflict(self, pair_id: str, decision: str, reason: str) -> dict:
         return self.call("POST", f"/internal/v1/conflicts/{segment(pair_id)}/decision",
                          json={"decision": decision, "reason": reason})
@@ -243,9 +248,28 @@ def pages(first: int | None, last: int | None) -> str:
 def mapping_rows(obligations: list[dict], verdict: str | None = None) -> list[dict]:
     """One row per obligation, worst first is left to the reader: the order is the law's own. `verdict` filters."""
     return [{"obligation": o["obligation_id"], "clause": o["clause_id"], "pages": pages(o["page_start"], o["page_end"]),
-             "verdict": VERDICTS[o["verdict"]], "controls": ", ".join(k["control_id"] for k in o["links"]),
+             "verdict": VERDICTS[o["verdict"]],
+             "controls": ", ".join(k["control_id"] for k in o["links"] if k["status"] != "rejected"),
              "why not met": " | ".join(o["reasons"])}
             for o in obligations if verdict in (None, o["verdict"])]
+
+
+LINK_STATUS = {"proposed": "Waiting for the CISO", "human_approved": "Approved", "rejected": "Rejected"}
+
+
+def links_to_review(obligations: list[dict], status: str) -> list[dict]:
+    """The links with this status, each with its obligation. A public body's duty is not ours, so its links need no
+    decision and are left out."""
+    return [k | {"obligation_id": o["obligation_id"], "clause_id": o["clause_id"], "law": o["quote"],
+                 "pages": pages(o["page_start"], o["page_end"])}
+            for o in obligations if o["verdict"] != "not_applicable" for k in o["links"] if k["status"] == status]
+
+
+def link_decision(link: dict) -> str:
+    if not link["decided_by"]:
+        return f"{LINK_STATUS[link['status']]} (proposed by {link['provenance']})"
+    why = f": {link['decision_reason']}" if link["decision_reason"] else ""
+    return f"{LINK_STATUS[link['status']]} by {link['decided_by']} at {link['decided_at']}{why}"
 
 
 CONFLICT_DECISIONS = {"conflict": "A real conflict", "no_conflict": "Not a conflict", "unsure": "Not sure yet"}
@@ -268,7 +292,7 @@ def mapped_link_rows(links: list[dict]) -> list[dict]:
              "relation": k["relation"], "why": k["rationale"], "law words": k["obligation_quote"],
              "control words": k["control_quote"], "also meets": "; ".join(f"{fw} {', '.join(c)}" for fw, c
                                                                           in k["also_meets"].items()) or "none",
-             "decision": f"{k['status']} (by {k['provenance']}, no human yet)"} for k in links]
+             "decision": link_decision(k)} for k in links]
 
 
 def asset_gap_rows(gaps: list[dict]) -> list[dict]:

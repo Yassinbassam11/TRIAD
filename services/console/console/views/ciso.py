@@ -12,6 +12,7 @@ import streamlit as st
 from console.context import record, require
 from console.grc_client import (
     CONFLICT_DECISIONS,
+    LINK_STATUS,
     TREATMENTS,
     VERDICTS,
     GrcClient,
@@ -26,7 +27,9 @@ from console.grc_client import (
     doubt_rows,
     drift_rows,
     history_rows,
+    link_decision,
     link_rows,
+    links_to_review,
     mapped_link_rows,
     mapping_rows,
     obligation_rows,
@@ -282,10 +285,62 @@ with drift_tab:
 SHOWN_AT_MOST = 50  # obligation cards on screen at once: a long law has hundreds; the table above lists all
 
 
+
+def review_links(code: str, run: dict) -> None:
+    """The CISO reads one link at a time and approves or rejects it. There is no "approve all" on purpose: the
+    review is only worth something if a person reads each link."""
+    totals = run["totals"]
+    st.subheader("Review the links")
+    st.markdown(f"**{totals['waiting']}** waiting · **{totals['approved']}** approved · "
+                f"**{totals['rejected']}** rejected")
+    if saved := st.session_state.pop(f"rv-saved-{code}", None):
+        st.success(saved)
+    status = st.selectbox("Show links", list(LINK_STATUS), format_func=LINK_STATUS.get, key=f"rv-status-{code}")
+    links = links_to_review(run["obligations"], status)
+    if not links:
+        st.info("No link here.")
+        return
+    names = {f"{k['obligation_id']} -> {k['control_id']}": k for k in links}
+    # the run is part of every key: after "Map again", an old choice or click cannot land on a new link
+    name = st.selectbox("Link", list(names), key=f"rv-link-{code}-{run['finished_at']}-{status}")
+    link = names[name]
+    left, right = st.columns(2)
+    with left:
+        st.markdown(f"**The law** ({plain(link['clause_id'])}, {plain(link['pages'])})")
+        st.markdown(f"> {plain(link['law'])}")
+        st.markdown(f"Words used: {plain(link['obligation_quote'])}")
+    with right:
+        st.markdown(f"**The control** ({plain(link['control_id'])}, {plain(link['control_status'])})")
+        st.markdown(f"> {plain(link['control_name'])}: {plain(link['control_description'])}")
+        st.markdown(f"Words used: {plain(link['control_quote'])}")
+    st.markdown(f"The model says **{link['relation'].replace('_', ' ')}**: {plain(link['rationale'])}")
+    st.caption("Approve only if the control really does this and the relation is right. The model often says "
+               "'equivalent' when it is only partly true.")
+    if link["decided_by"]:
+        st.info(plain(link_decision(link)))
+    if run["stale"]:
+        st.caption("Map again before you decide: these links belong to the old text.")
+        return
+    key = f"{code}-{run['finished_at']}-{name}"
+    reason = st.text_input("Reason (at least 10 characters, needed to reject)", key=f"rv-reason-{key}")
+    for column, decision, label in zip(st.columns(4), ("approve", "reject"), ("Approve link", "Reject link"),
+                                       strict=False):
+        if column.button(label, key=f"rv-{decision}-{key}") and record(
+                f"mapping.link_{decision}", target=name, source="console/grc",
+                reason=reason.strip() or "no comment"):
+            try:
+                grc.decide_link(code, run["finished_at"], link, decision, reason)
+            except GrcError as error:
+                st.error(plain(error))
+            else:
+                st.session_state[f"rv-saved-{code}"] = f"Saved: {decision} {name}."
+                st.rerun()  # the counts, the verdicts and the next waiting link
+
+
 @st.fragment(run_every="10s")
 def show_mapping(code: str) -> None:
     """The control mapping of one regulation (A-04). A run is one model call per obligation, so this view asks GRC
-    again every 10 s until it is done. Nothing here approves a link: every link is a draft."""
+    again every 10 s. The CISO approves or rejects each link in review_links()."""
     try:
         run = grc.mapping(code)
     except GrcError as error:
@@ -321,6 +376,8 @@ def show_mapping(code: str) -> None:
     for column, name in zip(st.columns(len(VERDICTS)), VERDICTS, strict=True):
         column.metric(VERDICTS[name], totals[name])
     st.caption(plain(run["note"]))
+    review_links(code, run)
+    st.subheader("All obligations")
     choice = st.selectbox("Show", ["all", *VERDICTS], format_func=lambda v: "All obligations" if v == "all"
                           else VERDICTS[v], key=f"map-filter-{code}")
     wanted = None if choice == "all" else choice

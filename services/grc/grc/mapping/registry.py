@@ -1,14 +1,22 @@
 """Mapping runs, kept in memory (A-04). One run per regulation code: processing -> done | failed.
 
 A mapping run is one model call per obligation (minutes for a long law), so it runs in the background. A restart
-loses the result: run it again. A Postgres version is not built yet.
+loses the result and the review decisions in it: run it again. A Postgres version is not built yet. (The audit
+log keeps an entry of every decision.) A new run also starts with no decisions: its links are new proposals.
 """
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from grc.intake import utc_now
+from grc.mapping.links import MappingSet
+from grc.mapping.review import LinkDecision
+
+
+class WrongRun(Exception):
+    """The run is not finished, or it is not the run the reviewer was looking at."""
 
 
 class MappingBusy(Exception):
@@ -25,6 +33,8 @@ class MappingRun:
     started_at: str = field(default_factory=utc_now)
     finished_at: str | None = None
     view: dict | None = None             # grc.mapping.view.build_view(), when done
+    mapping: MappingSet | None = None    # the checked links with their review status, when done
+    decisions: list[LinkDecision] = field(default_factory=list)  # every decision, oldest first
 
 
 class MemoryMappingStore:
@@ -42,10 +52,23 @@ class MemoryMappingStore:
             self._runs[code] = run
             return run
 
-    def finish(self, code: str, view: dict) -> None:
+    def finish(self, code: str, view: dict, mapping: MappingSet) -> None:
         with self._lock:
             run = self._runs[code]
-            run.view, run.status, run.finished_at = view, "done", utc_now()
+            run.mapping, run.view, run.status, run.finished_at = mapping, view, "done", utc_now()
+
+    def review(self, code: str, finished_at: str, step: Callable[[MappingSet], tuple[MappingSet, LinkDecision]],
+               build: Callable[[MappingSet, list[LinkDecision]], dict]) -> LinkDecision:
+        """Apply one decision and rebuild the view. One at a time: two reviewers cannot overwrite each other."""
+        with self._lock:
+            run = self._runs[code]
+            if run.status != "done" or run.finished_at != finished_at:
+                raise WrongRun(f"{code} was mapped again: reload the page and read the new links")
+            mapping, decision = step(run.mapping)
+            decisions = [*run.decisions, decision]
+            run.view = build(mapping, decisions)
+            run.mapping, run.decisions = mapping, decisions
+            return decision
 
     def fail(self, code: str, reason: str) -> None:
         with self._lock:

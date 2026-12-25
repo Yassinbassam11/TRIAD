@@ -5,12 +5,19 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feature — The CISO approves or rejects each mapping link (A-04)
+
+- New `grc/mapping/review.py` and `POST /internal/v1/regulations/{code}/mapping/decisions`: only the CISO, one link at a time, with a written reason to reject. A rejected link stays visible but no longer counts, and the verdicts, totals and report are worked out again. Each decision is audited first; an older run or a regulation uploaded again is refused (409).
+- CISO page, Regulations tab: "Review the links" shows the law and the control side by side. There is no "approve all" on purpose.
+- Limits: decisions are kept in memory with the run; a link that waits for review still counts; "framework-specific" marks cannot be reviewed yet.
+
 ### 2026-12-25 — fix — Mapping verdicts: public-body duties and general policies no longer count as "met" (A-04)
 
 - The first real GDPR mapping (local `qwen3.5:4b`, 188 obligations) said 159 met, which was too generous. Two deterministic rules now limit it: (1) `not_applicable`, a new verdict, when the duty belongs to a public body (`grc/mapping/scope.py`, with names and article numbers per law in `data/horusmart/regulation_scope.yaml`, GDPR only so far); (2) a control marked `general: true` in `controls.yaml` (only `CTL-GOV-01`, the security policy) gives `partly_met` at most when no specific control fully covers the obligation.
 - Same saved model answers, new rules: 58 met, 44 partly met, 0 not met, 2 not reviewed, 84 not applicable. The model was not run again. Every link is still an unreviewed proposal.
 - Any doubt keeps an obligation in scope, so a HorusMart duty is not hidden. A law without an entry gets no `not_applicable` verdict. Report, API totals and the CISO Regulations tab show the new verdict.
 - Tests: new `test_mapping_scope.py`, plus cases in the gaps, controls, API and CISO page tests; 19 deliberate breaks, all caught.
+
 ### 2026-12-25 — docs — AI register brought up to date (A-09, G-10)
 
 - `data/grc/ai_register.yaml`: new entry for the STRIDE threat proposals (7 entries now); the embeddings and the ML detectors are built but no service runs them; Blue triage is in PR #180; the GRC analyst has real model runs, weak gold set results, and **no screen yet to approve a link** (the old text suggested there was one). Each entry links to its model card in `docs/model_cards/` (PR #214).

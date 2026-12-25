@@ -98,6 +98,10 @@ checks is refused with a reason. Two fixed rules then limit the verdict "met": a
 the European Commission) is *not applicable* to HorusMart, and a general policy alone gives *partly met* at most
 (`grc/mapping/scope.py`, `grc/mapping/gaps.py`). The mapping does **not** use retrieval (RAG): each call sends the
 obligation with all 27 controls (`grc/mapping/propose.py`). The knowledge base above is built and tested on its own.
+The CISO then reads each link on the Regulations tab, with both texts side by side, and approves or rejects it
+(`grc/mapping/review.py`). A rejection needs a written reason and the link stops counting; there is no "approve all".
+A link that still waits is counted, so the verdicts stay a draft until the review is finished. `TODO(Ahmed)`: how many
+links of the GDPR run were really reviewed.
 
 **419-C4, traceability.** From a SOP to its control, standard, policy and clauses [main]; and from one control to its
 test and evidence (A-12) [main]. A direct link from a requirement to a risk is **not built**.
@@ -292,7 +296,7 @@ contract route.
 - **"Proven" by Blue's virtual patch** means the attack is stopped at the WAF, not that the API's own check was fixed.
 - **Anyone who holds `GRC_API_KEY` can claim any console role**; roles are checked, but not authenticated (stated in
   `grc/api/treatments.py`). Fine for the lab, not for production.
-- **Some data lives in memory:** conflict decisions and mapping runs are lost on restart (a Postgres version is not built).
+- **Some data lives in memory:** conflict decisions, mapping runs and the link reviews in them are lost on restart (a Postgres version is not built).
 - **Real register passes both BIA rules**; the failing numbers are a what-if.
 - **CI was unavailable** (account billing, D-035). Every check was run locally; this is stated in each pull request.
 - Lessons `TODO(team)`: at least two real ones from the five weeks (for example a bug a deliberate break found, or a
