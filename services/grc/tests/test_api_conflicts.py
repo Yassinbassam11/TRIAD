@@ -18,7 +18,8 @@ CISO = {"X-TRIAD-Key": "test-grc-key", "X-TRIAD-User": "c.owner", "X-TRIAD-Role"
 ANALYST = CISO | {"X-TRIAD-Role": "soc_analyst"}
 BLUE = {"X-TRIAD-Key": "test-blue-key"}                  # set by conftest.py
 RED = {"X-TRIAD-Key": "test-red-key"}
-PAIRS = ["CAND-REPORT-DUTY", "CAND-TELL-PEOPLE", "CAND-STORE-ABROAD", "CAND-ERASURE"]
+PAIRS = ["CAND-REPORT-DUTY", "CAND-TELL-PEOPLE", "CAND-STORE-ABROAD", "CAND-ERASURE",
+         "CAND-TRANSFER-KSA"]
 
 
 def obl(reg, number, clause, page, quote):
@@ -73,7 +74,7 @@ def test_nothing_uploaded_lists_the_candidates_and_says_what_is_missing(world):
     _, client = world
     body = screen(client)
     assert [p["pair_id"] for p in body["pairs"]] == PAIRS
-    assert body["counts"] == {"conflict": 0, "no_conflict": 0, "unsure": 0, "undecided": 4}
+    assert body["counts"] == {"conflict": 0, "no_conflict": 0, "unsure": 0, "undecided": 5}
     first = pair(body, "CAND-REPORT-DUTY")
     assert first["ready"] is False and first["decision"] is None
     assert [(s["regulation"], s["status"]) for s in first["sides"]] == [("GDPR", "not_uploaded"),
@@ -148,7 +149,7 @@ def test_a_decision_is_recorded_with_who_when_and_why(world):
     saved = pair(body, "CAND-STORE-ABROAD")["decision"]
     assert (saved["decision"], saved["decided_by"], saved["role"]) == ("conflict", "c.owner", "ciso")
     assert saved["reason"] == "The PDPL needs a licence; GDPR does not." and saved["stale"] is False
-    assert body["counts"] == {"conflict": 1, "no_conflict": 0, "unsure": 0, "undecided": 3}
+    assert body["counts"] == {"conflict": 1, "no_conflict": 0, "unsure": 0, "undecided": 4}
     assert pair(body, "CAND-ERASURE")["decision"] is None            # other candidates stay undecided
 
 
@@ -175,7 +176,7 @@ def test_no_decision_without_both_quotes(world):
     upload(regulations, "GDPR", GDPR)                                  # PDPL missing
     response = decide(client, "CAND-REPORT-DUTY")
     assert response.status_code == 409 and "PDPL (not_uploaded)" in response.json()["detail"]
-    assert screen(client)["counts"]["undecided"] == 4
+    assert screen(client)["counts"]["undecided"] == 5
 
 
 @pytest.mark.parametrize("decision,reason,status", [
@@ -185,7 +186,7 @@ def test_no_decision_without_both_quotes(world):
 def test_bad_decisions_are_refused_and_nothing_is_saved(world, decision, reason, status):
     _, client = ready(world)
     assert decide(client, "CAND-ERASURE", decision, reason).status_code == status
-    assert screen(client)["counts"]["undecided"] == 4
+    assert screen(client)["counts"]["undecided"] == 5
 
 
 def test_a_reason_of_exactly_ten_characters_is_accepted(world):
@@ -205,7 +206,7 @@ def test_unknown_candidate_and_missing_fields(world):
 def test_only_ciso_and_admin_may_decide(world, headers, status):
     _, client = ready(world)
     assert decide(client, "CAND-ERASURE", headers=headers).status_code == status
-    assert screen(client)["counts"]["undecided"] == 4
+    assert screen(client)["counts"]["undecided"] == 5
 
 
 def test_admin_may_decide(world):
@@ -251,3 +252,13 @@ def test_a_bad_pair_stops_the_load(tmp_path, change):
 def test_a_duplicate_id_stops_the_load(tmp_path):
     with pytest.raises(ValueError, match="duplicate id"):
         load_candidates(write(tmp_path, [GOOD, GOOD]))
+
+
+def test_the_saudi_transfer_candidate_is_ready_once_both_laws_are_uploaded(world):
+    regulations, client = world
+    upload(regulations, "GDPR", GDPR)
+    assert pair(screen(client), "CAND-TRANSFER-KSA")["ready"] is False
+    upload(regulations, "SAPDPL", [obl("SAPDPL", 1, "Article 29", 11, "quote from saudi 29")])
+    item = pair(screen(client), "CAND-TRANSFER-KSA")
+    assert item["ready"] is True and item["decision"] is None
+    assert item["sides"][1]["obligations"][0]["quote"] == "quote from saudi 29"
