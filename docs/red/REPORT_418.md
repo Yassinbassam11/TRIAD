@@ -344,6 +344,6 @@ shared contracts. Omar: the git history of `main` shows no Omar commit under `se
 Omar for the LLM/ML, API/business-logic and web verifier modules; that was the plan, and the history does not support
 it.
 
-**AI assistance.** AI assistance (Claude Code, Claude Opus/Sonnet) was used throughout for code scaffolding, test writing, evidence documentation and this report, under human direction and review on every pull request; every team member can explain and defend the code attributed to them in section 9's table, including the lines an AI model drafted.
+**AI assistance.** AI assistance (Claude Code, Claude Opus/Sonnet) was used throughout for code scaffolding, test writing, evidence documentation and this report. Each merge to main was preceded by a human review of the diff and local test/check results by the repository owner — in most cases a self-review by the PR's own author followed by the owner's merge decision, rather than GitHub's formal approval feature, which the team left unused to avoid process overhead. Every team member can explain and defend the code attributed to them in section 9's table, including the lines an AI model drafted.
 
 The planner LLM in the product is a local Ollama model and gets only lab data.
