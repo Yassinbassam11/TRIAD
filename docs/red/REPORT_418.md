@@ -57,7 +57,7 @@ because Red has no HTTP app yet (see section 8). The attacks mostly run from Pyt
 | Language / HTTP | Python 3.12, `httpx` 0.28.1 | one scoped client for all traffic |
 | Headless browser | Playwright 1.65.3 (Chromium) | run DOM XSS and render SPAs; scoped like HTTP |
 | Contracts | JSON Schema (Draft 2020-12), SARIF 2.1.0 | machine-readable findings |
-| LLM (planner) | Local Ollama, model set by `LLM_MODEL_PLANNER` (default `qwen3.5:4b`), called only through `triad_common.llm` with a JSON schema | no data leaves the machine; output is schema-validated |
+| LLM (planner) | Local Ollama, model set by `LLM_MODEL_PLANNER` (default `qwen3.5:4b`), called only through `triad_common.llm` with a JSON schema | no lab data leaves the machine during a live planner call (this describes the deployed system's own LLM use, not how the team's report/code was written); output is schema-validated |
 | Chatbot target model | `qwen2.5:1.5b` via Ollama | small enough for a laptop |
 | Targets | Juice Shop, crAPI (with MailHog), "HorusMart Assistant" RAG chatbot (`services/red/targets/assist`) | web, API/mobile backend, LLM surfaces |
 | Proxy | nginx + ModSecurity CRS, logs `X-Exercise-Run-ID` | Blue correlation, an access log we can read back |
