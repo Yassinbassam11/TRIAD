@@ -65,7 +65,7 @@ the breach rules and the conflict screen [PR #188, #190]. Our copy is an **unoff
 Executive Regulations were not read. ISO/IEC 42001: `TODO(team)`: not used so far (no text available); say so, or
 remove it from the handout list.
 
-Model versions and token use: `TODO(result)` from `docs/evidence/llm/` once the real runs are done.
+Model versions and token use for the real GDPR and PDPL runs: `docs/evidence/grc/2026-12-25_real-model-runs_gdpr-pdpl.md`.
 
 ## 4. Engineering decisions (answers by handout label)
 
@@ -78,7 +78,9 @@ word** in the clause (D-027). On GDPR (88 pages) the splitter found all 99 artic
 (an unseen document, 492 pages) the paragraph fallback gave 1,012 clauses [`docs/evidence/grc/2026-12-12_a03-unseen-regulation_split-and-quote-check.md`].
 That run used a stand-in that copies its quote from the text, so it shows the reader, splitter and quote check work,
 and that all 154 invented rules were rejected; it does **not** show how well a real model quotes.
-`TODO(result)`: real-model run (Ollama) on an unseen regulation: obligations kept and refused, with counts.
+With a real local model (`qwen3.5:4b`): GDPR gave 188 obligations kept, 22 refused and 14 text parts skipped; PDPL
+(unofficial translation) gave 55, 1 and 3 [`docs/evidence/grc/2026-12-25_real-model-runs_gdpr-pdpl.md`]. Neither is a held-out test.
+`TODO(result)`: the same on a law that played no part in building the pipeline.
 
 **Policy hierarchy.** One policy, 13 standards (one per domain) and 27 SOPs, generated from the control catalog so
 every line traces back to clauses (`grc/governance/policies.py`, [POLICY_HIERARCHY.md](POLICY_HIERARCHY.md)) [main].
