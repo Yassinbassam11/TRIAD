@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — feat — Six standalone SQLi/XSS variant modules against DVWA, not wired in (Y-09)
+
+- `sqli_error_based`, `sqli_union_based`, `sqli_time_blind` (the first live `SLEEP()` target in
+  this codebase) and `xss_reflected`, `xss_stored`, `xss_dom` all live-verified against DVWA.
+  New shared `dvwa_auth.py` helper. None of the six are added to `default_actions()` -- standalone
+  and additive only, per the task. A real bug found and fixed live is reported in
+  `docs/evidence/red/2026-12-26_dvwa-sqli-xss-variants.md`, not hidden.
+
 ### 2026-12-25 — plan — O-03, O-04 and O-06 completed
 
 - Detection rules, LLM triage and the incident manager are merged (#179, #180, #181). Their evidence and known limits are in `pm/tasks/20_omar_blue.yaml`. O-09 stays open.
