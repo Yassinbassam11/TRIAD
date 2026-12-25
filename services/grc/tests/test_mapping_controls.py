@@ -61,6 +61,7 @@ def test_bad_clause_ids(framework, clause, problem):
     (lambda c: c.update(description="x" * 201), "description must be"),
     (lambda c: c.update(type="deterrent"), "type 'deterrent'"),
     (lambda c: c.update(status="done"), "status 'done'"),
+    (lambda c: c.update(general="yes"), "general must be true or false"),
     (lambda c: c.update(assets=[]), "assets is empty"),
     (lambda c: c.update(assets=["AST-GHOST"]), "AST-GHOST is not in the asset register"),
     (lambda c: c.update(assets=["AST-DC01", "AST-DC01"]), "listed twice"),

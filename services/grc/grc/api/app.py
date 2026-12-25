@@ -27,6 +27,7 @@ from grc.api.optimizer import optimizer_router
 from grc.api.proof import proof_router
 from grc.api.regulations import default_llm, regulations_router
 from grc.api.risks import risks_router
+from grc.api.stride import stride_router
 from grc.api.treatments import treatments_router
 from grc.assets import load_register, profile_response
 from grc.bia.scenarios import load_scenarios as load_bia_scenarios
@@ -134,6 +135,7 @@ def app_from_env() -> FastAPI:
     url = os.environ.get("GRC_DATABASE_URL")
     if url:
         from grc.ingest.pg_registry import PostgresRegulationStore
+        from grc.mapping.pg_registry import PostgresMappingStore
         from grc.pg_proof_store import PostgresProofStore
         from grc.pg_store import PostgresStore  # imported here so tests without psycopg still run
         from grc.risk.pg_treatment_store import PostgresTreatmentStore
@@ -142,7 +144,7 @@ def app_from_env() -> FastAPI:
         risk_ids = [s["risk_id"] for s in load_scenarios()["scenarios"]]
         return create_app(store=PostgresStore(url), auditor=AuditLog(url),  # common.audit_log, hash chain
                           treatment_store=PostgresTreatmentStore(url, risk_ids), proof_store=PostgresProofStore(url),
-                          regulation_store=PostgresRegulationStore(url))
+                          regulation_store=PostgresRegulationStore(url), mapping_store=PostgresMappingStore(url))
     if os.environ.get("GRC_STORE") == "memory":
         log.warning("GRC_STORE=memory: findings, incidents and audit entries are lost when the service stops")
         return create_app(store=MemoryStore())
@@ -163,6 +165,7 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
         regulation_store.create_tables()  # also marks uploads cut off by a restart as failed
         treatment_store.create_tables()  # adds a row for any new risk
         proof_store.create_tables()
+        app.state.mapping_store.create_tables()  # also marks mapping runs cut off by a restart as failed
         log.info("live risk: replayed stored events, %d changes", live.replay(store.events()))  # A-06
         yield
 
@@ -185,14 +188,16 @@ def create_app(register_path: Path | None = None, store=None, auditor=None, trea
     app.include_router(treatments_router(treatment_store, app.state.auditor))  # A-08 treatment + CISO sign-off
     controls = load_controls(register=register)   # A-12: a bad control or test plan file stops the service
     # A-04: map the checked obligations to controls (the model proposes, rules check; a draft for a human)
-    app.include_router(mapping_router(regulation_store, mapping_store or MemoryMappingStore(), controls, register,
-                                      llm_factory))
+    app.state.mapping_store = mapping_store or MemoryMappingStore()
+    app.include_router(mapping_router(regulation_store, app.state.mapping_store, controls, register, llm_factory,
+                                      app.state.auditor))
     # A-04 / OQ-04: candidate conflicts between two regulations, shown with both quotes for a human to decide
     app.include_router(conflicts_router(regulation_store, load_candidates(), conflict_store or MemoryConflictStore()))
     proof_store = app.state.proof_store = proof_store or MemoryProofStore()
     app.include_router(proof_router(proof_store, store, controls, load_plans(controls), app.state.auditor))
     app.include_router(drift_router(store, controls))  # A-06 / M09-03: controls whose claim a verified attack broke
     app.include_router(risks_router(scenarios, treatment_store, live))  # A-10 / A-06 risk register for the console
+    app.include_router(stride_router(register, llm_factory, app.state.auditor))  # A-05 STRIDE: CISO decides
     app.include_router(optimizer_router(scenarios, live))  # G-07 budget optimizer (safeguards file: see its docstring)
 
     @app.exception_handler(StoreUnavailable)
