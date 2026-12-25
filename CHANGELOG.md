@@ -5,6 +5,9 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — docs — 419 report draft, STRIDE model card and GRC diagram brought up to date (A-11)
+
+- The open-TODO text is folded into `REPORT_419_DRAFT.md` and its separate file is removed.
 ### 2026-12-25 — decision — Revert D-030/D-031/D-032/D-034 to Proposed, matching CLAUDE.md's rule
 
 - These four were marked `Accepted` / `Merged by team lead`, which CLAUDE.md's rule ("never mark any D-0xx ADR as
