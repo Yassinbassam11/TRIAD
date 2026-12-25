@@ -27,7 +27,9 @@ from console.grc_client import (
     link_rows,
     mapped_link_rows,
     mapping_rows,
+    not_chosen_rows,
     obligation_rows,
+    optimizer_rows,
     pages,
     plain,
     proof_queue,
@@ -202,7 +204,7 @@ PROPOSED = {"risk_id": "RSK-SHOP-WEB-001", "state": "treatment_proposed", "treat
 
 # answers of endpoints from other PRs that a test may switch on
 FAKE = {"risks": None, "history": None, "trace": None, "proof": None, "drift": None, "breach": None,
-        "mapping": None, "conflicts": None, "aar": None}
+        "mapping": None, "conflicts": None, "aar": None, "optimizer": None}
 
 
 @pytest.fixture
@@ -246,6 +248,10 @@ def fake_grc(monkeypatch):
             if FAKE["breach"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
             return FAKE["breach"]
+        if path == "/internal/v1/optimizer":  # the real GRC answers, unless the test sets an error
+            if FAKE["optimizer"] is not None:
+                raise FAKE["optimizer"]
+            return real.request(method, path, headers=self.headers, **kwargs).json()
         if path == "/internal/v1/drift":  # missing unless the test sets FAKE["drift"]
             if FAKE["drift"] is None:
                 raise GrcError("GRC answered 404: Not Found", 404, missing_route=True)
@@ -1371,3 +1377,56 @@ def test_the_regulation_tab_shows_no_warning_when_nothing_was_skipped(fake_grc, 
     app = open_ciso_page()
     regulation_box(app).set_value("GDPR").run()
     assert not app.exception and not [w for w in app.warning if "NOT read" in w.value]
+
+
+# ---- budget optimizer (G-07, 419-P3): the page asks the real GRC, with the real synthetic safeguards file
+def optimizer_table(app):
+    return next(d.value for d in app.dataframe if "points reduced" in d.value.columns)
+
+
+def optimizer_totals(app) -> str:
+    return next(m.value for m in app.markdown if "risk points reduced" in m.value)
+
+
+def test_optimizer_rows_put_the_best_value_first_and_split_off_the_rest():
+    def item(sid, per):
+        return {"safeguard_id": sid, "name": "n", "risk_id": "R", "control_id": None, "cost_egp": 10,
+                "score_before": 9, "score_after": 3, "reduction": 6, "points_per_100k": per}
+    plan = {"chosen": [item("SG-01", 5.0), item("SG-02", 30.0)],
+            "reasons": [{"safeguard_id": s, "text": f"why {s}"} for s in ("SG-01", "SG-02", "SG-03")]}
+    rows = optimizer_rows(plan)
+    assert [r["safeguard"] for r in rows] == ["SG-02", "SG-01"] and rows[0]["control"] == ""
+    assert (rows[0]["score before"], rows[0]["score after"], rows[0]["points reduced"]) == (9, 3, 6)
+    assert not_chosen_rows(plan) == [{"safeguard": "SG-03", "why not": "why SG-03"}]
+
+
+def test_optimizer_tab_shows_the_plan_and_a_new_budget_changes_it(fake_grc):
+    app = open_ciso_page()
+    assert not app.exception
+    assert set(optimizer_table(app)["safeguard"]) == {"SG-02", "SG-10", "SG-11"}            # the evidence file's sets
+    assert optimizer_totals(app) == ("**16 risk points reduced** · cost 90,000 EGP · 10,000 EGP left · "
+                                     "17.78 points per 100,000 EGP")
+    app.number_input(key="opt_budget").set_value(200_000).run()
+    assert set(optimizer_table(app)["safeguard"]) == {"SG-01", "SG-09", "SG-11", "SG-14"}
+    assert optimizer_totals(app).startswith("**29 risk points reduced** · cost 200,000 EGP · 0 EGP left")
+    assert any(e.label == "Why the others were not chosen (10)" for e in app.expander)
+    assert any("one-time only" in c.value and "combined effects are not modelled" in c.value for c in app.caption)
+
+
+def test_optimizer_tab_sends_the_method_and_the_starting_risk(fake_grc):
+    app = open_ciso_page()
+    app.selectbox(key="opt_method").select("octave_allegro").run()
+    app.selectbox(key="opt_before").select("live").run()
+    body = [c[2] for c in fake_grc if c[1] == "/internal/v1/optimizer"][-1]
+    assert body == {"budget_egp": 100_000, "method": "octave_allegro", "before": "live"}
+    assert any("No safeguard is chosen" in i.value for i in app.info)                       # Octave ignores likelihood
+
+
+@pytest.mark.parametrize("error,kind,text", [
+    (GrcError("GRC answered 404: Not Found", 404, missing_route=True), "info", "waiting for the safeguard optimizer"),
+    (GrcError("GRC answered 503: safeguards file is missing", 503), "warning", "safeguards file is missing")])
+def test_optimizer_tab_says_why_there_is_no_plan(fake_grc, monkeypatch, error, kind, text):
+    monkeypatch.setitem(FAKE, "optimizer", error)
+    app = open_ciso_page()
+    assert not app.exception and not any("risk points reduced" in m.value for m in app.markdown)
+    assert any(text in box.value for box in getattr(app, kind))

@@ -147,7 +147,11 @@ lower IDs) and a brute-force test on small random cases (D-033, `grc/optimizer/`
 safeguards for the 8 risks (one to three alternatives per risk). It is **synthetic**: every cost and every after-likelihood
 is a team assumption, stated in the file [PR #195]. Example for 200,000 EGP: the optimizer picks SG-01, SG-09, SG-11 and
 SG-14 (four safeguards, 29 risk points, nothing left), and as the budget grows the chosen set changes at 19 of 28 budgets
-[`docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md`, PR #195]. `TODO(team)`: Ganna to read the costs and after-likelihoods.
+[`docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md`, PR #195]. Ganna reviewed the values on
+25 December 2026 and found them reasonable as stated assumptions. The weakest one is SG-10: it is a detective control (an
+alert), so its likelihood reduction is the least certain. Two limits: costs are one-time only (no running cost), and only
+one safeguard is chosen per risk, so combined effects are not modelled. The CISO page has an **Optimizer** tab that asks
+for a budget and shows the chosen set and why the others were left out (`services/console`, screenshots in section 6).
 
 ### Pillar IV: business impact and incidents
 
@@ -244,7 +248,7 @@ Only results that exist are listed; everything else is a gap, not a number.
 |---|---|---|
 | Standard upload | CISO page, Regulations tab | possible now [main]; needs a real model for a real result |
 | Risk-register updates | Risk register tab and "What changed and why" | possible now [main] |
-| Optimizer | Optimizer tab | after PR #195; needs a screenshot |
+| Optimizer | Optimizer tab, budgets 100,000 and 200,000 EGP | taken 2026-12-25 on a local GRC and console (no Docker): `docs/evidence/ui/2026-12-25_g07-optimizer-tab-100000_local.png`, `..._g07-optimizer-tab-200000_local.png` |
 | Cross-course JSON | `contracts/examples/valid/envelope_finding.json`, `envelope_incident.json` | exists [main] |
 | After-action review | After-action review tab | possible now [main] |
 | Breach-notification draft | Breach notice tab | after PR #188 |
@@ -282,6 +286,7 @@ contract route.
   any of them is a real conflict until a reviewer decides.
 - **The optimizer runs on made-up costs.** The code is tested against brute force, but every cost and risk
   reduction in `safeguards.yaml` is a team assumption, so the results show how it behaves, not what a real company would pay.
+  Costs are one-time only (no running cost), and one safeguard per risk means combined effects are not modelled.
 - **Live risk changes likelihood only**, never impact, and the rules are a team assumption (D-026).
 - **Drift is coarse.** A verified finding flags every implemented or partial control on the asset, not only the one that failed.
 - **"Proven" by Blue's virtual patch** means the attack is stopped at the WAF, not that the API's own check was fixed.

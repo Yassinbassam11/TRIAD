@@ -118,6 +118,10 @@ class GrcClient:
     def proof(self) -> dict:
         return self.call("GET", "/internal/v1/proof")
 
+    def optimize(self, budget_egp: int, method: str, before: str) -> dict:
+        return self.call("POST", "/internal/v1/optimizer",
+                         json={"budget_egp": budget_egp, "method": method, "before": before})
+
     def drift(self) -> dict:
         return self.call("GET", "/internal/v1/drift")
 
@@ -299,6 +303,20 @@ def link_rows(graph: dict) -> list[dict]:
 
 
 # ---- compliance drift (A-06, M09-03)
+def optimizer_rows(plan: dict) -> list[dict]:
+    """The chosen safeguards, most risk points for the money first."""
+    return [{"safeguard": c["safeguard_id"], "risk": c["risk_id"], "cost (EGP)": c["cost_egp"],
+             "score before": c["score_before"], "score after": c["score_after"], "points reduced": c["reduction"],
+             "per 100,000 EGP": c["points_per_100k"], "control": c["control_id"] or "", "what": c["name"]}
+            for c in sorted(plan["chosen"], key=lambda c: (-c["points_per_100k"], c["safeguard_id"]))]
+
+
+def not_chosen_rows(plan: dict) -> list[dict]:
+    chosen = {c["safeguard_id"] for c in plan["chosen"]}
+    return [{"safeguard": r["safeguard_id"], "why not": r["text"]} for r in plan["reasons"]
+            if r["safeguard_id"] not in chosen]
+
+
 def drift_rows(flags: list[dict]) -> list[dict]:
     return [{"asset": f["asset_id"], "control": f"{f['control_id']}: {f['control_name']}",
              "claimed status": f["status"], "Red findings": ", ".join(f["finding_ids"]),

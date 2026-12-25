@@ -5,6 +5,13 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-25 — feature — Optimizer tab on the CISO page, and safeguard names no longer cut (G-07, A-10, 419-P3)
+
+- The Optimizer tab was a "waiting for G-07" note. It now asks `POST /internal/v1/optimizer` for a budget, risk method and starting risk, and shows the chosen safeguards, the totals and why the others were left out.
+- Fix: four names in `data/horusmart/safeguards.yaml` (SG-02, SG-05, SG-07, SG-11) were cut at a comma because they had no quotes. They are quoted now, and the loader refuses a safeguard with an unknown field. No cost, likelihood or result changed; the evidence file was regenerated (one name and the file hash differ).
+- Tests: 5 new page tests and 2 loader tests; 9 deliberate breaks, all caught.
+- Report draft: two optimizer limits from Ganna's review (one-time costs, one safeguard per risk), SG-10 named as the weakest assumption, and screenshots at 100,000 and 200,000 EGP in `docs/evidence/ui/`.
+
 ### 2026-12-24 — fix — Extraction skips a text part the model cannot answer, and lists it (A-03)
 
 - First real run (local `qwen3.5:4b`, GDPR, 126 clauses): after about 28 minutes one clause was cut at the 512-token limit twice (a repetition loop) and the whole extraction failed with 20 clauses done. Now a part whose answer is not valid (`LLMOutputError`, also a timeout) is skipped and recorded in `Extraction.skipped` (clause, part number, size, reason), returned as `skipped` by `GET /internal/v1/regulations/{code}`, and shown as a warning on the CISO Regulations tab: a person must read that text. If every part fails, or the error is not a bad answer (connection, policy), the run still fails.
