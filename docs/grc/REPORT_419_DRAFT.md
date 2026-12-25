@@ -86,6 +86,7 @@ With a real local model (`qwen3.5:4b`): GDPR gave 188 obligations kept, 22 refus
 
 **Policy hierarchy.** One policy, 13 standards (one per domain) and 27 SOPs, generated from the control catalog so
 every line traces back to clauses (`grc/governance/policies.py`, [POLICY_HIERARCHY.md](POLICY_HIERARCHY.md)) [main].
+The GRC lead, acting as CISO of the synthetic company, approved version 0.1 on 2026-12-25.
 
 **AI governance.** A register of 7 AI systems with oversight, limits and a drift check against `.env` (`data/grc/ai_register.yaml`,
 `grc/governance/ai_register.py`) [main].

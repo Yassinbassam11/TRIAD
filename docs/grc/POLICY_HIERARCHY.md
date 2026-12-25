@@ -2,7 +2,7 @@
 
 # POL-ISMS-01: HorusMart Information Security Policy
 
-Version 0.1. Owner: CISO. Status: **DRAFT, not approved yet**. Review every 12 months. SYNTHETIC (HorusMart lab company).
+Version 0.1. Owner: CISO. Status: **approved by Ahmed Mohammed (acting CISO) on 2026-12-25**. Review every 12 months. SYNTHETIC (HorusMart lab company).
 
 ## 1. Executive policy
 
