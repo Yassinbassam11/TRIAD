@@ -102,13 +102,13 @@ T1071.004 DNS tunnelling & Network & Unbound query log: many long names\\\bottom
 
 \textbf{Results, 24 December.} In the live session, 56,273 events from DC01, LNX-APP01 and OPNsense all received their GRC asset and tier. For each source, 95\% of events reached the database within 6.8 s. Before the session our Windows parser knew only the exported format, so the first live lines could not be read. We fixed it during the session; after 18:00 UTC there were no more dead letters.
 
-\textbf{Agent cost.} Fluent Bit on DC01 used 0.1\% CPU and 12 MB RAM when idle. \todo{P1 value during an attack run}
+\textbf{Agent cost.} Fluent Bit on DC01 used 0.1\% CPU and 12 MB RAM when idle. During an AD attack run on 25 December it used 0.3\% CPU and 13 MB, measured over 60 s.
 
 \textbf{A silent agent is also a signal.} Agents send a heartbeat every 60 s. When the agent on DC01 was stopped for 4 minutes, the system raised \texttt{source\_silent} (T1562.006). When the cable was removed, it raised one \texttt{pipeline\_silent} event instead of one alert per host, and the line written during the outage arrived 23 s after the cable was back.
 
 \section{Detection, triage and explainability (\S4-B)}
 \subsection{Rules in the live pipeline}
-Rules catch known behaviour and name the exact events behind each alert. Each rule has a fixed confidence and an ATT\&CK technique, and severity is raised by the asset's tier. The rules cannot read exercise labels or run IDs, so they never know that a test is running.
+Rules catch known behaviour and name the exact events behind each alert. Each rule has a fixed confidence and an ATT\&CK technique, and severity is adjusted to the asset's tier. The rules cannot read exercise labels or run IDs, so they never know that a test is running.
 
 \begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}llYll@{}}\toprule
 \textbf{Rule} & \textbf{Conf.} & \textbf{Fires on} & \textbf{Logs}\textsuperscript{a} & \textbf{Live}\textsuperscript{b}\\\midrule
@@ -167,8 +167,19 @@ LNX02, 23 Dec, 20:53 & Sudo abuse & \textbf{0.33, missed} & successful logons: 1
 
 \textbf{Decision.} The ML models are used for offline evaluation only. No score starts or approves an action. In the live pipeline each alert carries a rule explanation: rule ID, one-line reason, evidence event IDs, and confidence shown separately.
 
-\subsection{Concept drift}
-\todo{slow-spray result: one attempt every 40 s stays under the 5-accounts rule. If not run, write: ``An unseen variant was not tested. The code for the variant and for the drift measure (PSI) exists, but we have no result.''}
+\subsection{Check on new runs, and data shift}
+We scored eight attack runs from 24 and 25 December that were not used for training or for choosing any setting. Nothing was retrained. These runs use the same attack scripts, so they are new data, not a new kind of attack.
+
+\begin{table}[H]\centering\small\begin{tabular}{@{}lcc@{}}\toprule
+\textbf{Input (leak-free windows)} & \textbf{Found} & \textbf{Recall}\\\midrule
+Earlier test set, for comparison & 10 of 14 & 0.714\\
+New runs, one log source per scenario, as in training & 10 of 15 & 0.667\\
+New runs, all log sources together, as in the live system & 7 of 21 & \textbf{0.333}\\\bottomrule
+\end{tabular}\caption{Recall on new attack runs. They contain no benign runs, so false alarms cannot be measured.}\end{table}
+
+The first check confirms the earlier result. The second shows a \textbf{data shift}: in the live system the firewall also logs the attacker's connections, which the training files did not contain. This changes one feature (ports contacted), and the model then misses all three Kerberoasting windows it had found before. The model must be trained on all sources together before live use. This supports our decision to keep it offline.
+
+\textbf{Not tested:} an unseen attack variant. A slow spraying attack (one attempt every 40 s) is ready in the attack-runner, but it was not run.
 
 \subsection{LLM/RAG triage and AI safety}
 For each alert the local model writes a short brief from the alert, its events, the asset's tier and our own ATT\&CK notes. Code then checks that every cited event, IP address and technique exists in the input. If the check fails twice, code writes the brief instead.
@@ -177,7 +188,7 @@ For each alert the local model writes a short brief from the alert, its events, 
 
 \textbf{False positives and self-inflicted outages.} An alert below 0.80 confidence, or on a Tier 1 or 2 asset, never causes an automatic action. A never-block list in code (gateways, DC01, web proxy) is checked first by both the gate and the containment service.
 
-\clearpage\section{Containment and human approval (\S4-C)}
+\section{Containment and human approval (\S4-C)}
 \subsection{Policy gate}
 \begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}Yl@{}}\toprule
 \textbf{Check, in this order} & \textbf{Result}\\\midrule
@@ -195,16 +206,18 @@ The analyst sees the explanation next to Approve and Reject. The approval is wri
 S1 & OPNsense blocks 10.10.30.50, then rollback & PASS, verified in 2.8 s\\
 S2 & FortiGate blocks 10.10.30.50 & Not run\\
 S3 & AD disables \texttt{helpdesk01}, then rollback & PASS, verified in 5.8 s\\
-S4 & Linux isolates LNX-APP01, then rollback & FAIL on 24 Dec. \todo{25 Dec repeat}\\
+S4 & Linux isolates LNX-APP01, then rollback & FAIL; repeated 25 Dec: PASS, 2.6 s\\
 S5 & Block DC01 & PASS: denied, nothing sent\\\bottomrule
-\end{tabularx}\caption{Containment tests. The whole acceptance run gave 14 PASS, 1 FAIL and 1 SKIP. In S4 the isolation worked (4.4 s), but the check after the rollback read a correct answer as an error. The code was fixed after the session.}\end{table}
+\end{tabularx}\caption{Containment tests. The whole acceptance run gave 14 PASS, 1 FAIL and 1 SKIP. In S4 the isolation worked (4.4 s), but the check after the rollback read a correct answer as an error. The code was fixed, and the repeat on 25 December passed, with the rollback confirmed on the server.}\end{table}
 
-\textbf{Automatic block in a real attack (run LNX02).} Sudo abuse happened at 20:27:18.9 UTC. The alert came after 4.4 s and the block was verified on OPNsense \textbf{6.9 s} after the attack line.
+\textbf{Automatic block during an attack run (LNX02).} Sudo abuse happened at 20:27:18.9 UTC. The alert came after 4.4 s and the block was verified on OPNsense \textbf{6.9 s} after the attack line. In a second run on 25 December (LNX05) the alert came 6.1 s and the verified block 9.8 s after the run started.
+
+\textbf{Human approval during an attack run (AD04, 25 December).} The gate held the action because DC01 is Tier 1. The analyst approved disabling \texttt{helpdesk01}, and the change was verified on DC01 5.6 s after the approval. The account was enabled again afterwards.
 
 \textbf{Limit found.} OPNsense stops new connections but keeps open ones. The attacker's SSH session stayed open for 98 s after the block and changed a cron file. The next step would be to close the open connections of a blocked address.
 
-\shot{SOC page with an alert, its explanation and the AI brief}{An alert with its explanation.}
-\shot{approval page for DC01, or the containment log (\texttt{demo\_411.ps1 -Step B4})}{Human approval and the containment log.}
+\begin{figure}[H]\centering\includegraphics[width=0.74\linewidth]{fig-alert-spray.png}\caption{A password spraying alert: the rule explanation (top) and the AI brief (box). The rule counted 5 accounts, but the brief says four. This is why the brief is only advice, and why the console tells the analyst to check the evidence.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.84\linewidth]{fig-approval-AD04.png}\caption{The approval page after the analyst approved disabling \texttt{helpdesk01} (run AD04, green line). Below it, another action still waits, with the reason why a human must decide.}\end{figure}
 
 \subsection{Virtual patch from a Red finding}
 When Red proves a SQL injection, a tool writes one ModSecurity rule for that page and parameter, then replays Red's own attack. Before the patch the attack logged in (HTTP 200). After it the attack was refused (403), and normal logins still worked. The code is not fixed, so the incident is ``contained'', not ``remediated''. An analyst runs this tool by hand; the gate does not handle it yet.
@@ -225,7 +238,7 @@ When Red proves a SQL injection, a tool writes one ModSecurity rule for that pag
 \end{lstlisting}
 A script started this patch, so 7.79 s is not a human response time. An automatic block ends after 30 minutes, so its MTTR shows how long the block lasted, not how fast a person repaired the service.
 
-\shot{the incident arriving in the GRC console}{The same incident received by GRC (CNC 419).}
+\begin{figure}[H]\centering\includegraphics[width=0.86\linewidth]{fig-grc-trace-LNX05.png}\caption{Run LNX05 (25 December) in the GRC console: the asset, the detection, the incident and the automatic block, each with its time.}\end{figure}
 
 \section{Architecture decisions}
 \begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}YY@{}}\toprule
@@ -239,19 +252,20 @@ A script started this patch, so 7.79 s is not a human response time. An automati
 \section{AI FinOps}
 \begin{table}[H]\centering\small\begin{tabular}{@{}lr@{}}\toprule
 \textbf{Triage check, \texttt{qwen3.5:4b}, 25 December} & \textbf{Value}\\\midrule
-Model calls (4 of them returned no answer) & 9\\
-Tokens, prompt / output & 6,027 / 1,466\\
-Time per brief (first call 83.6 s) & 5--10 s\\
+Model calls: answered / failed with a server error and retried & 5 / 4\\
+Tokens for the five briefs, prompt / output & 6,027 / 1,466\\
+Tokens per brief, prompt / output & about 1,205 / 293\\
+Time per call, median / 95th percentile & 9.4 s / 83.6 s\\
 Real cost of the local model & no API fee\\
-Same tokens at a hosted model's list price & \$0.0055\\\bottomrule
-\end{tabular}\caption{LLM use for five test briefs. The hosted price is an estimate from the Gemini 3.5 Flash-Lite price list of 16 December. \todo{Ganna: add usage.jsonl as evidence}}\end{table}
-The cost stays low because rules do the detection and the LLM is called only once per alert, with a token limit. If the model is slow or down, code writes the brief and detection continues.
+Same tokens at a hosted model's list price, total / per brief & \$0.0055 / \$0.0011\\\bottomrule
+\end{tabular}\caption{LLM use for five test briefs. The hosted price is an estimate from the Gemini 3.5 Flash-Lite price list of 16 December.}\end{table}
+The cost stays low because rules do the detection and the LLM is called only for alerts, with a limited number of tries and tokens. If the model is slow or down, code writes the brief and detection continues.
 
 \section{Deployment guide}
 \begin{lstlisting}
 git clone https://github.com/Yassinbassam11/TRIAD.git && cd TRIAD
 cp .env.example .env                              # fill in keys and passwords by hand
-docker compose --profile grc --profile blue up -d --wait
+docker compose --profile grc --profile blue --profile llm up -d --wait
 python scripts/preflight.py                       # isolation check
 # console: http://127.0.0.1:8501
 # one attack, from lab/attack_runner on the attack host:
@@ -267,6 +281,7 @@ Important settings: \texttt{PLATFORM\_BIND\_IP}, \texttt{INGEST\_TOKEN}, \texttt
 \item Attack runs repeat the same scripts, so results may be lower for new attacks.
 \item A block does not close connections that are already open.
 \item FortiGate and Cisco were not tested on a device in the lab path.
+\item Containment needs the link between the two laptops. On 25 December it dropped twice: logs arrived late, and a block could not be sent. The console reported that block as failed, not as done.
 \item The LLM can still repeat text that an attacker plants in a log.
 \end{itemize}
 
@@ -280,5 +295,5 @@ Yassin & Red agent and the findings that Blue receives; shared contracts\\
 Ahmed & GRC platform: asset register, incident API, after-action report\\\bottomrule
 \end{tabularx}\caption{Who built what. \todo{each member confirms their row}}\end{table}
 
-\textbf{AI assistance.} We used Claude (Anthropic) to help write code, tests, documentation and this report. The team ran the lab sessions, and the results here come from saved run evidence. \todo{all members confirm this statement and that they can explain their own code}
+\textbf{AI assistance.} We used Claude (Anthropic) to help write code, tests, documentation and this report, to plan the lab sessions, and to score the new runs in section 4.4. The team ran the lab sessions, and the results here come from saved run evidence. \todo{all members confirm this statement and that they can explain their own code}
 \end{document}
