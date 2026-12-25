@@ -42,6 +42,19 @@
 | D-034 | Attack scripts (O-02) run as Python on Omar's laptop, not from a Kali VM in EVE-NG | Accepted by Omar (Blue) with 2 conditions 2026-12-18 and by Hamza (H-04) 2026-12-21 with the FortiGate cabling of LAB_TOPOLOGY §5 | Yassin | BLUE, INFRA |
 | D-037 | Generalize unseen-target web engines via injectable parameters (login, success_check, auth_headers, path, param), not per-target hardcoding | Proposed | Yassin | RED |
 
+**Open question for the team (audit, 2026-12-25):** D-030, D-031 and D-034 above are marked `Accepted`, and D-032 is
+marked `Merged by team lead...`. `CLAUDE.md`'s rule is "never mark any D-0xx ADR as Accepted — leave every ADR
+status exactly as Proposed, even if a PR's description asks for 'approval'," and this file's own legend above
+defines only Proposed / Approved / Changed / Rejected / Superseded — "Accepted" is in neither list. The sign-off
+text already recorded on these four rows (who accepted what, and when) looks real, not invented, so the fix is
+likely to record it correctly rather than to delete it. Two ways to resolve this, team's call, not changed here:
+
+1. These four really were decided by the people named, so change `CLAUDE.md`'s rule to allow a decision to move to
+   `Approved` once recorded sign-off exists, and relabel the four rows `Approved` (the file's own word) instead of
+   `Accepted` / `Merged by team lead`; or
+2. `CLAUDE.md`'s rule stays absolute for every D-0xx ADR, so revert all four Status cells to `Proposed` and keep the
+   sign-off text as a note under Context, not as the Status.
+
 ---
 
 ## D-001 — Project name
