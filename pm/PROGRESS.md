@@ -58,12 +58,12 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): █████████████░░░░░░░ 67%**  
-Completed effort: 268 h of 402 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): ██████████████░░░░░░ 68%**  
+Completed effort: 274 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 49 | 13 | 7 | 0 | 7 |
+| 76 | 50 | 10 | 9 | 0 | 7 |
 
 ## Progress per team member
 
@@ -72,7 +72,7 @@ Completed effort: 268 h of 402 h.
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 74 h | 61 h | ████████░░ 82% | 13 | 11 | 1 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 54 h | ███████░░░ 70% | 15 | 11 | 4 | 0 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 78 h | 60 h | ████████░░ 77% | 14 | 9 | 4 | 1 | 0 | 4 h |
+| [Hamza Ahmed](team/Hamza.md) | 78 h | 66 h | ████████░░ 85% | 14 | 10 | 1 | 3 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 19 h | ██░░░░░░░░ 24% | 13 | 4 | 4 | 5 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
@@ -90,7 +90,7 @@ Completed effort: 268 h of 402 h.
 | AI-ML | 5 | 31 h | 20 h | ██████░░░░ 65% |
 | QA | 4 | 19 h | 13 h | ███████░░░ 68% |
 | UI | 4 | 21 h | 12 h | ██████░░░░ 57% |
-| DOCS | 13 | 59 h | 18 h | ███░░░░░░░ 31% |
+| DOCS | 13 | 59 h | 24 h | ████░░░░░░ 41% |
 
 ## Progress per milestone
 
@@ -101,7 +101,7 @@ Completed effort: 268 h of 402 h.
 | M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 63 h | ████████░░ 82% |
 | M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 108 h | ████████░░ 78% |
 | M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 53 h | ██████░░░░ 56% |
-| M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 5 h | █░░░░░░░░░ 10% |
+| M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 11 h | ██░░░░░░░░ 21% |
 
 ## Progress per phase
 
@@ -110,7 +110,7 @@ Completed effort: 268 h of 402 h.
 | W1 Foundations | 23 | 97 h | 91 h | █████████░ 94% |
 | W2 Core engines 1 | 13 | 101 h | 75 h | ███████░░░ 74% |
 | W3 Core engines 2 | 16 | 102 h | 78 h | ████████░░ 76% |
-| W4 Integration + evaluation | 17 | 93 h | 19 h | ██░░░░░░░░ 20% |
+| W4 Integration + evaluation | 17 | 93 h | 25 h | ███░░░░░░░ 27% |
 | W5 Finish + defend | 3 | 9 h | 5 h | ██████░░░░ 56% |
 
 ## 🟥 Blocked tasks
@@ -138,10 +138,9 @@ Completed effort: 268 h of 402 h.
 - 🟦 **O-09** Harden Blue's LLM against prompt injection in logs — Omar — In Progress
 - 🟨 **O-10** CNC 411 report, video, README (lead, with Hamza and Ganna) — Omar — In Review
 - 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Hamza — In Progress
-- 🟦 **H-09** Reproducible setup guide + isolation check — Hamza — In Progress
-- 🟦 **H-10** CNC 411 report and video sections (lab, logs, SOAR) — Hamza — In Progress
+- 🟨 **H-09** Reproducible setup guide + isolation check — Hamza — In Review
 - 🟨 **H-13** n8n approval and alert flow (stretch, D-030) — Hamza — In Review
-- 🟦 **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza — In Progress
+- 🟨 **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza — In Review
 - 🟦 **G-12** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC — Ganna — In Progress
 - 🟦 **G-04** ML anomaly detector with SHAP explanations — Ganna — In Progress
 - 🟦 **G-09** QA: end-to-end and fault-injection tests — Ganna — In Progress
