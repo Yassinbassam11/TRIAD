@@ -95,7 +95,7 @@ Rules:
 | [G-09](#g-09) | QA: end-to-end and fault-injection tests | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | G-12 | — | Not complete (checked on main b263761, 2026-12-26). docs/evi |
 | [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | ✅ Completed | W3 | M3 | 3 h | G-02, A-02, H-14 | — | PR #83 merged to main (merge commit 988bb6e). docs/evidence/ |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
-| [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | G-12 | — | Not complete (checked on main b263761, 2026-12-26). Met: the |
+| [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ✅ Completed | W4 | M4 | 4 h | G-12 | — | The trace tab on the CISO page shows a saved run: docs/evide |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | ✅ Completed | W3-W4 | M4 | 7 h | H-02, G-02 | — | Each role sees only its pages, append-only hash-chained log: |
 | [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | Hamza | P0 | ✅ Completed | W4 | M4 | 5 h | O-05 | — | SOC page merged in PR #176. An analyst approved disable_acco |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | A-08 | — | — |
@@ -2483,14 +2483,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 4 h |
 | Depends on | [G-12](#g-12) |
 | Requirements | BONUS-3D, BONUS-5, BONUS-9, E07-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #214, #242 |
-| Completion evidence | Not complete (checked on main b263761, 2026-12-26). Met: the trace tab shows a saved run (docs/evidence/ui/2026-12-25_bonus-trace_local.png); model cards are in docs/model_cards/. Missing: no course report links to the model cards. |
+| Completion evidence | The trace tab on the CISO page shows a saved run: docs/evidence/ui/2026-12-25_bonus-trace_local.png. Model cards in docs/model_cards/ are referenced by path in docs/reports/411/Team_TRIAD_CNC411_Report.tex and docs/reports/419/Team_TRIAD_CNC419_Report.md. |
 
 **Objective.** Trace view + AI model cards
 

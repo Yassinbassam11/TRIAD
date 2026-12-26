@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — chore — G-10 Completed
+
+- Trace tab shows a saved run and both course reports point to the model cards.
+
 ### 2026-12-26 — feat — Six standalone SQLi/XSS variant modules against DVWA, not wired in (Y-09)
 
 - `sqli_error_based`, `sqli_union_based`, `sqli_time_blind` (the first live `SLEEP()` target in
