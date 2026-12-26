@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — feat — Six standalone SQLi/XSS variant modules against DVWA, not wired in (Y-09)
+
+- `sqli_error_based`, `sqli_union_based`, `sqli_time_blind` (the first live `SLEEP()` target in
+  this codebase) and `xss_reflected`, `xss_stored`, `xss_dom` all live-verified against DVWA.
+  New shared `dvwa_auth.py` helper. None of the six are added to `default_actions()` -- standalone
+  and additive only, per the task. A real bug found and fixed live is reported in
+  `docs/evidence/red/2026-12-26_dvwa-sqli-xss-variants.md`, not hidden.
+
 ### 2026-12-26 — docs — CNC 418 final report PDF (Y-13)
 
 - Added `docs/reports/418/Team_TRIAD_CNC418_Report.tex` and `docs/reports/418/build.py`, matching `docs/reports/411`'s LaTeX style/template (same preamble, header, ADR table, figure conventions). Builds a 10-page PDF with `pdflatex`.

@@ -50,7 +50,11 @@ services/red/
 │   │   │                      Y-11    ssrf_oob, cors, clickjacking, session, bola, vehicle_bola
 │   │   │                              (Y-11), token_checks, param_tampering, workflow_bypass,
 │   │   │                              juice_auth, prompt_injection, llm_extraction,
-│   │   │                              insecure_output, chain_leaked_token_bola_admin (Y-11)
+│   │   │                              insecure_output, chain_leaked_token_bola_admin (Y-11),
+│   │   │                              sqli_generic (Y-09); against DVWA, standalone and NOT in
+│   │   │                              the planner's registry: dvwa_auth, sqli_error_based,
+│   │   │                              sqli_union_based, sqli_time_blind, xss_reflected,
+│   │   │                              xss_stored, xss_dom (Y-09)
 │   ├── planner/                 Y-09   session.py, targeting.py, context.py, budget.py,
 │   │                                   actions.py (the allowed-action registry), planner.py
 │   │                                   (LLM proposes, code decides, see below)
