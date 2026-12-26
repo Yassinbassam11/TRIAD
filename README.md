@@ -3,7 +3,11 @@
 > E-JUST · Integrated Cybersecurity Capstone · Fall 2026 · Instructor: Dr. Muhammad Hataba
 > CNC 418 Software Security · CNC 411 Fundamentals of Cybersecurity · CNC 419 IT Security and Risk Management
 
-**Status (2026-12-04):** final 5-week plan loaded (W1 starts 6 Dec 2026). Plan not yet approved by the team. Only the LLM benchmark (G-01) exists as code, in PR #1. See [`pm/PROGRESS.md`](pm/PROGRESS.md) and [`docs/PLAN.md`](docs/PLAN.md).
+**Status (26 December 2026):** final version for the course submission. Red, Blue and GRC are built and tested; known limits are written in each report.
+
+- **Reports:** [CNC 418 Red](docs/reports/418/Team_TRIAD_CNC418_Report.pdf), [CNC 411 Blue](docs/reports/411/Team_TRIAD_CNC411_Report.pdf), [CNC 419 GRC](docs/reports/419/Team_TRIAD_CNC419_Report.pdf)
+- **Design:** [team SRS](docs/srs/Team_TRIAD_SRS.pdf), [Business Model Canvas](docs/srs/Team_TRIAD_Business_Model_Canvas.pdf), [API contract](contracts/openapi.json)
+- **Open tasks:** [`pm/PROGRESS.md`](pm/PROGRESS.md)
 
 *Think like attackers. Engineer like defenders. Decide like risk owners.*
 
@@ -59,6 +63,7 @@ Full design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | Set up the lab | [`docs/lab/LAB_SETUP.md`](docs/lab/LAB_SETUP.md) |
 | Set up GitHub | [`docs/GITHUB_SETUP.md`](docs/GITHUB_SETUP.md) |
 | Prepare reports and videos | [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md) |
+| Watch the demo videos | [Drive folder](https://drive.google.com/drive/folders/18Z-SFm-uMvajSr1I6Xc1JVAmx_RTwH7s?usp=sharing) |
 | Contribute code | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Brief an AI assistant | [`AI_CONTEXT.md`](AI_CONTEXT.md) |
 
@@ -71,7 +76,7 @@ git clone https://github.com/Yassinbassam11/TRIAD.git triad && cd triad
 cp .env.example .env                 # fill in lab-only values; never commit .env
 pip install pyyaml jsonschema referencing ruff pytest
 make check                           # lint + contracts + PM files + tests
-docker compose --profile grc up -d   # start one subsystem (after H-02 is done)
+docker compose --profile grc up -d   # start one subsystem
 ```
 
 Profiles: `base`, `grc`, `red`, `blue`, `llm`, `targets`, `mocks`, `all`. Lab VMs are set up separately
@@ -114,6 +119,13 @@ docs/        engineering documentation              tests/      integration, moc
 pm/          project management (generated + manual) scripts/   generator, GitHub setup, validators
 ```
 
+## Demo videos
+
+Narrated demo videos (3–5 min each) for all three courses: [Drive folder](https://drive.google.com/drive/folders/18Z-SFm-uMvajSr1I6Xc1JVAmx_RTwH7s?usp=sharing)
+
+These are the backup artifact and proof of working execution; they do not replace the live demo at the defense.
+
 ## Academic integrity and AI assistance
 
 AI assistants are used for planning, drafting and coding support. Every AI-produced artifact is reviewed, tested and understood by the team member who submits it, and AI assistance is disclosed in each report, as the handout requires.
+
