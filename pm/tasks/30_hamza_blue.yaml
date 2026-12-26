@@ -450,7 +450,7 @@
   support:
   - Omar
   priority: P2
-  status: In Review
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M5
   week: W4-W5
@@ -480,7 +480,7 @@
   - Hamza and Omar can explain the flow at the oral defense.
   issue: ''
   pr: '#198'
-  evidence: 'Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow (PR #255 claimed this from Hamza''s own statement alone; reverted here pending independent confirmation).'
+  evidence: 'Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Omar confirmed in his own comment on PR #255 (26 Dec, 03:18 Cairo time) that Hamza explained the flow and that he can explain it.'
 - id: H-14
   title: Compose completeness and EVE-NG scope (D-031)
   owner: Hamza
