@@ -12,7 +12,8 @@ Run on Hamza's laptop in a separate Compose project with an empty database and n
   The trace shows it as "Human decision", because the tool takes the name as given.
 - LLM triage (not started, to save memory), so the incidents have no AI text.
 - The lab network. The source of the attack is the Docker gateway, 172.29.0.1.
-- Red did not read the asset profile from GRC. One command for everything (G-12) is also still open.
+- Red did not read the asset profile from GRC. Added later that evening:
+  [full loop](2026-12-26_full-loop_services-host.md).
 
 ## Result
 
