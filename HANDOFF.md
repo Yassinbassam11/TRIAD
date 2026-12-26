@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 03:06 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 04:26 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -21,7 +21,7 @@
 Others: OPNsense 10.10.99.1, DC01 10.10.20.10.
 
 ## Current goal
-S4 passed on 25 Dec. The 411 clips were recorded on 25 Dec, except steps B3 and B4. PR #211 is merged. Now: record B3 and B4, voice-over, cut the video, finish the report. FortiGate and S2 are dropped (S2 stays SKIP). The defense is on Tuesday and needs both laptops (Omar).
+Submission on 26 Dec at 09:00 (Yassin submits). All reports are merged on `main`; the 411 video is on Drive. After that: the live demo and the defense (day not confirmed: 27 or 29 Dec).
 
 ## Done
 - Lab session of 24 Dec: attack runs NET02, AD01, LNX01 (dry run) and LNX02 (real automatic block).
@@ -96,13 +96,13 @@ The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certifica
 ### Tasks (decided by Hamza, 25 Dec night)
 - FortiGate (Omar's plan, 25 Dec 23:35): S2 is not done before the submission and nothing is re-wired. If Omar sends real CLI log lines before 01:00, test them with `parse_fortigate`; change the parser only if a real line fails. H-04 stays In Progress.
 - Video voice: Arabic with English terms, text in `VOICE_OVER_AR.md`. The final build now measures the sound of each part.
-- PRs #239 and #243 are merged. The final 411 report is draft PR #249 (new AI statement about the Claude cloud workspace): Hamza answers "confirmed" in the group before 07:30.
+- Merged on 26 Dec, checked on `main` at 04:20: #249 (final 411 PDF, 9 pages, no TODO), #258 (418 PDF, still shows one `[TODO: result]` on page 7), #252 (419 PDF), #256 (SRS and Canvas PDFs), #251, #255, #257, #259. No other PR was open.
 - Yassin did the clean start (project `triadclean`): preflight 40 passed, 0 failed, 2 skipped; every container healthy, `red-api` exited 1 (known). Next: save the output as evidence, then H-09 and H-14 can be Completed (small PR, ask Hamza first).
-- Video: final (3:53), accepted by Hamza and on Drive. Yassin must open the link and submit with the final report PDF (#249, still a draft) before 09:00 on 26 Dec.
-- Hamza's tasks: 11 of 14 completed (85%). H-10 and H-13 are completed in the PR from `docs/h10-411-video`; Omar should confirm H-13 there. H-09 and H-14 are In Review in PR #255: Yassin reported a good second run in chat, but the repo only has the output of the failed first run. With the saved output (or a screenshot), set both to Completed. H-04 (FortiGate): Omar sends log lines; S2 after the defense.
-- H-07 completed for OPNsense, AD and Linux. H-04 stays shared by Hamza and Omar; the team dropped S2 (not run). H-13 stays In Review until Omar can explain the flow (Omar asked for both on PR #243).
+- Video: final (3:53), accepted by Hamza and on Drive. On the laptop Hamza renamed it to `Hamza&Omar Blue Team Video .mp4`; the repo calls it `Team_TRIAD_CNC411_Demo.mp4`. Not checked: that Yassin can open the Drive link.
+- Hamza's tasks on `main`: 10 of 14 completed, 85% (66 of 78 h). Yassin set H-13 back to In Review (#259, 03:39) and did not mention Omar's comment on #255 (03:18: Omar can explain the flow). PR #260 (open, not needed for the submission) sets it to Completed again with that link. H-09 and H-14 wait for the saved output of Yassin's second run. H-04 (FortiGate): Omar sends log lines; S2 after the defense.
+- H-07 completed for OPNsense, AD and Linux. H-04 stays shared by Hamza and Omar; the team dropped S2 (not run).
 - H-09 and H-14: only the clean start by another member is left. Yassin is the best choice (Omar's laptop cannot run Docker). `red-api` ends with exit 1 there: known, see REPORT_418 section 8.
-- H-10: final video tonight. The task changes are in PR #243; Yassin merges it.
+- H-10: completed (#255, merged).
 
 ### Result of 25 Dec (checked in the database)
 - Runs (UTC): AD01 17:45, AD02 17:48, NET01 17:57, AD03 18:07, AD04 18:12, LNX05 19:51 (no end marker: the block cut the runner off, as in LNX02).
