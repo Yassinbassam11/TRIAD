@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 19:02 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 19:18 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -92,6 +92,16 @@ The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certifica
 - Omar's clips are in (`omar\raw`). Eight short clips to read from: `edit\parts`. Missing: 8 voice files (`voice\part1 ... part8`), then run the script with `--final`.
 - Local branch `docs/411-lab-25dec-evidence` (worktree wt-h10): PR #243, open, tests pass: evidence note for LNX05, AD04, P1. Omar's report PR #239 needs it.
 - B3 was run again at 20:56 UTC and refused (ACT-98060d0c24a0).
+
+### Plan for the defense, 27 Dec (Hamza: no meeting before it, the cable goes in only at the defense)
+
+- The real lab is NOT tested after 25 Dec. Do not promise a live lab attack. Order: loop demo first (no cable), saved lab runs, video; a live lab attack only if the cable check passes there.
+- `scripts\demo_loop.ps1` (in triad-work): full loop on this laptop, empty database, about 47 s. Then `demo_loop.ps1 -Attack`: one run, waits for a typed `yes`. It wipes only the data of `triadloop`.
+- `scripts\demo_lab.ps1`: lab stack, about 80 s. Uses 10.10.99.10 with the cable, else home mode on 127.0.0.1 with the saved runs.
+- Tested 26 Dec: start of both and the switch both ways; run EXR-20261226-TEST01 on an empty database PASS, risk 4 -> 5 -> 4; answer `no` changes nothing (exit 3). A real `yes` typed by Hamza: not done yet.
+- Home rehearsal of the lab steps without devices: L4, L5, S5, R1 PASS; S1, S3, S4 DRY (nothing sent). Files in `evidence-local\2026-12-26_home-rehearsal`, not in the repo.
+- `SOAR_ALLOW_EXECUTE` is false: a live block in the lab needs Hamza to change it himself.
+- In this demo the project's Red engine gets the shop as a fixed target. It does not read the asset profile from GRC.
 
 ### Integration run (26 Dec evening, Omar's request)
 - Web run of 22 Dec repeated on `main` (`e7d0951`) on Hamza's laptop, no cable: EXR-20261226-WEB03 and WEB04, both PASS. The GRC trace of each run shows finding, incident and containment. The approver name was typed by the script, no person approved.
