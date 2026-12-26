@@ -1,5 +1,6 @@
 """scripts/full_loop.py: what Red may attack, who chooses, and that only a typed yes approves. No Docker, no traffic."""
 
+import copy
 import dataclasses
 import importlib.util
 from contextlib import nullcontext
@@ -113,3 +114,39 @@ def test_no_keyboard_is_a_no(monkeypatch):
         raise EOFError
     monkeypatch.setattr("builtins.input", closed)
     assert loop.approved("AST-SHOP-WEB", 1, "s.analyst") is False
+
+
+RUN = "EXR-20261226-TEST1"
+FINDING = {"finding_id": "FND-1", "exercise_run_id": RUN}
+ALERT = {"detection_id": "DET-1", "exercise_run_id": RUN}
+INCIDENT = {"incident_id": "INC-1", "exercise_run_id": RUN, "related_finding_ids": ["FND-1"], "status": "contained",
+            "containment_action": "virtual_patch"}
+GRAPH = {"exercise_run_id": RUN,
+         "nodes": [{"id": "RU-1", "kind": "risk_update"}, {"id": "RU-2", "kind": "risk_update"}],
+         "links": [{"from": "CON-1", "to": "INC-1", "relation": "contains"},
+                   {"from": "RU-1", "to": "FND-1", "relation": "caused_by"},
+                   {"from": "RU-2", "to": "INC-1", "relation": "caused_by"}]}
+
+
+def wrong(finding=FINDING, alert=ALERT, incident=INCIDENT, graph=GRAPH):
+    return [record for record, _, ok in loop.same_run(RUN, finding, alert, incident, graph) if not ok]
+
+
+def test_all_five_records_belong_to_the_run():
+    assert wrong() == []
+
+
+def test_a_record_of_another_run_is_found():
+    other = {"exercise_run_id": "EXR-20261226-OTHER"}
+    assert wrong(finding=FINDING | other) == ["finding"]
+    assert wrong(alert=ALERT | other) == ["alert"]
+    assert wrong(incident=INCIDENT | other) == ["incident"]
+    assert wrong(incident=INCIDENT | {"related_finding_ids": []}) == ["incident"]
+    assert wrong(incident=INCIDENT | {"status": "open"}) == ["containment"]
+
+
+def test_a_risk_update_must_come_from_this_incident():
+    missing, foreign = copy.deepcopy(GRAPH), copy.deepcopy(GRAPH)
+    del missing["links"][2]
+    foreign["links"][1]["to"] = "FND-OTHER"
+    assert wrong(graph=missing) == wrong(graph=foreign) == ["risk update"]

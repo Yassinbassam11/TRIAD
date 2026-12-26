@@ -9,6 +9,7 @@
 3. The finding goes to GRC and to Blue. Blue's own rules raise the alert from the proxy log and open the incident.
 4. Blue's AI writes a brief (O-04), then a person decides. Only the word yes applies the virtual patch (O-07).
 5. The patch replays the attack, Blue closes the containment in GRC, and the GRC trace shows the whole run.
+6. PASS only if finding, alert, incident, containment and risk update all belong to this run ID.
 
 Needs the running stack (profiles blue, grc and llm) and the targets shop and proxy. AI down: code chooses the SQL
 injection and Blue uses its rule-based brief; the screen says so. GRC down: nothing is attacked. Stops at the first
@@ -191,6 +192,27 @@ def approved(asset: str, tier: int, approver: str) -> bool:
 
 # ---------------------------------------------------------------- the run
 
+def same_run(run_id: str, finding: dict, alert: dict, incident: dict, graph: dict) -> list[tuple[str, str, bool]]:
+    """(record, ID and link, belongs to this run) for the five records of G-12. A containment is part of its incident.
+    A risk update has no run ID of its own: it belongs to the run when this finding or this incident caused it."""
+    finding_id, incident_id = finding["finding_id"], incident["incident_id"]
+    kinds = {n["id"]: n["kind"] for n in graph["nodes"]}
+    caused = {(x["from"], x["to"]) for x in graph["links"] if x["relation"] == "caused_by"}
+    updates = [(update, cause) for update, cause in sorted(caused) if kinds.get(update) == "risk_update"]
+    contains = [x["from"] for x in graph["links"] if x["relation"] == "contains" and x["to"] == incident_id]
+    linked = finding_id in (incident.get("related_finding_ids") or [])
+    return [
+        ("finding", finding_id, finding["exercise_run_id"] == run_id),
+        ("alert", alert["detection_id"], alert["exercise_run_id"] == run_id),
+        ("incident", f"{incident_id}, linked to the finding", incident["exercise_run_id"] == run_id and linked),
+        ("containment", f"{', '.join(contains) or 'none'} ({incident.get('containment_action')})",
+         bool(contains) and incident["status"] == "contained"),
+        ("risk update", ", ".join(f"{update} by {cause}" for update, cause in updates) or "none",
+         graph["exercise_run_id"] == run_id and incident_id in {c for _, c in updates}
+         and {c for _, c in updates} <= {finding_id, incident_id}),
+    ]
+
+
 def run(run_id: str, approver: str, ask: bool) -> None:
     keys = read_env(ROOT / ".env")
     folder = OUT / run_id
@@ -226,8 +248,8 @@ def run(run_id: str, approver: str, ask: bool) -> None:
                     "Remove it with --undo RUN-ID")
 
     alert = wait_for("blue", "alert", lambda: sql(
-        "SELECT json_build_object('rule', rule_id, 'asset', asset_id, 'tier', asset_tier, 'confidence', confidence, "
-        "'detected_at', detected_at) FROM blue.detections WHERE exercise_run_id = :'run' LIMIT 1", run_id))
+        "SELECT json_build_object('detection_id', detection_id, 'exercise_run_id', exercise_run_id, 'rule', rule_id, "
+        "'asset', asset_id, 'tier', asset_tier, 'confidence', confidence, 'detected_at', detected_at) FROM blue.detections WHERE exercise_run_id = :'run' LIMIT 1", run_id))
     say("blue", f"alert {json.dumps(alert)}")
     read = "SELECT incident FROM blue.incidents WHERE exercise_run_id = :'run' AND known_to_grc"
     incident = wait_for("blue", "incident known to GRC", lambda: sql(read, run_id))
@@ -252,11 +274,12 @@ def run(run_id: str, approver: str, ask: bool) -> None:
     def trace() -> dict | None:
         r = httpx.get(f"{GRC}/api/v1/trace/{run_id}", headers={"X-TRIAD-Key": keys["GRC_API_KEY"]}, trust_env=False)
         graph = r.json() if r.status_code == 200 else {"nodes": []}
-        return graph if {"finding", "incident", "containment"} <= {n["kind"] for n in graph["nodes"]} else None
+        needed = {"finding", "incident", "containment", "risk_update"}
+        return graph if needed <= {n["kind"] for n in graph["nodes"]} else None
 
-    graph = wait_for("grc", "trace with finding, incident and containment", trace)
+    graph = wait_for("grc", "trace with finding, incident, containment and risk update", trace)
     incident = sql(read, run_id)
-    for name, body in (("assets", assets), ("incident", incident), ("trace", graph)):
+    for name, body in (("assets", assets), ("alert", alert), ("incident", incident), ("trace", graph)):
         (folder / f"{name}.json").write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
     say("blue", f"{incident['incident_id']} {incident['status']} by {incident['containment_action']}, "
                 f"MTTD {incident['mttd_sec']} s, MTTC {incident['mttc_sec']} s")
@@ -264,7 +287,12 @@ def run(run_id: str, approver: str, ask: bool) -> None:
         say("trace", f"{n['kind']:<12} {n['source_system']:<5} {n['provenance']:<15} {n['label']}")
     dead = sql("SELECT count(*) FROM blue.dead_letter")
     say("dead", f"dead letters in Blue: {dead}")
-    say("run", "PASS: Red, Blue and GRC, the trace has the finding, the incident and the containment")
+    records = same_run(run_id, finding, alert, incident, graph)
+    for record, detail, ok in records:
+        say("same run", f"{'OK   ' if ok else 'WRONG'} {record:<12} {detail}")
+    if not all(ok for *_, ok in records):
+        fail("run", f"not every record belongs to {run_id}")
+    say("run", f"PASS: finding, alert, incident, containment and risk update, all from {run_id}")
     print(f"\n  Console, GRC and sign-off, Trace tab:  {run_id}\n  Leave the patch in place while you show it: "
           "removing it adds a line to the trace.\n")
 

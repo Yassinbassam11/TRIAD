@@ -1,37 +1,64 @@
-# Full loop Red, Blue and GRC with one command (services host, 2026-12-26)
+# Full loop Red, Blue and GRC with one command (G-12, services host, 2026-12-26)
 
-`python scripts/full_loop.py`, live, on Hamza's laptop: a separate Compose project, an empty database, only the shop and
-its proxy as targets. The lab stack was not used. This continues the
-[web run](2026-12-26_web-run_services-host.md) of the same evening, where Red did not read the assets yet.
+Live, on Hamza's laptop: a separate Compose project, an empty database, only the shop and its proxy as targets. The lab
+stack was not used. This continues the [web run](2026-12-26_web-run_services-host.md) of the same evening.
 
-| Step | Who decides | Run EXR-20261226-AI204 |
+## 1. The command
+
+```powershell
+python scripts/full_loop.py
+```
+
+It needs the running stack (README, "Run the whole platform from a clean clone"). It makes a new run ID, stops once to
+ask a person for `yes`, and ends with PASS or with the first step that failed.
+
+## 2. One run ID on all five records
+
+EXR-20261226-AI204, approved by a person:
+
+| Record | ID | How it belongs to the run |
 |---|---|---|
-| Red reads the assets from GRC (API-01) | code | 8 assets, profile version 1; protected, stopped and non-web assets dropped, the shop is left |
-| Red's AI planner chooses the attack | AI, checked by code | first `run_sqli_generic_probe` (nothing proven), then `run_sqli_login_bypass` |
-| The attack is proven | oracle `boolean_diff` | finding FND-EXR-20261226-AI204-001 |
-| Finding to GRC and Blue | code | 202 / 202, same event ID; risk 4 to 5 |
-| Alert and incident | Blue's rules | MTTD 5.0 s, linked to the finding |
-| Brief for the analyst | AI (`qwen3.5:4b`, 7.2 s) | `ai_generated`, verdict `likely_attack` |
-| Approval | **a person** | Hamza typed `yes` (as `s.analyst`), 22 s after the question |
-| Virtual patch | code | PoC 200 before, 403 after; normal requests unchanged |
-| Containment in GRC | code | risk 5 to 4, MTTC 50.3 s, with the time the person took, trace complete, 0 dead letters |
+| Finding (Red) | FND-EXR-20261226-AI204-001 | `exercise_run_id` |
+| Alert (Blue) | DET-74d9e4934eb5 | `exercise_run_id` in `blue.detections` |
+| Incident (Blue) | INC-EXR-20261226-AI204-01 | `exercise_run_id`, and linked to the finding |
+| Containment (Blue) | CON-INC-EXR-20261226-AI204-01, `virtual_patch` | part of this incident |
+| Risk update (GRC) | RU-1 and RU-2: 4 to 5, RU-3: 5 to 4 | caused by this finding (RU-1, RU-2) and this incident (RU-3) |
 
-## Limits
+A risk update has no run ID field of its own. GRC's trace of the run links it to the finding or the incident that caused it.
+The script checks all five before it says PASS. That check was added after this run and applied to its saved records;
+EXR-20261226-AI03 ran with the check built in.
 
-- `s.analyst` is a synthetic console user. The script does not check who sits at the keyboard; it only takes a typed `yes`.
-- EXR-20261226-AI02, the second run in the files, used `--no-ask`: **no person approved it**, although its trace also says
-  "Human decision". The tool takes the name as given. MTTD 3.9 s, MTTC 24.4 s.
-- The AI chose between 5 attacks on one allowed target. This does not measure how good its choices are.
+| | EXR-20261226-AI204 | EXR-20261226-AI03 |
+|---|---|---|
+| Approval | **a person**: Hamza typed `yes`, 22 s after the question | **no person** (`--no-ask`) |
+| Red's AI chose | `run_sqli_generic_probe` (nothing proven), then `run_sqli_login_bypass` | the same |
+| Finding to GRC / Blue | 202 / 202 | 202 / 202 |
+| MTTD / MTTC | 5.0 s / 50.3 s, with the time the person took | 2.0 s / 24.3 s |
+| PoC before / after | 200 / 403, normal requests unchanged | 200 / 403, normal requests unchanged |
+| Dead letters | 0 | 0 |
+
+## 3. Stand-ins, manual steps and limits
+
+**Stand-ins:** none for Red, Blue or GRC. The shop is Juice Shop, a practice target, with synthetic data.
+(`scripts/purple_run.py` is a different script: there Red and Blue are stand-ins.)
+
+**Manual:**
+- Starting the stack.
+- The approval: a person types `yes` in the terminal. It does not go through the approval queue of the console (O-05).
+  `s.analyst` is a synthetic user; the script does not check who sits at the keyboard.
+- Removing the patch before the next run: `python scripts/full_loop.py --undo RUN-ID`.
+
+**Limits:**
+- With `--no-ask` the trace also says "Human decision", because the patch tool takes the name as given.
+- One allowed target, and the AI chose between 5 attacks. This does not measure how good its choices are.
 - Not run yet with all targets started (crAPI, DVWA, the chatbot). Then Red works on one target after the other.
 - Only SQL injection proven by the boolean oracle can be blocked by a virtual patch (O-07). For another finding Red goes on.
 - The lab network, OPNsense and DC01 are not part of this run. Their evidence is in `docs/evidence/blue/`.
-- Two runs of the final file, both on an empty database. Two earlier runs with the same steps (EXR-20261226-AITEST01 and AI01) gave the same choices,
-  before a small change for several targets.
-- With the model stopped (EXR-20261226-AITEST02, earlier local version) code chose the attack, Blue used its rule-based
+- With the model stopped (an earlier local version, EXR-20261226-AITEST02) code chose the attack, Blue used its rule-based
   brief, and the answer `no` left the incident open and the shop unpatched. In the repo the unit tests cover this.
 
 ## Files
 
 - `2026-12-26_full-loop_output.txt`: the full output of both runs
-- `2026-12-26_full-loop_records.json`: assets, finding, incident, patch evidence and trace of both runs
-- `2026-12-26_full-loop_trace-AI204.png`, `2026-12-26_full-loop_trace-AI02.png`: the Trace tab of the console
+- `2026-12-26_full-loop_records.json`: assets, finding, alert, incident, patch evidence and trace of both runs
+- `2026-12-26_full-loop_trace-AI204.png`, `2026-12-26_full-loop_trace-AI03.png`: the Trace tab of the console

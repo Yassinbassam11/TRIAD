@@ -1,5 +1,10 @@
 {
   "EXR-20261226-AI204": {
+    "alert": {
+      "detection_id": "DET-74d9e4934eb5",
+      "exercise_run_id": "EXR-20261226-AI204",
+      "read_from": "blue.detections after the run"
+    },
     "assets": {
       "profile_version": 1,
       "generated_at": "2026-12-26T19:11:35.797Z",
@@ -630,11 +635,20 @@
       }
     }
   },
-  "EXR-20261226-AI02": {
+  "EXR-20261226-AI03": {
+    "alert": {
+      "detection_id": "DET-69026d9ee9b8",
+      "exercise_run_id": "EXR-20261226-AI03",
+      "rule": "WEB-WAF-001",
+      "asset": "AST-SHOP-WEB",
+      "tier": 1,
+      "confidence": 0.75,
+      "detected_at": "2026-12-26T19:22:38.033523+00:00"
+    },
     "assets": {
       "profile_version": 1,
-      "generated_at": "2026-12-26T18:06:10.612Z",
-      "valid_until": "2026-12-27T06:06:10.612Z",
+      "generated_at": "2026-12-26T19:22:22.420Z",
+      "valid_until": "2026-12-27T07:22:22.420Z",
       "profiles": [
         {
           "asset_id": "AST-SHOP-WEB",
@@ -857,9 +871,9 @@
         }
       ]
     },
-    "FND-EXR-20261226-AI02-001": {
-      "finding_id": "FND-EXR-20261226-AI02-001",
-      "exercise_run_id": "EXR-20261226-AI02",
+    "FND-EXR-20261226-AI03-001": {
+      "finding_id": "FND-EXR-20261226-AI03-001",
+      "exercise_run_id": "EXR-20261226-AI03",
       "target_asset": "AST-SHOP-WEB",
       "title": "Blind SQL injection in login",
       "domain": "web_session",
@@ -869,8 +883,8 @@
       "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
       "exploit_status": "verified",
       "severity": "critical",
-      "discovered_at": "2026-12-26T18:06:25.121Z",
-      "verified_at": "2026-12-26T18:06:25.121Z",
+      "discovered_at": "2026-12-26T19:22:36.730Z",
+      "verified_at": "2026-12-26T19:22:36.730Z",
       "provenance": "verified",
       "verified_poc": {
         "oracle": "boolean_diff",
@@ -903,19 +917,19 @@
       "approval": {
         "decision": "approved",
         "required": true,
-        "approved_at": "2026-12-26T18:06:52.345Z",
+        "approved_at": "2026-12-26T19:23:02.325Z",
         "approved_by": "s.analyst",
         "proposed_action": "virtual_patch"
       },
-      "mttc_sec": 24.417,
-      "mttd_sec": 3.928,
+      "mttc_sec": 24.291,
+      "mttd_sec": 2.034,
       "mttr_sec": null,
       "severity": "critical",
       "narrative": {
-        "text": "The web firewall flagged a request from 172.29.0.1 as an attack.\nThis request originated from IP 172.29.0.1 targeting the Juice Shop.\nThe asset is a critical online shop owned by the Head of E-commerce.\nThis fits T1190 because the alert indicates an exploit attempt on the web app.\nA harmless reason could be a security team scanner running automated tests.\nNext, check the application's responses to these specific requests for anomalies.",
+        "text": "The web firewall flagged a request from 172.29.0.1 as an attack.\nThis request originated from IP 172.29.0.1 targeting the Juice Shop.\nThe asset is a critical online shop owned by the Head of E-commerce.\nThis fits T1190 because it exploits a public-facing application weakness.\nA security team scanner running automated tests could be the harmless cause.\nNext, check the application's responses to these specific requests for anomalies.",
         "provenance": "ai_generated"
       },
-      "detected_at": "2026-12-26T18:06:27.928Z",
+      "detected_at": "2026-12-26T19:22:38.033Z",
       "explanation": {
         "rule_id": "WEB-WAF-001",
         "summary": "The web firewall scored a request from 172.29.0.1 to juice-shop as an attack",
@@ -924,41 +938,41 @@
         ],
         "provenance": "deterministic",
         "evidence_event_ids": [
-          "EVT-15fe5fe81f9545c08ab8"
+          "EVT-8f563ceda2f038439724"
         ]
       },
-      "incident_id": "INC-EXR-20261226-AI02-01",
-      "contained_at": "2026-12-26T18:06:52.345Z",
+      "incident_id": "INC-EXR-20261226-AI03-01",
+      "contained_at": "2026-12-26T19:23:02.325Z",
       "target_asset": "AST-SHOP-WEB",
-      "exercise_run_id": "EXR-20261226-AI02",
+      "exercise_run_id": "EXR-20261226-AI03",
       "residual_status": "contained",
       "containment_action": "virtual_patch",
       "mitre_technique_id": "T1190",
       "related_finding_ids": [
-        "FND-EXR-20261226-AI02-001"
+        "FND-EXR-20261226-AI03-001"
       ],
-      "first_attack_event_at": "2026-12-26T18:06:24.000Z",
+      "first_attack_event_at": "2026-12-26T19:22:36.000Z",
       "related_technique_ids": [],
       "virtual_patch_validation": {
-        "finding_id": "FND-EXR-20261226-AI02-001",
+        "finding_id": "FND-EXR-20261226-AI03-001",
         "poc_blocked": true,
         "evidence_refs": [
-          "data/red-reports/full-loop/EXR-20261226-AI02/VP-FND-EXR-20261226-AI02-001.json"
+          "data/red-reports/full-loop/EXR-20261226-AI03/VP-FND-EXR-20261226-AI03-001.json"
         ]
       }
     },
     "trace": {
-      "exercise_run_id": "EXR-20261226-AI02",
-      "generated_at": "2026-12-26T18:06:56.118Z",
+      "exercise_run_id": "EXR-20261226-AI03",
+      "generated_at": "2026-12-26T19:23:04.956Z",
       "nodes": [
         {
-          "id": "FND-EXR-20261226-AI02-001",
+          "id": "FND-EXR-20261226-AI03-001",
           "kind": "finding",
           "label": "Blind SQL injection in login",
           "provenance": "verified",
           "source_system": "red",
-          "time": "2026-12-26T18:06:25.121Z",
-          "source_event_id": "7c1ef933-c646-4f49-a9d7-75bd41e109a9",
+          "time": "2026-12-26T19:22:36.730Z",
+          "source_event_id": "e9ba6929-bb6e-42d9-a6d7-26f63065bd77",
           "details": {
             "cwe_id": "CWE-89",
             "mitre_technique_id": "T1190",
@@ -967,39 +981,39 @@
           }
         },
         {
-          "id": "INC-EXR-20261226-AI02-01",
+          "id": "INC-EXR-20261226-AI03-01",
           "kind": "incident",
           "label": "Incident on AST-SHOP-WEB: residual contained",
           "provenance": "deterministic",
           "source_system": "blue",
-          "time": "2026-12-26T18:06:27.928Z",
-          "source_event_id": "b5bad007-5a73-4fab-8db0-669661257393",
+          "time": "2026-12-26T19:22:38.033Z",
+          "source_event_id": "4ab588f5-f45c-4ca6-8836-ce1ec50bb588",
           "details": {
             "status": "contained",
             "residual_status": "contained"
           }
         },
         {
-          "id": "DET-INC-EXR-20261226-AI02-01",
+          "id": "DET-INC-EXR-20261226-AI03-01",
           "kind": "detection",
           "label": "The web firewall scored a request from 172.29.0.1 to juice-shop as an attack",
           "provenance": "deterministic",
           "source_system": "blue",
-          "time": "2026-12-26T18:06:27.928Z",
+          "time": "2026-12-26T19:22:38.033Z",
           "evidence_refs": [
-            "EVT-15fe5fe81f9545c08ab8"
+            "EVT-8f563ceda2f038439724"
           ],
           "details": {
             "rule_id": "WEB-WAF-001"
           }
         },
         {
-          "id": "CON-INC-EXR-20261226-AI02-01",
+          "id": "CON-INC-EXR-20261226-AI03-01",
           "kind": "containment",
           "label": "virtual_patch, approved by s.analyst",
           "provenance": "human_approved",
           "source_system": "blue",
-          "time": "2026-12-26T18:06:52.345Z"
+          "time": "2026-12-26T19:23:02.325Z"
         },
         {
           "id": "RSK-SHOP-WEB-001",
@@ -1011,29 +1025,29 @@
         {
           "id": "RU-1",
           "kind": "risk_update",
-          "label": "inherent likelihood 4 -> 5: verified Red finding FND-EXR-20261226-AI02-001 on AST-SHOP-WEB: the attack worked",
+          "label": "inherent likelihood 4 -> 5: verified Red finding FND-EXR-20261226-AI03-001 on AST-SHOP-WEB: the attack worked",
           "provenance": "deterministic",
           "source_system": "grc",
-          "time": "2026-12-26T18:06:25.122Z",
-          "source_event_id": "7c1ef933-c646-4f49-a9d7-75bd41e109a9"
+          "time": "2026-12-26T19:22:36.731Z",
+          "source_event_id": "e9ba6929-bb6e-42d9-a6d7-26f63065bd77"
         },
         {
           "id": "RU-2",
           "kind": "risk_update",
-          "label": "residual likelihood 4 -> 5: verified Red finding FND-EXR-20261226-AI02-001 on AST-SHOP-WEB: the attack worked",
+          "label": "residual likelihood 4 -> 5: verified Red finding FND-EXR-20261226-AI03-001 on AST-SHOP-WEB: the attack worked",
           "provenance": "deterministic",
           "source_system": "grc",
-          "time": "2026-12-26T18:06:25.122Z",
-          "source_event_id": "7c1ef933-c646-4f49-a9d7-75bd41e109a9"
+          "time": "2026-12-26T19:22:36.731Z",
+          "source_event_id": "e9ba6929-bb6e-42d9-a6d7-26f63065bd77"
         },
         {
           "id": "RU-3",
           "kind": "risk_update",
-          "label": "residual likelihood 5 -> 4: Blue incident INC-EXR-20261226-AI02-01 reports contained",
+          "label": "residual likelihood 5 -> 4: Blue incident INC-EXR-20261226-AI03-01 reports contained",
           "provenance": "deterministic",
           "source_system": "grc",
-          "time": "2026-12-26T18:06:55.282Z",
-          "source_event_id": "b5bad007-5a73-4fab-8db0-669661257393"
+          "time": "2026-12-26T19:23:04.734Z",
+          "source_event_id": "4ab588f5-f45c-4ca6-8836-ce1ec50bb588"
         },
         {
           "id": "AST-SHOP-WEB",
@@ -1045,28 +1059,28 @@
       ],
       "links": [
         {
-          "from": "FND-EXR-20261226-AI02-001",
+          "from": "FND-EXR-20261226-AI03-001",
           "to": "AST-SHOP-WEB",
           "relation": "targets"
         },
         {
-          "from": "INC-EXR-20261226-AI02-01",
+          "from": "INC-EXR-20261226-AI03-01",
           "to": "AST-SHOP-WEB",
           "relation": "targets"
         },
         {
-          "from": "DET-INC-EXR-20261226-AI02-01",
-          "to": "INC-EXR-20261226-AI02-01",
+          "from": "DET-INC-EXR-20261226-AI03-01",
+          "to": "INC-EXR-20261226-AI03-01",
           "relation": "raised"
         },
         {
-          "from": "DET-INC-EXR-20261226-AI02-01",
-          "to": "FND-EXR-20261226-AI02-001",
+          "from": "DET-INC-EXR-20261226-AI03-01",
+          "to": "FND-EXR-20261226-AI03-001",
           "relation": "detected"
         },
         {
-          "from": "CON-INC-EXR-20261226-AI02-01",
-          "to": "INC-EXR-20261226-AI02-01",
+          "from": "CON-INC-EXR-20261226-AI03-01",
+          "to": "INC-EXR-20261226-AI03-01",
           "relation": "contains"
         },
         {
@@ -1081,9 +1095,9 @@
         },
         {
           "from": "RU-1",
-          "to": "FND-EXR-20261226-AI02-001",
+          "to": "FND-EXR-20261226-AI03-001",
           "relation": "caused_by",
-          "source_event_id": "7c1ef933-c646-4f49-a9d7-75bd41e109a9"
+          "source_event_id": "e9ba6929-bb6e-42d9-a6d7-26f63065bd77"
         },
         {
           "from": "RU-2",
@@ -1092,9 +1106,9 @@
         },
         {
           "from": "RU-2",
-          "to": "FND-EXR-20261226-AI02-001",
+          "to": "FND-EXR-20261226-AI03-001",
           "relation": "caused_by",
-          "source_event_id": "7c1ef933-c646-4f49-a9d7-75bd41e109a9"
+          "source_event_id": "e9ba6929-bb6e-42d9-a6d7-26f63065bd77"
         },
         {
           "from": "RU-3",
@@ -1103,25 +1117,25 @@
         },
         {
           "from": "RU-3",
-          "to": "INC-EXR-20261226-AI02-01",
+          "to": "INC-EXR-20261226-AI03-01",
           "relation": "caused_by",
-          "source_event_id": "b5bad007-5a73-4fab-8db0-669661257393"
+          "source_event_id": "4ab588f5-f45c-4ca6-8836-ce1ec50bb588"
         }
       ]
     },
-    "VP-FND-EXR-20261226-AI02-001": {
-      "finding_id": "FND-EXR-20261226-AI02-001",
+    "VP-FND-EXR-20261226-AI03-001": {
+      "finding_id": "FND-EXR-20261226-AI03-001",
       "validated": true,
       "problems": [],
       "rolled_back": false,
       "approved_by": "s.analyst",
-      "finished_at": "2026-12-26T18:06:52.345Z",
-      "rule_id": 9813905,
-      "rule_file": "VP-FND-EXR-20261226-AI02-001.conf",
-      "rule": "# Virtual patch for FND-EXR-20261226-AI02-001 (CWE-89, POST /rest/user/login, field email).\n# Generated by scripts/lab/virtual_patch.py, approved by s.analyst. Remove it once the code is fixed.\nSecRule REQUEST_FILENAME \"@rx ^/rest/user/login/*$\" \\\n    \"id:9813904,phase:1,pass,nolog,t:none,t:urlDecodeUni,t:normalizePath,t:lowercase,chain\"\n    SecRule REQUEST_HEADERS:Content-Type \"@contains json\" \"t:none,t:lowercase,ctl:requestBodyProcessor=JSON\"\nSecRule REQUEST_METHOD \"@streq POST\" \\\n    \"id:9813905,phase:2,deny,status:403,log,auditlog,severity:'CRITICAL',\\\n    msg:'TRIAD virtual patch FND-EXR-20261226-AI02-001',tag:'attack-sqli',tag:'triad-virtual-patch',chain\"\n    SecRule REQUEST_FILENAME \"@rx ^/rest/user/login/*$\" \"t:none,t:urlDecodeUni,t:normalizePath,t:lowercase,chain\"\n        SecRule ARGS:json.email|ARGS:email \"@detectSQLi\" \"t:none,t:urlDecodeUni,ctl:ruleEngine=On\"\n",
+      "finished_at": "2026-12-26T19:23:02.325Z",
+      "rule_id": 9691313,
+      "rule_file": "VP-FND-EXR-20261226-AI03-001.conf",
+      "rule": "# Virtual patch for FND-EXR-20261226-AI03-001 (CWE-89, POST /rest/user/login, field email).\n# Generated by scripts/lab/virtual_patch.py, approved by s.analyst. Remove it once the code is fixed.\nSecRule REQUEST_FILENAME \"@rx ^/rest/user/login/*$\" \\\n    \"id:9691312,phase:1,pass,nolog,t:none,t:urlDecodeUni,t:normalizePath,t:lowercase,chain\"\n    SecRule REQUEST_HEADERS:Content-Type \"@contains json\" \"t:none,t:lowercase,ctl:requestBodyProcessor=JSON\"\nSecRule REQUEST_METHOD \"@streq POST\" \\\n    \"id:9691313,phase:2,deny,status:403,log,auditlog,severity:'CRITICAL',\\\n    msg:'TRIAD virtual patch FND-EXR-20261226-AI03-001',tag:'attack-sqli',tag:'triad-virtual-patch',chain\"\n    SecRule REQUEST_FILENAME \"@rx ^/rest/user/login/*$\" \"t:none,t:urlDecodeUni,t:normalizePath,t:lowercase,chain\"\n        SecRule ARGS:json.email|ARGS:email \"@detectSQLi\" \"t:none,t:urlDecodeUni,ctl:ruleEngine=On\"\n",
       "replay_run_ids": {
-        "before": "EXR-20261226-VP8DF31C",
-        "after": "EXR-20261226-VPAACE14"
+        "before": "EXR-20261226-VPCC02AB",
+        "after": "EXR-20261226-VP69CEEA"
       },
       "requests": {
         "poc": [
@@ -1236,27 +1250,27 @@
       },
       "waf_events": [
         {
-          "event_id": "EVT-e22ce85a05a3f5b4f011",
-          "timestamp_utc": "2026-12-26T18:06:51.000Z",
+          "event_id": "EVT-6b8af8fb541d510278fc",
+          "timestamp_utc": "2026-12-26T19:23:01.000Z",
           "action": "deny",
-          "event_code": "9813905",
-          "rule_name": "TRIAD virtual patch FND-EXR-20261226-AI02-001",
+          "event_code": "9691313",
+          "rule_name": "TRIAD virtual patch FND-EXR-20261226-AI03-001",
           "url": "/rest/user/login"
         },
         {
-          "event_id": "EVT-48baefeafb56385a622a",
-          "timestamp_utc": "2026-12-26T18:06:51.000Z",
+          "event_id": "EVT-65349bd58a1fb5e989a3",
+          "timestamp_utc": "2026-12-26T19:23:01.000Z",
           "action": "deny",
-          "event_code": "9813905",
-          "rule_name": "TRIAD virtual patch FND-EXR-20261226-AI02-001",
+          "event_code": "9691313",
+          "rule_name": "TRIAD virtual patch FND-EXR-20261226-AI03-001",
           "url": "/rest/user/login"
         }
       ],
       "virtual_patch_validation": {
-        "finding_id": "FND-EXR-20261226-AI02-001",
+        "finding_id": "FND-EXR-20261226-AI03-001",
         "poc_blocked": true,
         "evidence_refs": [
-          "data/red-reports/full-loop/EXR-20261226-AI02/VP-FND-EXR-20261226-AI02-001.json"
+          "data/red-reports/full-loop/EXR-20261226-AI03/VP-FND-EXR-20261226-AI03-001.json"
         ]
       }
     }
