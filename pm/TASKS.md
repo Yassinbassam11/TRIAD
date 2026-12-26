@@ -89,7 +89,7 @@ Rules:
 | [G-03](#g-03) | Labelled dataset from the lab (split by run) | Ganna | — | P0 | ✅ Completed | W2-W3 | M3 | 8 h | O-02, H-06 | — | data/DATASHEET_blue_windows.md: sources, counts and SHA-256  |
 | [G-04](#g-04) | ML anomaly detector with SHAP explanations | Ganna | — | P0 | 🟦 In Progress | W3 | M3 | 8 h | G-03 | — | Not complete (checked on main b263761, 2026-12-26). Met: the |
 | [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | Ganna | — | P1 | ✅ Completed | W3 | M4 | 5 h | G-01 | — | Metering, budget stop and fallback tests in libs/triad_commo |
-| [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 3 h | O-04 | — | — |
+| [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | Omar | — | P1 | 🟦 In Progress | W4 | M4 | 3 h | O-04 | — | Injection cases in services/blue/blue/triage/check_model.py; |
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | Ganna | — | P0 | ✅ Completed | W4 | M4 | 6 h | G-04, O-03 | — | Results table: docs/evidence/ml/2026-12-25_g05_leaf2.md and  |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | Ganna | — | P1 | ✅ Completed | W4 | M4 | 4 h | A-04 | — | Accuracy table: docs/evidence/grc/2026-12-25_gold_score.md ( |
 | [G-09](#g-09) | QA: end-to-end and fault-injection tests | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | G-12 | — | Not complete (checked on main b263761, 2026-12-26). docs/evi |
@@ -97,14 +97,14 @@ Rules:
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
 | [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | G-12 | — | Not complete (checked on main b263761, 2026-12-26). Met: the |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | ✅ Completed | W3-W4 | M4 | 7 h | H-02, G-02 | — | Each role sees only its pages, append-only hash-chained log: |
-| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | Hamza | P0 | 🟦 In Progress | W4 | M4 | 5 h | O-05 | — | SOC page, gate and blue-soar together, dry-run: docs/evidenc |
+| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | Hamza | P0 | ✅ Completed | W4 | M4 | 5 h | O-05 | — | SOC page merged in PR #176. An analyst approved disable_acco |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | A-08 | — | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ✅ Completed | W5 | M5 | 5 h | G-05, G-07 | — | ML section in docs/reports/411/Team_TRIAD_CNC411_Report.tex; |
 | [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | Ganna | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #80 merged to main (merge commit 47da026). In docs/srs/SR |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | 🟦 In Progress | W4-W5 | M5 | 6 h | H-07 | — | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | Hamza | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #26 merged 2026-12-08 (CI lint, contracts, pm-check, secr |
-| [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | O-06 | — | — |
+| [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | 🟨 In Review | W4-W5 | M5 | 10 h | O-06 | — | Final report: docs/reports/411/Team_TRIAD_CNC411_Report.pdf, |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | Yassin, Hamza, Ganna, Ahmed | P0 | ✅ Completed | W1-W2 | M2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — | Final team SRS merged in PR #192: docs/srs/SRS.md. All owner |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | Ganna, Ahmed | P0 | ✅ Completed | W1-W2 | M2 | 3 h | — | — | Business Model Canvas merged in PR #192: docs/srs/BUSINESS_C |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | Omar | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #37 merged 2026-12-10 (approved by Ahmed and Yassin): M01 |
@@ -2253,14 +2253,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | AI-ML |
 | Estimated effort | 3 h |
 | Depends on | [O-04](#o-04) |
 | Requirements | BONUS-5, BONUS-6 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #180 |
+| Completion evidence | Injection cases in services/blue/blue/triage/check_model.py; the model can no longer answer benign, and the gate never reads its verdict. Real model, 25 Dec: 4 of 5 cases passed. The failed one repeats the planted words in the brief: docs/evidence/llm/2026-12-25_o04_triage-check.md (PR #249). Described in the 411 report, section 4.5. Before Completed: all five cases pass. |
 
 **Objective.** Harden Blue's LLM against prompt injection in logs
 
@@ -2562,14 +2562,14 @@ Rules:
 | Owner | **Omar** |
 | Support | Hamza |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 5 h |
 | Depends on | [O-05](#o-05) |
 | Requirements | 411-V2, 411-V3, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | SOC page, gate and blue-soar together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (PR #176). Before Completed: PR #176 merged and one approval with a real device in the lab. |
+| GitHub issue / PR | — / #176 |
+| Completion evidence | SOC page merged in PR #176. An analyst approved disable_account for helpdesk01 on the page and it was verified on the real DC01 in the lab, 25 Dec (run AD04): docs/evidence/blue/2026-12-25_lab-runs-video_services-host.md. Dry-run before: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. |
 
 **Objective.** Blue console page: alerts, explanations, approval queue
 
@@ -2829,14 +2829,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 10 h |
 | Depends on | [O-06](#o-06) |
 | Requirements | 411-R5, 411-V1, 411-V2, 411-V3, 411-V4, 411-Q-A, 411-Q-B, 411-Q-C, 411-Q-D, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #249 |
+| Completion evidence | Final report: docs/reports/411/Team_TRIAD_CNC411_Report.pdf, 9 pages (PR #249). Reviewed by Omar, Hamza and Ganna. Video: Team_TRIAD_CNC411_Demo.mp4, 3:53, made by Hamza (not in the repo). Before Completed: Yassin and Ahmed confirm page 9. |
 
 **Objective.** CNC 411 report, video, README (lead, with Hamza and Ganna)
 

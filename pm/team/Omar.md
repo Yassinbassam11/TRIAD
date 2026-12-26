@@ -42,7 +42,7 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 74 h** · Completed: 56 h · Progress: ████████░░ 76% · P2 stretch: 0 h
+**Planned effort (P0+P1): 74 h** · Completed: 61 h · Progress: ████████░░ 82% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -56,9 +56,9 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | [O-05](#o-05) | Explanation object + human approval gate | P0 | ✅ Completed | W3 | 6 h | O-04 | — |
 | [O-06](#o-06) | Incident manager: correlate Red run, MTTD/MTTC/MTTR, send to GRC | P0 | ✅ Completed | W3-W4 | 6 h | O-05, A-02 | — |
 | [O-07](#o-07) | Virtual patch tested by replaying Red's PoC | P1 | ✅ Completed | W4 | 4 h | Y-06, H-07 | — |
-| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | 🟦 In Progress | W4 | 5 h | O-05 | — |
-| [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | P1 | ⬜ Not Started | W4 | 3 h | O-04 | — |
-| [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | P0 | 🟦 In Progress | W4-W5 | 10 h | O-06 | — |
+| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | P0 | ✅ Completed | W4 | 5 h | O-05 | — |
+| [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | P1 | 🟦 In Progress | W4 | 3 h | O-04 | — |
+| [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | P0 | 🟨 In Review | W4-W5 | 10 h | O-06 | — |
 
 ### Tasks where I support someone else
 
@@ -484,14 +484,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | Hamza |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 5 h |
 | Depends on | [O-05](../TASKS.md#o-05) |
 | Requirements | 411-V2, 411-V3, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | SOC page, gate and blue-soar together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (PR #176). Before Completed: PR #176 merged and one approval with a real device in the lab. |
+| GitHub issue / PR | — / #176 |
+| Completion evidence | SOC page merged in PR #176. An analyst approved disable_account for helpdesk01 on the page and it was verified on the real DC01 in the lab, 25 Dec (run AD04): docs/evidence/blue/2026-12-25_lab-runs-video_services-host.md. Dry-run before: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. |
 
 **Objective.** Blue console page: alerts, explanations, approval queue
 
@@ -521,14 +521,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | AI-ML |
 | Estimated effort | 3 h |
 | Depends on | [O-04](../TASKS.md#o-04) |
 | Requirements | BONUS-5, BONUS-6 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #180 |
+| Completion evidence | Injection cases in services/blue/blue/triage/check_model.py; the model can no longer answer benign, and the gate never reads its verdict. Real model, 25 Dec: 4 of 5 cases passed. The failed one repeats the planted words in the brief: docs/evidence/llm/2026-12-25_o04_triage-check.md (PR #249). Described in the 411 report, section 4.5. Before Completed: all five cases pass. |
 
 **Objective.** Harden Blue's LLM against prompt injection in logs
 
@@ -557,14 +557,14 @@ O-01 Blue side of the contracts · O-02 attack scripts (start once the lab is up
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 10 h |
 | Depends on | [O-06](../TASKS.md#o-06) |
 | Requirements | 411-R5, 411-V1, 411-V2, 411-V3, 411-V4, 411-Q-A, 411-Q-B, 411-Q-C, 411-Q-D, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #249 |
+| Completion evidence | Final report: docs/reports/411/Team_TRIAD_CNC411_Report.pdf, 9 pages (PR #249). Reviewed by Omar, Hamza and Ganna. Video: Team_TRIAD_CNC411_Demo.mp4, 3:53, made by Hamza (not in the repo). Before Completed: Yassin and Ahmed confirm page 9. |
 
 **Objective.** CNC 411 report, video, README (lead, with Hamza and Ganna)
 

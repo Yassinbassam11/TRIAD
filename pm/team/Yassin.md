@@ -80,7 +80,7 @@ Y-01 kick-off and instructor questions · Y-02 contracts · Y-03 scope guard · 
 ### What I am waiting for (dependencies owned by others)
 
 - T-03 needs **G-12** (Ganna, In Progress)
-- Y-14 needs **O-10** (Omar, In Progress)
+- Y-14 needs **O-10** (Omar, In Review)
 - Y-14 needs **A-11** (Ahmed, In Progress)
 
 ## Task details

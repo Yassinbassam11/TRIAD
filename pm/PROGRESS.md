@@ -58,19 +58,19 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): █████████████░░░░░░░ 65%**  
-Completed effort: 263 h of 402 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): █████████████░░░░░░░ 67%**  
+Completed effort: 268 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 48 | 14 | 6 | 0 | 8 |
+| 76 | 49 | 13 | 7 | 0 | 7 |
 
 ## Progress per team member
 
 | Member | Planned effort (P0+P1) | Completed effort | Progress | Tasks owned | ✅ | 🟦 | 🟨 | 🟥 | P2 stretch effort |
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
-| [Omar Sameh](team/Omar.md) | 74 h | 56 h | ████████░░ 76% | 13 | 10 | 2 | 0 | 0 | 0 h |
+| [Omar Sameh](team/Omar.md) | 74 h | 61 h | ████████░░ 82% | 13 | 11 | 1 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 54 h | ███████░░░ 70% | 15 | 11 | 4 | 0 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 60 h | ████████░░ 77% | 14 | 9 | 4 | 1 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 19 h | ██░░░░░░░░ 24% | 13 | 4 | 4 | 5 | 0 | 3 h |
@@ -89,7 +89,7 @@ Completed effort: 263 h of 402 h.
 | GRC | 11 | 73 h | 29 h | ████░░░░░░ 40% |
 | AI-ML | 5 | 31 h | 20 h | ██████░░░░ 65% |
 | QA | 4 | 19 h | 13 h | ███████░░░ 68% |
-| UI | 4 | 21 h | 7 h | ███░░░░░░░ 33% |
+| UI | 4 | 21 h | 12 h | ██████░░░░ 57% |
 | DOCS | 13 | 59 h | 18 h | ███░░░░░░░ 31% |
 
 ## Progress per milestone
@@ -100,7 +100,7 @@ Completed effort: 263 h of 402 h.
 | M1 — Foundations ready (end W1) | 10 | 39 h | 39 h | ██████████ 100% |
 | M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 63 h | ████████░░ 82% |
 | M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 108 h | ████████░░ 78% |
-| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 48 h | █████░░░░░ 51% |
+| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 53 h | ██████░░░░ 56% |
 | M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 5 h | █░░░░░░░░░ 10% |
 
 ## Progress per phase
@@ -110,7 +110,7 @@ Completed effort: 263 h of 402 h.
 | W1 Foundations | 23 | 97 h | 91 h | █████████░ 94% |
 | W2 Core engines 1 | 13 | 101 h | 75 h | ███████░░░ 74% |
 | W3 Core engines 2 | 16 | 102 h | 78 h | ████████░░ 76% |
-| W4 Integration + evaluation | 17 | 93 h | 14 h | ██░░░░░░░░ 15% |
+| W4 Integration + evaluation | 17 | 93 h | 19 h | ██░░░░░░░░ 20% |
 | W5 Finish + defend | 3 | 9 h | 5 h | ██████░░░░ 56% |
 
 ## 🟥 Blocked tasks
@@ -122,7 +122,7 @@ Completed effort: 263 h of 402 h.
 | Task | Owner | Status | Week | Blocks (other owners) |
 |---|---|---|---|---|
 | A-06 Live risk updates from Red findings and Blue incidents | Ahmed | 🟨 In Review | W3-W4 | G-12 (Ganna) |
-| O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | 🟦 In Progress | W4-W5 | Y-14 (Yassin) |
+| O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | 🟨 In Review | W4-W5 | Y-14 (Yassin) |
 | G-12 Purple Team scenario runner: one command GRC -> Red ->  | Ganna | 🟦 In Progress | W4 | T-03 (Yassin) |
 | A-11 CNC 419 report, video, README (lead, with Ganna) | Ahmed | 🟦 In Progress | W4-W5 | Y-14 (Yassin) |
 
@@ -131,13 +131,12 @@ Completed effort: 263 h of 402 h.
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
 - [ ] **Y-13** CNC 418 report (8-10 p), video (3-5 min), README — Yassin (P0, W4-W5)
-- [ ] **O-09** Harden Blue's LLM against prompt injection in logs — Omar (P1, W4)
 - [ ] **T-05** Closed-loop evasion round (Red adapts to Blue) - stretch — Yassin (P2, W5)
 
 ## In progress / in review
 
-- 🟦 **O-08** Blue console page: alerts, explanations, approval queue — Omar — In Progress
-- 🟦 **O-10** CNC 411 report, video, README (lead, with Hamza and Ganna) — Omar — In Progress
+- 🟦 **O-09** Harden Blue's LLM against prompt injection in logs — Omar — In Progress
+- 🟨 **O-10** CNC 411 report, video, README (lead, with Hamza and Ganna) — Omar — In Review
 - 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Hamza — In Progress
 - 🟦 **H-09** Reproducible setup guide + isolation check — Hamza — In Progress
 - 🟦 **H-10** CNC 411 report and video sections (lab, logs, SOAR) — Hamza — In Progress
