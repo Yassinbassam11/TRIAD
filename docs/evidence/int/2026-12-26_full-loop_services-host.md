@@ -12,7 +12,7 @@ its proxy as targets. The lab stack was not used. This continues the
 | Finding to GRC and Blue | code | 202 / 202, same event ID; risk 4 to 5 |
 | Alert and incident | Blue's rules | MTTD 5.0 s, linked to the finding |
 | Brief for the analyst | AI (`qwen3.5:4b`, 7.2 s) | `ai_generated`, verdict `likely_attack` |
-| Approval | **a person** | Hamza read the brief and typed `yes` (as `s.analyst`), 22 s after the question |
+| Approval | **a person** | Hamza typed `yes` (as `s.analyst`), 22 s after the question |
 | Virtual patch | code | PoC 200 before, 403 after; normal requests unchanged |
 | Containment in GRC | code | risk 5 to 4, MTTC 50.3 s, with the time the person took, trace complete, 0 dead letters |
 
