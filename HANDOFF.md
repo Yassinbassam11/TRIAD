@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 19:35 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 20:09 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -102,7 +102,12 @@ The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certifica
 - Home rehearsal of the lab steps without devices: L4, L5, S5, R1 PASS; S1, S3, S4 DRY (nothing sent). Files in `evidence-local\2026-12-26_home-rehearsal`, not in the repo.
 - `SOAR_ALLOW_EXECUTE` is false: a live block in the lab needs Hamza to change it himself.
 - Red now reads the assets from GRC (`webrun\web_run.py`): GET /api/v1/assets/profile with Red's key, Red's own order (`planner/targeting.py`), skips protected assets and addresses outside the allowlist. GRC down = no attack. Run EXR-20261226-TEST04 PASS (MTTD 5.5 s, MTTC 11.2 s, PoC 200 -> 403, risk 4 -> 5 -> 4). The attack type (login SQL injection) is still fixed in the script, the LLM planner is not used.
-- This script is only on Hamza's laptop, not in the repo. G-12 (`purple_run.py` integrated mode) belongs to Ganna: agree with them before a PR.
+- **AI version, now in the repo and in PR #266:** `scripts/full_loop.py` (branch `docs/int-web-run-26dec`, worktree wt-h10). Red's AI planner chooses the attack, Blue's AI writes the brief. Start with `scripts\demo_ai.ps1`, then `demo_ai.ps1 -Attack`. Fallback without AI: `demo_loop.ps1`. Final run EXR-20261226-AI02 PASS.
+- Keep wt-h10 on that branch until after the defense: `demo_ai.ps1` runs the script from there.
+- Only one run at a time: after a run the patch blocks the next attack, so run `demo_ai.ps1` first for a clean start.
+- Change of stack, measured without cable: loop to lab 96 s, lab to loop with AI 67 s. With 10.10.99.10 (cable) not measured.
+- Omar proposes to meet at 08:30 on 27 Dec and decide at 09:30 about the live lab attack. Hamza has not answered yet.
+- Open: Hamza's own `yes` run, Yassin must be shown the Red part, G-12 belongs to Ganna (`purple_run.py` not changed).
 - Hamza decided: no meeting, the Red, Blue and GRC integration runs from the laptop alone. Omar's `full_loop_demo.py` is no longer needed.
 
 ### Integration run (26 Dec evening, Omar's request)
