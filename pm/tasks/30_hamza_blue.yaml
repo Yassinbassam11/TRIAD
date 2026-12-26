@@ -345,7 +345,7 @@
   owner: Hamza
   support: []
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M5
   week: W4-W5
@@ -369,7 +369,7 @@
   - Sections merged into Omar's report.
   issue: ''
   pr: ''
-  evidence: 'Hamza''s parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 Dec are in the report. Before Completed: S2 and S4 results, the video, and the merge into the team report (O-10).'
+  evidence: 'Hamza''s parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 and 25 Dec: docs/evidence/blue/2026-12-25_lab-runs-video_services-host.md. The sections are merged into the team report docs/reports/411/ (PR #239). Video: Team_TRIAD_CNC411_Demo.mp4, 3:53. S4 passed on 25 Dec; S2 (FortiGate) was dropped by the team and not run, see H-04.'
 - id: H-11
   title: 'Shared console: role workspaces, audited action log, Red Operator and Admin pages'
   owner: Hamza

@@ -42,7 +42,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 78 h** · Completed: 60 h · Progress: ████████░░ 77% · P2 stretch: 4 h
+**Planned effort (P0+P1): 78 h** · Completed: 66 h · Progress: ████████░░ 85% · P2 stretch: 4 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -58,7 +58,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | ✅ Completed | W3 | 5 h | Y-02 | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | ✅ Completed | W3-W4 | 7 h | H-02, G-02 | — |
 | [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟦 In Progress | W4 | 4 h | H-07 | — |
-| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | 🟦 In Progress | W4-W5 | 6 h | H-07 | — |
+| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | ✅ Completed | W4-W5 | 6 h | H-07 | — |
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | P2 | 🟨 In Review | W4-W5 | 4 h | O-05, H-07 | — |
 
 ### Tasks where I support someone else
@@ -560,14 +560,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 6 h |
 | Depends on | [H-07](../TASKS.md#h-07) |
 | Requirements | 411-R5, 411-V1, 411-V3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 Dec are in the report. Before Completed: S2 and S4 results, the video, and the merge into the team report (O-10). |
+| Completion evidence | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 and 25 Dec: docs/evidence/blue/2026-12-25_lab-runs-video_services-host.md. The sections are merged into the team report docs/reports/411/ (PR #239). Video: Team_TRIAD_CNC411_Demo.mp4, 3:53. S4 passed on 25 Dec; S2 (FortiGate) was dropped by the team and not run, see H-04. |
 
 **Objective.** CNC 411 report and video sections (lab, logs, SOAR)
 

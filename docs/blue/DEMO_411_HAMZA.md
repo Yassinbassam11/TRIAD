@@ -50,4 +50,5 @@ above) and say "approval" over the audit-log row instead of the button. If the F
 topology shot at 0:00 shows OPNsense as the only firewall and the second vendor comes from the Cisco ASA parser on
 sample logs, said as such.
 
-`TODO(result)`: after recording, put the video file name and the date here.
+The final video is `Team_TRIAD_CNC411_Demo.mp4` (3:53, recorded 25 December 2026, finished 26 December): Arabic voice with
+English terms and English text on every shot. It is not stored in the repo.
