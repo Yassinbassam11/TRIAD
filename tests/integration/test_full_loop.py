@@ -3,7 +3,9 @@
 import copy
 import dataclasses
 import importlib.util
+import json
 from contextlib import nullcontext
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -155,3 +157,23 @@ def test_a_risk_update_must_come_from_this_incident():
 @pytest.mark.parametrize("age, wait", [(None, 0), (10.2, 55), (64.9, 1), (65, 0), (4000, 0)])
 def test_it_waits_until_blues_rule_can_fire_again(age, wait):
     assert loop.quiet_seconds(age) == wait
+
+
+ASSETS = json.loads((ROOT / "contracts/examples/valid/asset_profiles.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("now, change, problem", [
+    ("2026-12-15T20:59:59+00:00", {}, None),
+    ("2026-12-15T21:00:00+00:00", {}, "stale"),
+    ("2026-12-15T10:00:00+00:00", {"valid_until": None}, "breaks the contract"),
+    ("2026-12-15T10:00:00+00:00", {"profiles": [{"asset_id": "AST-SHOP-WEB"}]}, "breaks the contract"),
+])
+def test_a_stale_or_broken_asset_list_is_refused(now, change, problem):
+    found = loop.asset_problem(ASSETS | change, datetime.fromisoformat(now))
+    assert found is None if problem is None else problem in found
+
+
+def test_an_asset_list_without_valid_until_or_that_is_no_object_is_refused():
+    now = datetime.fromisoformat("2026-12-15T10:00:00+00:00")
+    assert loop.asset_problem({k: v for k, v in ASSETS.items() if k != "valid_until"}, now)
+    assert loop.asset_problem(["not", "an", "object"], now)

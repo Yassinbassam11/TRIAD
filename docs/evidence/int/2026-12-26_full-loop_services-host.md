@@ -64,6 +64,7 @@ EXR-20261226-AI03 ran with the check built in.
 | The same event sent again | 202 `duplicate`, nothing changes |
 | Broken JSON; finding without proof; unverified finding | 422 with the reason |
 | No key; Red's key on Blue's endpoint | 401; 403 |
+| GRC's asset list is stale, breaks the contract or is not JSON (sent by a small fake GRC on 127.0.0.1) | refused with the reason, nothing attacked. A normal run after this change: EXR-20261226-TW02, PASS |
 | Red pointed at `8.8.8.8`, `example.com`, `2130706433`, `a@127.0.0.1`, `10.10.99.10`, `[::1]` | blocked before anything is sent |
 | 7 SQL injection variants on the patched login (`OR 2=2`, `/**/`, `LIKE`, `UNION`, ...) | all 403 |
 | Normal login while patched | 401 as before |
