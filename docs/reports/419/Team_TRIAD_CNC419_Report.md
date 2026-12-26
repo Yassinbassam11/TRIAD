@@ -42,16 +42,17 @@ One principle runs through everything: **the AI proposes, deterministic code dec
 
 **Frameworks and laws.** The control catalog holds 27 controls, each with clause IDs from ISO/IEC 27001, NIST SP 800-53, PCI DSS and GDPR (`data/horusmart/controls.yaml`). The Egyptian Personal Data Protection Law (Law 151 of 2020, PDPL) is used for the breach rules and the conflict screen; our copy is an **unofficial English translation** and the Executive Regulations were not read. ISO/IEC 42001 shapes the AI register and appears in the knowledge base only as our own summaries. No text of a licensed standard is in the repository (D-015).
 
-**Model runs and token use.** All real runs used `qwen3.5:4b` on one team laptop.
+**Model runs, tokens, latency and cost.** All real runs used `qwen3.5:4b` on one team laptop. Latency is wall-clock run time divided by calls. API cost is **0** for every run (local model); electricity was not measured.
 
-| Run | Calls | Cut off at the length limit | Prompt tokens | Output tokens |
-|---|---|---|---|---|
-| GDPR obligation extraction | 179 | 39 | 117,319 | 35,150 |
-| GDPR control mapping | 201 | 13 | 297,679 | 74,769 |
-| PDPL obligation extraction | 61 | 6 | 20,479 | 7,452 |
-| STRIDE, 8 assets | 8 | 0 | 1,242 | 3,180 |
+| Run | Calls | Cut off | Prompt tokens | Output tokens | Run time | Average per call |
+|---|---|---|---|---|---|---|
+| GDPR obligation extraction | 179 | 39 | 117,319 | 35,150 | 171 min | 57 s |
+| GDPR control mapping | 201 | 13 | 297,679 | 74,769 | 407 min | 121 s |
+| PDPL obligation extraction | 61 | 6 | 20,479 | 7,452 | 31 min | 30 s |
+| Saudi PDPL, extraction and mapping | 121 | 8 | 125,878 | 33,231 | 159 min | 79 s |
+| STRIDE, 8 assets | 8 | 0 | 1,242 | 3,180 | 517 s | 65 s |
 
-A cut-off answer is retried; a text part is skipped, and listed for a person, when its tries fail. Sources: `docs/evidence/grc/2026-12-25_real-model-runs_gdpr-pdpl.md`, `2026-12-25_stride_real-model-run.md`.
+A cut-off answer is retried; a text part is skipped, and listed for a person, when its tries fail. Sources: `docs/evidence/grc/2026-12-25_real-model-runs_gdpr-pdpl.md`, `2026-12-25_stride_real-model-run.md`, `2026-12-25_unseen-law_saudi-pdpl.md`.
 
 ## 3. Engineering decisions (answers by handout label)
 
@@ -184,6 +185,25 @@ Sources for this section are in `docs/evidence/grc/`: `gold_score`, `real-model-
 
 The screenshots show **synthetic data on a local setup**. The finding and incident are contract example events with new dates, not a lab run, and the law in the upload and review pictures is a short fictional one written for the demo. Cross-course JSON examples are in `contracts/examples/valid/envelope_finding.json` and `envelope_incident.json`.
 
+**Sample JSON artifacts** (shortened from `contracts/examples/valid/`, synthetic). Red's verified finding and Blue's incident share the envelope and are linked by the run and finding IDs:
+
+```
+POST /api/v1/findings
+{"event_type": "finding.verified", "schema_version": "1.0.0", "exercise_run_id": "EXR-20261215-001",
+ "source_system": "red", "provenance": "verified",
+ "payload": {"finding_id": "FND-EXR-20261215-001-001", "target_asset": "AST-MOBILE-API",
+   "title": "BOLA on vehicle location endpoint", "cwe_id": "CWE-639", "mitre_technique_id": "T1190",
+   "exploit_status": "verified", "severity": "high",
+   "verified_poc": {"oracle": "bola_two_account_marker", "observed": "Marker MK-7f3a found in response body for user_a"}}}
+
+POST /api/v1/incidents
+{"event_type": "incident.updated", "exercise_run_id": "EXR-20261215-001", "source_system": "blue",
+ "provenance": "human_approved",
+ "payload": {"incident_id": "INC-EXR-20261215-001-01", "target_asset": "AST-MOBILE-API",
+   "mttd_sec": 47.2, "mttc_sec": 95.0, "containment_action": "virtual_patch", "status": "contained",
+   "related_finding_ids": ["FND-EXR-20261215-001-001"]}}
+```
+
 ![Figure 2. Standard upload and extracted obligations.](../../evidence/ui/2026-12-25_a03-upload-obligations_local.png)
 
 ![Figure 3. Human review of one link. The model calls "give each user a unique account" equivalent to the account life-cycle control, which does not say accounts are unique: a model mistake a reviewer must reject.](../../evidence/ui/2026-12-25_a04-link-review_local.png)
@@ -199,6 +219,8 @@ The screenshots show **synthetic data on a local setup**. The finding and incide
 ![Figure 8. After-action review.](../../evidence/ui/2026-12-25_a08-after-action-review_local.png)
 
 ![Figure 9. Breach-notification clocks.](../../evidence/ui/2026-12-25_a08-breach-clocks_local.png)
+
+![Figure 10. Sample automated breach-notification draft. Gaps are left for the data-protection officer; nothing is sent.](../../evidence/ui/2026-12-25_a08-breach-draft_local.png)
 
 ## 6. Deployment and user guide
 
