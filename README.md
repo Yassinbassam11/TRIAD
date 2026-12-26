@@ -59,6 +59,7 @@ Full design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | Set up the lab | [`docs/lab/LAB_SETUP.md`](docs/lab/LAB_SETUP.md) |
 | Set up GitHub | [`docs/GITHUB_SETUP.md`](docs/GITHUB_SETUP.md) |
 | Prepare reports and videos | [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md) |
+| Watch the demo videos | [Drive folder](https://drive.google.com/drive/folders/18Z-SFm-uMvajSr1I6Xc1JVAmx_RTwH7s?usp=sharing) |
 | Contribute code | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Brief an AI assistant | [`AI_CONTEXT.md`](AI_CONTEXT.md) |
 
@@ -114,6 +115,13 @@ docs/        engineering documentation              tests/      integration, moc
 pm/          project management (generated + manual) scripts/   generator, GitHub setup, validators
 ```
 
+## Demo videos
+
+Narrated demo videos (3–5 min each) for all three courses: [Drive folder](https://drive.google.com/drive/folders/18Z-SFm-uMvajSr1I6Xc1JVAmx_RTwH7s?usp=sharing)
+
+These are the backup artifact and proof of working execution; they do not replace the live demo at the defense.
+
 ## Academic integrity and AI assistance
 
 AI assistants are used for planning, drafting and coding support. Every AI-produced artifact is reviewed, tested and understood by the team member who submits it, and AI assistance is disclosed in each report, as the handout requires.
+
