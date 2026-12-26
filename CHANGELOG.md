@@ -5,6 +5,12 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — docs — CNC 418 final report PDF (Y-13)
+
+- Added `docs/reports/418/Team_TRIAD_CNC418_Report.tex` and `docs/reports/418/build.py`, matching `docs/reports/411`'s LaTeX style/template (same preamble, header, ADR table, figure conventions). Builds a 10-page PDF with `pdflatex`.
+- Content is adapted from `docs/red/REPORT_418.md`, refreshed with today's numbers (test counts, Ganna's updated task table) and a fresh live run of the required multi-step attack chain (step 1 forge an `alg: none` JWT, step 2 cross-account BOLA, step 3 admin-only endpoint; all 3 steps verified against the live crAPI lab, run id `EXR-20261226-RPT418`). The resulting finding JSON and SARIF document are committed at `docs/evidence/red/2026-12-26_y13-report-chain-rerun.json` / `.sarif.json`, and validated against `contracts/schemas/finding.schema.json`.
+- The report states plainly, rather than fabricating, that Red has no console/UI to screenshot (unlike Blue/GRC); CLI/JSON/SARIF listings stand in for screenshots. Also honestly flags: no live GRC pull inside the planner, Blue export not proven live, no live WAF run, no run against a teammate-modified target, and the planner step-budget bug from the FinOps evidence.
+
 ### 2026-12-26 — docs — REPORT_418.md: scope the "no data leaves the machine" claim to the planner's own LLM calls
 
 - The Tools/models/frameworks table said the planner's local LLM call means "no data leaves the machine." That could be read as a claim about the whole project, which is no longer true: the AI-assistance statement says lab logs/outputs were processed in a Claude cloud workspace. Reworded to scope the claim to a live planner call at runtime, distinct from how the report/code was written.
