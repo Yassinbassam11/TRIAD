@@ -103,6 +103,80 @@ python scripts/preflight.py                       # isolation checks: must end w
 - **Red, Blue and GRC in one live run:** `python scripts/full_loop.py`. It stops and waits for a person to type `yes`.
 - Stop with `docker compose --profile all down` (add `-v` only to delete all data).
 
+## Run the Red part on its own
+
+Red needs the platform's model server (`llm`), the lab targets (Juice Shop, crAPI, the chatbot, the
+proxy) and GRC (`grc`) running, plus a small shell image (`red-demo`) that puts Red's demo commands
+on the same networks as those services — nothing runs in the laptop's own Python. Full steps:
+[docs/red/DOCKER_DEMO.md](docs/red/DOCKER_DEMO.md).
+
+Once, before the first use (`RED_API_KEY` and the `LLM_*` values are in `.env` — `scripts/lab/make_env.py`
+fills them in):
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile llm --profile targets --profile grc up -d --wait
+docker exec triad-llm-1 ollama pull qwen3.5:4b
+docker compose -f docker-compose.yml -f docker-compose.demo.yml build red-demo
+```
+
+(Leave out `-f docker-compose.gpu.yml` on a laptop without an NVIDIA GPU.)
+
+Each time:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile llm --profile targets --profile grc up -d --wait
+docker compose -f docker-compose.yml -f docker-compose.demo.yml run --rm red-demo
+```
+
+The second command opens a shell inside the `red-demo` container. In it, Red's own unit and contract
+tests run with no network and no lab:
+
+```bash
+pytest services/red -m "unit or contract" -q
+```
+
+Then the two commands that call the live model and, for the second one, the live lab:
+
+```bash
+python services/red/scripts/live_planner_demo.py      # calls the AI planner; sends no attack traffic
+python services/red/scripts/export_chain_to_grc.py     # runs the real attack chain against crAPI, sends the finding to GRC
+```
+
+`export_chain_to_grc.py` prints the run ID, finding ID, step count and GRC's `accepted`/`duplicate`
+reply — never a key.
+
+## Run the whole integration in one command (Red → Blue → GRC)
+
+`scripts/full_loop.py` runs Red, Blue and GRC together against one live target: Red reads the assets
+from GRC, its AI planner chooses the attack, Blue raises an alert from the proxy log and opens an
+incident, a person approves a virtual patch, and GRC's trace shows the whole run.
+
+Prerequisite — bring up the stack with the profiles the script needs (`blue`, `grc`, `llm`, plus
+`targets` for the lab's shop and proxy):
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile blue --profile grc --profile llm --profile targets up -d --wait
+```
+
+(Leave out `-f docker-compose.gpu.yml` on a laptop without an NVIDIA GPU.)
+
+`.env` must already hold the per-caller keys (`RED_API_KEY`, `BLUE_API_KEY`, `GRC_API_KEY` —
+`scripts/lab/make_env.py` generates them); the script reads them from there and never prints them.
+
+Then, from the repo root:
+
+```bash
+python scripts/full_loop.py                 # one run with a new run ID
+python scripts/full_loop.py --warm          # loads the AI model first, so the first attack choice is fast
+python scripts/full_loop.py --undo EXR-...  # removes an earlier run's patch and tells Blue
+```
+
+The script stops and waits for a person to type `yes` before it applies the virtual patch — nothing
+else counts as approval. While it runs, GRC's risk score for the target asset goes **4 → 5 → 4** (up
+when the incident opens, back down once the containment closes it), and the script ends with
+`PASS: finding, alert, incident, containment and risk update, all from <run ID>` — the same run ID
+shown on the GRC console's Trace tab.
+
 ## Safety rules (non-negotiable)
 
 1. Offensive actions only against the isolated lab. The Red allowlist is **hard-coded**.
