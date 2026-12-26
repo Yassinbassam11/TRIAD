@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 21:48 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 22:32 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -26,8 +26,13 @@ Others: OPNsense 10.10.99.1, DC01 10.10.20.10.
 - Study sheet (on Hamza's laptop, not in the repo): `E:\hatabaProjects\triad-work\study\defense-night.html`
 - Demo, Hamza PS, folder `E:\hatabaProjects\triad-work\scripts`: `demo_ai.ps1` (70 to 95 s, wait for READY), then `demo_ai.ps1 -Attack` (type `yes`). Start it at least 20 minutes before the slot. Without AI: `demo_loop.ps1`.
 - Live twists: `demo_twist.ps1 payload | scope | variants | grc-down`. All tested on 26 Dec on a fresh start.
-- One stack only during the slot. Do not switch to the lab stack live: show the lab as the video or saved runs.
-- 08:30 cable test with Omar only if the new slot leaves time for it.
+- **Stack change, tested 26 Dec 22:27 to 22:32:** the lab stack keeps its data (86 alerts, 30 incidents, 110 SOAR rows, same before and after). Loop to lab 149 s (on 10.10.99.10), lab to loop 144 s. Earlier the same evening it was 96 s and 67 s, so count 2.5 minutes. The loop copy starts empty every time.
+- **Proposed order (sent to Omar, not confirmed):** 08:40 network, then AD, with the lab stack. In the slot: lab stack first, those alerts, AD approval of `disable helpdesk01`, Linux live last. `undo_blocks.ps1`, then ONE change to the loop while Yassin shows Red. Do not change back.
+- **Do not approve any `block_ip 10.10.30.50` from the AD run before the Linux attack:** it blocks Omar's laptop.
+- Undo the block before the stack change: while the lab stack is off, nothing removes an expired block.
+- `SOAR_ALLOW_EXECUTE` is false now. Hamza sets it before the 08:40 runs.
+- Red on an unseen target: Yassin, on Yassin's laptop (DVWA; not in `demo_menu.py`, separate scripts `unseen_target_dvwa_*.py`). GRC dashboard: Ahmed drives, Ganna narrates (`docs/grc/DEMO_419.md`). Not confirmed by them for tomorrow.
+- PRs 260, 262, 265 and 266 are merged. PR 268 (Ahmed) is open.
 
 ## Done
 - Lab session of 24 Dec: attack runs NET02, AD01, LNX01 (dry run) and LNX02 (real automatic block).
