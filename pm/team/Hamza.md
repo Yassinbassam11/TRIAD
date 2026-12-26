@@ -53,11 +53,11 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | P1 | 🟦 In Progress | W2 | 6 h | H-03 | — |
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | P0 | ✅ Completed | W2 | 6 h | H-03 | — |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | P0 | ✅ Completed | W2-W3 | 10 h | H-05, Y-02 | — |
-| [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | P0 | 🟦 In Progress | W2-W3 | 2 h | H-02 | — |
+| [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | P0 | 🟨 In Review | W2-W3 | 2 h | H-02 | — |
 | [H-07](#h-07) | SOAR containment adapters with rollback | P0 | ✅ Completed | W3-W4 | 10 h | H-06 | — |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | P0 | ✅ Completed | W3 | 5 h | Y-02 | — |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | P1 | ✅ Completed | W3-W4 | 7 h | H-02, G-02 | — |
-| [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟦 In Progress | W4 | 4 h | H-07 | — |
+| [H-09](#h-09) | Reproducible setup guide + isolation check | P1 | 🟨 In Review | W4 | 4 h | H-07 | — |
 | [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | P0 | ✅ Completed | W4-W5 | 6 h | H-07 | — |
 | [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | P2 | ✅ Completed | W4-W5 | 4 h | O-05, H-07 | — |
 
@@ -360,14 +360,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | Ganna |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | INFRA |
 | Estimated effort | 2 h |
 | Depends on | [H-02](../TASKS.md#h-02) |
 | Requirements | BONUS-6, 411-G3, GATE-2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Still open: the clean-clone steps tested by one other member. Clean clone of main by Hamza, 24 Dec: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. |
+| Completion evidence | PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Clean clone of main by Hamza, 24 Dec: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. First run by Yassin, 25 Dec: failed because of grc-api (docs/evidence/clean-clone/2026-12-25_clean-clone-run.md), fixed in PR #229. Yassin repeated it by hand and reports: preflight 40 passed, 0 failed, 2 skipped; every container healthy except the one-shot red-api (known, REPORT_418 section 8); no unclear step. Before Completed: the saved output of this second run. |
 
 **Objective.** Compose completeness and EVE-NG scope (D-031)
 
@@ -523,14 +523,14 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INFRA |
 | Estimated effort | 4 h |
 | Depends on | [H-07](../TASKS.md#h-07) |
 | Requirements | 418-R5, 411-R5, 419-R5, 418-R4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt; clean clone of main, 7 containers, preflight 0 failed: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. Before Completed: the same steps by another member. |
+| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt; clean clone of main, 7 containers, preflight 0 failed: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. First run by Yassin, 25 Dec: failed because of grc-api (docs/evidence/clean-clone/2026-12-25_clean-clone-run.md), fixed in PR #229. Yassin repeated it by hand and reports: preflight 40 passed, 0 failed, 2 skipped; every container healthy except the one-shot red-api (known, REPORT_418 section 8); no unclear step. Before Completed: the saved output of this second run. |
 
 **Objective.** Reproducible setup guide + isolation check
 
