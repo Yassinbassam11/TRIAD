@@ -38,7 +38,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 77 h** · Completed: 54 h · Progress: ███████░░░ 70% · P2 stretch: 0 h
+**Planned effort (P0+P1): 77 h** · Completed: 58 h · Progress: ████████░░ 75% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -54,7 +54,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | P0 | ✅ Completed | W4 | 6 h | G-04, O-03 | — |
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | P1 | ✅ Completed | W4 | 4 h | A-04 | — |
 | [G-09](#g-09) | QA: end-to-end and fault-injection tests | P0 | 🟦 In Progress | W4 | 6 h | G-12 | — |
-| [G-10](#g-10) | Trace view + AI model cards | P1 | 🟦 In Progress | W4 | 4 h | G-12 | — |
+| [G-10](#g-10) | Trace view + AI model cards | P1 | ✅ Completed | W4 | 4 h | G-12 | — |
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | P0 | 🟦 In Progress | W4 | 5 h | Y-10, O-06, A-06, G-02 | — |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | P0 | ✅ Completed | W5 | 5 h | G-05, G-07 | — |
 
@@ -547,14 +547,14 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 4 h |
 | Depends on | [G-12](../TASKS.md#g-12) |
 | Requirements | BONUS-3D, BONUS-5, BONUS-9, E07-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #214, #242 |
-| Completion evidence | Not complete (checked on main b263761, 2026-12-26). Met: the trace tab shows a saved run (docs/evidence/ui/2026-12-25_bonus-trace_local.png); model cards are in docs/model_cards/. Missing: no course report links to the model cards. |
+| Completion evidence | The trace tab on the CISO page shows a saved run: docs/evidence/ui/2026-12-25_bonus-trace_local.png. Model cards in docs/model_cards/ are referenced by path in docs/reports/411/Team_TRIAD_CNC411_Report.tex and docs/reports/419/Team_TRIAD_CNC419_Report.md. |
 
 **Objective.** Trace view + AI model cards
 
