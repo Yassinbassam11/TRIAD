@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 23:24 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 23:35 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -29,6 +29,9 @@ Others: OPNsense 10.10.99.1, DC01 10.10.20.10.
 - Live twists: `demo_twist.ps1 payload | scope | variants | stale | math | grc-down`. `math` takes the professor's numbers: `-Budget 100000 -Bia MTD,RTO,WRT,RPO,backup`. All tested on 26 Dec on a fresh start.
 - **Stack change, tested 26 Dec 22:27 to 22:32:** the lab stack keeps its data (86 alerts, 30 incidents, 110 SOAR rows, same before and after). Loop to lab 149 s (on 10.10.99.10), lab to loop 144 s. Earlier the same evening it was 96 s and 67 s, so count 2.5 minutes. The loop copy starts empty every time.
 - **SLOT: 27 Dec, 09:40 to 10:00.** Agreed with Omar: ONE stack change. Omar there 08:10, cable 08:30, network and Windows attacks 08:40 (latest 08:55), live or recorded decided 09:10, no change after 09:30. Full plan on Hamza's laptop: `E:\hatabaProjects\triad-work\study\tomorrow.html`.
+- **`ready.ps1`** (new, read-only, works offline): charger, Windows Update, memory, Docker, cable, lab devices, which stack runs, SOAR execute, active blocks. Run it at 08:10 and 09:25.
+- **Windows may restart by itself between 04:00 and 10:00** (active hours are 10 to 4). Hamza should pause updates tonight: Settings, Windows Update, Pause updates. On battery the laptop sleeps after 3 minutes.
+- Backup for the loop: `E:\hatabaProjects\attacks recording\Recording 2026-12-26 211354.mp4`, Hamza's run EXR-20261226-AI204, 2:20 minutes, checked in still pictures. Fallback without AI (`demo_loop.ps1`) tested 26 Dec 23:31: PASS.
 - Order in the slot: morning alerts, approve `disable helpdesk01`, Linux live, `video_undo.ps1`, `demo_ai.ps1` while Yassin shows Red, `demo_ai.ps1 -Attack`, GRC dashboard.
 - `set_execute.ps1 -On` at 08:34 (proposed instead of 09:25; the lab stack must be up), then `accept.ps1 -Only S1,S3` as the block and account test.
 - **Undo both with `video_undo.ps1`.** `undo_blocks.ps1` takes back blocks only and leaves helpdesk01 disabled. Do it before the stack change: while the lab stack is off, nothing removes an expired block.
