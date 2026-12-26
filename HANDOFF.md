@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 21:24 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 21:48 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -21,7 +21,13 @@
 Others: OPNsense 10.10.99.1, DC01 10.10.20.10.
 
 ## Current goal
-Submission on 26 Dec at 09:00 (Yassin submits). All reports are merged on `main`; the 411 video is on Drive. After that: the live demo and the defense (day not confirmed: 27 or 29 Dec).
+**Defense: Sunday 27 Dec.** New rules (professor's announcement, 26 Dec evening): two parts of 20 minutes each. Part 1: presentation and demo with the professor. Part 2: code exam with the TAs. All slots moved, so reopen the booking sheet and check the team's new time. Every student is asked about all three courses.
+
+- Study sheet (on Hamza's laptop, not in the repo): `E:\hatabaProjects\triad-work\study\defense-night.html`
+- Demo, Hamza PS, folder `E:\hatabaProjects\triad-work\scripts`: `demo_ai.ps1` (70 to 95 s, wait for READY), then `demo_ai.ps1 -Attack` (type `yes`). Start it at least 20 minutes before the slot. Without AI: `demo_loop.ps1`.
+- Live twists: `demo_twist.ps1 payload | scope | variants | grc-down`. All tested on 26 Dec on a fresh start.
+- One stack only during the slot. Do not switch to the lab stack live: show the lab as the video or saved runs.
+- 08:30 cable test with Omar only if the new slot leaves time for it.
 
 ## Done
 - Lab session of 24 Dec: attack runs NET02, AD01, LNX01 (dry run) and LNX02 (real automatic block).
