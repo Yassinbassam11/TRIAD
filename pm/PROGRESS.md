@@ -63,7 +63,7 @@ Completed effort: 278 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 51 | 9 | 9 | 0 | 7 |
+| 76 | 52 | 9 | 8 | 0 | 7 |
 
 ## Progress per team member
 
@@ -72,7 +72,7 @@ Completed effort: 278 h of 402 h.
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 74 h | 61 h | ████████░░ 82% | 13 | 11 | 1 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 58 h | ████████░░ 75% | 15 | 12 | 3 | 0 | 0 | 0 h |
-| [Hamza Ahmed](team/Hamza.md) | 78 h | 66 h | ████████░░ 85% | 14 | 10 | 1 | 3 | 0 | 4 h |
+| [Hamza Ahmed](team/Hamza.md) | 78 h | 66 h | ████████░░ 85% | 14 | 11 | 1 | 2 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 19 h | ██░░░░░░░░ 24% | 13 | 4 | 4 | 5 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
@@ -139,7 +139,6 @@ Completed effort: 278 h of 402 h.
 - 🟨 **O-10** CNC 411 report, video, README (lead, with Hamza and Ganna) — Omar — In Review
 - 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Hamza — In Progress
 - 🟨 **H-09** Reproducible setup guide + isolation check — Hamza — In Review
-- 🟨 **H-13** n8n approval and alert flow (stretch, D-030) — Hamza — In Review
 - 🟨 **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza — In Review
 - 🟦 **G-12** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC — Ganna — In Progress
 - 🟦 **G-04** ML anomaly detector with SHAP explanations — Ganna — In Progress
