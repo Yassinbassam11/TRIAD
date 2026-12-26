@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 03:05 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 03:06 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -99,7 +99,7 @@ The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certifica
 - PRs #239 and #243 are merged. The final 411 report is draft PR #249 (new AI statement about the Claude cloud workspace): Hamza answers "confirmed" in the group before 07:30.
 - Yassin did the clean start (project `triadclean`): preflight 40 passed, 0 failed, 2 skipped; every container healthy, `red-api` exited 1 (known). Next: save the output as evidence, then H-09 and H-14 can be Completed (small PR, ask Hamza first).
 - Video: final (3:53), accepted by Hamza and on Drive. Yassin must open the link and submit with the final report PDF (#249, still a draft) before 09:00 on 26 Dec.
-- Hamza's tasks: 11 of 14 completed (85%). H-10 and H-13 are completed in the PR from `docs/h10-411-video`; Omar should confirm H-13 there. H-09 and H-14 wait for Yassin's clean start output. H-04 (FortiGate): Omar sends log lines; S2 after the defense.
+- Hamza's tasks: 11 of 14 completed (85%). H-10 and H-13 are completed in the PR from `docs/h10-411-video`; Omar should confirm H-13 there. H-09 and H-14 are In Review in PR #255: Yassin reported a good second run in chat, but the repo only has the output of the failed first run. With the saved output (or a screenshot), set both to Completed. H-04 (FortiGate): Omar sends log lines; S2 after the defense.
 - H-07 completed for OPNsense, AD and Linux. H-04 stays shared by Hamza and Omar; the team dropped S2 (not run). H-13 stays In Review until Omar can explain the flow (Omar asked for both on PR #243).
 - H-09 and H-14: only the clean start by another member is left. Yassin is the best choice (Omar's laptop cannot run Docker). `red-api` ends with exit 1 there: known, see REPORT_418 section 8.
 - H-10: final video tonight. The task changes are in PR #243; Yassin merges it.
