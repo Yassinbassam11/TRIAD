@@ -24,6 +24,8 @@ Run on Hamza's laptop in a separate Compose project with an empty database and n
 - **Risk of the shop (RSK-SHOP-WEB-001):** in WEB03 the finding raised the inherent and residual likelihood from 4 to 5
   and the containment lowered the residual to 4. In WEB04 the trace shows only 5 to 4: removing the first patch had
   already put the residual back to 5, so the second finding changed nothing.
+- **The live trace changes when a patch is removed.** The pictures and records were taken while the patch was in place.
+  After the removal Blue reports `monitoring`, so the trace of both runs now has one more line: residual 4 to 5.
 - **Why the first alert took 27 s:** the log forwarder sent its first lines 24 s after the attack. The targets had been
   started less than a minute before. The first run on 22 December showed the same (39.8 s). Before a live demo, start the
   targets early and send one harmless request.
