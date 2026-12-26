@@ -367,7 +367,7 @@
   owner: Ganna
   support: []
   priority: P1
-  status: In Progress
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -395,7 +395,7 @@
   issue: ''
   pr: '#214, #242'
   evidence: >-
-    Not complete (checked on main b263761, 2026-12-26). Met: the trace tab shows a saved run (docs/evidence/ui/2026-12-25_bonus-trace_local.png); model cards are in docs/model_cards/. Missing: no course report links to the model cards.
+    The trace tab on the CISO page shows a saved run: docs/evidence/ui/2026-12-25_bonus-trace_local.png. Model cards in docs/model_cards/ are referenced by path in docs/reports/411/Team_TRIAD_CNC411_Report.tex and docs/reports/419/Team_TRIAD_CNC419_Report.md.
 - id: G-11
   title: Report sections (ML in 411, RAG + optimizer in 419)
   owner: Ganna

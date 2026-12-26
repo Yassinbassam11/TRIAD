@@ -66,7 +66,7 @@ Rules:
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | ✅ Completed | W2 | M2 | 6 h | H-03 | — | Lab link to the services host built and tested with Omar (20 |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | ✅ Completed | W2-W3 | M3 | 10 h | H-05, Y-02 | — | Parser tests pass for every source (96 passed, 23 Dec: test_ |
 | [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | Omar | P0 | ✅ Completed | W3-W4 | M4 | 10 h | H-06 | — | Adapters, guard, action log and rollback: unit tests in serv |
-| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | 🟨 In Review | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
+| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | ✅ Completed | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ✅ Completed | W1-W3 | M3 | 11 h | H-03 | — | Runner in lab/attack_runner, merged in PR #153. Lab-run data |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | ✅ Completed | W2-W3 | M3 | 10 h | H-06 | — | PR #179 merged: detection engine, 11 rules and run stamping  |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | ✅ Completed | W3 | M3 | 8 h | O-03, G-01 | — | PR #180 merged: LLM briefs with checks on event IDs, IP addr |
@@ -95,7 +95,7 @@ Rules:
 | [G-09](#g-09) | QA: end-to-end and fault-injection tests | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | G-12 | — | Not complete (checked on main b263761, 2026-12-26). docs/evi |
 | [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | ✅ Completed | W3 | M3 | 3 h | G-02, A-02, H-14 | — | PR #83 merged to main (merge commit 988bb6e). docs/evidence/ |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
-| [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | G-12 | — | Not complete (checked on main b263761, 2026-12-26). Met: the |
+| [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ✅ Completed | W4 | M4 | 4 h | G-12 | — | The trace tab on the CISO page shows a saved run: docs/evide |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | ✅ Completed | W3-W4 | M4 | 7 h | H-02, G-02 | — | Each role sees only its pages, append-only hash-chained log: |
 | [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | Hamza | P0 | ✅ Completed | W4 | M4 | 5 h | O-05 | — | SOC page merged in PR #176. An analyst approved disable_acco |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | A-08 | — | — |
@@ -1344,14 +1344,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | Omar |
 | Priority | P2 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [O-05](#o-05), [H-07](#h-07) |
 | Requirements | M07-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #198 |
-| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow (PR #255 claimed this from Hamza's own statement alone; reverted here pending independent confirmation). |
+| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Omar confirmed in his own comment on PR #255 (26 Dec, 03:18 Cairo time) that Hamza explained the flow and that he can explain it. |
 
 **Objective.** n8n approval and alert flow (stretch, D-030)
 
@@ -2483,14 +2483,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 4 h |
 | Depends on | [G-12](#g-12) |
 | Requirements | BONUS-3D, BONUS-5, BONUS-9, E07-01 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #214, #242 |
-| Completion evidence | Not complete (checked on main b263761, 2026-12-26). Met: the trace tab shows a saved run (docs/evidence/ui/2026-12-25_bonus-trace_local.png); model cards are in docs/model_cards/. Missing: no course report links to the model cards. |
+| Completion evidence | The trace tab on the CISO page shows a saved run: docs/evidence/ui/2026-12-25_bonus-trace_local.png. Model cards in docs/model_cards/ are referenced by path in docs/reports/411/Team_TRIAD_CNC411_Report.tex and docs/reports/419/Team_TRIAD_CNC419_Report.md. |
 
 **Objective.** Trace view + AI model cards
 
