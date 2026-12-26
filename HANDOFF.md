@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 04:26 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 18:57 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -92,6 +92,13 @@ The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certifica
 - Omar's clips are in (`omar\raw`). Eight short clips to read from: `edit\parts`. Missing: 8 voice files (`voice\part1 ... part8`), then run the script with `--final`.
 - Local branch `docs/411-lab-25dec-evidence` (worktree wt-h10): PR #243, open, tests pass: evidence note for LNX05, AD04, P1. Omar's report PR #239 needs it.
 - B3 was run again at 20:56 UTC and refused (ACT-98060d0c24a0).
+
+### Integration run (26 Dec evening, Omar's request)
+- Web run of 22 Dec repeated on `main` (`e7d0951`) on Hamza's laptop, no cable: EXR-20261226-WEB03 and WEB04, both PASS. The GRC trace of each run shows finding, incident and containment. The approver name was typed by the script, no person approved.
+- Files: `triad-work\webrun` (script, output, pictures). Evidence is committed on the local branch `docs/int-web-run-26dec` (worktree wt-h10), not pushed yet: ask Hamza.
+- It used its own Compose project `triadweb` (stopped, data kept). The lab stack `triad` is stopped too: start it with `start_lab.ps1`. Both use the ports 5432, 8002, 8003 and 8090, so never run them together.
+- Before the live demo: start the targets early and send one harmless request. The first alert took 27 s, the second 4 s.
+- Still open for the bonus: Red does not read asset profiles from GRC, and `purple_run.py` has no integrated mode (G-12, Ganna).
 
 ### Tasks (decided by Hamza, 25 Dec night)
 - FortiGate (Omar's plan, 25 Dec 23:35): S2 is not done before the submission and nothing is re-wired. If Omar sends real CLI log lines before 01:00, test them with `parse_fortigate`; change the parser only if a real line fails. H-04 stays In Progress.
