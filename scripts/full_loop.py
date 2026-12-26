@@ -30,11 +30,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-for folder in (ROOT / "libs", ROOT / "services" / "red"):
+for folder in (ROOT / "libs", ROOT / "services" / "red", ROOT / "services" / "grc"):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
 import httpx  # noqa: E402
+from grc.contracts import validate  # noqa: E402
 from red.adapters.http import HttpTool  # noqa: E402
 from red.planner.actions import default_actions  # noqa: E402
 from red.planner.budget import StepBudget  # noqa: E402
@@ -125,14 +126,27 @@ def allowed_targets(profiles: list[dict], up=is_up) -> list:
     return allowed
 
 
+def asset_problem(answer: object, now: datetime) -> str | None:
+    """Why Red may not use this asset list: it breaks the contract, or its valid_until has passed. None = usable."""
+    if errors := validate(answer, "asset_profile_response.schema.json"):
+        return f"it breaks the contract: {errors[0]}"
+    until = answer.get("valid_until")
+    if until is None:
+        return "it has no valid_until, so its age is unknown"
+    return f"it is stale, valid until {until}" if datetime.fromisoformat(until) <= now else None
+
+
 def read_assets(key: str) -> dict:
-    """API-01 with Red's own key. No answer, no attack: there is no built-in target."""
+    """API-01 with Red's own key. No answer, a broken one or a stale one: no attack. There is no built-in target."""
     try:
         r = httpx.get(f"{GRC}/api/v1/assets/profile", headers={"X-TRIAD-Key": key}, timeout=5, trust_env=False)
         r.raise_for_status()
-        return r.json()
+        answer = r.json()
     except (httpx.HTTPError, ValueError) as error:
         fail("assets", f"GRC did not give the assets, nothing was attacked: {type(error).__name__} {error}")
+    if problem := asset_problem(answer, datetime.now(UTC)):
+        fail("assets", f"the asset list of GRC was refused, nothing was attacked: {problem}")
+    return answer
 
 
 def can_patch(finding: dict) -> bool:
