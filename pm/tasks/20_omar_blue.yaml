@@ -259,7 +259,7 @@
   support:
   - Hamza
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -285,14 +285,14 @@
   acceptance:
   - An analyst can approve an action and see why it was proposed.
   issue: ''
-  pr: ''
-  evidence: 'SOC page, gate and blue-soar together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (PR #176). Before Completed: PR #176 merged and one approval with a real device in the lab.'
+  pr: '#176'
+  evidence: 'SOC page merged in PR #176. An analyst approved disable_account for helpdesk01 on the page and it was verified on the real DC01 in the lab, 25 Dec (run AD04): docs/evidence/blue/2026-12-25_lab-runs-video_services-host.md. Dry-run before: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md.'
 - id: O-09
   title: Harden Blue's LLM against prompt injection in logs
   owner: Omar
   support: []
   priority: P1
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -314,14 +314,14 @@
   acceptance:
   - Test passes and is described in the report.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#180'
+  evidence: 'Injection cases in services/blue/blue/triage/check_model.py; the model can no longer answer benign, and the gate never reads its verdict. Real model, 25 Dec: 4 of 5 cases passed. The failed one repeats the planted words in the brief: docs/evidence/llm/2026-12-25_o04_triage-check.md (PR #249). Described in the 411 report, section 4.5. Before Completed: all five cases pass.'
 - id: O-10
   title: CNC 411 report, video, README (lead, with Hamza and Ganna)
   owner: Omar
   support: []
   priority: P0
-  status: In Progress
+  status: In Review
   phase: W4 Integration + evaluation
   milestone: M5
   week: W4-W5
@@ -354,8 +354,8 @@
   acceptance:
   - All members reviewed; PDF within page limit.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#249'
+  evidence: 'Final report: docs/reports/411/Team_TRIAD_CNC411_Report.pdf, 9 pages (PR #249). Reviewed by Omar, Hamza and Ganna. Video: Team_TRIAD_CNC411_Demo.mp4, 3:53, made by Hamza (not in the repo). Before Completed: Yassin and Ahmed confirm page 9.'
 - id: O-11
   title: 'Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions'
   owner: Omar

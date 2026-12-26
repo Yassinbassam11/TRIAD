@@ -34,7 +34,7 @@ One principle runs through everything: **the AI proposes, deterministic code dec
 | Item | What we use | Why |
 |---|---|---|
 | Service | Python 3.12, FastAPI, Pydantic v2 | Typed input at every border; the contracts are JSON Schemas |
-| Database | PostgreSQL 16 with pgvector, schema `grc` | One instance for all three parts (D-004); vectors for the knowledge base |
+| Database | PostgreSQL 16, schema `grc` | One instance for all three parts (D-004). The knowledge-base vectors are kept in numpy files, not in pgvector |
 | Console | Streamlit | One page per role, quick to build and test (D-014) |
 | Language model | `qwen3.5:4b` through Ollama, role `grc` | No company data leaves the machine (D-005); used only to propose |
 | Embeddings | `nomic-embed-text` (the default in `.env.example`), compared with a `qwen3` embedding model | See the retrieval results in section 4 |
@@ -42,16 +42,17 @@ One principle runs through everything: **the AI proposes, deterministic code dec
 
 **Frameworks and laws.** The control catalog holds 27 controls, each with clause IDs from ISO/IEC 27001, NIST SP 800-53, PCI DSS and GDPR (`data/horusmart/controls.yaml`). The Egyptian Personal Data Protection Law (Law 151 of 2020, PDPL) is used for the breach rules and the conflict screen; our copy is an **unofficial English translation** and the Executive Regulations were not read. ISO/IEC 42001 shapes the AI register and appears in the knowledge base only as our own summaries. No text of a licensed standard is in the repository (D-015).
 
-**Model runs and token use.** All real runs used `qwen3.5:4b` on one team laptop.
+**Model runs, tokens, latency and cost.** All real runs used `qwen3.5:4b` on one team laptop. Latency is wall-clock run time divided by calls. API cost is **0** for every run (local model); electricity was not measured.
 
-| Run | Calls | Cut off at the length limit | Prompt tokens | Output tokens |
-|---|---|---|---|---|
-| GDPR obligation extraction | 179 | 39 | 117,319 | 35,150 |
-| GDPR control mapping | 201 | 13 | 297,679 | 74,769 |
-| PDPL obligation extraction | 61 | 6 | 20,479 | 7,452 |
-| STRIDE, 8 assets | 8 | 0 | 1,242 | 3,180 |
+| Run | Calls | Cut off | Prompt tokens | Output tokens | Run time | Average per call |
+|---|---|---|---|---|---|---|
+| GDPR obligation extraction | 179 | 39 | 117,319 | 35,150 | 171 min | 57 s |
+| GDPR control mapping | 201 | 13 | 297,679 | 74,769 | 407 min | 121 s |
+| PDPL obligation extraction | 61 | 6 | 20,479 | 7,452 | 31 min | 30 s |
+| Saudi PDPL, extraction and mapping | 121 | 8 | 125,878 | 33,231 | 159 min | 79 s |
+| STRIDE, 8 assets | 8 | 0 | 1,242 | 3,180 | 517 s | 65 s |
 
-A cut-off answer is retried; a text part is skipped, and listed for a person, when its tries fail. Sources: `docs/evidence/grc/2026-12-25_real-model-runs_gdpr-pdpl.md`, `2026-12-25_stride_real-model-run.md`.
+A cut-off answer is retried; a text part is skipped, and listed for a person, when its tries fail. Sources: `docs/evidence/grc/2026-12-25_real-model-runs_gdpr-pdpl.md`, `2026-12-25_stride_real-model-run.md`, `2026-12-25_unseen-law_saudi-pdpl.md`.
 
 ## 3. Engineering decisions (answers by handout label)
 
@@ -63,9 +64,9 @@ With the real local model: GDPR gave 188 obligations kept, 22 refused and 14 tex
 
 **Policy hierarchy.** One policy, 13 standards (one per domain) and 27 SOPs, generated from the control catalog so every line traces back to clauses (`grc/governance/policies.py`). The GRC lead, acting as CISO of the synthetic company, approved version 0.1 on 2026-12-25.
 
-**AI governance.** A register of 7 AI systems with oversight, limits and a drift check against `.env` (`data/grc/ai_register.yaml`, `grc/governance/ai_register.py`).
+**AI governance.** A register of 7 AI systems with oversight, limits and a drift check against `.env` (`data/grc/ai_register.yaml`, `grc/governance/ai_register.py`). AI model cards: docs/model_cards/
 
-**Knowledge base.** Clauses of the pre-loaded standards are indexed for retrieval. Text of ISO 27001, ISO 42001 and PCI DSS is accepted only as our own summary, which the code enforces (`grc/kb/models.py`).
+**Knowledge base.** Clauses of the pre-loaded standards are indexed for retrieval. Text of ISO 27001, ISO 42001 and PCI DSS is accepted only as our own summary, which the code enforces (`grc/kb/models.py`). The base holds 335 clauses (GDPR 121, Egyptian PDPL 116 with separate Arabic rows, NIST 800-53 30, NIST 800-30 27, ISO 27001 20, PCI DSS 12, ISO 42001 9). The team proposes a `qwen3` embedding model (D-006, not yet approved; the code default stays `nomic-embed-text`): on the 4 Arabic questions of the first set it found 4 in the top 5 and nomic none, while on the 10 English ones nomic did better (10 against 8).
 
 **419-C1 to C3, mapping.** A link between an obligation and a control uses the four relation types of the handout (equivalent, overlapping, partially overlapping, framework-specific). One obligation may link to up to 5 controls, and a control to many obligations. Every link needs a rationale and two exact quotes of at least 3 words, one from the law and one from the control. A link that fails these checks is refused with a reason. Two fixed rules then limit the verdict "met": a duty of a public body (for example the European Commission) is *not applicable* to HorusMart, and a general policy alone gives *partly met* at most. The mapping does **not** use retrieval (RAG): each call sends one obligation with all 27 controls (`grc/mapping/propose.py`). The knowledge base is built and tested on its own. The CISO reads each link with both texts side by side and approves or rejects it; a rejection needs a written reason and the link stops counting; there is no "approve all". A link that still waits is counted, so verdicts stay a draft until the review is finished.
 
@@ -149,7 +150,7 @@ Only results that exist are listed.
 
 | Result | Value |
 |---|---|
-| Mapping quality, synthetic gold set of 20 pairs (labels drafted by Claude, reviewed by Ganna) | Expected link found: 10 of 15 (the other 5 were refused by the exact-quote check). Relation type correct: 2 of those 10. No link where none is expected: 3 of 4. Framework-specific: 0 of 1. Conflicts: not measured |
+| Mapping quality, synthetic gold set of 20 pairs (labels: first draft by Claude, then reviewed) | Expected link found: 10 of 15 (the other 5 were refused by the exact-quote check). Relation type correct: 2 of those 10. No link where none is expected: 3 of 4. Framework-specific: 0 of 1. Conflicts: not measured |
 | Mapping of GDPR, real model | 188 obligations; 546 links passed the checks, 135 refused. Verdicts: 58 met, 44 partly met, 2 not reviewed, 84 not applicable. 2 links of a random sample of 20 were judged: too few for an accuracy figure. Not a held-out test |
 | Mapping of an unseen law (Saudi PDPL), real model | 71 obligations; 193 links kept, 57 refused; 45 met, 26 partly met, 0 not met. No link reviewed. "Met" is probably too generous: one general security policy control took 46 of the 193 links |
 | Knowledge-base retrieval, 14 questions | A counted clause in the top 5: qwen3 12 of 14, nomic 10 of 14 |
@@ -184,6 +185,25 @@ Sources for this section are in `docs/evidence/grc/`: `gold_score`, `real-model-
 
 The screenshots show **synthetic data on a local setup**. The finding and incident are contract example events with new dates, not a lab run, and the law in the upload and review pictures is a short fictional one written for the demo. Cross-course JSON examples are in `contracts/examples/valid/envelope_finding.json` and `envelope_incident.json`.
 
+**Sample JSON artifacts** (shortened from `contracts/examples/valid/`, synthetic). Red's verified finding and Blue's incident share the envelope and are linked by the run and finding IDs:
+
+```
+POST /api/v1/findings
+{"event_type": "finding.verified", "schema_version": "1.0.0", "exercise_run_id": "EXR-20261215-001",
+ "source_system": "red", "provenance": "verified",
+ "payload": {"finding_id": "FND-EXR-20261215-001-001", "target_asset": "AST-MOBILE-API",
+   "title": "BOLA on vehicle location endpoint", "cwe_id": "CWE-639", "mitre_technique_id": "T1190",
+   "exploit_status": "verified", "severity": "high",
+   "verified_poc": {"oracle": "bola_two_account_marker", "observed": "Marker MK-7f3a found in response body for user_a"}}}
+
+POST /api/v1/incidents
+{"event_type": "incident.updated", "exercise_run_id": "EXR-20261215-001", "source_system": "blue",
+ "provenance": "human_approved",
+ "payload": {"incident_id": "INC-EXR-20261215-001-01", "target_asset": "AST-MOBILE-API",
+   "mttd_sec": 47.2, "mttc_sec": 95.0, "containment_action": "virtual_patch", "status": "contained",
+   "related_finding_ids": ["FND-EXR-20261215-001-001"]}}
+```
+
 ![Figure 2. Standard upload and extracted obligations.](../../evidence/ui/2026-12-25_a03-upload-obligations_local.png)
 
 ![Figure 3. Human review of one link. The model calls "give each user a unique account" equivalent to the account life-cycle control, which does not say accounts are unique: a model mistake a reviewer must reject.](../../evidence/ui/2026-12-25_a04-link-review_local.png)
@@ -199,6 +219,8 @@ The screenshots show **synthetic data on a local setup**. The finding and incide
 ![Figure 8. After-action review.](../../evidence/ui/2026-12-25_a08-after-action-review_local.png)
 
 ![Figure 9. Breach-notification clocks.](../../evidence/ui/2026-12-25_a08-breach-clocks_local.png)
+
+![Figure 10. Sample automated breach-notification draft. Gaps are left for the data-protection officer; nothing is sent.](../../evidence/ui/2026-12-25_a08-breach-draft_local.png)
 
 ## 6. Deployment and user guide
 
@@ -249,14 +271,14 @@ Console routes, all under `/internal/v1/` (outside the contract): regulations, m
 
 ## 8. Division of work and AI-assistance disclosure
 
-The figures cover the **whole team project**, from `pm/PROGRESS.md` on 25 December 2026. Only `Completed` P0 and P1 tasks count and effort hours are estimates; work in progress or in review counts as zero.
+The figures cover the **whole team project**, from `pm/PROGRESS.md` on 26 December 2026. Only `Completed` P0 and P1 tasks count and effort hours are estimates; work in progress or in review counts as zero.
 
 | Member | Code on `main` | Tasks completed / owned | Effort completed / planned |
 |---|---|---|---|
 | Yassin Bassam | Red agent, shared contracts | 14 / 21 | 74 h / 95 h |
-| Omar Sameh | Attack runner, lab run data, detection rules, triage, incident manager, policy gate and virtual patch | 7 / 13 | 32 h / 74 h |
-| Ganna Mokhtar | ML pipeline, LLM client, GRC knowledge base and optimizer, mocks | 4 / 15 | 15 h / 77 h |
-| Hamza Ahmed | Log normalizers and SOAR, collectors, Docker Compose, console | 8 / 14 | 50 h / 78 h |
+| Omar Sameh | Attack runner, lab run data, detection rules, triage, incident manager, policy gate and virtual patch | 10 / 13 | 56 h / 74 h |
+| Ganna Mokhtar | ML pipeline, LLM client, GRC knowledge base and optimizer, mocks | 11 / 15 | 54 h / 77 h |
+| Hamza Ahmed | Log normalizers and SOAR, collectors, Docker Compose, console | 9 / 14 | 60 h / 78 h |
 | Ahmed Mohammed | GRC platform and GRC console pages | 4 / 13 | 19 h / 78 h |
 
 Several GRC tasks (A-03, A-05, A-06, A-08, A-09) were waiting for the leader's verification on that date, so the table does not count them.

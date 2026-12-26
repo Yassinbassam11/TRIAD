@@ -35,8 +35,9 @@
   acceptance:
   - One command produces finding, alert, incident, containment and risk update with the same run_id.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#131'
+  evidence: >-
+    Not complete (checked on main b263761, 2026-12-26). scripts/purple_run.py runs one run_id in standalone mode only: Red and Blue are stand-ins and the alert step is MISSING. Missing: integrated mode, where one command produces a real finding, alert, incident, containment and risk update.
 - id: G-01
   title: Local LLM serving (Ollama) + model benchmark
   owner: Ganna
@@ -117,7 +118,7 @@
   owner: Ganna
   support: []
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -145,8 +146,9 @@
   acceptance:
   - Dataset + datasheet in data/; split script reproducible.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#119, #124, #125, #129'
+  evidence: >-
+    data/DATASHEET_blue_windows.md: sources, counts and SHA-256 of the four combined CSV files of the dataset in data/datasets/all (355 train and 171 test windows). The dataset is on the owner's machine, not in git. The split is reproducible: services/ml/ml/split.py gives the recorded train and test side for all 28 runs from the run IDs (checked 2026-12-26), and test_split_is_deterministic. Still TBD: the concatenation command and the git commit of the build.
 - id: G-04
   title: ML anomaly detector with SHAP explanations
   owner: Ganna
@@ -182,14 +184,15 @@
   - Detector serves predictions + explanation to Blue.
   - DEP-02 test passes in CI.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#130'
+  evidence: >-
+    Not complete (checked on main b263761, 2026-12-26). Met: the DEP-02 tests passed in GitHub CI on PR #130 (2026-12-17, before CI stopped, D-035); later ML changes were tested locally only (133 passed, 2026-12-26, not CI). Missing: the detector does not serve predictions or explanations to Blue. It is offline only: no Blue service imports services/ml.
 - id: G-05
   title: 'Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant'
   owner: Ganna
   support: []
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -220,14 +223,15 @@
   acceptance:
   - Results table + figures ready for the 411 report main body.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#136, #137, #197, #212'
+  evidence: >-
+    Results table: docs/evidence/ml/2026-12-25_g05_leaf2.md and the ML section of docs/reports/411/Team_TRIAD_CNC411_Report.tex (confusion matrices, precision, recall, F1, accuracy). Figure: docs/evidence/ml/2026-12-25_sweep_leak_free_leaf2.png (not placed in the report). Limits: not a blind test, 14 leak-free malicious windows, and the unseen attack variant was NOT run.
 - id: G-06
   title: 'GRC: standards knowledge base + RAG retrieval (licence-safe)'
   owner: Ganna
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W2 Core engines 1
   milestone: M2
   week: W2
@@ -252,14 +256,15 @@
   acceptance:
   - Retrieval returns the right clause for 10 test questions.
   issue: ''
-  pr: ''
-  evidence: docs/evidence/grc/kb_retrieval_comparison.md; docs/evidence/grc/kb_retrieval_heldout.md
+  pr: '#114'
+  evidence: >-
+    All 10 English test questions have the right clause in the top 5 with the default model nomic-embed-text (top 1: 6 of 10): docs/evidence/grc/kb_retrieval_comparison.md; held-out set: docs/evidence/grc/kb_retrieval_heldout.md. Limits: the default model found none of 4 Arabic questions, vectors are kept in numpy files (not pgvector), and the mapping engine does not call retrieve().
 - id: G-07
   title: 'GRC: budget-constrained risk-treatment optimizer'
   owner: Ganna
   support: []
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -285,14 +290,15 @@
   acceptance:
   - Changing the budget changes the chosen set (demo-ready).
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#141, #142, #143, #144, #195, #216'
+  evidence: >-
+    The chosen set changes with the budget: docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md and the Optimizer tab at 100,000 and 200,000 EGP (docs/evidence/ui/2026-12-25_g07-optimizer-tab-100000_local.png, ..-200000_local.png). Synthetic costs.
 - id: G-08
   title: 'GRC: mapping quality check (gold set)'
   owner: Ganna
   support: []
   priority: P1
-  status: In Progress
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -316,8 +322,9 @@
   acceptance:
   - Accuracy table for the 419 report.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#140, #213, #242'
+  evidence: >-
+    Accuracy table: docs/evidence/grc/2026-12-25_gold_score.md (20 synthetic pairs, labels: first draft by Claude, reviewed), summarised in docs/reports/419/Team_TRIAD_CNC419_Report.md. Link found 10 of 15; type correct 2 of 10; conflicts not measured.
 - id: G-09
   title: 'QA: end-to-end and fault-injection tests'
   owner: Ganna
@@ -352,14 +359,15 @@
   acceptance:
   - Test report in docs/evidence with pass/fail per case.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#132, #133, #138'
+  evidence: >-
+    Not complete (checked on main b263761, 2026-12-26). docs/evidence/int/G-09_fault_injection_report.md has pass/fail for part of the cases; its 13 tests pass locally (2026-12-26, not CI). Missing results: LLM timeout, run_id on alert and containment, and integrated mode are still NOT TESTED YET; late incident and GRC-stopped behaviour differ from the docs.
 - id: G-10
   title: Trace view + AI model cards
   owner: Ganna
   support: []
   priority: P1
-  status: Not Started
+  status: In Progress
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -385,14 +393,15 @@
   acceptance:
   - Trace page works for a saved run; cards linked from the reports.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#214, #242'
+  evidence: >-
+    Not complete (checked on main b263761, 2026-12-26). Met: the trace tab shows a saved run (docs/evidence/ui/2026-12-25_bonus-trace_local.png); model cards are in docs/model_cards/. Missing: no course report links to the model cards.
 - id: G-11
   title: Report sections (ML in 411, RAG + optimizer in 419)
   owner: Ganna
   support: []
   priority: P0
-  status: Not Started
+  status: Completed
   phase: W5 Finish + defend
   milestone: M5
   week: W5
@@ -415,8 +424,9 @@
   acceptance:
   - Sections merged into the course reports.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#135, #197, #232, #245'
+  evidence: >-
+    ML section in docs/reports/411/Team_TRIAD_CNC411_Report.tex; knowledge-base retrieval (short) and optimizer text in docs/reports/419/Team_TRIAD_CNC419_Report.md. The ML and optimizer video parts (a step, not an acceptance line) have no evidence in the repository.
 - id: G-13
   title: 'Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors'
   owner: Ganna
@@ -470,7 +480,7 @@
   owner: Ganna
   support: []
   priority: P1
-  status: In Progress
+  status: Completed
   phase: W3 Core engines 2
   milestone: M4
   week: W3
@@ -500,8 +510,9 @@
   acceptance:
   - Unit tests for metering, budget stop and fallback pass; the Admin page (H-11) shows the numbers.
   issue: ''
-  pr: ''
-  evidence: ''
+  pr: '#115, #117, #118, #175'
+  evidence: >-
+    Metering, budget stop and fallback tests in libs/triad_common/tests passed in GitHub CI on #115 and #117 (2026-12-17). The Admin page shows the usage tables: services/console/tests/test_admin_usage.py, 5 passed locally on 2026-12-26 (not CI) with synthetic usage logs. No screenshot of the page with real numbers.
 - id: G-15
   title: Review and confirm my rows in the team SRS (Gate 1)
   owner: Ganna

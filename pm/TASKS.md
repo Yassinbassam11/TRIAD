@@ -45,10 +45,10 @@ Rules:
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 6 h | — | — | PR #10 merged 2026-12-05, CI green on main (bda25d2). docs/e |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | Omar | P0 | ✅ Completed | W1-W2 | M2 | 12 h | H-02 | — | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4 |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | Omar | P1 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (see |
-| [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | H-07 | — | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-ho |
-| [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | 🟦 In Progress | W2-W3 | M3 | 2 h | H-02 | — | PR #123: llm service, compose job in CI, clean-clone steps i |
+| [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | 🟨 In Review | W4 | M4 | 4 h | H-07 | — | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-ho |
+| [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | 🟨 In Review | W2-W3 | M3 | 2 h | H-02 | — | PR #123: llm service, compose job in CI, clean-clone steps i |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
-| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | — |
+| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | Not complete (checked on main b263761, 2026-12-26). scripts/ |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | ✅ Completed | W3 | M3 | 5 h | Y-02 | — | Acceptance tests pass (40 passed, 21 Dec): services/blue/tes |
 | [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ✅ Completed | W1 | M1 | 2 h | — | — | PR #14 merged 2026-12-06 (approved by Yassin). Incident sche |
 | [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | — | — | PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC |
@@ -83,28 +83,28 @@ Rules:
 | [A-08](#a-08) | CISO sign-off, after-action review, breach-notification timeline | Ahmed | — | P0 | 🟨 In Review | W4 | M4 | 6 h | A-05 | — | docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md |
 | [A-09](#a-09) | Policy hierarchy + AI model governance register | Ahmed | — | P1 | 🟨 In Review | W4 | M4 | 4 h | A-03 | — | Policy hierarchy (docs/grc/POLICY_HIERARCHY.md, up to date)  |
 | [A-12](#a-12) | Policy-to-Proof loop (stretch) | Ahmed | — | P2 | 🟦 In Progress | W5 | M5 | 3 h | A-06 | — | — |
-| [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | Ganna | — | P0 | 🟨 In Review | W2 | M2 | 6 h | G-01 | — | docs/evidence/grc/kb_retrieval_comparison.md; docs/evidence/ |
-| [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | Ganna | — | P0 | 🟦 In Progress | W3 | M3 | 5 h | A-05 | — | — |
+| [G-06](#g-06) | GRC: standards knowledge base + RAG retrieval (licence-safe) | Ganna | — | P0 | ✅ Completed | W2 | M2 | 6 h | G-01 | — | All 10 English test questions have the right clause in the t |
+| [G-07](#g-07) | GRC: budget-constrained risk-treatment optimizer | Ganna | — | P0 | ✅ Completed | W3 | M3 | 5 h | A-05 | — | The chosen set changes with the budget: docs/evidence/grc/20 |
 | [G-01](#g-01) | Local LLM serving (Ollama) + model benchmark | Ganna | — | P0 | ✅ Completed | W1 | M1 | 7 h | — | — | PR #1 merged to main. Branch feature/int-llm-benchmark. Benc |
-| [G-03](#g-03) | Labelled dataset from the lab (split by run) | Ganna | — | P0 | 🟦 In Progress | W2-W3 | M3 | 8 h | O-02, H-06 | — | — |
-| [G-04](#g-04) | ML anomaly detector with SHAP explanations | Ganna | — | P0 | 🟦 In Progress | W3 | M3 | 8 h | G-03 | — | — |
-| [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | Ganna | — | P1 | 🟦 In Progress | W3 | M4 | 5 h | G-01 | — | — |
-| [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | Omar | — | P1 | ⬜ Not Started | W4 | M4 | 3 h | O-04 | — | — |
-| [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | G-04, O-03 | — | — |
-| [G-08](#g-08) | GRC: mapping quality check (gold set) | Ganna | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | A-04 | — | — |
-| [G-09](#g-09) | QA: end-to-end and fault-injection tests | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | G-12 | — | — |
+| [G-03](#g-03) | Labelled dataset from the lab (split by run) | Ganna | — | P0 | ✅ Completed | W2-W3 | M3 | 8 h | O-02, H-06 | — | data/DATASHEET_blue_windows.md: sources, counts and SHA-256  |
+| [G-04](#g-04) | ML anomaly detector with SHAP explanations | Ganna | — | P0 | 🟦 In Progress | W3 | M3 | 8 h | G-03 | — | Not complete (checked on main b263761, 2026-12-26). Met: the |
+| [G-14](#g-14) | LLM metering, token budgets and fallback in the shared client (FinOps) | Ganna | — | P1 | ✅ Completed | W3 | M4 | 5 h | G-01 | — | Metering, budget stop and fallback tests in libs/triad_commo |
+| [O-09](#o-09) | Harden Blue's LLM against prompt injection in logs | Omar | — | P1 | 🟦 In Progress | W4 | M4 | 3 h | O-04 | — | Injection cases in services/blue/blue/triage/check_model.py; |
+| [G-05](#g-05) | Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant | Ganna | — | P0 | ✅ Completed | W4 | M4 | 6 h | G-04, O-03 | — | Results table: docs/evidence/ml/2026-12-25_g05_leaf2.md and  |
+| [G-08](#g-08) | GRC: mapping quality check (gold set) | Ganna | — | P1 | ✅ Completed | W4 | M4 | 4 h | A-04 | — | Accuracy table: docs/evidence/grc/2026-12-25_gold_score.md ( |
+| [G-09](#g-09) | QA: end-to-end and fault-injection tests | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 6 h | G-12 | — | Not complete (checked on main b263761, 2026-12-26). docs/evi |
 | [G-13](#g-13) | Gate 2 smoke test: every subsystem up with mocks; API-01 -> API-03 -> API-04 without schema errors | Ganna | Yassin, Omar, Ahmed | P0 | ✅ Completed | W3 | M3 | 3 h | G-02, A-02, H-14 | — | PR #83 merged to main (merge commit 988bb6e). docs/evidence/ |
 | [A-10](#a-10) | GRC dashboard (Streamlit) | Ahmed | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | A-04, A-05 | — | — |
-| [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | ⬜ Not Started | W4 | M4 | 4 h | G-12 | — | — |
+| [G-10](#g-10) | Trace view + AI model cards | Ganna | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | G-12 | — | Not complete (checked on main b263761, 2026-12-26). Met: the |
 | [H-11](#h-11) | Shared console: role workspaces, audited action log, Red Operator and Admin pages | Hamza | Omar, Ahmed, Ganna | P1 | ✅ Completed | W3-W4 | M4 | 7 h | H-02, G-02 | — | Each role sees only its pages, append-only hash-chained log: |
-| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | Hamza | P0 | 🟦 In Progress | W4 | M4 | 5 h | O-05 | — | SOC page, gate and blue-soar together, dry-run: docs/evidenc |
+| [O-08](#o-08) | Blue console page: alerts, explanations, approval queue | Omar | Hamza | P0 | ✅ Completed | W4 | M4 | 5 h | O-05 | — | SOC page merged in PR #176. An analyst approved disable_acco |
 | [A-11](#a-11) | CNC 419 report, video, README (lead, with Ganna) | Ahmed | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | A-08 | — | — |
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
-| [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ⬜ Not Started | W5 | M5 | 5 h | G-05, G-07 | — | — |
+| [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ✅ Completed | W5 | M5 | 5 h | G-05, G-07 | — | ML section in docs/reports/411/Team_TRIAD_CNC411_Report.tex; |
 | [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | Ganna | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #80 merged to main (merge commit 47da026). In docs/srs/SR |
-| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | 🟦 In Progress | W4-W5 | M5 | 6 h | H-07 | — | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO |
+| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | ✅ Completed | W4-W5 | M5 | 6 h | H-07 | — | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | Hamza | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #26 merged 2026-12-08 (CI lint, contracts, pm-check, secr |
-| [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | O-06 | — | — |
+| [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | 🟨 In Review | W4-W5 | M5 | 10 h | O-06 | — | Final report: docs/reports/411/Team_TRIAD_CNC411_Report.pdf, |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | Yassin, Hamza, Ganna, Ahmed | P0 | ✅ Completed | W1-W2 | M2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — | Final team SRS merged in PR #192: docs/srs/SRS.md. All owner |
 | [O-12](#o-12) | Business Model Canvas (one page) with AI FinOps costs for Gate 1 | Omar | Ganna, Ahmed | P0 | ✅ Completed | W1-W2 | M2 | 3 h | — | — | Business Model Canvas merged in PR #192: docs/srs/BUSINESS_C |
 | [O-13](#o-13) | Review and confirm my rows in the team SRS (Gate 1) | Omar | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #37 merged 2026-12-10 (approved by Ahmed and Yassin): M01 |
@@ -505,14 +505,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INFRA |
 | Estimated effort | 4 h |
 | Depends on | [H-07](#h-07) |
 | Requirements | 418-R5, 411-R5, 419-R5, 418-R4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt; clean clone of main, 7 containers, preflight 0 failed: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. Before Completed: the same steps by another member. |
+| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt; clean clone of main, 7 containers, preflight 0 failed: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. First run by Yassin, 25 Dec: failed because of grc-api (docs/evidence/clean-clone/2026-12-25_clean-clone-run.md), fixed in PR #229. Yassin repeated it by hand and reports: preflight 40 passed, 0 failed, 2 skipped; every container healthy except the one-shot red-api (known, REPORT_418 section 8); no unclear step. Before Completed: the saved output of this second run. |
 
 **Objective.** Reproducible setup guide + isolation check
 
@@ -542,14 +542,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | Ganna |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | INFRA |
 | Estimated effort | 2 h |
 | Depends on | [H-02](#h-02) |
 | Requirements | BONUS-6, 411-G3, GATE-2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Still open: the clean-clone steps tested by one other member. Clean clone of main by Hamza, 24 Dec: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. |
+| Completion evidence | PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Clean clone of main by Hamza, 24 Dec: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. First run by Yassin, 25 Dec: failed because of grc-api (docs/evidence/clean-clone/2026-12-25_clean-clone-run.md), fixed in PR #229. Yassin repeated it by hand and reports: preflight 40 passed, 0 failed, 2 skipped; every container healthy except the one-shot red-api (known, REPORT_418 section 8); no unclear step. Before Completed: the saved output of this second run. |
 
 **Objective.** Compose completeness and EVE-NG scope (D-031)
 
@@ -628,8 +628,8 @@ Rules:
 | Estimated effort | 5 h |
 | Depends on | [Y-10](#y-10), [O-06](#o-06), [A-06](#a-06), [G-02](#g-02) |
 | Requirements | BONUS-1, BONUS-3B, BONUS-7, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #131 |
+| Completion evidence | Not complete (checked on main b263761, 2026-12-26). scripts/purple_run.py runs one run_id in standalone mode only: Red and Blue are stand-ins and the alert step is MISSING. Missing: integrated mode, where one command produces a real finding, alert, incident, containment and risk update. |
 
 **Objective.** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC
 
@@ -1351,7 +1351,7 @@ Rules:
 | Depends on | [O-05](#o-05), [H-07](#h-07) |
 | Requirements | M07-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #198 |
-| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow. |
+| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow (PR #255 claimed this from Hamza's own statement alone; reverted here pending independent confirmation). |
 
 **Objective.** n8n approval and alert flow (stretch, D-030)
 
@@ -2020,14 +2020,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M2 / W2 |
 | Module | GRC |
 | Estimated effort | 6 h |
 | Depends on | [G-01](#g-01) |
 | Requirements | 419-P1, 419-C1, M08-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/grc/kb_retrieval_comparison.md; docs/evidence/grc/kb_retrieval_heldout.md |
+| GitHub issue / PR | — / #114 |
+| Completion evidence | All 10 English test questions have the right clause in the top 5 with the default model nomic-embed-text (top 1: 6 of 10): docs/evidence/grc/kb_retrieval_comparison.md; held-out set: docs/evidence/grc/kb_retrieval_heldout.md. Limits: the default model found none of 4 Arabic questions, vectors are kept in numpy files (not pgvector), and the mapping engine does not call retrieve(). |
 
 **Objective.** GRC: standards knowledge base + RAG retrieval (licence-safe)
 
@@ -2058,14 +2058,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M3 / W3 |
 | Module | GRC |
 | Estimated effort | 5 h |
 | Depends on | [A-05](#a-05) |
 | Requirements | 419-P3, 419-A1, 419-V5, M11-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #141, #142, #143, #144, #195, #216 |
+| Completion evidence | The chosen set changes with the budget: docs/evidence/grc/2026-12-24_optimizer-sweep_safeguards.md and the Optimizer tab at 100,000 and 200,000 EGP (docs/evidence/ui/2026-12-25_g07-optimizer-tab-100000_local.png, ..-200000_local.png). Synthetic costs. |
 
 **Objective.** GRC: budget-constrained risk-treatment optimizer
 
@@ -2135,14 +2135,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | AI-ML |
 | Estimated effort | 8 h |
 | Depends on | [O-02](#o-02), [H-06](#h-06) |
 | Requirements | 411-X3, 411-Q-B, M06-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #119, #124, #125, #129 |
+| Completion evidence | data/DATASHEET_blue_windows.md: sources, counts and SHA-256 of the four combined CSV files of the dataset in data/datasets/all (355 train and 171 test windows). The dataset is on the owner's machine, not in git. The split is reproducible: services/ml/ml/split.py gives the recorded train and test side for all 28 runs from the run IDs (checked 2026-12-26), and test_split_is_deterministic. Still TBD: the concatenation command and the git commit of the build. |
 
 **Objective.** Labelled dataset from the lab (split by run)
 
@@ -2180,8 +2180,8 @@ Rules:
 | Estimated effort | 8 h |
 | Depends on | [G-03](#g-03) |
 | Requirements | 411-R2, 411-X1, 411-Q-B, M06-02, M06-03, DEP-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #130 |
+| Completion evidence | Not complete (checked on main b263761, 2026-12-26). Met: the DEP-02 tests passed in GitHub CI on PR #130 (2026-12-17, before CI stopped, D-035); later ML changes were tested locally only (133 passed, 2026-12-26, not CI). Missing: the detector does not serve predictions or explanations to Blue. It is offline only: no Blue service imports services/ml. |
 
 **Objective.** ML anomaly detector with SHAP explanations
 
@@ -2213,14 +2213,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W3 Core engines 2 / M4 / W3 |
 | Module | AI-ML |
 | Estimated effort | 5 h |
 | Depends on | [G-01](#g-01) |
 | Requirements | E05-01, E06-01, OQ-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #115, #117, #118, #175 |
+| Completion evidence | Metering, budget stop and fallback tests in libs/triad_common/tests passed in GitHub CI on #115 and #117 (2026-12-17). The Admin page shows the usage tables: services/console/tests/test_admin_usage.py, 5 passed locally on 2026-12-26 (not CI) with synthetic usage logs. No screenshot of the page with real numbers. |
 
 **Objective.** LLM metering, token budgets and fallback in the shared client (FinOps)
 
@@ -2253,14 +2253,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | AI-ML |
 | Estimated effort | 3 h |
 | Depends on | [O-04](#o-04) |
 | Requirements | BONUS-5, BONUS-6 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #180 |
+| Completion evidence | Injection cases in services/blue/blue/triage/check_model.py; the model can no longer answer benign, and the gate never reads its verdict. Real model, 25 Dec: 4 of 5 cases passed. The failed one repeats the planted words in the brief: docs/evidence/llm/2026-12-25_o04_triage-check.md (PR #249). Described in the 411 report, section 4.5. Before Completed: all five cases pass. |
 
 **Objective.** Harden Blue's LLM against prompt injection in logs
 
@@ -2291,14 +2291,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | QA |
 | Estimated effort | 6 h |
 | Depends on | [G-04](#g-04), [O-03](#o-03) |
 | Requirements | 411-X3, 411-X4, 411-X5, GEN-01, M06-05, E02-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #136, #137, #197, #212 |
+| Completion evidence | Results table: docs/evidence/ml/2026-12-25_g05_leaf2.md and the ML section of docs/reports/411/Team_TRIAD_CNC411_Report.tex (confusion matrices, precision, recall, F1, accuracy). Figure: docs/evidence/ml/2026-12-25_sweep_leak_free_leaf2.png (not placed in the report). Limits: not a blind test, 14 leak-free malicious windows, and the unseen attack variant was NOT run. |
 
 **Objective.** Evaluation: confusion matrix, P/R/F1/Accuracy, thresholds, unseen variant
 
@@ -2330,14 +2330,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | QA |
 | Estimated effort | 4 h |
 | Depends on | [A-04](#a-04) |
 | Requirements | 419-C3, 419-V2, M09-02 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #140, #213, #242 |
+| Completion evidence | Accuracy table: docs/evidence/grc/2026-12-25_gold_score.md (20 synthetic pairs, labels: first draft by Claude, reviewed), summarised in docs/reports/419/Team_TRIAD_CNC419_Report.md. Link found 10 of 15; type correct 2 of 10; conflicts not measured. |
 
 **Objective.** GRC: mapping quality check (gold set)
 
@@ -2373,8 +2373,8 @@ Rules:
 | Estimated effort | 6 h |
 | Depends on | [G-12](#g-12) |
 | Requirements | BONUS-8, BONUS-3C, BONUS-9, GEN-01, E08-01, E06-01, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #132, #133, #138 |
+| Completion evidence | Not complete (checked on main b263761, 2026-12-26). docs/evidence/int/G-09_fault_injection_report.md has pass/fail for part of the cases; its 13 tests pass locally (2026-12-26, not CI). Missing results: LLM timeout, run_id on alert and containment, and integrated mode are still NOT TESTED YET; late incident and GRC-stopped behaviour differ from the docs. |
 
 **Objective.** QA: end-to-end and fault-injection tests
 
@@ -2483,14 +2483,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P1 |
-| Status | ⬜ Not Started |
+| Status | 🟦 In Progress |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 4 h |
 | Depends on | [G-12](#g-12) |
 | Requirements | BONUS-3D, BONUS-5, BONUS-9, E07-01 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #214, #242 |
+| Completion evidence | Not complete (checked on main b263761, 2026-12-26). Met: the trace tab shows a saved run (docs/evidence/ui/2026-12-25_bonus-trace_local.png); model cards are in docs/model_cards/. Missing: no course report links to the model cards. |
 
 **Objective.** Trace view + AI model cards
 
@@ -2562,14 +2562,14 @@ Rules:
 | Owner | **Omar** |
 | Support | Hamza |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | UI |
 | Estimated effort | 5 h |
 | Depends on | [O-05](#o-05) |
 | Requirements | 411-V2, 411-V3, BONUS-3D, M01-06 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | SOC page, gate and blue-soar together, dry-run: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md (PR #176). Before Completed: PR #176 merged and one approval with a real device in the lab. |
+| GitHub issue / PR | — / #176 |
+| Completion evidence | SOC page merged in PR #176. An analyst approved disable_account for helpdesk01 on the page and it was verified on the real DC01 in the lab, 25 Dec (run AD04): docs/evidence/blue/2026-12-25_lab-runs-video_services-host.md. Dry-run before: docs/evidence/ui/2026-12-22_o08-soc-page_services-host.md. |
 
 **Objective.** Blue console page: alerts, explanations, approval queue
 
@@ -2679,14 +2679,14 @@ Rules:
 | Owner | **Ganna** |
 | Support | — |
 | Priority | P0 |
-| Status | ⬜ Not Started |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W5 Finish + defend / M5 / W5 |
 | Module | DOCS |
 | Estimated effort | 5 h |
 | Depends on | [G-05](#g-05), [G-07](#g-07) |
 | Requirements | 411-R5, 419-R5 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #135, #197, #232, #245 |
+| Completion evidence | ML section in docs/reports/411/Team_TRIAD_CNC411_Report.tex; knowledge-base retrieval (short) and optimizer text in docs/reports/419/Team_TRIAD_CNC419_Report.md. The ML and optimizer video parts (a step, not an acceptance line) have no evidence in the repository. |
 
 **Objective.** Report sections (ML in 411, RAG + optimizer in 419)
 
@@ -2754,14 +2754,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 6 h |
 | Depends on | [H-07](#h-07) |
 | Requirements | 411-R5, 411-V1, 411-V3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 Dec are in the report. Before Completed: S2 and S4 results, the video, and the merge into the team report (O-10). |
+| Completion evidence | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 and 25 Dec: docs/evidence/blue/2026-12-25_lab-runs-video_services-host.md. The sections are merged into the team report docs/reports/411/ (PR #239). Video: Team_TRIAD_CNC411_Demo.mp4, 3:53. S4 passed on 25 Dec; S2 (FortiGate) was dropped by the team and not run, see H-04. |
 
 **Objective.** CNC 411 report and video sections (lab, logs, SOAR)
 
@@ -2829,14 +2829,14 @@ Rules:
 | Owner | **Omar** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 10 h |
 | Depends on | [O-06](#o-06) |
 | Requirements | 411-R5, 411-V1, 411-V2, 411-V3, 411-V4, 411-Q-A, 411-Q-B, 411-Q-C, 411-Q-D, GATE-3 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / — |
-| Completion evidence | — |
+| GitHub issue / PR | — / #249 |
+| Completion evidence | Final report: docs/reports/411/Team_TRIAD_CNC411_Report.pdf, 9 pages (PR #249). Reviewed by Omar, Hamza and Ganna. Video: Team_TRIAD_CNC411_Demo.mp4, 3:53, made by Hamza (not in the repo). Before Completed: Yassin and Ahmed confirm page 9. |
 
 **Objective.** CNC 411 report, video, README (lead, with Hamza and Ganna)
 

@@ -67,14 +67,12 @@ A-01 HorusMart assets (use the real lab machines) · A-02 GRC API stub · read G
 
 ### ⚠️ Teammates waiting for my work
 
-- **A-04** → blocks G-08 (Ganna)
-- **A-05** → blocks G-07 (Ganna)
 - **A-06** → blocks G-12 (Ganna)
 - **A-11** → blocks Y-14 (Yassin)
 
 ### What I am waiting for (dependencies owned by others)
 
-- A-04 needs **G-06** (Ganna, In Review)
+- Nothing.
 
 ## Task details
 

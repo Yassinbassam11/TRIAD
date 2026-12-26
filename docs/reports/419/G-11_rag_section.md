@@ -18,10 +18,10 @@ Only public text and our own evidence are used. No licensed standard text is cop
 **Pipeline.** Standards are stored as clauses in `data/standards/*.yaml`. Each clause gets an English row for
 embedding (`<ref> <title>` plus text). Egypt PDPL clauses also get a separate Arabic row, because English and Arabic
 are never joined in one vector. Rows go through a local embedding model (Ollama, called only through
-`triad_common.llm`, D-005) and are saved in a numpy index. The mapping engine calls
-`retrieve(question, k, standards)`, which returns the best clauses with cosine score, reference, text type and source
-URL. If a clause file changes, the index is stale and `retrieve()` refuses to run
-instead of answering from old data.
+`triad_common.llm`, D-005) and are saved in a numpy index. `retrieve(question, k, standards)` returns the best
+clauses with cosine score, reference, text type and source URL. If a clause file changes, the index is stale and
+`retrieve()` refuses to run instead of answering from old data. Retrieval is built and tested on its own: the mapping
+engine does not call it.
 
 **Licence-safe knowledge base (D-015).** The base holds 335 clauses: GDPR 121, Egypt PDPL 116, NIST SP 800-53 30,
 NIST SP 800-30 27, ISO 27001 20, PCI DSS 12 and ISO 42001 9. GDPR and NIST are public texts with source URLs. The
@@ -38,10 +38,13 @@ question moves a score by 0.07 (14 questions) or 0.17 (6 questions), so the numb
 model we propose is therefore qwen3 (1024 dimensions). It costs more memory (1.23 GB against 0.34 GB loaded).
 
 **Arabic.** In the held-out set no Arabic question was at rank 1 (ranks 2, 4, 2), and in the first set one English
-question was at rank 9. So callers read `k=10`, not only the first hit.
+question was at rank 9 and another at rank 19. So a caller should not read only the first hit; `k=10` would still miss
+the question at rank 19. No service calls `retrieve()` yet, and its default is `k=5`.
 
-**Use by the mapping engine.** Ahmed's task A-04 plans to take candidate controls from `retrieve()`, then the LLM
-types the relation and quotes evidence, and deterministic checks decide. Retrieval only proposes candidates.
+**The mapping engine does not use retrieval.** `grc/mapping/propose.py` makes one LLM call per obligation. It sends the
+system instructions, the obligation (ID, regulation, clause, quoted text), the whole control catalog (27 controls: ID,
+name, description) and a JSON schema that allows only those control IDs and three relation names. Deterministic checks
+(`check_links`) then accept or refuse each proposal. Using retrieval to narrow the list is a possible later step.
 
 **Honest limits.**
 - The index is numpy files, not pgvector. A pgvector sketch exists but is not built.
@@ -81,7 +84,7 @@ Source: `docs/evidence/grc/kb_retrieval_comparison.md` and `kb_retrieval_heldout
 
 I ask: how long do we have to tell the regulator about a data leak? The system returns the best clauses, each with a score and a source link. The top result is the GDPR notification article.
 
-Arabic works too, but the right article is not always first, so we read the top ten. Uploading an unseen regulation and mapping it to controls is done by Ahmed's mapping engine (A-03, A-04) on top of this retrieval."
+With the qwen3 model Arabic works too, but the right article is not always first. Uploading an unseen regulation and mapping it to controls is done by Ahmed's mapping engine (A-03, A-04); it does not use this retrieval yet."
 
 (Before recording, check that the top result for the leak question is really GDPR Art. 33(1) on the demo machine. In the
 14-question set this question, Q01, was at rank 1 with qwen3. Do not say it in the video if the live run differs.)
@@ -90,7 +93,7 @@ Arabic works too, but the right article is not always first, so we read the top 
 
 ## 4. Likely oral-defense questions
 
-1. **Why did you change from nomic to qwen3, when D-006 chose nomic?**
+1. **Why do you propose qwen3, when D-006 chose nomic?**
    The Arabic questions. In the top 5, nomic found 0 of 4 Arabic questions and qwen3 found 4 of 4. On the 6 held-out
    questions, qwen3 found 6 of 6 in the top 5 and nomic 3 of 6. It is still a proposal that Yassin must approve.
 
@@ -106,8 +109,8 @@ Arabic works too, but the right article is not always first, so we read the top 
    Mostly, with a warning: N02 is probably easy, and the 6 questions are now seen, so they cannot judge a later change.
 
 5. **Why does Arabic never rank 1 in the held-out set?**
-   recall@1 is 0 of 3 for Arabic; MRR is 0.417 and all three are in the top 5. We do not know the exact cause. We
-   handle it by reading `k=10` and by letting deterministic checks and a human confirm the mapping.
+   recall@1 is 0 of 3 for Arabic; MRR is 0.417 and all three are in the top 5. We do not know the exact cause. A
+   person using retrieval should read more than the first hit. The mapping engine does not depend on it.
 
 6. **Which questions still fail?**
    With qwen3, Q04 (GDPR Art. 28(3)) is at rank 19 and Q05 (NIST AC-2) at rank 9, so they miss the top 5. recall@10
@@ -119,4 +122,4 @@ Arabic works too, but the right article is not always first, so we read the top 
 
 8. **What is not finished?**
    The index is numpy, not pgvector; `retrieve()` is not in the GRC container; there is no re-ranker (D-013 text
-   differs); the PDPL copy is from a law firm; ISO 42001 Annex A titles are unverified.
+   differs); the mapping engine does not call `retrieve()`; the PDPL copy is from a law firm; ISO 42001 Annex A titles are unverified.
