@@ -7,6 +7,7 @@ What is real: the GRC API code (A-02) and its live risk engine (A-06), in this p
 and fake API keys made for this run only. No .env, no database, no network, no lab.
 What is not: Red and Blue are stand-ins. Their events are the contract examples with this run's ID and new times.
 So a step that depends on them is STAND-IN, never PASS, and G-12 is not accepted by this run.
+With real Red and Blue on the running stack: python scripts/full_loop.py
 
 Needs services/grc/requirements.txt and httpx. Exit code: 0 = no FAIL, 1 = a step FAILED, 2 = cannot run.
 """
@@ -167,14 +168,14 @@ def to_markdown(report: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="purple_run", description="Purple scenario runner (G-12).")
     parser.add_argument("--mode", default=os.environ.get("TRIAD_MODE") or "standalone",
-                        help="standalone (default, or TRIAD_MODE) | integrated (not implemented yet)")
+                        help="standalone (default, or TRIAD_MODE); integrated: use scripts/full_loop.py")
     parser.add_argument("--run-id", help="default: a new EXR-<date>-<6 hex>")
     parser.add_argument("--out", type=Path, default=REPO_ROOT / "docs" / "evidence" / "int",
                         help="folder for the JSON and Markdown evidence")
     args = parser.parse_args(argv)
     if args.mode != "standalone":
-        print(f"purple_run: mode '{args.mode}' is not implemented yet (integrated needs real Red and Blue steps). "
-              "Use --mode standalone.", file=sys.stderr)
+        print(f"purple_run: mode '{args.mode}' is not part of this script. With real Red and Blue: "
+              "python scripts/full_loop.py", file=sys.stderr)
         return 2
     run_id = args.run_id or new_run_id()
     if not RUN_ID.fullmatch(run_id):

@@ -100,6 +100,7 @@ python scripts/preflight.py                       # isolation checks: must end w
   models run on the CPU, slower but the same results.
 - **A laptop that cannot run Docker** (Omar's, the EVE host) uses a native Ollama: set `LLM_BASE_URL` to it and run
   `python scripts/lab/llm_models.py --native`.
+- **Red, Blue and GRC in one live run:** `python scripts/full_loop.py`. It stops and waits for a person to type `yes`.
 - Stop with `docker compose --profile all down` (add `-v` only to delete all data).
 
 ## Safety rules (non-negotiable)
