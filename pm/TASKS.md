@@ -66,7 +66,7 @@ Rules:
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | ✅ Completed | W2 | M2 | 6 h | H-03 | — | Lab link to the services host built and tested with Omar (20 |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | ✅ Completed | W2-W3 | M3 | 10 h | H-05, Y-02 | — | Parser tests pass for every source (96 passed, 23 Dec: test_ |
 | [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | Omar | P0 | ✅ Completed | W3-W4 | M4 | 10 h | H-06 | — | Adapters, guard, action log and rollback: unit tests in serv |
-| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | 🟨 In Review | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
+| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | ✅ Completed | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ✅ Completed | W1-W3 | M3 | 11 h | H-03 | — | Runner in lab/attack_runner, merged in PR #153. Lab-run data |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | ✅ Completed | W2-W3 | M3 | 10 h | H-06 | — | PR #179 merged: detection engine, 11 rules and run stamping  |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | ✅ Completed | W3 | M3 | 8 h | O-03, G-01 | — | PR #180 merged: LLM briefs with checks on event IDs, IP addr |
@@ -1344,14 +1344,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | Omar |
 | Priority | P2 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [O-05](#o-05), [H-07](#h-07) |
 | Requirements | M07-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #198 |
-| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow. |
+| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Hamza explained the flow to Omar (stated by Hamza, 26 Dec). |
 
 **Objective.** n8n approval and alert flow (stretch, D-030)
 
