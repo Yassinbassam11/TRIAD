@@ -1,0 +1,145 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cs01/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "TRIAD-Red",
+          "version": "0.1.0",
+          "rules": []
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-639",
+          "level": "error",
+          "message": {
+            "text": "Chain: forged token -> cross-account BOLA -> admin-only action"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AST-MOBILE-API"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "finding_id": "FND-EXR-20261226-RPT418-001",
+            "exercise_run_id": "EXR-20261226-RPT418",
+            "stride_category": "Elevation of Privilege",
+            "mitre_technique_id": "T1190",
+            "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+            "exploit_status": "verified",
+            "oracle": "chain_all_steps_verified"
+          },
+          "codeFlows": [
+            {
+              "message": {
+                "text": "obtain a working bearer token without real credentials, use it to read another account's private data (BOLA), then perform an admin-only action"
+              },
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "forge an alg=none bearer token"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "http://127.0.0.1:8081"
+                          }
+                        }
+                      },
+                      "state": {
+                        "step_index": {
+                          "kind": "integer",
+                          "value": "1"
+                        },
+                        "domain": {
+                          "kind": "string",
+                          "value": "mobile_api"
+                        },
+                        "oracle": {
+                          "kind": "string",
+                          "value": "jwt_alg_none_accepted"
+                        },
+                        "verdict": {
+                          "kind": "string",
+                          "value": "verified"
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "read another account's vehicle location (BOLA)"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "http://127.0.0.1:8081"
+                          }
+                        }
+                      },
+                      "state": {
+                        "step_index": {
+                          "kind": "integer",
+                          "value": "2"
+                        },
+                        "domain": {
+                          "kind": "string",
+                          "value": "business_logic"
+                        },
+                        "oracle": {
+                          "kind": "string",
+                          "value": "bola_owner_marker"
+                        },
+                        "verdict": {
+                          "kind": "string",
+                          "value": "verified"
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "read the workshop management user list (admin-only)"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "http://127.0.0.1:8081"
+                          }
+                        }
+                      },
+                      "state": {
+                        "step_index": {
+                          "kind": "integer",
+                          "value": "3"
+                        },
+                        "domain": {
+                          "kind": "string",
+                          "value": "business_logic"
+                        },
+                        "oracle": {
+                          "kind": "string",
+                          "value": "exposed_management_endpoint"
+                        },
+                        "verdict": {
+                          "kind": "string",
+                          "value": "verified"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
