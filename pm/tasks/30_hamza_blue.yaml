@@ -313,7 +313,7 @@
   owner: Hamza
   support: []
   priority: P1
-  status: In Progress
+  status: In Review
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -339,13 +339,13 @@
   - Another member rebuilds the stack from the guide.
   issue: ''
   pr: ''
-  evidence: 'docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt; clean clone of main, 7 containers, preflight 0 failed: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. Before Completed: the same steps by another member.'
+  evidence: 'docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt; clean clone of main, 7 containers, preflight 0 failed: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. First run by Yassin, 25 Dec: failed because of grc-api (docs/evidence/clean-clone/2026-12-25_clean-clone-run.md), fixed in PR #229. Yassin repeated it by hand and reports: preflight 40 passed, 0 failed, 2 skipped; every container healthy except the one-shot red-api (known, REPORT_418 section 8); no unclear step. Before Completed: the saved output of this second run.'
 - id: H-10
   title: CNC 411 report and video sections (lab, logs, SOAR)
   owner: Hamza
   support: []
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M5
   week: W4-W5
@@ -369,7 +369,7 @@
   - Sections merged into Omar's report.
   issue: ''
   pr: ''
-  evidence: 'Hamza''s parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 Dec are in the report. Before Completed: S2 and S4 results, the video, and the merge into the team report (O-10).'
+  evidence: 'Hamza''s parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 and 25 Dec: docs/evidence/blue/2026-12-25_lab-runs-video_services-host.md. The sections are merged into the team report docs/reports/411/ (PR #239). Video: Team_TRIAD_CNC411_Demo.mp4, 3:53. S4 passed on 25 Dec; S2 (FortiGate) was dropped by the team and not run, see H-04.'
 - id: H-11
   title: 'Shared console: role workspaces, audited action log, Red Operator and Admin pages'
   owner: Hamza
@@ -450,7 +450,7 @@
   support:
   - Omar
   priority: P2
-  status: In Review
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M5
   week: W4-W5
@@ -480,14 +480,14 @@
   - Hamza and Omar can explain the flow at the oral defense.
   issue: ''
   pr: '#198'
-  evidence: 'Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow.'
+  evidence: 'Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Hamza explained the flow to Omar (stated by Hamza, 26 Dec).'
 - id: H-14
   title: Compose completeness and EVE-NG scope (D-031)
   owner: Hamza
   support:
   - Ganna
   priority: P0
-  status: In Progress
+  status: In Review
   phase: W2 Core engines 1
   milestone: M3
   week: W2-W3
@@ -518,4 +518,4 @@
   - docs/lab/LAB_SETUP.md lists exactly what runs in EVE-NG and what runs in compose.
   issue: ''
   pr: ''
-  evidence: 'PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Still open: the clean-clone steps tested by one other member. Clean clone of main by Hamza, 24 Dec: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md.'
+  evidence: 'PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Clean clone of main by Hamza, 24 Dec: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. First run by Yassin, 25 Dec: failed because of grc-api (docs/evidence/clean-clone/2026-12-25_clean-clone-run.md), fixed in PR #229. Yassin repeated it by hand and reports: preflight 40 passed, 0 failed, 2 skipped; every container healthy except the one-shot red-api (known, REPORT_418 section 8); no unclear step. Before Completed: the saved output of this second run.'

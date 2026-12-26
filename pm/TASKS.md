@@ -45,8 +45,8 @@ Rules:
 | [H-02](#h-02) | Hardware inventory + Docker Compose base (Postgres+pgvector, isolated networks) | Hamza | — | P0 | ✅ Completed | W1 | M1 | 6 h | — | — | PR #10 merged 2026-12-05, CI green on main (bda25d2). docs/e |
 | [H-03](#h-03) | Blue lab in EVE-NG: OPNsense, FortiGate, Windows AD DC (Sysmon), Ubuntu, Kali | Hamza | Omar | P0 | ✅ Completed | W1-W2 | M2 | 12 h | H-02 | — | Windows part (Omar): DC01 scripts 01-07 run, 06_verify.ps1 4 |
 | [H-04](#h-04) | FortiGate-VM (Cisco ASAv only if hardware allows) | Hamza | Omar | P1 | 🟦 In Progress | W2 | M2 | 6 h | H-03 | — | FortiGate-VM 7.4.14 runs in EVE-NG with a valid licence (see |
-| [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | 🟦 In Progress | W4 | M4 | 4 h | H-07 | — | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-ho |
-| [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | 🟦 In Progress | W2-W3 | M3 | 2 h | H-02 | — | PR #123: llm service, compose job in CI, clean-clone steps i |
+| [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | 🟨 In Review | W4 | M4 | 4 h | H-07 | — | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-ho |
+| [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | 🟨 In Review | W2-W3 | M3 | 2 h | H-02 | — | PR #123: llm service, compose job in CI, clean-clone steps i |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
 | [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | Not complete (checked on main b263761, 2026-12-26). scripts/ |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | ✅ Completed | W3 | M3 | 5 h | Y-02 | — | Acceptance tests pass (40 passed, 21 Dec): services/blue/tes |
@@ -66,7 +66,7 @@ Rules:
 | [H-05](#h-05) | Log collection with Fluent Bit (Windows, Linux, firewalls) | Hamza | Omar | P0 | ✅ Completed | W2 | M2 | 6 h | H-03 | — | Lab link to the services host built and tested with Omar (20 |
 | [H-06](#h-06) | Normalizer: one common schema + GRC asset enrichment | Hamza | — | P0 | ✅ Completed | W2-W3 | M3 | 10 h | H-05, Y-02 | — | Parser tests pass for every source (96 passed, 23 Dec: test_ |
 | [H-07](#h-07) | SOAR containment adapters with rollback | Hamza | Omar | P0 | ✅ Completed | W3-W4 | M4 | 10 h | H-06 | — | Adapters, guard, action log and rollback: unit tests in serv |
-| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | 🟨 In Review | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
+| [H-13](#h-13) | n8n approval and alert flow (stretch, D-030) | Hamza | Omar | P2 | ✅ Completed | W4-W5 | M5 | 4 h | O-05, H-07 | — | Approve, reject and timeout live, dry-run: docs/evidence/blu |
 | [O-02](#o-02) | Three multi-stage attack scripts (network, Windows/AD, Linux) | Omar | — | P0 | ✅ Completed | W1-W3 | M3 | 11 h | H-03 | — | Runner in lab/attack_runner, merged in PR #153. Lab-run data |
 | [O-03](#o-03) | Detection rules mapped to ATT&CK, severity weighted by GRC criticality | Omar | — | P0 | ✅ Completed | W2-W3 | M3 | 10 h | H-06 | — | PR #179 merged: detection engine, 11 rules and run stamping  |
 | [O-04](#o-04) | LLM/RAG triage with evidence-ID check | Omar | — | P0 | ✅ Completed | W3 | M3 | 8 h | O-03, G-01 | — | PR #180 merged: LLM briefs with checks on event IDs, IP addr |
@@ -102,7 +102,7 @@ Rules:
 | [A-13](#a-13) | Review and confirm my rows in the team SRS (Gate 1) | Ahmed | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #40 merged 2026-12-10 (1c71c04). 17 GRC rows confirmed (n |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | Ganna | — | P0 | ✅ Completed | W5 | M5 | 5 h | G-05, G-07 | — | ML section in docs/reports/411/Team_TRIAD_CNC411_Report.tex; |
 | [G-15](#g-15) | Review and confirm my rows in the team SRS (Gate 1) | Ganna | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #80 merged to main (merge commit 47da026). In docs/srs/SR |
-| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | 🟦 In Progress | W4-W5 | M5 | 6 h | H-07 | — | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO |
+| [H-10](#h-10) | CNC 411 report and video sections (lab, logs, SOAR) | Hamza | — | P0 | ✅ Completed | W4-W5 | M5 | 6 h | H-07 | — | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO |
 | [H-12](#h-12) | Review and confirm my rows in the team SRS (Gate 1) | Hamza | — | P0 | ✅ Completed | W1 | M2 | 1 h | — | — | PR #26 merged 2026-12-08 (CI lint, contracts, pm-check, secr |
 | [O-10](#o-10) | CNC 411 report, video, README (lead, with Hamza and Ganna) | Omar | — | P0 | 🟦 In Progress | W4-W5 | M5 | 10 h | O-06 | — | — |
 | [O-11](#o-11) | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | Yassin, Hamza, Ganna, Ahmed | P0 | ✅ Completed | W1-W2 | M2 | 5 h | Y-16, O-13, H-12, G-15, A-13 | — | Final team SRS merged in PR #192: docs/srs/SRS.md. All owner |
@@ -505,14 +505,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P1 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INFRA |
 | Estimated effort | 4 h |
 | Depends on | [H-07](#h-07) |
 | Requirements | 418-R5, 411-R5, 419-R5, 418-R4 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt; clean clone of main, 7 containers, preflight 0 failed: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. Before Completed: the same steps by another member. |
+| Completion evidence | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-host.txt; clean clone of main, 7 containers, preflight 0 failed: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. First run by Yassin, 25 Dec: failed because of grc-api (docs/evidence/clean-clone/2026-12-25_clean-clone-run.md), fixed in PR #229. Yassin repeated it by hand and reports: preflight 40 passed, 0 failed, 2 skipped; every container healthy except the one-shot red-api (known, REPORT_418 section 8); no unclear step. Before Completed: the saved output of this second run. |
 
 **Objective.** Reproducible setup guide + isolation check
 
@@ -542,14 +542,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | Ganna |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | 🟨 In Review |
 | Phase / Milestone / Week | W2 Core engines 1 / M3 / W2-W3 |
 | Module | INFRA |
 | Estimated effort | 2 h |
 | Depends on | [H-02](#h-02) |
 | Requirements | BONUS-6, 411-G3, GATE-2 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Still open: the clean-clone steps tested by one other member. Clean clone of main by Hamza, 24 Dec: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. |
+| Completion evidence | PR #123: llm service, compose job in CI, clean-clone steps in README, LAB_SETUP section 9 lists what runs in EVE-NG and in compose. Live: docs/evidence/infra/2026-12-17_h14-compose-llm_services-host.md. Clean clone of main by Hamza, 24 Dec: docs/evidence/infra/2026-12-24_h09-h14-clean-clone_services-host.md. First run by Yassin, 25 Dec: failed because of grc-api (docs/evidence/clean-clone/2026-12-25_clean-clone-run.md), fixed in PR #229. Yassin repeated it by hand and reports: preflight 40 passed, 0 failed, 2 skipped; every container healthy except the one-shot red-api (known, REPORT_418 section 8); no unclear step. Before Completed: the saved output of this second run. |
 
 **Objective.** Compose completeness and EVE-NG scope (D-031)
 
@@ -1344,14 +1344,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | Omar |
 | Priority | P2 |
-| Status | 🟨 In Review |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | BLUE |
 | Estimated effort | 4 h |
 | Depends on | [O-05](#o-05), [H-07](#h-07) |
 | Requirements | M07-02 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / #198 |
-| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Before Completed: Omar can explain the flow. |
+| Completion evidence | Approve, reject and timeout live, dry-run: docs/evidence/blue/2026-12-24_h13-n8n-approval_services-host.md. PR #198 merged after the gate (PR #121) and tested again live on main, 24 Dec (same file). Hamza explained the flow to Omar (stated by Hamza, 26 Dec). |
 
 **Objective.** n8n approval and alert flow (stretch, D-030)
 
@@ -2754,14 +2754,14 @@ Rules:
 | Owner | **Hamza** |
 | Support | — |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M5 / W4-W5 |
 | Module | DOCS |
 | Estimated effort | 6 h |
 | Depends on | [H-07](#h-07) |
 | Requirements | 411-R5, 411-V1, 411-V3 (see docs/REQUIREMENTS.md) |
 | GitHub issue / PR | — / — |
-| Completion evidence | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 Dec are in the report. Before Completed: S2 and S4 results, the video, and the merge into the team report (O-10). |
+| Completion evidence | Hamza's parts: docs/blue/REPORT_411_HAMZA.md, docs/blue/DEMO_411_HAMZA.md with scripts/lab/demo_411.ps1 (steps tried off the lab), answers in docs/DEFENSE_QA.md. Lab results of 24 and 25 Dec: docs/evidence/blue/2026-12-25_lab-runs-video_services-host.md. The sections are merged into the team report docs/reports/411/ (PR #239). Video: Team_TRIAD_CNC411_Demo.mp4, 3:53. S4 passed on 25 Dec; S2 (FortiGate) was dropped by the team and not run, see H-04. |
 
 **Objective.** CNC 411 report and video sections (lab, logs, SOAR)
 
