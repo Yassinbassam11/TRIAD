@@ -5,6 +5,27 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — docs — REPORT_418.md: scope the "no data leaves the machine" claim to the planner's own LLM calls
+
+- The Tools/models/frameworks table said the planner's local LLM call means "no data leaves the machine." That could be read as a claim about the whole project, which is no longer true: the AI-assistance statement says lab logs/outputs were processed in a Claude cloud workspace. Reworded to scope the claim to a live planner call at runtime, distinct from how the report/code was written.
+
+### 2026-12-26 — fix — 419 report checklist: numpy vectors, Ganna's table, model-cards line, and a build.py bug (G-10, A-11)
+
+- `docs/reports/419/Team_TRIAD_CNC419_Report.md`: the Database row said pgvector holds the knowledge-base vectors; it does not (numpy files, per G-06's own evidence). Fixed the wording. Ganna's row in the division-of-work table still showed the old 4/15, 15 h; updated to 11/15, 54 h to match PR #248 and `pm/PROGRESS.md`. Added the "AI model cards: docs/model_cards/" line to the AI-governance paragraph (G-10).
+- `docs/reports/419/build.py`: a misplaced `# noqa` comment was silently swallowing `--headless=new`, `--disable-gpu`, `--no-first-run` and `--no-pdf-header-footer` from the Chrome command line (everything after `#` on that physical line was a comment, including those flags). Fixed by moving the comment above the argument list. Found while rebuilding the PDF for this fix: without it, the rebuild silently produced a byte-identical PDF, so the report text changes above would not have reached the PDF.
+- The mapping-does-not-use-retrieval wording was already correct in the report (no change needed there).
+- Checked `docs/red/REPORT_418.md` and found a line saying Red's planner LLM call means "no data leaves the machine" — flagged to Yassin for review, not edited, since the AI-assistance statement now says lab logs were processed in a Claude cloud workspace.
+
+- `docs/reports/419/G-11_rag_section.md` now says retrieval is built and tested on its own, and what the mapping engine sends to the model.
+
+### 2026-12-26 — docs — G-03 datasheet filled from the lab build; G-03 Completed
+
+- `data/DATASHEET_blue_windows.md`: sources, window and run counts, where the dataset is and how to rebuild it. It has the SHA-256 of the combined and input files. The concatenation command and the build commit are TBD.
+
+### 2026-12-26 — chore — Ganna's task statuses checked against main
+
+- Completed with evidence: G-05, G-06, G-07, G-08, G-11, G-14. Not completed, with what is missing: G-03, G-04, G-09, G-10 (now In Progress), G-12.
+
 ### 2026-12-25 — plan — O-03, O-04 and O-06 completed
 
 - Detection rules, LLM triage and the incident manager are merged (#179, #180, #181). Their evidence and known limits are in `pm/tasks/20_omar_blue.yaml`. O-09 stays open.
