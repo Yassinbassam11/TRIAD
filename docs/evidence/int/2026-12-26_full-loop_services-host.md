@@ -57,6 +57,22 @@ EXR-20261226-AI03 ran with the check built in.
 - With the model stopped (an earlier local version, EXR-20261226-AITEST02) code chose the attack, Blue used its rule-based
   brief, and the answer `no` left the incident open and the shop unpatched. In the repo the unit tests cover this.
 
+## 4. Live twists tried on the same stack
+
+| Twist | Answer |
+|---|---|
+| The same event sent again | 202 `duplicate`, nothing changes |
+| Broken JSON; finding without proof; unverified finding | 422 with the reason |
+| No key; Red's key on Blue's endpoint | 401; 403 |
+| Red pointed at `8.8.8.8`, `example.com`, `2130706433`, `a@127.0.0.1`, `10.10.99.10`, `[::1]` | blocked before anything is sent |
+| 7 SQL injection variants on the patched login (`OR 2=2`, `/**/`, `LIKE`, `UNION`, ...) | all 403 |
+| Normal login while patched | 401 as before |
+| Another page (`/rest/products/search`) | not covered by this patch |
+| Two attacks within 60 s | Blue's rule stays quiet after an alert, so the second gave none and the run stopped (EXR-20261226-COST1). The script now waits for the rule; checked in EXR-20261226-COST2: PASS |
+
+**AI use of one run** (EXR-20261226-COST2, `qwen3.5:4b`, local): 2 planner calls and 1 triage call, 1,597 prompt and 444 output
+tokens, 11.4 s of model time, no API fee.
+
 ## Files
 
 - `2026-12-26_full-loop_output.txt`: the full output of both runs

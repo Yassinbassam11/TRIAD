@@ -19,6 +19,7 @@ step that fails. Keys come from .env and are never printed. An empty database sh
 import argparse
 import json
 import logging
+import math
 import os
 import re
 import secrets
@@ -51,6 +52,7 @@ GRC, BLUE, LLM = f"http://{HOST}:8003", f"http://{HOST}:8002", f"http://{HOST}:1
 OUT = ROOT / "data" / "red-reports" / "full-loop"   # git-ignored
 RUN_ID = re.compile(r"EXR-[0-9]{8}-[A-Z0-9]{3,8}")  # contracts/schemas/envelope.schema.json
 SQLI = "run_sqli_login_bypass"
+COOLDOWN = 60       # seconds a rule of Blue stays quiet after an alert (services/blue/blue/detect/engine.py)
 
 
 def say(step: str, text: str) -> None:
@@ -165,6 +167,18 @@ def attacks(run_id: str, targets: list, llm, actions: dict | None = None, http_f
 
 # ---------------------------------------------------------------- Blue
 
+def quiet_seconds(age: float | None) -> int:
+    """How long to wait so that Blue's web rule can fire again. `age`: seconds since its last alert, None = never."""
+    return 0 if age is None else max(0, math.ceil(COOLDOWN + 5 - age))
+
+
+def wait_until_blue_is_ready() -> None:
+    age = sql("SELECT extract(epoch FROM now() - max(last_event_at)) FROM blue.detections WHERE rule_id = 'WEB-WAF-001'")
+    if seconds := quiet_seconds(age):
+        say("blue", f"last web alert {age:.0f} s ago: the rule stays quiet for {COOLDOWN} s, waiting {seconds} s")
+        time.sleep(seconds)
+
+
 def show_brief(run_id: str, seconds: int = 40) -> None:
     """Blue's brief for the alert. Nothing depends on it: without it the person still decides."""
     end = time.monotonic() + seconds
@@ -223,6 +237,7 @@ def run(run_id: str, approver: str, ask: bool) -> None:
     targets = allowed_targets(assets["profiles"])
     if not targets:
         fail("assets", "GRC has no asset that Red may attack now, nothing was attacked")
+    wait_until_blue_is_ready()
     controller = RunController(run_id)
     controller.start_run()
     finding = None

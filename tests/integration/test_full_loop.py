@@ -150,3 +150,8 @@ def test_a_risk_update_must_come_from_this_incident():
     del missing["links"][2]
     foreign["links"][1]["to"] = "FND-OTHER"
     assert wrong(graph=missing) == wrong(graph=foreign) == ["risk update"]
+
+
+@pytest.mark.parametrize("age, wait", [(None, 0), (10.2, 55), (64.9, 1), (65, 0), (4000, 0)])
+def test_it_waits_until_blues_rule_can_fire_again(age, wait):
+    assert loop.quiet_seconds(age) == wait
