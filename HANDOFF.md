@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 19:18 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 19:35 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -101,7 +101,9 @@ The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certifica
 - Tested 26 Dec: start of both and the switch both ways; run EXR-20261226-TEST01 on an empty database PASS, risk 4 -> 5 -> 4; answer `no` changes nothing (exit 3). A real `yes` typed by Hamza: not done yet.
 - Home rehearsal of the lab steps without devices: L4, L5, S5, R1 PASS; S1, S3, S4 DRY (nothing sent). Files in `evidence-local\2026-12-26_home-rehearsal`, not in the repo.
 - `SOAR_ALLOW_EXECUTE` is false: a live block in the lab needs Hamza to change it himself.
-- In this demo the project's Red engine gets the shop as a fixed target. It does not read the asset profile from GRC.
+- Red now reads the assets from GRC (`webrun\web_run.py`): GET /api/v1/assets/profile with Red's key, Red's own order (`planner/targeting.py`), skips protected assets and addresses outside the allowlist. GRC down = no attack. Run EXR-20261226-TEST04 PASS (MTTD 5.5 s, MTTC 11.2 s, PoC 200 -> 403, risk 4 -> 5 -> 4). The attack type (login SQL injection) is still fixed in the script, the LLM planner is not used.
+- This script is only on Hamza's laptop, not in the repo. G-12 (`purple_run.py` integrated mode) belongs to Ganna: agree with them before a PR.
+- Hamza decided: no meeting, the Red, Blue and GRC integration runs from the laptop alone. Omar's `full_loop_demo.py` is no longer needed.
 
 ### Integration run (26 Dec evening, Omar's request)
 - Web run of 22 Dec repeated on `main` (`e7d0951`) on Hamza's laptop, no cable: EXR-20261226-WEB03 and WEB04, both PASS. The GRC trace of each run shows finding, incident and containment. The approver name was typed by the script, no person approved.
