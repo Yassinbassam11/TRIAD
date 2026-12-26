@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 23:10 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 23:24 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -28,10 +28,12 @@ Others: OPNsense 10.10.99.1, DC01 10.10.20.10.
 - PR 270 (Red refuses a stale or broken asset list) waits for Yassin. `wt-h10` is on its branch `fix/full-loop-stale-assets`; the demo runs from there, so do not switch it before the defense.
 - Live twists: `demo_twist.ps1 payload | scope | variants | stale | math | grc-down`. `math` takes the professor's numbers: `-Budget 100000 -Bia MTD,RTO,WRT,RPO,backup`. All tested on 26 Dec on a fresh start.
 - **Stack change, tested 26 Dec 22:27 to 22:32:** the lab stack keeps its data (86 alerts, 30 incidents, 110 SOAR rows, same before and after). Loop to lab 149 s (on 10.10.99.10), lab to loop 144 s. Earlier the same evening it was 96 s and 67 s, so count 2.5 minutes. The loop copy starts empty every time.
-- **Proposed order (sent to Omar, not confirmed):** 08:40 network, then AD, with the lab stack. In the slot: lab stack first, those alerts, AD approval of `disable helpdesk01`, Linux live last. `undo_blocks.ps1`, then ONE change to the loop while Yassin shows Red. Do not change back.
-- **Do not approve any `block_ip 10.10.30.50` from the AD run before the Linux attack:** it blocks Omar's laptop.
-- Undo the block before the stack change: while the lab stack is off, nothing removes an expired block.
-- `SOAR_ALLOW_EXECUTE` is false now. Hamza sets it before the 08:40 runs.
+- **SLOT: 27 Dec, 09:40 to 10:00.** Agreed with Omar: ONE stack change. Omar there 08:10, cable 08:30, network and Windows attacks 08:40 (latest 08:55), live or recorded decided 09:10, no change after 09:30. Full plan on Hamza's laptop: `E:\hatabaProjects\triad-work\study\tomorrow.html`.
+- Order in the slot: morning alerts, approve `disable helpdesk01`, Linux live, `video_undo.ps1`, `demo_ai.ps1` while Yassin shows Red, `demo_ai.ps1 -Attack`, GRC dashboard.
+- `set_execute.ps1 -On` at 08:34 (proposed instead of 09:25; the lab stack must be up), then `accept.ps1 -Only S1,S3` as the block and account test.
+- **Undo both with `video_undo.ps1`.** `undo_blocks.ps1` takes back blocks only and leaves helpdesk01 disabled. Do it before the stack change: while the lab stack is off, nothing removes an expired block.
+- **Old cards still pending in the lab console:** 4 x disable helpdesk01, 3 x block 10.10.30.50, 2 x block 10.10.20.50 (24 and 25 Dec). Approve only the card with `EXR-20261227-AD` in its incident ID. Nobody approves a `block_ip`.
+- `demo_ai.ps1` already loads the AI (its last step before READY). The 144 s includes that, so no separate `--warm`.
 - Red on an unseen target: Yassin, on Yassin's laptop (DVWA; not in `demo_menu.py`, separate scripts `unseen_target_dvwa_*.py`). GRC dashboard: Ahmed drives, Ganna narrates (`docs/grc/DEMO_419.md`). Not confirmed by them for tomorrow.
 - PRs 260, 262, 265 and 266 are merged. PRs 268 (Ahmed) and 270 are open.
 - Still open from the professor's list: mapping of requirements to lectures/labs, each Career Checkpoint, the three Classroom uploads.
