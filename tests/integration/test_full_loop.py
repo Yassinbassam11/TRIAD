@@ -8,6 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
+pytest.importorskip("httpx")  # from services/red/requirements.txt
+pytestmark = pytest.mark.unit
+
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("full_loop", ROOT / "scripts" / "full_loop.py")
 loop = importlib.util.module_from_spec(spec)

@@ -5,6 +5,11 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-26 — feat — Red, Blue and GRC in one live run (G-12)
+
+- `scripts/full_loop.py`: Red reads the assets from GRC, its AI planner chooses the attack, Blue detects it and writes a brief, a person types `yes`, the virtual patch blocks it, and the GRC trace shows the run.
+- Limits: one target and one patchable attack type were run, on one laptop, without the lab network. `purple_run.py` is not changed. Evidence: `docs/evidence/int/2026-12-26_full-loop_services-host.md`.
+
 ### 2026-12-26 — feat — Six standalone SQLi/XSS variant modules against DVWA, not wired in (Y-09)
 
 - `sqli_error_based`, `sqli_union_based`, `sqli_time_blind` (the first live `SLEEP()` target in
