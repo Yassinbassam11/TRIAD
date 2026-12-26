@@ -41,10 +41,23 @@ Leak-free test windows (161, 14 malicious).
   cross-validation on train runs only.
 - Unseen attack variants: not measured.
 
+**Check on 8 new attack runs (24 and 25 December), supervised model, `min_samples_leaf=2`, leak-free windows.** Nothing
+was retrained. Ganna repeated the scoring on her laptop with the same script and got the same result.
+
+| Input | Found | Recall | Evidence |
+|---|---|---|---|
+| One host per scenario, as in training | 10 of 15 | 0.667 | [blind_holdout](../evidence/ml/2026-12-25_blind_holdout.md) |
+| All log sources together, as in the live system | 7 of 21 | 0.333 | same |
+
+These are attack runs only, so false alarms and precision cannot be measured on them.
+
 ## Limits
 
 - Only 14 leak-free malicious windows.
 - With `min_samples_leaf=2`, all 4 leak-free Linux windows are missed.
+- The 8 new runs use the same attack scripts as before: new data, not a new kind of attack.
+- **Data shift:** with all log sources together, the firewall also logs the attacker's connections (`dst_port_count` is 1 to 3
+  instead of 0), and all 3 Kerberoasting windows are missed. Train on all sources together before any live use.
 - Hint-labelled windows are left out of these numbers, because the label and a feature can share the same source.
 - Trained and tested on our own lab data only.
 
