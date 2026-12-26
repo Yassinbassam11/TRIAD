@@ -1,6 +1,6 @@
 # HANDOFF: Hamza's lab work (CNC 411)
 
-**Last update:** 26 Dec 2026, 20:09 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
+**Last update:** 26 Dec 2026, 21:15 (Cairo time). Written by the Claude session on Hamza's laptop. If something here is older than what Hamza says now, believe Hamza.
 
 ## For the Claude that reads this
 - You cannot reach the laptops, the lab or the database. Ask for a photo or the pasted output.
@@ -106,8 +106,8 @@ The FortiGate certificate is in `E:\hatabaProjects\lab-images\for-omar\certifica
 - Keep wt-h10 on that branch until after the defense: `demo_ai.ps1` runs the script from there.
 - Only one run at a time: after a run the patch blocks the next attack, so run `demo_ai.ps1` first for a clean start.
 - Change of stack, measured without cable: loop to lab 96 s, lab to loop with AI 67 s. With 10.10.99.10 (cable) not measured.
-- Omar proposes to meet at 08:30 on 27 Dec and decide at 09:30 about the live lab attack. Hamza has not answered yet.
-- Open: Hamza's own `yes` run, Yassin must be shown the Red part, G-12 belongs to Ganna (`purple_run.py` not changed).
+- Meeting 27 Dec 08:30, Hamza agreed: cable, one Linux attack and its undo. At 09:30 decide live or recorded.
+- Done: EXR-20261226-AI204, Hamza typed `yes`, PASS, in PR #266. Database copy in `evidence-local\2026-12-26_hamza-yes`. Still open: Yassin must be shown the Red part and merge #266 and #260; G-12 belongs to Ganna (`purple_run.py` not changed).
 - Hamza decided: no meeting, the Red, Blue and GRC integration runs from the laptop alone. Omar's `full_loop_demo.py` is no longer needed.
 
 ### Integration run (26 Dec evening, Omar's request)
