@@ -5,6 +5,10 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-27 — feat — sahm, a Red-only interactive console (Y-13 family)
+
+- `services/red/scripts/sahm.py`: a REPL (Windows and Linux) that is a thin shell over existing Red code only — no new attack logic. Reuses `demo_menu.py`'s `build_checks()`/`run_check()` for menu entries 1-11, wraps the `_verify_*.py` Juice Shop variants (SQLi error/union/time-blind, XSS reflected/DOM) as entries 12-16, and reuses `export_chain_to_grc.py`'s own `run()` unchanged for `mode integrated`'s one GRC send (menu entry 8 only). `brain` and `evade` report truthfully that the codebase has no rule-based planner mode and no wired WAF-evasion path, instead of faking either. Every request still goes through the hard-coded scope guard. Tests: `services/red/tests/test_sahm.py`. Docs: `docs/red/SAHM_CONSOLE.md`.
+
 ### 2026-12-27 — chore — G-12 Completed
 
 - Evidence: live run EXR-20261226-AI204 of `scripts/full_loop.py`, with Hamza as support; limits are in the task file.
