@@ -44,7 +44,10 @@ the numbering itself never changes, so `run <n>` always means the same attack):
 | Security Misconfiguration | 9, 10 |
 | LLM / AI (chatbot) | 11, 25, 26 |
 
-Run `list` inside the console for the full names against each number.
+Browse it from inside the console: `list` shows just the 9 families, `list 1` (or `list sqli`,
+or any other family name/number) drills into that family's own attacks with their `run <n>`
+numbers, and `list all` prints the whole table above at once. `run <n>` always takes the global
+number shown, in any of those views.
 
 ## Running it
 
@@ -70,7 +73,9 @@ else uses `pathlib` and plain `input()`, so there is nothing Unix-only in this f
 | `targets` | the in-scope lab target URLs, read from `red/lab.py`, each checked against the live scope guard |
 | `allow` | the active allowlist (networks, pinned hosts, schemes), read from `red/scope.py` |
 | `check <url>` | runs `ScopeGuard().check_url()` on one URL: `ALLOWED` or `BLOCKED` + the guard's own reason |
-| `list` | the attack menu (1-26), grouped into 9 families |
+| `list` | the 9 attack families only, with a count each |
+| `list <n>\|<name>` | drills into one family, e.g. `list 1` or `list sqli` -- shows that family's attacks with their `run <n>` numbers |
+| `list all` | every entry in every family at once (26 entries) |
 | `run <n>` | runs one menu entry via `demo_menu.run_check`, printing the oracle's own verdict and reason |
 | `run all` | runs every entry, then `demo_menu.table()`'s summary |
 | `model [name]` | shows, or sets, `LLM_MODEL_PLANNER` for this process only |

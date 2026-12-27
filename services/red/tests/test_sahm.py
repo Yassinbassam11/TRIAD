@@ -71,8 +71,18 @@ def test_families_cover_every_menu_number_exactly_once():
     assert set(numbers) == set(sahm.menu())
 
 
-def test_list_groups_entries_under_their_family_headings(capsys):
+def test_list_with_no_argument_shows_only_the_families(capsys):
     sahm.dispatch("list", sahm.State())
+    out = capsys.readouterr().out
+    for family, numbers in sahm.FAMILIES:
+        assert family in out
+        assert f"({len(numbers)} attack" in out
+    # none of the individual entry names leaked into the bare family listing
+    assert "SQLi (blind)" not in out
+
+
+def test_list_all_groups_entries_under_their_family_headings(capsys):
+    sahm.dispatch("list all", sahm.State())
     out = capsys.readouterr().out
     for family, _numbers in sahm.FAMILIES:
         assert family in out
@@ -81,6 +91,22 @@ def test_list_groups_entries_under_their_family_headings(capsys):
         family_pos = out.index(family)
         for number in numbers:
             assert out.index(f"{number:>2})", family_pos) > family_pos
+
+
+def test_list_drills_down_into_one_family_by_index_or_name(capsys):
+    sahm.dispatch("list 1", sahm.State())
+    by_index = capsys.readouterr().out
+    assert "SQL Injection (SQLi)" in by_index
+    assert "Cross-Site Scripting" not in by_index
+
+    sahm.dispatch("list sqli", sahm.State())
+    by_name = capsys.readouterr().out
+    assert by_index == by_name  # family 1 is SQLi, so both ways land on the same listing
+
+
+def test_list_with_an_unknown_family_says_so(capsys):
+    sahm.dispatch("list not-a-real-family", sahm.State())
+    assert "no family matches" in capsys.readouterr().out
 
 
 def test_model_shows_then_sets_then_shows_again(state, capsys, monkeypatch):
@@ -140,8 +166,8 @@ def test_run_with_an_unknown_number_prints_usage_and_does_not_run(state, capsys)
     assert state.last_results == []
 
 
-def test_list_shows_every_menu_number(capsys):
-    sahm.dispatch("list", sahm.State())
+def test_list_all_shows_every_menu_number(capsys):
+    sahm.dispatch("list all", sahm.State())
     out = capsys.readouterr().out
     for number in sahm.menu():
         assert f"{number})" in out

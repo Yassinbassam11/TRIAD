@@ -285,20 +285,52 @@ def cmd_check(url: str) -> None:
         print(f"  resolves to: {target.host} -> {target.ip}")
 
 
-def cmd_list() -> None:
+def _find_family(query: str) -> tuple[str, tuple[str, ...]] | None:
+    """A family by its `list` index (1-9) or a case-insensitive substring of its name."""
+    if query.isdigit():
+        index = int(query)
+        if 1 <= index <= len(FAMILIES):
+            return FAMILIES[index - 1]
+        return None
+    query = query.lower()
+    matches = [f for f in FAMILIES if query in f[0].lower()]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _print_family(family: str, numbers: tuple[str, ...], names: dict[str, str]) -> None:
+    print(f"\n{family}:")
+    for number in numbers:
+        print(f"  {number:>2}) {names[number]}")
+
+
+def cmd_list(arg: str) -> None:
     names = menu()
-    lines = ["sahm attack menu, by family (numbers match `run <n>`; `run all` runs every one):"]
-    seen: set[str] = set()
-    for family, numbers in FAMILIES:
-        lines.append(f"\n{family}:")
-        for number in numbers:
-            lines.append(f"  {number:>2}) {names[number]}")
-            seen.add(number)
-    leftover = [n for n in names if n not in seen]
-    if leftover:  # safety net only: every number is placed in FAMILIES above, so this stays empty
-        lines.append("\nUngrouped:")
-        lines.extend(f"  {n:>2}) {names[n]}" for n in leftover)
-    print("\n".join(lines))
+    if not arg:
+        print("Attack families (`list <number>` or `list <name>` to see the attacks in one; "
+              "`list all` for every entry at once):")
+        for index, (family, numbers) in enumerate(FAMILIES, start=1):
+            print(f"  {index}) {family} ({len(numbers)} attack{'s' if len(numbers) != 1 else ''})")
+        return
+    if arg == "all":
+        print("sahm attack menu, by family (numbers match `run <n>`; `run all` runs every one):")
+        seen: set[str] = set()
+        for family, numbers in FAMILIES:
+            _print_family(family, numbers, names)
+            seen.update(numbers)
+        leftover = [n for n in names if n not in seen]
+        if leftover:  # safety net only: every number is placed in FAMILIES above, so this stays empty
+            print("\nUngrouped:")
+            for number in leftover:
+                print(f"  {number:>2}) {names[number]}")
+        return
+    found = _find_family(arg)
+    if found is None:
+        print(f"no family matches {arg!r}. Type `list` to see the families, or `list all` for everything.")
+        return
+    family, numbers = found
+    print(f"{family} (`run <n>`, or `run all` for every family):")
+    for number in numbers:
+        print(f"  {number:>2}) {names[number]}")
 
 
 def _run_one(choice: str, checks: list[demo_menu.Check], state: State, gate: demo_menu.GateLog) -> list:
@@ -405,7 +437,9 @@ Commands:
   targets                in-scope lab targets (read from red/lab.py)
   allow                  the active Red allowlist (read from red/scope.py)
   check <url>            run the scope guard on one URL: ALLOWED or BLOCKED + reason
-  list                   the attack menu, grouped into families (9 families, 26 entries)
+  list                   the 9 attack families (pick one to drill down)
+  list <n>|<name>        the attacks inside one family, e.g. `list 1` or `list sqli`
+  list all               every entry in every family at once (26 entries)
   run <n>                run one attack by number, reusing demo_menu's run_check
   run all                run every attack (all 26), show the summary table
   model [name]           show, or set LLM_MODEL_PLANNER for this session
@@ -443,7 +477,7 @@ def dispatch(line: str, state: State) -> bool:
     elif cmd == "check":
         cmd_check(arg)
     elif cmd == "list":
-        cmd_list()
+        cmd_list(arg)
     elif cmd == "run":
         cmd_run(arg, state)
     elif cmd == "model":
