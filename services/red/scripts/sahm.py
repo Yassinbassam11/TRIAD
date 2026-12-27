@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
 """sahm (سهم, "arrow"): Red-team-only interactive console (REPL).
 
-Thin shell only -- **no new attack logic lives here**. Every attack this console can run is one
-of the existing checks already wired into `scripts/demo_menu.py` (`build_checks()`/`run_check()`,
-imported unchanged) plus the five Juice Shop "verify" variants that already exist as
-`scripts/_verify_*.py` one-off scripts (the same `red.domains.web.*` `run()` functions those
-scripts call, wrapped here the same way `demo_menu.py` itself wraps its own entries, so they
-show up as ordinary numbered menu choices with a verdict and a reason instead of three bare
-print statements). Every request those checks make still goes through the hard-coded Red scope
-guard (`red.scope.ScopeGuard`) exactly as it already does -- this file never touches `scope.py`.
+Thin shell only -- **no new attack logic lives here**. Every one of the 26 menu entries, grouped
+into 9 families (`list`; see FAMILIES below), is an existing, already-tested attack:
+
+- entries 1-11 are `scripts/demo_menu.py`'s own `build_checks()`/`run_check()`, imported
+  unchanged;
+- entries 12-16 are the same `red.domains.web.*` `run()` functions the five
+  `scripts/_verify_*.py` Juice Shop one-off scripts already call;
+- entries 17-26 are ten more `red.domains.web.*` modules that had no menu entry anywhere
+  before this file -- every one of them real, oracle-backed, unit-tested code, most explicitly
+  marked in their own docstrings as "standalone addition[s]; not wired into the planner's
+  registry" (DVWA SQLi/XSS, crAPI vehicle BOLA, chatbot insecure-output handling).
+
+Every attack is wrapped here exactly the way `demo_menu.py` itself wraps its own entries (same
+`Check` dataclass, same `Lab`, same `run_check`), so each shows a verdict and a reason instead
+of a bare print statement, and every request still goes through the hard-coded Red scope guard
+(`red.scope.ScopeGuard`) exactly as it already did -- this file never touches `scope.py`.
 
 Windows: works from a plain `cmd.exe` or PowerShell, from the repo root:
 
@@ -47,35 +55,78 @@ PROMPT = f"{NAME}> "
 GATE_LOGGER = demo_menu.GATE_LOGGER
 
 # demo_menu's own numbers 1-11 are kept as-is (its "12" is "run all", which this console has as
-# its own `run all` command instead, so it is left out of this dict). 12-16 are the five Juice
-# Shop "verify" variants that otherwise only exist as scripts/_verify_*.py one-off scripts.
+# its own `run all` command instead, so it is left out of this dict). 12-26 are every other
+# existing Red attack module this console found with no entry of its own anywhere yet: five
+# Juice Shop "verify" variants that otherwise only exist as scripts/_verify_*.py one-off
+# scripts (12-16), and ten modules under services/red/red/domains/web that are real, tested,
+# oracle-backed attacks but were "standalone additions; not wired into the planner's registry"
+# (their own docstrings' words) and so had no menu entry anywhere before this file (17-26).
 EXTRA_MENU = {
     "12": "SQLi, error-based (Juice Shop, verify variant)",
     "13": "SQLi, union-based (Juice Shop, verify variant)",
     "14": "SQLi, time-blind (Juice Shop, verify variant)",
     "15": "XSS, reflected (Juice Shop, verify variant)",
     "16": "XSS, DOM-based (Juice Shop, verify variant)",
+    "17": "SQLi, generic/auto-discovered field (Juice Shop search)",
+    "18": "SQLi, error-based (DVWA)",
+    "19": "SQLi, union-based (DVWA)",
+    "20": "SQLi, time-blind (DVWA)",
+    "21": "XSS, reflected (DVWA)",
+    "22": "XSS, DOM-based (DVWA)",
+    "23": "XSS, stored (DVWA guestbook)",
+    "24": "BOLA (crAPI vehicle location)",
+    "25": "Insecure output handling, direct (chatbot)",
+    "26": "Insecure output handling, indirect (chatbot)",
 }
 # The one entry with a real, existing GRC-export path (scripts/export_chain_to_grc.py).
 CHAIN_CHOICE = "8"
 
+# Every entry, grouped into families for `list` and `help` -- numbering above stays flat (so
+# `run <n>` never changes meaning) and is untouched by this grouping, which is display only.
+FAMILIES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("SQL Injection (SQLi)", ("1", "17", "18", "12", "19", "13", "20", "14")),
+    ("Cross-Site Scripting (XSS)", ("2", "15", "21", "16", "22", "23")),
+    ("Server-Side Request Forgery (SSRF)", ("3",)),
+    ("Session Management", ("4",)),
+    ("Broken Object-Level Authorization (BOLA)", ("5", "24")),
+    ("Business Logic Abuse", ("6", "7")),
+    ("Authentication & Tokens", ("8",)),
+    ("Security Misconfiguration", ("9", "10")),
+    ("LLM / AI (chatbot)", ("11", "25", "26")),
+)
+
 
 def menu() -> dict[str, str]:
-    """Combined menu text: demo_menu's 1-11 plus the five extra Juice Shop variants."""
+    """Combined menu text: demo_menu's 1-11 plus every extra entry (12-26, see EXTRA_MENU)."""
     base = {k: v for k, v in demo_menu.MENU.items() if k != demo_menu.RUN_ALL}
     return {**base, **EXTRA_MENU}
 
 
 def build_extra_checks() -> dict[str, list[demo_menu.Check]]:
-    """The five Juice Shop verify-variant checks, wrapped exactly as demo_menu.build_checks()
-    wraps its own entries: same Check dataclass, same Lab, same run_check -- no new logic."""
+    """Every check beyond demo_menu's own 1-11, wrapped exactly as demo_menu.build_checks()
+    wraps its own entries: same Check dataclass, same Lab, same run_check -- no new logic.
+    Each `run()`/`run_*()` below is an existing, already-tested red.domains.web function,
+    called exactly the way its own module docstring or an existing test/script already calls
+    it (see services/red/tests/test_sqli_generic_lab.py for 17's path, and
+    services/red/red/domains/web/dvwa_auth.py for 18-21's login step)."""
     from red.domains.web import (
+        dvwa_auth,
+        insecure_output,
+        sqli_error_based,
         sqli_error_based_juice_shop,
+        sqli_generic,
+        sqli_time_blind,
         sqli_time_blind_juice_shop,
+        sqli_union_based,
         sqli_union_based_juice_shop,
+        vehicle_bola,
+        xss_dom,
         xss_dom_juice_shop,
+        xss_reflected,
         xss_reflected_juice_shop,
+        xss_stored,
     )
+    from red.lab import JUICE_SHOP
 
     def with_http(fn):
         def go(lab):
@@ -88,12 +139,44 @@ def build_extra_checks() -> dict[str, list[demo_menu.Check]]:
             return asyncio.run(fn(lab.run_id, flows=lab.flows))
         return go
 
+    def with_dvwa(fn):
+        """These four need an already-authenticated session (their own docstrings say so);
+        `dvwa_auth.login_and_set_security_low` is the one existing helper every other
+        DVWA-targeting module and script already calls to provide it."""
+        def go(lab):
+            with lab.http() as http:
+                if not dvwa_auth.login_and_set_security_low(http, sqli_error_based.DVWA_INTERNAL):
+                    return None  # run_check reports this honestly as INCONCLUSIVE, not a guess
+                return fn(http)
+        return go
+
+    def output_direct(lab):
+        with lab.chat() as chat:
+            return insecure_output.run_direct(chat)
+
+    def output_indirect(lab):
+        with lab.chat() as chat, lab.http() as http:
+            return insecure_output.run_indirect(chat, http)
+
     return {
         "12": [demo_menu.Check(EXTRA_MENU["12"], False, with_http(sqli_error_based_juice_shop.run))],
         "13": [demo_menu.Check(EXTRA_MENU["13"], False, with_http(sqli_union_based_juice_shop.run))],
         "14": [demo_menu.Check(EXTRA_MENU["14"], False, with_http(sqli_time_blind_juice_shop.run))],
         "15": [demo_menu.Check(EXTRA_MENU["15"], False, with_browser(xss_reflected_juice_shop.run))],
         "16": [demo_menu.Check(EXTRA_MENU["16"], False, with_browser(xss_dom_juice_shop.run))],
+        "17": [demo_menu.Check(
+            EXTRA_MENU["17"], False,
+            with_http(lambda h: sqli_generic.run(h, base_url=JUICE_SHOP, path="/rest/products/search?q=apple")),
+        )],
+        "18": [demo_menu.Check(EXTRA_MENU["18"], False, with_dvwa(sqli_error_based.run))],
+        "19": [demo_menu.Check(EXTRA_MENU["19"], False, with_dvwa(sqli_union_based.run))],
+        "20": [demo_menu.Check(EXTRA_MENU["20"], False, with_dvwa(sqli_time_blind.run))],
+        "21": [demo_menu.Check(EXTRA_MENU["21"], False, with_dvwa(xss_reflected.run))],
+        "22": [demo_menu.Check(EXTRA_MENU["22"], False, with_browser(xss_dom.run))],
+        "23": [demo_menu.Check(EXTRA_MENU["23"], False, with_browser(xss_stored.run))],
+        "24": [demo_menu.Check(EXTRA_MENU["24"], False, with_http(vehicle_bola.run))],
+        "25": [demo_menu.Check(EXTRA_MENU["25"], False, output_direct)],
+        "26": [demo_menu.Check(EXTRA_MENU["26"], False, output_indirect)],
     }
 
 
@@ -203,8 +286,19 @@ def cmd_check(url: str) -> None:
 
 
 def cmd_list() -> None:
-    entries = [f"  {k:>2}) {v}" for k, v in menu().items()]
-    print("\n".join(["sahm attack menu (numbers match `run <n>`; `run all` runs every one):", *entries]))
+    names = menu()
+    lines = ["sahm attack menu, by family (numbers match `run <n>`; `run all` runs every one):"]
+    seen: set[str] = set()
+    for family, numbers in FAMILIES:
+        lines.append(f"\n{family}:")
+        for number in numbers:
+            lines.append(f"  {number:>2}) {names[number]}")
+            seen.add(number)
+    leftover = [n for n in names if n not in seen]
+    if leftover:  # safety net only: every number is placed in FAMILIES above, so this stays empty
+        lines.append("\nUngrouped:")
+        lines.extend(f"  {n:>2}) {names[n]}" for n in leftover)
+    print("\n".join(lines))
 
 
 def _run_one(choice: str, checks: list[demo_menu.Check], state: State, gate: demo_menu.GateLog) -> list:
@@ -311,9 +405,9 @@ Commands:
   targets                in-scope lab targets (read from red/lab.py)
   allow                  the active Red allowlist (read from red/scope.py)
   check <url>            run the scope guard on one URL: ALLOWED or BLOCKED + reason
-  list                   the attack menu
+  list                   the attack menu, grouped into families (9 families, 26 entries)
   run <n>                run one attack by number, reusing demo_menu's run_check
-  run all                run every attack, show the summary table
+  run all                run every attack (all 26), show the summary table
   model [name]           show, or set LLM_MODEL_PLANNER for this session
   mode [standalone|integrated]   show, or switch; integrated also sends the chain (8) to GRC
   brain [rule|llm]       planner decision mode -- reports that this is not supported (no toggle)

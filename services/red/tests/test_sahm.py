@@ -65,6 +65,24 @@ def test_build_all_checks_has_one_entry_per_menu_number():
     assert set(sahm.build_all_checks()) == set(sahm.menu())
 
 
+def test_families_cover_every_menu_number_exactly_once():
+    numbers = [n for _family, numbers in sahm.FAMILIES for n in numbers]
+    assert len(numbers) == len(set(numbers)) == len(sahm.menu())
+    assert set(numbers) == set(sahm.menu())
+
+
+def test_list_groups_entries_under_their_family_headings(capsys):
+    sahm.dispatch("list", sahm.State())
+    out = capsys.readouterr().out
+    for family, _numbers in sahm.FAMILIES:
+        assert family in out
+    # a family heading appears before every one of its own entries
+    for family, numbers in sahm.FAMILIES:
+        family_pos = out.index(family)
+        for number in numbers:
+            assert out.index(f"{number:>2})", family_pos) > family_pos
+
+
 def test_model_shows_then_sets_then_shows_again(state, capsys, monkeypatch):
     monkeypatch.delenv("LLM_MODEL_PLANNER", raising=False)
     sahm.dispatch("model", state)

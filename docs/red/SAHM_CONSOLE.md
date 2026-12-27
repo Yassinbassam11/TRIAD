@@ -9,11 +9,42 @@ own. It is a thin shell that imports and reuses:
   `_verify_sqli_union_based.py`, `_verify_sqli_time_blind.py`, `_verify_xss_reflected.py` and
   `_verify_xss_dom.py` already call, wrapped the same way `demo_menu.py` wraps its own entries
   (menu entries 12-16), so they get a verdict and a reason too instead of three bare prints;
+- ten more `red.domains.web.*` modules (entries 17-26) that had **no menu entry anywhere**
+  before this file: DVWA's generic/auto-discovered, error-based, union-based and time-blind
+  SQLi and reflected/DOM/stored XSS, crAPI's vehicle-location BOLA, and the chatbot's insecure
+  output handling (direct and indirect). Most are explicitly marked, in their own module
+  docstrings, "standalone addition[s]; not wired into the planner's registry" — real,
+  oracle-backed, unit-tested attacks that simply had no menu to show up on;
 - `scripts/export_chain_to_grc.py`'s own `run()`, unchanged, for `mode integrated`'s one GRC send.
+
+That is every attack in `services/red/red/domains/web/` with a `run()`/`run_*()` of its own —
+26 menu entries (31 individual checks; a few entries bundle more than one, e.g. session
+fixation + hijack, exactly as `demo_menu.py` already does). The only files in that directory
+left out are `dvwa_auth.py` and `juice_auth.py`, which are login helpers other checks call,
+not attacks of their own.
 
 Every request any of this makes still goes through the hard-coded Red scope guard
 (`red.scope.ScopeGuard`) exactly as it already did. `sahm.py` never touches `scope.py`,
 `planner/actions.py` or any oracle, and cannot widen the allowlist.
+
+## Families
+
+`list` and `help` group all 26 entries into 9 families (`FAMILIES` in `sahm.py`; display only —
+the numbering itself never changes, so `run <n>` always means the same attack):
+
+| Family | Entries |
+|---|---|
+| SQL Injection (SQLi) | 1, 17, 18, 12, 19, 13, 20, 14 |
+| Cross-Site Scripting (XSS) | 2, 15, 21, 16, 22, 23 |
+| Server-Side Request Forgery (SSRF) | 3 |
+| Session Management | 4 |
+| Broken Object-Level Authorization (BOLA) | 5, 24 |
+| Business Logic Abuse | 6, 7 |
+| Authentication & Tokens | 8 |
+| Security Misconfiguration | 9, 10 |
+| LLM / AI (chatbot) | 11, 25, 26 |
+
+Run `list` inside the console for the full names against each number.
 
 ## Running it
 
@@ -39,7 +70,7 @@ else uses `pathlib` and plain `input()`, so there is nothing Unix-only in this f
 | `targets` | the in-scope lab target URLs, read from `red/lab.py`, each checked against the live scope guard |
 | `allow` | the active allowlist (networks, pinned hosts, schemes), read from `red/scope.py` |
 | `check <url>` | runs `ScopeGuard().check_url()` on one URL: `ALLOWED` or `BLOCKED` + the guard's own reason |
-| `list` | the combined attack menu (1-16) |
+| `list` | the attack menu (1-26), grouped into 9 families |
 | `run <n>` | runs one menu entry via `demo_menu.run_check`, printing the oracle's own verdict and reason |
 | `run all` | runs every entry, then `demo_menu.table()`'s summary |
 | `model [name]` | shows, or sets, `LLM_MODEL_PLANNER` for this process only |
