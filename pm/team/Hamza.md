@@ -66,6 +66,7 @@ H-01 finish GitHub setup (In Progress) · H-02 hardware check + Compose base · 
 | ID | Task | Owner | Week | My share | Status |
 |---|---|---|---|---|---|
 | O-11 | Team SRS document for Gate 1 (lead): architecture, feature designs, traceability, open questions | Omar | W1-W2 | review / help | ✅ Completed |
+| G-12 | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | W4 | review / help | ✅ Completed |
 | O-07 | Virtual patch tested by replaying Red's PoC | Omar | W4 | review / help | ✅ Completed |
 | O-08 | Blue console page: alerts, explanations, approval queue | Omar | W4 | review / help | ✅ Completed |
 

@@ -3,9 +3,10 @@
 - id: G-12
   title: 'Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC'
   owner: Ganna
-  support: []
+  support:
+  - Hamza
   priority: P0
-  status: In Progress
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -35,9 +36,9 @@
   acceptance:
   - One command produces finding, alert, incident, containment and risk update with the same run_id.
   issue: ''
-  pr: '#131'
+  pr: '#131, #266'
   evidence: >-
-    Not complete (checked on main b263761, 2026-12-26). scripts/purple_run.py runs one run_id in standalone mode only: Red and Blue are stand-ins and the alert step is MISSING. Missing: integrated mode, where one command produces a real finding, alert, incident, containment and risk update.
+    Run EXR-20261226-AI204 of scripts/full_loop.py (Hamza's laptop): one command produced finding, alert, incident, containment (virtual_patch) and risk update under one run ID (the risk update has no run ID field; GRC's trace links it to the finding and incident): docs/evidence/int/2026-12-26_full-loop_services-host.md. Limits: the same-run check was added after that run and applied to its saved records; one target; SQL injection only; approval typed in the terminal, not in the console queue; no lab network. Ganna reviewed it and ran its tests (27 passed, not CI) but did not run the full loop.
 - id: G-01
   title: Local LLM serving (Ollama) + model benchmark
   owner: Ganna

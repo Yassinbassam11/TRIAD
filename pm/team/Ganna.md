@@ -38,7 +38,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 ## My tasks (from the master registry)
 
-**Planned effort (P0+P1): 77 h** · Completed: 58 h · Progress: ████████░░ 75% · P2 stretch: 0 h
+**Planned effort (P0+P1): 77 h** · Completed: 63 h · Progress: ████████░░ 82% · P2 stretch: 0 h
 
 | ID | Task | Pri | Status | Week | Effort (mine) | Depends on | Issue |
 |---|---|---|---|---|---|---|---|
@@ -55,7 +55,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | [G-08](#g-08) | GRC: mapping quality check (gold set) | P1 | ✅ Completed | W4 | 4 h | A-04 | — |
 | [G-09](#g-09) | QA: end-to-end and fault-injection tests | P0 | 🟦 In Progress | W4 | 6 h | G-12 | — |
 | [G-10](#g-10) | Trace view + AI model cards | P1 | ✅ Completed | W4 | 4 h | G-12 | — |
-| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | P0 | 🟦 In Progress | W4 | 5 h | Y-10, O-06, A-06, G-02 | — |
+| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | P0 | ✅ Completed | W4 | 5 h | Y-10, O-06, A-06, G-02 | — |
 | [G-11](#g-11) | Report sections (ML in 411, RAG + optimizer in 419) | P0 | ✅ Completed | W5 | 5 h | G-05, G-07 | — |
 
 ### Tasks where I support someone else
@@ -69,7 +69,7 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 
 ### ⚠️ Teammates waiting for my work
 
-- **G-12** → blocks T-03 (Yassin)
+- Nobody is waiting on an unfinished task of mine.
 
 ### What I am waiting for (dependencies owned by others)
 
@@ -585,16 +585,16 @@ G-01 get PR #1 merged and approve D-006 with Yassin · G-02 mock peer services �
 | Field | Value |
 |---|---|
 | Owner | **Ganna** |
-| Support | — |
+| Support | Hamza |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INTEGRATION |
 | Estimated effort | 5 h |
 | Depends on | [Y-10](../TASKS.md#y-10), [O-06](../TASKS.md#o-06), [A-06](../TASKS.md#a-06), [G-02](../TASKS.md#g-02) |
 | Requirements | BONUS-1, BONUS-3B, BONUS-7, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / #131 |
-| Completion evidence | Not complete (checked on main b263761, 2026-12-26). scripts/purple_run.py runs one run_id in standalone mode only: Red and Blue are stand-ins and the alert step is MISSING. Missing: integrated mode, where one command produces a real finding, alert, incident, containment and risk update. |
+| GitHub issue / PR | — / #131, #266 |
+| Completion evidence | Run EXR-20261226-AI204 of scripts/full_loop.py (Hamza's laptop): one command produced finding, alert, incident, containment (virtual_patch) and risk update under one run ID (the risk update has no run ID field; GRC's trace links it to the finding and incident): docs/evidence/int/2026-12-26_full-loop_services-host.md. Limits: the same-run check was added after that run and applied to its saved records; one target; SQL injection only; approval typed in the terminal, not in the console queue; no lab network. Ganna reviewed it and ran its tests (27 passed, not CI) but did not run the full loop. |
 
 **Objective.** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC
 
