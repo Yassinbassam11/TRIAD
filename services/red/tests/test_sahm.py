@@ -171,3 +171,101 @@ def test_list_all_shows_every_menu_number(capsys):
     out = capsys.readouterr().out
     for number in sahm.menu():
         assert f"{number})" in out
+
+
+# ---------------------------------------------------------------- DVWA reachability pre-check (entries 18-23)
+
+def test_dvwa_reachable_connects_to_the_address_the_attack_modules_already_import(monkeypatch):
+    """No new/hardcoded address -- dvwa_reachable() must probe exactly sqli_error_based.DVWA_INTERNAL."""
+    from red.domains.web.sqli_error_based import DVWA_INTERNAL
+
+    seen = {}
+
+    class FakeSocket:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake_create_connection(address, timeout):
+        seen["address"] = address
+        seen["timeout"] = timeout
+        return FakeSocket()
+
+    monkeypatch.setattr(sahm.socket, "create_connection", fake_create_connection)
+    assert sahm.dvwa_reachable(timeout=1.0) is True
+    from urllib.parse import urlsplit
+    parsed = urlsplit(DVWA_INTERNAL)
+    assert seen["address"] == (parsed.hostname, parsed.port or 80)
+    assert seen["timeout"] == 1.0
+
+
+def test_dvwa_reachable_is_false_on_any_connection_error(monkeypatch):
+    def boom(address, timeout):
+        raise OSError("no route to host")
+
+    monkeypatch.setattr(sahm.socket, "create_connection", boom)
+    assert sahm.dvwa_reachable() is False
+
+
+@pytest.mark.parametrize("choice", sorted(sahm.DVWA_GATED_CHOICES))
+def test_each_dvwa_entry_is_skipped_fast_when_unreachable(choice, state, monkeypatch):
+    monkeypatch.setattr(sahm, "dvwa_reachable", lambda timeout=1.0: False)
+    sahm.dispatch(f"run {choice}", state)
+    assert len(state.last_results) == 1
+    (result,) = state.last_results
+    assert result.verdict == "SKIPPED"
+    assert "container-only" in result.reason
+    assert "docs/red/DEMO_MENU.md" in result.reason
+
+
+def test_dvwa_skip_prints_one_clear_line_not_a_ten_second_wait(state, capsys, monkeypatch):
+    monkeypatch.setattr(sahm, "dvwa_reachable", lambda timeout=1.0: False)
+    sahm.dispatch("run 18", state)
+    out = capsys.readouterr().out
+    assert "SKIPPED" in out
+    assert "DVWA is container-only" in out
+    assert "ERROR" not in out
+
+
+def test_a_reachable_dvwa_runs_the_real_check_not_skipped(state, monkeypatch):
+    """When DVWA IS reachable (e.g. from inside the lab container), the attack runs normally --
+    run_check, not the skip path -- and nothing here changes demo_menu.run_check's own behaviour."""
+    monkeypatch.setattr(sahm, "dvwa_reachable", lambda timeout=1.0: True)
+    fake_result = sahm.demo_menu.Result("x", False, "VERIFIED", "ran for real", 2.5)
+    monkeypatch.setattr(sahm.demo_menu, "run_check", lambda check, lab, gate: fake_result)
+    sahm.dispatch("run 18", state)
+    assert state.last_results == [fake_result]
+
+
+def test_run_all_skips_dvwa_entries_but_keeps_running_the_rest(state, monkeypatch):
+    monkeypatch.setattr(sahm, "dvwa_reachable", lambda timeout=1.0: False)
+    monkeypatch.setattr(sahm.demo_menu, "run_check",
+                         lambda check, lab, gate: sahm.demo_menu.Result(check.name, check.control,
+                                                                          "VERIFIED", "ok", 0.1))
+    sahm.dispatch("run all", state)
+    verdicts = {r.verdict for r in state.last_results}
+    assert "SKIPPED" in verdicts
+    skipped = [r for r in state.last_results if r.verdict == "SKIPPED"]
+    assert len(skipped) == len(sahm.DVWA_GATED_CHOICES)
+
+
+# ---------------------------------------------------------------- _table: SKIPPED counts neither pass nor fail
+
+def test_table_excludes_skipped_from_the_pass_fail_count():
+    rows = [
+        sahm.demo_menu.Result("a", False, "VERIFIED", "", 1.0),
+        sahm.demo_menu.Result("b", True, "REJECTED", "", 1.0),
+        sahm.demo_menu.Result("c", False, "SKIPPED", "dvwa down", 1.0),
+        sahm.demo_menu.Result("d", False, "SKIPPED", "dvwa down", 1.0),
+    ]
+    text = sahm._table(rows)
+    assert "2 of 2 as expected." in text
+    assert "2 skipped" in text
+
+
+def test_table_with_no_skips_matches_demo_menu_table_exactly():
+    rows = [sahm.demo_menu.Result("a", False, "VERIFIED", "", 1.0),
+            sahm.demo_menu.Result("b", True, "REJECTED", "", 1.0)]
+    assert sahm._table(rows) == sahm.demo_menu.table(rows)

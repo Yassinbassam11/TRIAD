@@ -18,6 +18,14 @@ Every attack is wrapped here exactly the way `demo_menu.py` itself wraps its own
 of a bare print statement, and every request still goes through the hard-coded Red scope guard
 (`red.scope.ScopeGuard`) exactly as it already did -- this file never touches `scope.py`.
 
+Entries 18-23 target DVWA, which has no host-published port (docs/evidence/red/
+2026-12-24_unseen-target-dvwa.md) -- only reachable from inside a container on the
+`lab_targets` network. Before running one of those six, this console does a fast, read-only
+reachability pre-check (`dvwa_reachable()`) and reports SKIPPED instead of waiting out a long
+connection timeout when run from a host (e.g. plain Windows) that cannot reach it. SKIPPED
+is neither VERIFIED nor ERROR, and `run all`'s summary table counts it as neither pass nor
+fail.
+
 Windows: works from a plain `cmd.exe` or PowerShell, from the repo root:
 
     python services/red/scripts/sahm.py
@@ -34,9 +42,12 @@ import asyncio
 import logging
 import os
 import shlex
+import socket
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -80,6 +91,12 @@ EXTRA_MENU = {
 }
 # The one entry with a real, existing GRC-export path (scripts/export_chain_to_grc.py).
 CHAIN_CHOICE = "8"
+
+# Entries 18-23 (DVWA, see EXTRA_MENU above): no host-published port, so from a host that
+# cannot reach lab_targets they get a reachability pre-check instead of a long connect timeout.
+DVWA_GATED_CHOICES = frozenset({"18", "19", "20", "21", "22", "23"})
+DVWA_SKIP_REASON = ("DVWA is container-only (no host port). Run it inside the lab container -- "
+                     "see docs/red/DEMO_MENU.md.")
 
 # Every entry, grouped into families for `list` and `help` -- numbering above stays flat (so
 # `run <n>` never changes meaning) and is untouched by this grouping, which is display only.
@@ -333,8 +350,62 @@ def cmd_list(arg: str) -> None:
         print(f"  {number:>2}) {names[number]}")
 
 
+def dvwa_reachable(timeout: float = 1.0) -> bool:
+    """A fast, read-only TCP connect to DVWA's own address -- `DVWA_INTERNAL`, the same constant
+    every DVWA-targeting module (sqli_error_based.py etc.) already defines and imports here, never
+    a new hardcoded one -- with a short timeout and no attack traffic. Used only to decide whether
+    to run entries 18-23 or report SKIPPED; `red.scope.ScopeGuard` is not involved and not changed."""
+    from red.domains.web.sqli_error_based import DVWA_INTERNAL
+
+    parsed = urlsplit(DVWA_INTERNAL)
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    try:
+        with socket.create_connection((parsed.hostname, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _show_skipped(result: demo_menu.Result) -> None:
+    """Prints a SKIPPED result the way demo_menu.show() prints a verdict, but without going
+    through demo_menu.paint()/COLOURS, which has no SKIPPED entry."""
+    print(f"\n  {result.attack}\n  verdict: SKIPPED   time: {result.seconds:.1f} s\n  reason:  {result.reason}")
+
+
+def _table(results: list[demo_menu.Result]) -> str:
+    """Same layout as demo_menu.table(), but a SKIPPED result counts neither as pass nor fail,
+    and its verdict cell never reaches demo_menu.paint()/COLOURS (which has no SKIPPED entry)."""
+    width = max(len(r.attack) for r in results)
+    lines = [f"{'attack'.ljust(width)} | {'verdict'.ljust(12)} | expected     | time",
+             f"{'-' * width}-+-{'-' * 12}-+-{'-' * 12}-+-------"]
+    ok = counted = skipped = 0
+    for r in results:
+        expected = "not verified" if r.control else "verified"
+        cell = demo_menu.paint(r.verdict, 12) if r.verdict in demo_menu.COLOURS else r.verdict.ljust(12)
+        lines.append(f"{r.attack.ljust(width)} | {cell} | {expected.ljust(12)} | {r.seconds:5.1f} s")
+        if r.verdict == "SKIPPED":
+            skipped += 1
+            continue
+        counted += 1
+        if (r.verdict != "VERIFIED" and r.verdict != "ERROR") if r.control else r.verdict == "VERIFIED":
+            ok += 1
+    note = f"  ({skipped} skipped, not counted as pass or fail)" if skipped else ""
+    lines.append(f"\n{ok} of {counted} as expected.{note}")
+    return "\n".join(lines)
+
+
 def _run_one(choice: str, checks: list[demo_menu.Check], state: State, gate: demo_menu.GateLog) -> list:
     print(f"\nRunning: {menu().get(choice, choice)} ...", flush=True)
+    if choice in DVWA_GATED_CHOICES:
+        start = time.monotonic()
+        reachable = dvwa_reachable()
+        elapsed = time.monotonic() - start
+        if not reachable:
+            results = [demo_menu.Result(check.name, check.control, "SKIPPED", DVWA_SKIP_REASON, elapsed)
+                       for check in checks]
+            for result in results:
+                _show_skipped(result)
+            return results
     lab = demo_menu.Lab()
     results = []
     for check in checks:
@@ -371,7 +442,7 @@ def cmd_run(arg: str, state: State) -> None:
             results = []
             for choice in sorted(all_checks, key=int):
                 results.extend(_run_one(choice, all_checks[choice], state, gate))
-            print("\n" + demo_menu.table(results))
+            print("\n" + _table(results))
             state.last_results = results
         elif arg in all_checks:
             state.last_results = _run_one(arg, all_checks[arg], state, gate)
