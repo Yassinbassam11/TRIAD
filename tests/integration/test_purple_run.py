@@ -70,5 +70,5 @@ def test_no_key_text_in_console_or_evidence_and_env_is_restored(tmp_path, monkey
 
 def test_integrated_mode_stops_with_a_message(tmp_path, capsys):
     assert purple_run.main(["--mode", "integrated", "--out", str(tmp_path)]) == 2
-    assert "not implemented yet" in capsys.readouterr().err
+    assert "scripts/full_loop.py" in capsys.readouterr().err
     assert not list(tmp_path.iterdir())

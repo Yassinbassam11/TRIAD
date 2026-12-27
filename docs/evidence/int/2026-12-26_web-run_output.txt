@@ -1,0 +1,92 @@
+$ web_run.py attack EXR-20261226-WEB03
+16:53:22.584Z  run        EXR-20261226-WEB03, code e7d0951
+16:53:22.584Z  red        SQL injection on the login page of http://127.0.0.1:8080
+16:53:23.645Z  red        FND-EXR-20261226-WEB03-001 verified by oracle boolean_diff
+16:53:24.096Z  finding    -> grc: 202 {"status": "accepted", "event_id": "175746bd-a891-4363-9fb6-2adda3633782", "finding_id": "FND-EXR-20261226-WEB03-001"}
+16:53:24.096Z  finding    -> blue: 202 {"status": "accepted", "event_id": "175746bd-a891-4363-9fb6-2adda3633782", "finding_id": "FND-EXR-20261226-WEB03-001"}
+16:53:50.624Z  blue       alert {"rule": "WEB-WAF-001", "asset": "AST-SHOP-WEB", "tier": 1, "confidence": 0.75, "detected_at": "2026-12-26T16:53:49.965273+00:00"}
+16:53:51.013Z  blue       INC-EXR-20261226-WEB03-01 open, GRC took it, linked to ['FND-EXR-20261226-WEB03-001']
+16:53:51.013Z  patch      virtual patch, approver name on the command line: s.analyst
+              | poc      true condition        200 {authentication}    -> 403
+              |   poc      false condition       401                     -> 403
+              |   normal   unknown user          401                     -> 401
+              |   normal   name with a dash      401                     -> 401
+              |   normal   home page             200                     -> 200
+              |   variants upper-case path       200 {authentication}    -> 403
+              |   variants trailing slash        200 {authentication}    -> 403
+              |   variants encoded path          500                     -> 403
+              |   variants unusual content type  401                     -> 403
+              | VALIDATED
+              | evidence: E:\hatabaProjects\triad-work\webrun\out\EXR-20261226-WEB03\VP-FND-EXR-20261226-WEB03-001.json
+16:53:59.772Z  patch      evidence -> blue-incidents: 200 {"finding_id":"FND-EXR-20261226-WEB03-001","poc_blocked":true}
+16:54:00.556Z  blue       INC-EXR-20261226-WEB03-01 contained by virtual_patch, MTTD 26.965 s, MTTC 9.388 s
+16:54:00.557Z  trace      risk         RSK-SHOP-WEB-001                     deterministic   grc   External attacker steals customer data through SQL injection in product search
+16:54:00.557Z  trace      asset        AST-SHOP-WEB                         deterministic   grc   HorusMart online shop (Juice Shop)
+16:54:00.557Z  trace      finding      FND-EXR-20261226-WEB03-001           verified        red   Blind SQL injection in login
+16:54:00.557Z  trace      risk_update  RU-1                                 deterministic   grc   inherent likelihood 4 -> 5: verified Red finding FND-EXR-20261226-WEB03-001 on AST-SHOP-WEB: the attack worked
+16:54:00.557Z  trace      risk_update  RU-2                                 deterministic   grc   residual likelihood 4 -> 5: verified Red finding FND-EXR-20261226-WEB03-001 on AST-SHOP-WEB: the attack worked
+16:54:00.557Z  trace      incident     INC-EXR-20261226-WEB03-01            deterministic   blue  Incident on AST-SHOP-WEB: residual contained
+16:54:00.557Z  trace      detection    DET-INC-EXR-20261226-WEB03-01        deterministic   blue  The web firewall scored a request from 172.29.0.1 to juice-shop as an attack
+16:54:00.557Z  trace      containment  CON-INC-EXR-20261226-WEB03-01        human_approved  blue  virtual_patch, approved by s.analyst
+16:54:00.557Z  trace      risk_update  RU-3                                 deterministic   grc   residual likelihood 5 -> 4: Blue incident INC-EXR-20261226-WEB03-01 reports contained
+16:54:00.557Z  link       FND-EXR-20261226-WEB03-001 --targets--> AST-SHOP-WEB
+16:54:00.557Z  link       INC-EXR-20261226-WEB03-01 --targets--> AST-SHOP-WEB
+16:54:00.557Z  link       DET-INC-EXR-20261226-WEB03-01 --raised--> INC-EXR-20261226-WEB03-01
+16:54:00.557Z  link       DET-INC-EXR-20261226-WEB03-01 --detected--> FND-EXR-20261226-WEB03-001
+16:54:00.557Z  link       CON-INC-EXR-20261226-WEB03-01 --contains--> INC-EXR-20261226-WEB03-01
+16:54:00.557Z  link       RSK-SHOP-WEB-001 --on_asset--> AST-SHOP-WEB
+16:54:00.557Z  link       RU-1 --changes--> RSK-SHOP-WEB-001
+16:54:00.557Z  link       RU-1 --caused_by--> FND-EXR-20261226-WEB03-001
+16:54:00.557Z  link       RU-2 --changes--> RSK-SHOP-WEB-001
+16:54:00.557Z  link       RU-2 --caused_by--> FND-EXR-20261226-WEB03-001
+16:54:00.557Z  link       RU-3 --changes--> RSK-SHOP-WEB-001
+16:54:00.557Z  link       RU-3 --caused_by--> INC-EXR-20261226-WEB03-01
+16:54:00.934Z  dead       dead letters in Blue: 0
+16:54:00.934Z  run        PASS: the GRC trace has the finding, the incident and the containment
+
+$ web_run.py attack EXR-20261226-WEB04
+16:55:55.343Z  run        EXR-20261226-WEB04, code e7d0951
+16:55:55.344Z  red        SQL injection on the login page of http://127.0.0.1:8080
+16:55:55.812Z  red        FND-EXR-20261226-WEB04-001 verified by oracle boolean_diff
+16:55:56.212Z  finding    -> grc: 202 {"status": "accepted", "event_id": "bef7bc35-16bd-4d55-b49c-1d176e679ee4", "finding_id": "FND-EXR-20261226-WEB04-001"}
+16:55:56.212Z  finding    -> blue: 202 {"status": "accepted", "event_id": "bef7bc35-16bd-4d55-b49c-1d176e679ee4", "finding_id": "FND-EXR-20261226-WEB04-001"}
+16:55:59.378Z  blue       alert {"rule": "WEB-WAF-001", "asset": "AST-SHOP-WEB", "tier": 1, "confidence": 0.75, "detected_at": "2026-12-26T16:55:59.110552+00:00"}
+16:56:00.666Z  blue       INC-EXR-20261226-WEB04-01 open, GRC took it, linked to ['FND-EXR-20261226-WEB04-001']
+16:56:00.666Z  patch      virtual patch, approver name on the command line: s.analyst
+              | poc      true condition        200 {authentication}    -> 403
+              |   poc      false condition       401                     -> 403
+              |   normal   unknown user          401                     -> 401
+              |   normal   name with a dash      401                     -> 401
+              |   normal   home page             200                     -> 200
+              |   variants upper-case path       200 {authentication}    -> 403
+              |   variants trailing slash        200 {authentication}    -> 403
+              |   variants encoded path          500                     -> 403
+              |   variants unusual content type  401                     -> 403
+              | VALIDATED
+              | evidence: E:\hatabaProjects\triad-work\webrun\out\EXR-20261226-WEB04\VP-FND-EXR-20261226-WEB04-001.json
+16:56:09.358Z  patch      evidence -> blue-incidents: 200 {"finding_id":"FND-EXR-20261226-WEB04-001","poc_blocked":true}
+16:56:13.706Z  blue       INC-EXR-20261226-WEB04-01 contained by virtual_patch, MTTD 4.111 s, MTTC 9.781 s
+16:56:13.706Z  trace      risk         RSK-SHOP-WEB-001                     deterministic   grc   External attacker steals customer data through SQL injection in product search
+16:56:13.706Z  trace      asset        AST-SHOP-WEB                         deterministic   grc   HorusMart online shop (Juice Shop)
+16:56:13.706Z  trace      finding      FND-EXR-20261226-WEB04-001           verified        red   Blind SQL injection in login
+16:56:13.706Z  trace      incident     INC-EXR-20261226-WEB04-01            deterministic   blue  Incident on AST-SHOP-WEB: residual contained
+16:56:13.706Z  trace      detection    DET-INC-EXR-20261226-WEB04-01        deterministic   blue  The web firewall scored a request from 172.29.0.1 to juice-shop as an attack
+16:56:13.706Z  trace      containment  CON-INC-EXR-20261226-WEB04-01        human_approved  blue  virtual_patch, approved by s.analyst
+16:56:13.706Z  trace      risk_update  RU-1                                 deterministic   grc   residual likelihood 5 -> 4: Blue incident INC-EXR-20261226-WEB04-01 reports contained
+16:56:13.706Z  link       FND-EXR-20261226-WEB04-001 --targets--> AST-SHOP-WEB
+16:56:13.706Z  link       INC-EXR-20261226-WEB04-01 --targets--> AST-SHOP-WEB
+16:56:13.706Z  link       DET-INC-EXR-20261226-WEB04-01 --raised--> INC-EXR-20261226-WEB04-01
+16:56:13.706Z  link       DET-INC-EXR-20261226-WEB04-01 --detected--> FND-EXR-20261226-WEB04-001
+16:56:13.706Z  link       CON-INC-EXR-20261226-WEB04-01 --contains--> INC-EXR-20261226-WEB04-01
+16:56:13.706Z  link       RSK-SHOP-WEB-001 --on_asset--> AST-SHOP-WEB
+16:56:13.706Z  link       RU-1 --changes--> RSK-SHOP-WEB-001
+16:56:13.706Z  link       RU-1 --caused_by--> INC-EXR-20261226-WEB04-01
+16:56:14.091Z  dead       dead letters in Blue: 0
+16:56:14.091Z  run        PASS: the GRC trace has the finding, the incident and the containment
+
+$ web_run.py unpatch (after each run)
+| VP-FND-EXR-20261226-WEB03-001.conf removed, proxy reloaded
+16:55:49.513Z  patch      removed, told blue-incidents: 200 {"finding_id":"FND-EXR-20261226-WEB03-001","removed_at":"2026-12-26T16:55:49.506Z"}
+              | VP-FND-EXR-20261226-WEB04-001.conf removed, proxy reloaded
+16:56:54.089Z  patch      removed, told blue-incidents: 200 {"finding_id":"FND-EXR-20261226-WEB04-001","removed_at":"2026-12-26T16:56:54.080Z"}
+

@@ -58,12 +58,12 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): ████████████████░░░░ 78%**  
-Completed effort: 312 h of 402 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): ████████████████░░░░ 79%**  
+Completed effort: 317 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 57 | 9 | 3 | 0 | 7 |
+| 76 | 58 | 8 | 3 | 0 | 7 |
 
 ## Progress per team member
 
@@ -71,7 +71,7 @@ Completed effort: 312 h of 402 h.
 |---|---|---|---|---|---|---|---|---|---|
 | [Yassin Bassam](team/Yassin.md) | 95 h | 74 h | ████████░░ 78% | 21 | 14 | 0 | 0 | 0 | 4 h |
 | [Omar Sameh](team/Omar.md) | 74 h | 61 h | ████████░░ 82% | 13 | 11 | 1 | 1 | 0 | 0 h |
-| [Ganna Mokhtar](team/Ganna.md) | 77 h | 58 h | ████████░░ 75% | 15 | 12 | 3 | 0 | 0 | 0 h |
+| [Ganna Mokhtar](team/Ganna.md) | 77 h | 63 h | ████████░░ 82% | 15 | 13 | 2 | 0 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 66 h | ████████░░ 85% | 14 | 11 | 1 | 2 | 0 | 4 h |
 | [Ahmed Mohammed](team/Ahmed.md) | 78 h | 53 h | ███████░░░ 68% | 13 | 9 | 4 | 0 | 0 | 3 h |
 
@@ -83,7 +83,7 @@ Completed effort: 312 h of 402 h.
 |---|---|---|---|---|
 | PM | 5 | 6 h | 0 h | ░░░░░░░░░░ 0% |
 | INFRA | 6 | 33 h | 21 h | ██████░░░░ 64% |
-| INTEGRATION | 5 | 20 h | 15 h | ████████░░ 75% |
+| INTEGRATION | 5 | 20 h | 20 h | ██████████ 100% |
 | RED | 10 | 69 h | 69 h | ██████████ 100% |
 | BLUE | 9 | 71 h | 71 h | ██████████ 100% |
 | GRC | 11 | 73 h | 63 h | █████████░ 86% |
@@ -100,7 +100,7 @@ Completed effort: 312 h of 402 h.
 | M1 — Foundations ready (end W1) | 10 | 39 h | 39 h | ██████████ 100% |
 | M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 71 h | █████████░ 92% |
 | M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 119 h | █████████░ 86% |
-| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 72 h | ████████░░ 76% |
+| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 77 h | ████████░░ 81% |
 | M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 11 h | ██░░░░░░░░ 21% |
 
 ## Progress per phase
@@ -110,7 +110,7 @@ Completed effort: 312 h of 402 h.
 | W1 Foundations | 23 | 97 h | 91 h | █████████░ 94% |
 | W2 Core engines 1 | 13 | 101 h | 83 h | ████████░░ 82% |
 | W3 Core engines 2 | 16 | 102 h | 94 h | █████████░ 92% |
-| W4 Integration + evaluation | 17 | 93 h | 39 h | ████░░░░░░ 42% |
+| W4 Integration + evaluation | 17 | 93 h | 44 h | █████░░░░░ 47% |
 | W5 Finish + defend | 3 | 9 h | 5 h | ██████░░░░ 56% |
 
 ## 🟥 Blocked tasks
@@ -122,13 +122,13 @@ Completed effort: 312 h of 402 h.
 | Task | Owner | Status | Week | Blocks (other owners) |
 |---|---|---|---|---|
 | O-10 CNC 411 report, video, README (lead, with Hamza and Gan | Omar | 🟨 In Review | W4-W5 | Y-14 (Yassin) |
-| G-12 Purple Team scenario runner: one command GRC -> Red ->  | Ganna | 🟦 In Progress | W4 | T-03 (Yassin) |
 | A-11 CNC 419 report, video, README (lead, with Ganna) | Ahmed | 🟦 In Progress | W4-W5 | Y-14 (Yassin) |
 
 ## ▶️ Ready to start now (all dependencies Completed, not started yet)
 
 - [ ] **T-01** Each member installs their tools (see docs/PLAN.md section 6) — Yassin (P0, W1)
 - [ ] **Y-01** Kick-off, instructor questions, weekly sync — Yassin (P0, W1-W5)
+- [ ] **T-03** Bonus evidence pack: diagram, contracts, traced run, failure tests, approvals record — Yassin (P0, W4-W5)
 - [ ] **Y-13** CNC 418 report (8-10 p), video (3-5 min), README — Yassin (P0, W4-W5)
 - [ ] **T-05** Closed-loop evasion round (Red adapts to Blue) - stretch — Yassin (P2, W5)
 
@@ -139,7 +139,6 @@ Completed effort: 312 h of 402 h.
 - 🟦 **H-04** FortiGate-VM (Cisco ASAv only if hardware allows) — Hamza — In Progress
 - 🟨 **H-09** Reproducible setup guide + isolation check — Hamza — In Review
 - 🟨 **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza — In Review
-- 🟦 **G-12** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC — Ganna — In Progress
 - 🟦 **G-04** ML anomaly detector with SHAP explanations — Ganna — In Progress
 - 🟦 **G-09** QA: end-to-end and fault-injection tests — Ganna — In Progress
 - 🟦 **A-04** Cross-framework mapping, gaps and conflicts — Ahmed — In Progress

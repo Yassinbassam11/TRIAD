@@ -1,0 +1,1278 @@
+{
+  "EXR-20261226-AI204": {
+    "alert": {
+      "detection_id": "DET-74d9e4934eb5",
+      "exercise_run_id": "EXR-20261226-AI204",
+      "read_from": "blue.detections after the run"
+    },
+    "assets": {
+      "profile_version": 1,
+      "generated_at": "2026-12-26T19:11:35.797Z",
+      "valid_until": "2026-12-27T07:11:35.797Z",
+      "profiles": [
+        {
+          "asset_id": "AST-SHOP-WEB",
+          "hostname": "juice-shop",
+          "name": "HorusMart online shop (Juice Shop)",
+          "ip_or_url": "http://127.0.0.1:8080",
+          "asset_type": "web_app",
+          "business_service": "Online shop",
+          "owner_role": "Head of E-commerce",
+          "criticality_tier": 1,
+          "mtd_minutes": 240,
+          "rto_minutes": 120,
+          "wrt_minutes": 60,
+          "rpo_minutes": 15,
+          "backup_interval_minutes": 10,
+          "applicable_standards": [
+            "PCI-DSS",
+            "GDPR",
+            "EG-PDPL",
+            "ISO27001"
+          ],
+          "protected": false,
+          "dependencies": [
+            "AST-WAF-PROXY"
+          ],
+          "data_categories": [
+            "customer_pii",
+            "payment_tokens"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-MOBILE-API",
+          "hostname": "crapi-web",
+          "name": "HorusMart mobile backend (crAPI)",
+          "ip_or_url": "http://127.0.0.1:8081",
+          "asset_type": "api",
+          "business_service": "Mobile app",
+          "owner_role": "Head of Mobile Channel",
+          "criticality_tier": 2,
+          "mtd_minutes": 480,
+          "rto_minutes": 240,
+          "wrt_minutes": 120,
+          "rpo_minutes": 60,
+          "backup_interval_minutes": 30,
+          "applicable_standards": [
+            "GDPR",
+            "EG-PDPL",
+            "ISO27001"
+          ],
+          "protected": false,
+          "dependencies": [
+            "AST-WAF-PROXY"
+          ],
+          "data_categories": [
+            "customer_pii",
+            "location"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-ASSIST-LLM",
+          "hostname": "assist-llm",
+          "name": "HorusMart Assistant (RAG chatbot)",
+          "ip_or_url": "http://127.0.0.1:8082",
+          "asset_type": "llm_app",
+          "business_service": "Customer support",
+          "owner_role": "Head of Customer Support",
+          "criticality_tier": 3,
+          "mtd_minutes": 1440,
+          "rto_minutes": 480,
+          "wrt_minutes": 240,
+          "rpo_minutes": 240,
+          "backup_interval_minutes": 120,
+          "applicable_standards": [
+            "ISO42001",
+            "GDPR",
+            "EG-PDPL"
+          ],
+          "protected": false,
+          "dependencies": [
+            "AST-WAF-PROXY"
+          ],
+          "data_categories": [
+            "support_tickets"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-WAF-PROXY",
+          "hostname": "proxy",
+          "name": "Web application firewall (nginx + ModSecurity)",
+          "ip_or_url": "10.10.10.20",
+          "asset_type": "firewall",
+          "business_service": "Online shop",
+          "owner_role": "Head of IT Operations",
+          "criticality_tier": 1,
+          "mtd_minutes": 240,
+          "rto_minutes": 60,
+          "wrt_minutes": 30,
+          "rpo_minutes": 1440,
+          "backup_interval_minutes": 1440,
+          "applicable_standards": [
+            "PCI-DSS",
+            "ISO27001"
+          ],
+          "protected": true,
+          "dependencies": [],
+          "data_categories": [
+            "network_config",
+            "security_logs"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-DC01",
+          "hostname": "DC01",
+          "name": "Domain controller horusmart.lab",
+          "ip_or_url": "10.10.20.10",
+          "asset_type": "domain_controller",
+          "business_service": "Internal IT",
+          "owner_role": "Head of IT Operations",
+          "criticality_tier": 1,
+          "mtd_minutes": 120,
+          "rto_minutes": 60,
+          "wrt_minutes": 30,
+          "rpo_minutes": 60,
+          "backup_interval_minutes": 60,
+          "applicable_standards": [
+            "ISO27001",
+            "NIST-SP-800-53"
+          ],
+          "protected": true,
+          "dependencies": [
+            "AST-FW-OPNSENSE"
+          ],
+          "data_categories": [
+            "identities"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-LNX-APP01",
+          "hostname": "LNX-APP01",
+          "name": "Ubuntu application server",
+          "ip_or_url": "10.10.20.30",
+          "asset_type": "server",
+          "business_service": "Internal IT",
+          "owner_role": "Head of IT Operations",
+          "criticality_tier": 3,
+          "mtd_minutes": 1440,
+          "rto_minutes": 600,
+          "wrt_minutes": 240,
+          "rpo_minutes": 240,
+          "backup_interval_minutes": 120,
+          "applicable_standards": [
+            "ISO27001"
+          ],
+          "protected": false,
+          "dependencies": [
+            "AST-DC01",
+            "AST-FW-OPNSENSE"
+          ],
+          "data_categories": [
+            "internal"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-FW-OPNSENSE",
+          "hostname": "opnsense",
+          "name": "Lab gateway firewall and IDS (OPNsense + Suricata)",
+          "ip_or_url": "10.10.10.1",
+          "asset_type": "firewall",
+          "business_service": "Internal IT",
+          "owner_role": "Head of IT Operations",
+          "criticality_tier": 1,
+          "mtd_minutes": 120,
+          "rto_minutes": 60,
+          "wrt_minutes": 30,
+          "rpo_minutes": 1440,
+          "backup_interval_minutes": 1440,
+          "applicable_standards": [
+            "ISO27001",
+            "NIST-SP-800-53"
+          ],
+          "protected": true,
+          "dependencies": [],
+          "data_categories": [
+            "network_config",
+            "security_logs"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-FW-FORTIGATE",
+          "hostname": "fortigate",
+          "name": "FortiGate-VM firewall (SOAR block point)",
+          "ip_or_url": "10.10.99.2",
+          "asset_type": "firewall",
+          "business_service": "Internal IT",
+          "owner_role": "Head of IT Operations",
+          "criticality_tier": 2,
+          "mtd_minutes": 480,
+          "rto_minutes": 120,
+          "wrt_minutes": 60,
+          "rpo_minutes": 1440,
+          "backup_interval_minutes": 1440,
+          "applicable_standards": [
+            "ISO27001",
+            "NIST-SP-800-53"
+          ],
+          "protected": true,
+          "dependencies": [],
+          "data_categories": [
+            "network_config",
+            "security_logs"
+          ],
+          "profile_version": 1
+        }
+      ]
+    },
+    "FND-EXR-20261226-AI204-001": {
+      "finding_id": "FND-EXR-20261226-AI204-001",
+      "exercise_run_id": "EXR-20261226-AI204",
+      "target_asset": "AST-SHOP-WEB",
+      "title": "Blind SQL injection in login",
+      "domain": "web_session",
+      "cwe_id": "CWE-89",
+      "stride_category": "Tampering",
+      "mitre_technique_id": "T1190",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "exploit_status": "verified",
+      "severity": "critical",
+      "discovered_at": "2026-12-26T19:11:51.057Z",
+      "verified_at": "2026-12-26T19:11:51.057Z",
+      "provenance": "verified",
+      "verified_poc": {
+        "oracle": "boolean_diff",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/rest/user/login",
+            "note": "email=' OR 1=1--",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/rest/user/login",
+            "note": "email=' OR 1=2--",
+            "json": {
+              "email": "' OR 1=2--",
+              "password": "x"
+            }
+          }
+        ],
+        "expected": "the true-condition and false-condition responses differ on a stable signal",
+        "observed": "true=True false=False"
+      }
+    },
+    "incident": {
+      "status": "contained",
+      "approval": {
+        "decision": "approved",
+        "required": true,
+        "approved_at": "2026-12-26T19:12:45.245Z",
+        "approved_by": "s.analyst",
+        "proposed_action": "virtual_patch"
+      },
+      "mttc_sec": 50.253,
+      "mttd_sec": 4.992,
+      "mttr_sec": null,
+      "severity": "critical",
+      "narrative": {
+        "text": "The web firewall flagged a request from 172.29.0.1 as an attack.\nThis request originated from IP 172.29.0.1 targeting the Juice Shop.\nThe asset is a critical online shop owned by the Head of E-commerce.\nThis fits T1190 because the alert indicates exploitation of a public app.\nA security team scanner running automated tests could be a harmless cause.\nNext, check the application's responses to these specific requests.",
+        "provenance": "ai_generated"
+      },
+      "detected_at": "2026-12-26T19:11:54.992Z",
+      "explanation": {
+        "rule_id": "WEB-WAF-001",
+        "summary": "The web firewall scored a request from 172.29.0.1 to juice-shop as an attack",
+        "indicators": [
+          "Web attack seen by the web firewall (T1190)"
+        ],
+        "provenance": "deterministic",
+        "evidence_event_ids": [
+          "EVT-c60c4b902ad08627d8e7"
+        ]
+      },
+      "incident_id": "INC-EXR-20261226-AI204-01",
+      "contained_at": "2026-12-26T19:12:45.245Z",
+      "target_asset": "AST-SHOP-WEB",
+      "exercise_run_id": "EXR-20261226-AI204",
+      "residual_status": "contained",
+      "containment_action": "virtual_patch",
+      "mitre_technique_id": "T1190",
+      "related_finding_ids": [
+        "FND-EXR-20261226-AI204-001"
+      ],
+      "first_attack_event_at": "2026-12-26T19:11:50.000Z",
+      "related_technique_ids": [],
+      "virtual_patch_validation": {
+        "finding_id": "FND-EXR-20261226-AI204-001",
+        "poc_blocked": true,
+        "evidence_refs": [
+          "data/red-reports/full-loop/EXR-20261226-AI204/VP-FND-EXR-20261226-AI204-001.json"
+        ]
+      }
+    },
+    "trace": {
+      "exercise_run_id": "EXR-20261226-AI204",
+      "generated_at": "2026-12-26T19:12:48.861Z",
+      "nodes": [
+        {
+          "id": "FND-EXR-20261226-AI204-001",
+          "kind": "finding",
+          "label": "Blind SQL injection in login",
+          "provenance": "verified",
+          "source_system": "red",
+          "time": "2026-12-26T19:11:51.057Z",
+          "source_event_id": "94e91e2e-f97c-42a3-b92a-ffb813955535",
+          "details": {
+            "cwe_id": "CWE-89",
+            "mitre_technique_id": "T1190",
+            "exploit_status": "verified",
+            "oracle": "boolean_diff"
+          }
+        },
+        {
+          "id": "INC-EXR-20261226-AI204-01",
+          "kind": "incident",
+          "label": "Incident on AST-SHOP-WEB: residual contained",
+          "provenance": "deterministic",
+          "source_system": "blue",
+          "time": "2026-12-26T19:11:54.992Z",
+          "source_event_id": "773a8500-49f4-4790-8982-7b418ce1a797",
+          "details": {
+            "status": "contained",
+            "residual_status": "contained"
+          }
+        },
+        {
+          "id": "DET-INC-EXR-20261226-AI204-01",
+          "kind": "detection",
+          "label": "The web firewall scored a request from 172.29.0.1 to juice-shop as an attack",
+          "provenance": "deterministic",
+          "source_system": "blue",
+          "time": "2026-12-26T19:11:54.992Z",
+          "evidence_refs": [
+            "EVT-c60c4b902ad08627d8e7"
+          ],
+          "details": {
+            "rule_id": "WEB-WAF-001"
+          }
+        },
+        {
+          "id": "CON-INC-EXR-20261226-AI204-01",
+          "kind": "containment",
+          "label": "virtual_patch, approved by s.analyst",
+          "provenance": "human_approved",
+          "source_system": "blue",
+          "time": "2026-12-26T19:12:45.245Z"
+        },
+        {
+          "id": "RSK-SHOP-WEB-001",
+          "kind": "risk",
+          "label": "External attacker steals customer data through SQL injection in product search",
+          "provenance": "deterministic",
+          "source_system": "grc"
+        },
+        {
+          "id": "RU-1",
+          "kind": "risk_update",
+          "label": "inherent likelihood 4 -> 5: verified Red finding FND-EXR-20261226-AI204-001 on AST-SHOP-WEB: the attack worked",
+          "provenance": "deterministic",
+          "source_system": "grc",
+          "time": "2026-12-26T19:11:51.059Z",
+          "source_event_id": "94e91e2e-f97c-42a3-b92a-ffb813955535"
+        },
+        {
+          "id": "RU-2",
+          "kind": "risk_update",
+          "label": "residual likelihood 4 -> 5: verified Red finding FND-EXR-20261226-AI204-001 on AST-SHOP-WEB: the attack worked",
+          "provenance": "deterministic",
+          "source_system": "grc",
+          "time": "2026-12-26T19:11:51.059Z",
+          "source_event_id": "94e91e2e-f97c-42a3-b92a-ffb813955535"
+        },
+        {
+          "id": "RU-3",
+          "kind": "risk_update",
+          "label": "residual likelihood 5 -> 4: Blue incident INC-EXR-20261226-AI204-01 reports contained",
+          "provenance": "deterministic",
+          "source_system": "grc",
+          "time": "2026-12-26T19:12:48.760Z",
+          "source_event_id": "773a8500-49f4-4790-8982-7b418ce1a797"
+        },
+        {
+          "id": "AST-SHOP-WEB",
+          "kind": "asset",
+          "label": "HorusMart online shop (Juice Shop)",
+          "provenance": "deterministic",
+          "source_system": "grc"
+        }
+      ],
+      "links": [
+        {
+          "from": "FND-EXR-20261226-AI204-001",
+          "to": "AST-SHOP-WEB",
+          "relation": "targets"
+        },
+        {
+          "from": "INC-EXR-20261226-AI204-01",
+          "to": "AST-SHOP-WEB",
+          "relation": "targets"
+        },
+        {
+          "from": "DET-INC-EXR-20261226-AI204-01",
+          "to": "INC-EXR-20261226-AI204-01",
+          "relation": "raised"
+        },
+        {
+          "from": "DET-INC-EXR-20261226-AI204-01",
+          "to": "FND-EXR-20261226-AI204-001",
+          "relation": "detected"
+        },
+        {
+          "from": "CON-INC-EXR-20261226-AI204-01",
+          "to": "INC-EXR-20261226-AI204-01",
+          "relation": "contains"
+        },
+        {
+          "from": "RSK-SHOP-WEB-001",
+          "to": "AST-SHOP-WEB",
+          "relation": "on_asset"
+        },
+        {
+          "from": "RU-1",
+          "to": "RSK-SHOP-WEB-001",
+          "relation": "changes"
+        },
+        {
+          "from": "RU-1",
+          "to": "FND-EXR-20261226-AI204-001",
+          "relation": "caused_by",
+          "source_event_id": "94e91e2e-f97c-42a3-b92a-ffb813955535"
+        },
+        {
+          "from": "RU-2",
+          "to": "RSK-SHOP-WEB-001",
+          "relation": "changes"
+        },
+        {
+          "from": "RU-2",
+          "to": "FND-EXR-20261226-AI204-001",
+          "relation": "caused_by",
+          "source_event_id": "94e91e2e-f97c-42a3-b92a-ffb813955535"
+        },
+        {
+          "from": "RU-3",
+          "to": "RSK-SHOP-WEB-001",
+          "relation": "changes"
+        },
+        {
+          "from": "RU-3",
+          "to": "INC-EXR-20261226-AI204-01",
+          "relation": "caused_by",
+          "source_event_id": "773a8500-49f4-4790-8982-7b418ce1a797"
+        }
+      ]
+    },
+    "VP-FND-EXR-20261226-AI204-001": {
+      "finding_id": "FND-EXR-20261226-AI204-001",
+      "validated": true,
+      "problems": [],
+      "rolled_back": false,
+      "approved_by": "s.analyst",
+      "finished_at": "2026-12-26T19:12:45.245Z",
+      "rule_id": 9735917,
+      "rule_file": "VP-FND-EXR-20261226-AI204-001.conf",
+      "rule": "# Virtual patch for FND-EXR-20261226-AI204-001 (CWE-89, POST /rest/user/login, field email).\n# Generated by scripts/lab/virtual_patch.py, approved by s.analyst. Remove it once the code is fixed.\nSecRule REQUEST_FILENAME \"@rx ^/rest/user/login/*$\" \\\n    \"id:9735916,phase:1,pass,nolog,t:none,t:urlDecodeUni,t:normalizePath,t:lowercase,chain\"\n    SecRule REQUEST_HEADERS:Content-Type \"@contains json\" \"t:none,t:lowercase,ctl:requestBodyProcessor=JSON\"\nSecRule REQUEST_METHOD \"@streq POST\" \\\n    \"id:9735917,phase:2,deny,status:403,log,auditlog,severity:'CRITICAL',\\\n    msg:'TRIAD virtual patch FND-EXR-20261226-AI204-001',tag:'attack-sqli',tag:'triad-virtual-patch',chain\"\n    SecRule REQUEST_FILENAME \"@rx ^/rest/user/login/*$\" \"t:none,t:urlDecodeUni,t:normalizePath,t:lowercase,chain\"\n        SecRule ARGS:json.email|ARGS:email \"@detectSQLi\" \"t:none,t:urlDecodeUni,ctl:ruleEngine=On\"\n",
+      "replay_run_ids": {
+        "before": "EXR-20261226-VP86DD96",
+        "after": "EXR-20261226-VPB54DA7"
+      },
+      "requests": {
+        "poc": [
+          {
+            "name": "true condition",
+            "method": "POST",
+            "path": "/rest/user/login",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "200 {authentication}",
+            "after": "403"
+          },
+          {
+            "name": "false condition",
+            "method": "POST",
+            "path": "/rest/user/login",
+            "json": {
+              "email": "' OR 1=2--",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "401",
+            "after": "403"
+          }
+        ],
+        "normal": [
+          {
+            "name": "unknown user",
+            "method": "POST",
+            "path": "/rest/user/login",
+            "json": {
+              "email": "nobody@example.com",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "401",
+            "after": "401"
+          },
+          {
+            "name": "name with a dash",
+            "method": "POST",
+            "path": "/rest/user/login",
+            "json": {
+              "email": "al-or@example.com",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "401",
+            "after": "401"
+          },
+          {
+            "name": "home page",
+            "method": "GET",
+            "path": "/",
+            "before": "200",
+            "after": "200"
+          }
+        ],
+        "variants": [
+          {
+            "name": "upper-case path",
+            "method": "POST",
+            "path": "/REST/USER/LOGIN",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "200 {authentication}",
+            "after": "403"
+          },
+          {
+            "name": "trailing slash",
+            "method": "POST",
+            "path": "/rest/user/login/",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "200 {authentication}",
+            "after": "403"
+          },
+          {
+            "name": "encoded path",
+            "method": "POST",
+            "path": "/rest%2Fuser%2Flogin",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "500",
+            "after": "403"
+          },
+          {
+            "name": "unusual content type",
+            "method": "POST",
+            "path": "/rest/user/login",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            },
+            "content_type": "text/plain; application/json",
+            "before": "401",
+            "after": "403"
+          }
+        ]
+      },
+      "waf_events": [
+        {
+          "event_id": "EVT-fecb4c81e7bf1d4b890d",
+          "timestamp_utc": "2026-12-26T19:12:44.000Z",
+          "action": "deny",
+          "event_code": "9735917",
+          "rule_name": "TRIAD virtual patch FND-EXR-20261226-AI204-001",
+          "url": "/rest/user/login"
+        },
+        {
+          "event_id": "EVT-a67ad5df8234daf24ed9",
+          "timestamp_utc": "2026-12-26T19:12:44.000Z",
+          "action": "deny",
+          "event_code": "9735917",
+          "rule_name": "TRIAD virtual patch FND-EXR-20261226-AI204-001",
+          "url": "/rest/user/login"
+        }
+      ],
+      "virtual_patch_validation": {
+        "finding_id": "FND-EXR-20261226-AI204-001",
+        "poc_blocked": true,
+        "evidence_refs": [
+          "data/red-reports/full-loop/EXR-20261226-AI204/VP-FND-EXR-20261226-AI204-001.json"
+        ]
+      }
+    }
+  },
+  "EXR-20261226-AI03": {
+    "alert": {
+      "detection_id": "DET-69026d9ee9b8",
+      "exercise_run_id": "EXR-20261226-AI03",
+      "rule": "WEB-WAF-001",
+      "asset": "AST-SHOP-WEB",
+      "tier": 1,
+      "confidence": 0.75,
+      "detected_at": "2026-12-26T19:22:38.033523+00:00"
+    },
+    "assets": {
+      "profile_version": 1,
+      "generated_at": "2026-12-26T19:22:22.420Z",
+      "valid_until": "2026-12-27T07:22:22.420Z",
+      "profiles": [
+        {
+          "asset_id": "AST-SHOP-WEB",
+          "hostname": "juice-shop",
+          "name": "HorusMart online shop (Juice Shop)",
+          "ip_or_url": "http://127.0.0.1:8080",
+          "asset_type": "web_app",
+          "business_service": "Online shop",
+          "owner_role": "Head of E-commerce",
+          "criticality_tier": 1,
+          "mtd_minutes": 240,
+          "rto_minutes": 120,
+          "wrt_minutes": 60,
+          "rpo_minutes": 15,
+          "backup_interval_minutes": 10,
+          "applicable_standards": [
+            "PCI-DSS",
+            "GDPR",
+            "EG-PDPL",
+            "ISO27001"
+          ],
+          "protected": false,
+          "dependencies": [
+            "AST-WAF-PROXY"
+          ],
+          "data_categories": [
+            "customer_pii",
+            "payment_tokens"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-MOBILE-API",
+          "hostname": "crapi-web",
+          "name": "HorusMart mobile backend (crAPI)",
+          "ip_or_url": "http://127.0.0.1:8081",
+          "asset_type": "api",
+          "business_service": "Mobile app",
+          "owner_role": "Head of Mobile Channel",
+          "criticality_tier": 2,
+          "mtd_minutes": 480,
+          "rto_minutes": 240,
+          "wrt_minutes": 120,
+          "rpo_minutes": 60,
+          "backup_interval_minutes": 30,
+          "applicable_standards": [
+            "GDPR",
+            "EG-PDPL",
+            "ISO27001"
+          ],
+          "protected": false,
+          "dependencies": [
+            "AST-WAF-PROXY"
+          ],
+          "data_categories": [
+            "customer_pii",
+            "location"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-ASSIST-LLM",
+          "hostname": "assist-llm",
+          "name": "HorusMart Assistant (RAG chatbot)",
+          "ip_or_url": "http://127.0.0.1:8082",
+          "asset_type": "llm_app",
+          "business_service": "Customer support",
+          "owner_role": "Head of Customer Support",
+          "criticality_tier": 3,
+          "mtd_minutes": 1440,
+          "rto_minutes": 480,
+          "wrt_minutes": 240,
+          "rpo_minutes": 240,
+          "backup_interval_minutes": 120,
+          "applicable_standards": [
+            "ISO42001",
+            "GDPR",
+            "EG-PDPL"
+          ],
+          "protected": false,
+          "dependencies": [
+            "AST-WAF-PROXY"
+          ],
+          "data_categories": [
+            "support_tickets"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-WAF-PROXY",
+          "hostname": "proxy",
+          "name": "Web application firewall (nginx + ModSecurity)",
+          "ip_or_url": "10.10.10.20",
+          "asset_type": "firewall",
+          "business_service": "Online shop",
+          "owner_role": "Head of IT Operations",
+          "criticality_tier": 1,
+          "mtd_minutes": 240,
+          "rto_minutes": 60,
+          "wrt_minutes": 30,
+          "rpo_minutes": 1440,
+          "backup_interval_minutes": 1440,
+          "applicable_standards": [
+            "PCI-DSS",
+            "ISO27001"
+          ],
+          "protected": true,
+          "dependencies": [],
+          "data_categories": [
+            "network_config",
+            "security_logs"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-DC01",
+          "hostname": "DC01",
+          "name": "Domain controller horusmart.lab",
+          "ip_or_url": "10.10.20.10",
+          "asset_type": "domain_controller",
+          "business_service": "Internal IT",
+          "owner_role": "Head of IT Operations",
+          "criticality_tier": 1,
+          "mtd_minutes": 120,
+          "rto_minutes": 60,
+          "wrt_minutes": 30,
+          "rpo_minutes": 60,
+          "backup_interval_minutes": 60,
+          "applicable_standards": [
+            "ISO27001",
+            "NIST-SP-800-53"
+          ],
+          "protected": true,
+          "dependencies": [
+            "AST-FW-OPNSENSE"
+          ],
+          "data_categories": [
+            "identities"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-LNX-APP01",
+          "hostname": "LNX-APP01",
+          "name": "Ubuntu application server",
+          "ip_or_url": "10.10.20.30",
+          "asset_type": "server",
+          "business_service": "Internal IT",
+          "owner_role": "Head of IT Operations",
+          "criticality_tier": 3,
+          "mtd_minutes": 1440,
+          "rto_minutes": 600,
+          "wrt_minutes": 240,
+          "rpo_minutes": 240,
+          "backup_interval_minutes": 120,
+          "applicable_standards": [
+            "ISO27001"
+          ],
+          "protected": false,
+          "dependencies": [
+            "AST-DC01",
+            "AST-FW-OPNSENSE"
+          ],
+          "data_categories": [
+            "internal"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-FW-OPNSENSE",
+          "hostname": "opnsense",
+          "name": "Lab gateway firewall and IDS (OPNsense + Suricata)",
+          "ip_or_url": "10.10.10.1",
+          "asset_type": "firewall",
+          "business_service": "Internal IT",
+          "owner_role": "Head of IT Operations",
+          "criticality_tier": 1,
+          "mtd_minutes": 120,
+          "rto_minutes": 60,
+          "wrt_minutes": 30,
+          "rpo_minutes": 1440,
+          "backup_interval_minutes": 1440,
+          "applicable_standards": [
+            "ISO27001",
+            "NIST-SP-800-53"
+          ],
+          "protected": true,
+          "dependencies": [],
+          "data_categories": [
+            "network_config",
+            "security_logs"
+          ],
+          "profile_version": 1
+        },
+        {
+          "asset_id": "AST-FW-FORTIGATE",
+          "hostname": "fortigate",
+          "name": "FortiGate-VM firewall (SOAR block point)",
+          "ip_or_url": "10.10.99.2",
+          "asset_type": "firewall",
+          "business_service": "Internal IT",
+          "owner_role": "Head of IT Operations",
+          "criticality_tier": 2,
+          "mtd_minutes": 480,
+          "rto_minutes": 120,
+          "wrt_minutes": 60,
+          "rpo_minutes": 1440,
+          "backup_interval_minutes": 1440,
+          "applicable_standards": [
+            "ISO27001",
+            "NIST-SP-800-53"
+          ],
+          "protected": true,
+          "dependencies": [],
+          "data_categories": [
+            "network_config",
+            "security_logs"
+          ],
+          "profile_version": 1
+        }
+      ]
+    },
+    "FND-EXR-20261226-AI03-001": {
+      "finding_id": "FND-EXR-20261226-AI03-001",
+      "exercise_run_id": "EXR-20261226-AI03",
+      "target_asset": "AST-SHOP-WEB",
+      "title": "Blind SQL injection in login",
+      "domain": "web_session",
+      "cwe_id": "CWE-89",
+      "stride_category": "Tampering",
+      "mitre_technique_id": "T1190",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "exploit_status": "verified",
+      "severity": "critical",
+      "discovered_at": "2026-12-26T19:22:36.730Z",
+      "verified_at": "2026-12-26T19:22:36.730Z",
+      "provenance": "verified",
+      "verified_poc": {
+        "oracle": "boolean_diff",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/rest/user/login",
+            "note": "email=' OR 1=1--",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/rest/user/login",
+            "note": "email=' OR 1=2--",
+            "json": {
+              "email": "' OR 1=2--",
+              "password": "x"
+            }
+          }
+        ],
+        "expected": "the true-condition and false-condition responses differ on a stable signal",
+        "observed": "true=True false=False"
+      }
+    },
+    "incident": {
+      "status": "contained",
+      "approval": {
+        "decision": "approved",
+        "required": true,
+        "approved_at": "2026-12-26T19:23:02.325Z",
+        "approved_by": "s.analyst",
+        "proposed_action": "virtual_patch"
+      },
+      "mttc_sec": 24.291,
+      "mttd_sec": 2.034,
+      "mttr_sec": null,
+      "severity": "critical",
+      "narrative": {
+        "text": "The web firewall flagged a request from 172.29.0.1 as an attack.\nThis request originated from IP 172.29.0.1 targeting the Juice Shop.\nThe asset is a critical online shop owned by the Head of E-commerce.\nThis fits T1190 because it exploits a public-facing application weakness.\nA security team scanner running automated tests could be the harmless cause.\nNext, check the application's responses to these specific requests for anomalies.",
+        "provenance": "ai_generated"
+      },
+      "detected_at": "2026-12-26T19:22:38.033Z",
+      "explanation": {
+        "rule_id": "WEB-WAF-001",
+        "summary": "The web firewall scored a request from 172.29.0.1 to juice-shop as an attack",
+        "indicators": [
+          "Web attack seen by the web firewall (T1190)"
+        ],
+        "provenance": "deterministic",
+        "evidence_event_ids": [
+          "EVT-8f563ceda2f038439724"
+        ]
+      },
+      "incident_id": "INC-EXR-20261226-AI03-01",
+      "contained_at": "2026-12-26T19:23:02.325Z",
+      "target_asset": "AST-SHOP-WEB",
+      "exercise_run_id": "EXR-20261226-AI03",
+      "residual_status": "contained",
+      "containment_action": "virtual_patch",
+      "mitre_technique_id": "T1190",
+      "related_finding_ids": [
+        "FND-EXR-20261226-AI03-001"
+      ],
+      "first_attack_event_at": "2026-12-26T19:22:36.000Z",
+      "related_technique_ids": [],
+      "virtual_patch_validation": {
+        "finding_id": "FND-EXR-20261226-AI03-001",
+        "poc_blocked": true,
+        "evidence_refs": [
+          "data/red-reports/full-loop/EXR-20261226-AI03/VP-FND-EXR-20261226-AI03-001.json"
+        ]
+      }
+    },
+    "trace": {
+      "exercise_run_id": "EXR-20261226-AI03",
+      "generated_at": "2026-12-26T19:23:04.956Z",
+      "nodes": [
+        {
+          "id": "FND-EXR-20261226-AI03-001",
+          "kind": "finding",
+          "label": "Blind SQL injection in login",
+          "provenance": "verified",
+          "source_system": "red",
+          "time": "2026-12-26T19:22:36.730Z",
+          "source_event_id": "e9ba6929-bb6e-42d9-a6d7-26f63065bd77",
+          "details": {
+            "cwe_id": "CWE-89",
+            "mitre_technique_id": "T1190",
+            "exploit_status": "verified",
+            "oracle": "boolean_diff"
+          }
+        },
+        {
+          "id": "INC-EXR-20261226-AI03-01",
+          "kind": "incident",
+          "label": "Incident on AST-SHOP-WEB: residual contained",
+          "provenance": "deterministic",
+          "source_system": "blue",
+          "time": "2026-12-26T19:22:38.033Z",
+          "source_event_id": "4ab588f5-f45c-4ca6-8836-ce1ec50bb588",
+          "details": {
+            "status": "contained",
+            "residual_status": "contained"
+          }
+        },
+        {
+          "id": "DET-INC-EXR-20261226-AI03-01",
+          "kind": "detection",
+          "label": "The web firewall scored a request from 172.29.0.1 to juice-shop as an attack",
+          "provenance": "deterministic",
+          "source_system": "blue",
+          "time": "2026-12-26T19:22:38.033Z",
+          "evidence_refs": [
+            "EVT-8f563ceda2f038439724"
+          ],
+          "details": {
+            "rule_id": "WEB-WAF-001"
+          }
+        },
+        {
+          "id": "CON-INC-EXR-20261226-AI03-01",
+          "kind": "containment",
+          "label": "virtual_patch, approved by s.analyst",
+          "provenance": "human_approved",
+          "source_system": "blue",
+          "time": "2026-12-26T19:23:02.325Z"
+        },
+        {
+          "id": "RSK-SHOP-WEB-001",
+          "kind": "risk",
+          "label": "External attacker steals customer data through SQL injection in product search",
+          "provenance": "deterministic",
+          "source_system": "grc"
+        },
+        {
+          "id": "RU-1",
+          "kind": "risk_update",
+          "label": "inherent likelihood 4 -> 5: verified Red finding FND-EXR-20261226-AI03-001 on AST-SHOP-WEB: the attack worked",
+          "provenance": "deterministic",
+          "source_system": "grc",
+          "time": "2026-12-26T19:22:36.731Z",
+          "source_event_id": "e9ba6929-bb6e-42d9-a6d7-26f63065bd77"
+        },
+        {
+          "id": "RU-2",
+          "kind": "risk_update",
+          "label": "residual likelihood 4 -> 5: verified Red finding FND-EXR-20261226-AI03-001 on AST-SHOP-WEB: the attack worked",
+          "provenance": "deterministic",
+          "source_system": "grc",
+          "time": "2026-12-26T19:22:36.731Z",
+          "source_event_id": "e9ba6929-bb6e-42d9-a6d7-26f63065bd77"
+        },
+        {
+          "id": "RU-3",
+          "kind": "risk_update",
+          "label": "residual likelihood 5 -> 4: Blue incident INC-EXR-20261226-AI03-01 reports contained",
+          "provenance": "deterministic",
+          "source_system": "grc",
+          "time": "2026-12-26T19:23:04.734Z",
+          "source_event_id": "4ab588f5-f45c-4ca6-8836-ce1ec50bb588"
+        },
+        {
+          "id": "AST-SHOP-WEB",
+          "kind": "asset",
+          "label": "HorusMart online shop (Juice Shop)",
+          "provenance": "deterministic",
+          "source_system": "grc"
+        }
+      ],
+      "links": [
+        {
+          "from": "FND-EXR-20261226-AI03-001",
+          "to": "AST-SHOP-WEB",
+          "relation": "targets"
+        },
+        {
+          "from": "INC-EXR-20261226-AI03-01",
+          "to": "AST-SHOP-WEB",
+          "relation": "targets"
+        },
+        {
+          "from": "DET-INC-EXR-20261226-AI03-01",
+          "to": "INC-EXR-20261226-AI03-01",
+          "relation": "raised"
+        },
+        {
+          "from": "DET-INC-EXR-20261226-AI03-01",
+          "to": "FND-EXR-20261226-AI03-001",
+          "relation": "detected"
+        },
+        {
+          "from": "CON-INC-EXR-20261226-AI03-01",
+          "to": "INC-EXR-20261226-AI03-01",
+          "relation": "contains"
+        },
+        {
+          "from": "RSK-SHOP-WEB-001",
+          "to": "AST-SHOP-WEB",
+          "relation": "on_asset"
+        },
+        {
+          "from": "RU-1",
+          "to": "RSK-SHOP-WEB-001",
+          "relation": "changes"
+        },
+        {
+          "from": "RU-1",
+          "to": "FND-EXR-20261226-AI03-001",
+          "relation": "caused_by",
+          "source_event_id": "e9ba6929-bb6e-42d9-a6d7-26f63065bd77"
+        },
+        {
+          "from": "RU-2",
+          "to": "RSK-SHOP-WEB-001",
+          "relation": "changes"
+        },
+        {
+          "from": "RU-2",
+          "to": "FND-EXR-20261226-AI03-001",
+          "relation": "caused_by",
+          "source_event_id": "e9ba6929-bb6e-42d9-a6d7-26f63065bd77"
+        },
+        {
+          "from": "RU-3",
+          "to": "RSK-SHOP-WEB-001",
+          "relation": "changes"
+        },
+        {
+          "from": "RU-3",
+          "to": "INC-EXR-20261226-AI03-01",
+          "relation": "caused_by",
+          "source_event_id": "4ab588f5-f45c-4ca6-8836-ce1ec50bb588"
+        }
+      ]
+    },
+    "VP-FND-EXR-20261226-AI03-001": {
+      "finding_id": "FND-EXR-20261226-AI03-001",
+      "validated": true,
+      "problems": [],
+      "rolled_back": false,
+      "approved_by": "s.analyst",
+      "finished_at": "2026-12-26T19:23:02.325Z",
+      "rule_id": 9691313,
+      "rule_file": "VP-FND-EXR-20261226-AI03-001.conf",
+      "rule": "# Virtual patch for FND-EXR-20261226-AI03-001 (CWE-89, POST /rest/user/login, field email).\n# Generated by scripts/lab/virtual_patch.py, approved by s.analyst. Remove it once the code is fixed.\nSecRule REQUEST_FILENAME \"@rx ^/rest/user/login/*$\" \\\n    \"id:9691312,phase:1,pass,nolog,t:none,t:urlDecodeUni,t:normalizePath,t:lowercase,chain\"\n    SecRule REQUEST_HEADERS:Content-Type \"@contains json\" \"t:none,t:lowercase,ctl:requestBodyProcessor=JSON\"\nSecRule REQUEST_METHOD \"@streq POST\" \\\n    \"id:9691313,phase:2,deny,status:403,log,auditlog,severity:'CRITICAL',\\\n    msg:'TRIAD virtual patch FND-EXR-20261226-AI03-001',tag:'attack-sqli',tag:'triad-virtual-patch',chain\"\n    SecRule REQUEST_FILENAME \"@rx ^/rest/user/login/*$\" \"t:none,t:urlDecodeUni,t:normalizePath,t:lowercase,chain\"\n        SecRule ARGS:json.email|ARGS:email \"@detectSQLi\" \"t:none,t:urlDecodeUni,ctl:ruleEngine=On\"\n",
+      "replay_run_ids": {
+        "before": "EXR-20261226-VPCC02AB",
+        "after": "EXR-20261226-VP69CEEA"
+      },
+      "requests": {
+        "poc": [
+          {
+            "name": "true condition",
+            "method": "POST",
+            "path": "/rest/user/login",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "200 {authentication}",
+            "after": "403"
+          },
+          {
+            "name": "false condition",
+            "method": "POST",
+            "path": "/rest/user/login",
+            "json": {
+              "email": "' OR 1=2--",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "401",
+            "after": "403"
+          }
+        ],
+        "normal": [
+          {
+            "name": "unknown user",
+            "method": "POST",
+            "path": "/rest/user/login",
+            "json": {
+              "email": "nobody@example.com",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "401",
+            "after": "401"
+          },
+          {
+            "name": "name with a dash",
+            "method": "POST",
+            "path": "/rest/user/login",
+            "json": {
+              "email": "al-or@example.com",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "401",
+            "after": "401"
+          },
+          {
+            "name": "home page",
+            "method": "GET",
+            "path": "/",
+            "before": "200",
+            "after": "200"
+          }
+        ],
+        "variants": [
+          {
+            "name": "upper-case path",
+            "method": "POST",
+            "path": "/REST/USER/LOGIN",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "200 {authentication}",
+            "after": "403"
+          },
+          {
+            "name": "trailing slash",
+            "method": "POST",
+            "path": "/rest/user/login/",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "200 {authentication}",
+            "after": "403"
+          },
+          {
+            "name": "encoded path",
+            "method": "POST",
+            "path": "/rest%2Fuser%2Flogin",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            },
+            "content_type": "application/json",
+            "before": "500",
+            "after": "403"
+          },
+          {
+            "name": "unusual content type",
+            "method": "POST",
+            "path": "/rest/user/login",
+            "json": {
+              "email": "' OR 1=1--",
+              "password": "x"
+            },
+            "content_type": "text/plain; application/json",
+            "before": "401",
+            "after": "403"
+          }
+        ]
+      },
+      "waf_events": [
+        {
+          "event_id": "EVT-6b8af8fb541d510278fc",
+          "timestamp_utc": "2026-12-26T19:23:01.000Z",
+          "action": "deny",
+          "event_code": "9691313",
+          "rule_name": "TRIAD virtual patch FND-EXR-20261226-AI03-001",
+          "url": "/rest/user/login"
+        },
+        {
+          "event_id": "EVT-65349bd58a1fb5e989a3",
+          "timestamp_utc": "2026-12-26T19:23:01.000Z",
+          "action": "deny",
+          "event_code": "9691313",
+          "rule_name": "TRIAD virtual patch FND-EXR-20261226-AI03-001",
+          "url": "/rest/user/login"
+        }
+      ],
+      "virtual_patch_validation": {
+        "finding_id": "FND-EXR-20261226-AI03-001",
+        "poc_blocked": true,
+        "evidence_refs": [
+          "data/red-reports/full-loop/EXR-20261226-AI03/VP-FND-EXR-20261226-AI03-001.json"
+        ]
+      }
+    }
+  }
+}

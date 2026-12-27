@@ -5,6 +5,14 @@ Format: date — type — description (task/decision IDs). Types: plan, contract
 
 ## [Unreleased]
 
+### 2026-12-27 — chore — G-12 Completed
+
+- Evidence: live run EXR-20261226-AI204 of `scripts/full_loop.py`, with Hamza as support; limits are in the task file.
+
+### 2026-12-26 — feat — Red, Blue and GRC in one live run (G-12)
+
+- `scripts/full_loop.py`: Red reads the assets from GRC, its AI planner chooses the attack, Blue detects it and writes a brief, a person types `yes`, the virtual patch blocks it, and the GRC trace shows the run. PASS only if finding, alert, incident, containment and risk update belong to the same run ID.
+- Limits: one target and one patchable attack type were run, on one laptop, without the lab network. `purple_run.py` stays the standalone mode and points to it. Evidence: `docs/evidence/int/2026-12-26_full-loop_services-host.md`.
 ### 2026-12-26 — chore — G-10 Completed
 
 - Trace tab shows a saved run and both course reports point to the model cards.
