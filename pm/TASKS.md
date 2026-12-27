@@ -48,7 +48,7 @@ Rules:
 | [H-09](#h-09) | Reproducible setup guide + isolation check | Hamza | — | P1 | 🟨 In Review | W4 | M4 | 4 h | H-07 | — | docs/evidence/infra/2026-12-14_h09-clean-rebuild_services-ho |
 | [H-14](#h-14) | Compose completeness and EVE-NG scope (D-031) | Hamza | Ganna | P0 | 🟨 In Review | W2-W3 | M3 | 2 h | H-02 | — | PR #123: llm service, compose job in CI, clean-clone steps i |
 | [G-02](#g-02) | Mock peer services + example payloads | Ganna | — | P0 | ✅ Completed | W1 | M1 | 4 h | Y-02 | — | PR #13 merged to main. Branch feature/int-mocks. tests/mocks |
-| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | — | P0 | 🟦 In Progress | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | Not complete (checked on main b263761, 2026-12-26). scripts/ |
+| [G-12](#g-12) | Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC | Ganna | Hamza | P0 | ✅ Completed | W4 | M4 | 5 h | Y-10, O-06, A-06, G-02 | — | Run EXR-20261226-AI204 of scripts/full_loop.py (Hamza's lapt |
 | [H-08](#h-08) | Reliable delivery: retries, duplicates, bad events, GRC down | Hamza | — | P0 | ✅ Completed | W3 | M3 | 5 h | Y-02 | — | Acceptance tests pass (40 passed, 21 Dec): services/blue/tes |
 | [O-01](#o-01) | Blue side of the contracts + incident format | Omar | — | P0 | ✅ Completed | W1 | M1 | 2 h | — | — | PR #14 merged 2026-12-06 (approved by Yassin). Incident sche |
 | [Y-02](#y-02) | Freeze the shared contracts: JSON Schemas + OpenAPI (with Omar and Ahmed) | Yassin | — | P0 | ✅ Completed | W1 | M1 | 4 h | — | — | PR #47 merged 2026-12-10 (ee73567); approved by Blue and GRC |
@@ -620,16 +620,16 @@ Rules:
 | Field | Value |
 |---|---|
 | Owner | **Ganna** |
-| Support | — |
+| Support | Hamza |
 | Priority | P0 |
-| Status | 🟦 In Progress |
+| Status | ✅ Completed |
 | Phase / Milestone / Week | W4 Integration + evaluation / M4 / W4 |
 | Module | INTEGRATION |
 | Estimated effort | 5 h |
 | Depends on | [Y-10](#y-10), [O-06](#o-06), [A-06](#a-06), [G-02](#g-02) |
 | Requirements | BONUS-1, BONUS-3B, BONUS-7, M01-02, M01-04, M01-05 (see docs/REQUIREMENTS.md) |
-| GitHub issue / PR | — / #131 |
-| Completion evidence | Not complete (checked on main b263761, 2026-12-26). scripts/purple_run.py runs one run_id in standalone mode only: Red and Blue are stand-ins and the alert step is MISSING. Missing: integrated mode, where one command produces a real finding, alert, incident, containment and risk update. |
+| GitHub issue / PR | — / #131, #266 |
+| Completion evidence | Run EXR-20261226-AI204 of scripts/full_loop.py (Hamza's laptop): one command produced finding, alert, incident, containment (virtual_patch) and risk update under one run ID (the risk update has no run ID field; GRC's trace links it to the finding and incident): docs/evidence/int/2026-12-26_full-loop_services-host.md. Limits: the same-run check was added after that run and applied to its saved records; one target; SQL injection only; approval typed in the terminal, not in the console queue; no lab network. Ganna reviewed it and ran its tests (27 passed, not CI) but did not run the full loop. |
 
 **Objective.** Purple Team scenario runner: one command GRC -> Red -> Blue -> GRC
 
