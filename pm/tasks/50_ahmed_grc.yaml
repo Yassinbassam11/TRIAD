@@ -82,7 +82,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W2 Core engines 1
   milestone: M2
   week: W2
@@ -110,7 +110,7 @@
   - Unseen regulation produces obligations with exact quotes.
   issue: ''
   pr: '79, 82, 85'
-  evidence: 'Unseen-law run (Saudi PDPL, 71 duties with exact quotes, 5 refused): docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md (PR 225). One article heading missed.'
+  evidence: 'Unseen-law run (Saudi PDPL, 71 duties with exact quotes, 5 refused): docs/evidence/grc/2026-12-25_unseen-law_saudi-pdpl.md (PR 225). One article heading missed. Confirmed by Yassin (team lead, Red) on 2026-12-26, as reported by Ahmed.'
 - id: A-04
   title: Cross-framework mapping, gaps and conflicts
   owner: Ahmed
@@ -164,7 +164,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W3 Core engines 2
   milestone: M3
   week: W3
@@ -194,13 +194,13 @@
   - Same asset scored by all five methods; switching method is a config change.
   issue: ''
   pr: '186, 224'
-  evidence: 'Five methods on the same 8 scenarios, chosen by configuration (docs/evidence/grc/2026-12-25_risk-methods_comparison.md); 39 STRIDE proposals reviewed, 36 accepted and 3 rejected (2026-12-25_stride-review.md). Open: CRAMM and MEHARI are GRC adaptations, not the published scales; 17-39 were a confirmed recommendation. The 3 single points of failure were accepted (same file).'
+  evidence: 'Five methods on the same 8 scenarios, chosen by configuration (docs/evidence/grc/2026-12-25_risk-methods_comparison.md); 39 STRIDE proposals reviewed, 36 accepted and 3 rejected (2026-12-25_stride-review.md). Open: CRAMM and MEHARI are GRC adaptations, not the published scales; 17-39 were a confirmed recommendation. The 3 single points of failure were accepted (same file). Confirmed by Yassin (team lead, Red) on 2026-12-26, as reported by Ahmed.'
 - id: A-06
   title: Live risk updates from Red findings and Blue incidents
   owner: Ahmed
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W3 Core engines 2
   milestone: M4
   week: W3-W4
@@ -232,7 +232,7 @@
   - Dashboard shows a risk change after a Red finding and after Blue containment.
   issue: ''
   pr: '100, 101, 108, 183, 187'
-  evidence: docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md
+  evidence: 'docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md. Shown with example events (scripts/demo_events.py), not with the Red and Blue services running; D-026 is still Proposed. Confirmed by Yassin (team lead, Red) on 2026-12-26, as reported by Ahmed.'
 - id: A-07
   title: BIA validator, recovery strategy, SLA audit
   owner: Ahmed
@@ -275,7 +275,7 @@
   owner: Ahmed
   support: []
   priority: P0
-  status: In Review
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -312,13 +312,13 @@
   - Accept without sign-off is refused; an AAR is generated after an incident.
   issue: ''
   pr: '86, 87, 188'
-  evidence: docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md
+  evidence: 'docs/evidence/grc/2026-12-25_acceptance-check_a02-a06-a08.md. PR #209 (repair time) merged on 2026-12-25. Confirmed by Yassin (team lead, Red) on 2026-12-26, as reported by Ahmed.'
 - id: A-09
   title: Policy hierarchy + AI model governance register
   owner: Ahmed
   support: []
   priority: P1
-  status: In Review
+  status: Completed
   phase: W4 Integration + evaluation
   milestone: M4
   week: W4
@@ -345,7 +345,7 @@
   - Both outputs in the repo and the 419 report.
   issue: ''
   pr: '90, 91'
-  evidence: 'Policy hierarchy (docs/grc/POLICY_HIERARCHY.md, up to date) and AI register (data/grc/ai_register.yaml, 7 entries with all required fields, no drift); 39 tests passed on main 9a7a555; both in REPORT_419_DRAFT.md. Version 0.1 approved by Ahmed (acting CISO) on 2026-12-25.'
+  evidence: 'Policy hierarchy (docs/grc/POLICY_HIERARCHY.md, up to date) and AI register (data/grc/ai_register.yaml, 7 entries with all required fields, no drift); 39 tests passed on main 9a7a555; both in REPORT_419_DRAFT.md. Version 0.1 approved by Ahmed (acting CISO) on 2026-12-25. Both outputs are in the final 419 report. Confirmed by Yassin (team lead, Red) on 2026-12-26, as reported by Ahmed.'
 - id: A-10
   title: GRC dashboard (Streamlit)
   owner: Ahmed

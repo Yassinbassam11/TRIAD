@@ -58,12 +58,12 @@
 
 ## Overall
 
-**Overall completion (P0+P1, effort-weighted, Completed only): ██████████████░░░░░░ 70%**  
-Completed effort: 283 h of 402 h.
+**Overall completion (P0+P1, effort-weighted, Completed only): ████████████████░░░░ 79%**  
+Completed effort: 317 h of 402 h.
 
 | Total tasks | ✅ Completed | 🟦 In Progress | 🟨 In Review | 🟥 Blocked | ⬜ Not Started |
 |---|---|---|---|---|---|
-| 76 | 53 | 8 | 8 | 0 | 7 |
+| 76 | 58 | 8 | 3 | 0 | 7 |
 
 ## Progress per team member
 
@@ -73,7 +73,7 @@ Completed effort: 283 h of 402 h.
 | [Omar Sameh](team/Omar.md) | 74 h | 61 h | ████████░░ 82% | 13 | 11 | 1 | 1 | 0 | 0 h |
 | [Ganna Mokhtar](team/Ganna.md) | 77 h | 63 h | ████████░░ 82% | 15 | 13 | 2 | 0 | 0 | 0 h |
 | [Hamza Ahmed](team/Hamza.md) | 78 h | 66 h | ████████░░ 85% | 14 | 11 | 1 | 2 | 0 | 4 h |
-| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 19 h | ██░░░░░░░░ 24% | 13 | 4 | 4 | 5 | 0 | 3 h |
+| [Ahmed Mohammed](team/Ahmed.md) | 78 h | 53 h | ███████░░░ 68% | 13 | 9 | 4 | 0 | 0 | 3 h |
 
 > Workload rule: re-balance if a member's planned effort is more than 20% above or below the team average (current average 80 h).
 
@@ -86,7 +86,7 @@ Completed effort: 283 h of 402 h.
 | INTEGRATION | 5 | 20 h | 20 h | ██████████ 100% |
 | RED | 10 | 69 h | 69 h | ██████████ 100% |
 | BLUE | 9 | 71 h | 71 h | ██████████ 100% |
-| GRC | 11 | 73 h | 29 h | ████░░░░░░ 40% |
+| GRC | 11 | 73 h | 63 h | █████████░ 86% |
 | AI-ML | 5 | 31 h | 20 h | ██████░░░░ 65% |
 | QA | 4 | 19 h | 13 h | ███████░░░ 68% |
 | UI | 4 | 21 h | 16 h | ████████░░ 76% |
@@ -98,9 +98,9 @@ Completed effort: 283 h of 402 h.
 |---|---|---|---|---|
 | M0 — Proposal package (Steps 1-3) | 1 | 0 h | 0 h | ░░░░░░░░░░ 0% |
 | M1 — Foundations ready (end W1) | 10 | 39 h | 39 h | ██████████ 100% |
-| M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 63 h | ████████░░ 82% |
-| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 108 h | ████████░░ 78% |
-| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 62 h | ███████░░░ 65% |
+| M2 — Walking skeleton + Gate 1 pack: SRS, Canvas, frozen contracts (W2) | 15 | 77 h | 71 h | █████████░ 92% |
+| M3 — Standalone MVPs + Gate 2 smoke test (end W3) | 19 | 139 h | 119 h | █████████░ 86% |
+| M4 — Integrated + Gate 3 chaos QA (end W4) | 18 | 95 h | 77 h | ████████░░ 81% |
 | M5 — Gate 4: evaluated, rehearsed, submitted (end W5) | 9 | 52 h | 11 h | ██░░░░░░░░ 21% |
 
 ## Progress per phase
@@ -108,9 +108,9 @@ Completed effort: 283 h of 402 h.
 | Phase | Tasks | Planned effort | Completed effort | Progress |
 |---|---|---|---|---|
 | W1 Foundations | 23 | 97 h | 91 h | █████████░ 94% |
-| W2 Core engines 1 | 13 | 101 h | 75 h | ███████░░░ 74% |
-| W3 Core engines 2 | 16 | 102 h | 78 h | ████████░░ 76% |
-| W4 Integration + evaluation | 17 | 93 h | 34 h | ████░░░░░░ 37% |
+| W2 Core engines 1 | 13 | 101 h | 83 h | ████████░░ 82% |
+| W3 Core engines 2 | 16 | 102 h | 94 h | █████████░ 92% |
+| W4 Integration + evaluation | 17 | 93 h | 44 h | █████░░░░░ 47% |
 | W5 Finish + defend | 3 | 9 h | 5 h | ██████░░░░ 56% |
 
 ## 🟥 Blocked tasks
@@ -141,12 +141,7 @@ Completed effort: 283 h of 402 h.
 - 🟨 **H-14** Compose completeness and EVE-NG scope (D-031) — Hamza — In Review
 - 🟦 **G-04** ML anomaly detector with SHAP explanations — Ganna — In Progress
 - 🟦 **G-09** QA: end-to-end and fault-injection tests — Ganna — In Progress
-- 🟨 **A-03** Regulation upload: clauses -> obligations (LLM) with quote check — Ahmed — In Review
 - 🟦 **A-04** Cross-framework mapping, gaps and conflicts — Ahmed — In Progress
-- 🟨 **A-05** ISRM engine: 5 pluggable methods + STRIDE / single points of failure — Ahmed — In Review
-- 🟨 **A-06** Live risk updates from Red findings and Blue incidents — Ahmed — In Review
-- 🟨 **A-08** CISO sign-off, after-action review, breach-notification timeline — Ahmed — In Review
-- 🟨 **A-09** Policy hierarchy + AI model governance register — Ahmed — In Review
 - 🟦 **A-10** GRC dashboard (Streamlit) — Ahmed — In Progress
 - 🟦 **A-11** CNC 419 report, video, README (lead, with Ganna) — Ahmed — In Progress
 - 🟦 **A-12** Policy-to-Proof loop (stretch) — Ahmed — In Progress
