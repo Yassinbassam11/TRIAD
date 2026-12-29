@@ -36,6 +36,25 @@ flowchart LR
 
 Full design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+## Screenshots
+
+All data is synthetic and every attack ran in the isolated lab.
+
+### One attack, traced across Red, Blue and GRC
+![Trace of one exercise run](docs/evidence/int/2026-12-26_web-run_trace-WEB03.png)
+
+### Blue: a person approves containment
+![SOC approval queue](docs/reports/411/fig-approval-AD04.png)
+
+### GRC: risk updates from attacks and containment
+![Risk register](docs/evidence/ui/2026-12-25_a06-risk-register-updates_local.png)
+
+### GRC: choosing safeguards within a budget
+![Optimizer](docs/evidence/ui/2026-12-25_g07-optimizer-tab-200000_local.png)
+
+### GRC: breach notification deadlines
+![Breach clocks](docs/evidence/ui/2026-12-25_a08-breach-clocks_local.png)
+
 ## Team
 
 | Member | Role | Personal file |
